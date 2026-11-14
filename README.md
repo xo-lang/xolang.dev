@@ -111,7 +111,7 @@ from the public repository's main, never from a private checkout: its
 hashes and links are the public xo-lang/xo's. With the publish mirror at
 public main (after `publish.sh push`):
 
-    python3 scripts/gen-stdcov.py ~/godev/claude-space/xolang/xo-publish . && XO_REPO=~/godev/claude-space/xolang/xo-publish scripts/check-facts.sh
+    python3 scripts/gen-stdcov.py ~/godev/claude-space/xolang/xo-publish . -today YYYY-MM-DD && XO_REPO=~/godev/claude-space/xolang/xo-publish scripts/check-facts.sh
 
 Review the diff and commit it with the deploy. `scripts/check-facts.sh`
 fails when the page's "development, main HASH of DATE" is more than 7
