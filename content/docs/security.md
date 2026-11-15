@@ -21,14 +21,15 @@ reporting: the **Security** tab of
 vulnerability**. Please do not open a public issue.
 
 Include what is affected, how to reproduce it, and its impact as you
-understand it. You will get an answer in the report's thread.
-
+understand it. You will get an answer in the report's thread: an
+acknowledgement within 3 days, and a fix or a plan within 30 days,
+sooner for a critical issue.
 
 ## How fixes are released
 
-Xo is experimental and has no supported releases yet. A fix lands on
-main and ships in the next version; there are no backports to older
-versions. Every fix is a `Security` line in the
+Security fixes go to the current release only, shipped as a point
+release (0.52.1 for 0.52.0); older releases get no backports, so the
+fix for an older version is to upgrade. Every fix is a `Security` line in the
 [CHANGELOG](https://github.com/xo-lang/xo/blob/main/CHANGELOG.md),
 naming the std module or tool and the versions it affects, and gets an
 entry in the vulnerability database below.
