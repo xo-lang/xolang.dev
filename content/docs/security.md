@@ -8,9 +8,7 @@ draft: true
 aliases: ["/security/"]
 ---
 
-<!-- DRAFT (Xo Lang 2, 2026-11-15, decision 0647). Publish only after
-vuln.xolang.org answers and a release ships `xo vuln`; until then the
-two sections marked "when live" describe the plan. -->
+<!-- Xo Lang 2, 2026-11-15, decision 0647: vuln.xolang.org is live (2026-11-15); `xo vuln` ships in 0.52.0. draft: true until the owner's go. -->
 
 ## Report a vulnerability
 
@@ -34,7 +32,7 @@ fix for an older version is to upgrade. Every fix is a `Security` line in the
 naming the std module or tool and the versions it affects, and gets an
 entry in the vulnerability database below.
 
-## The vulnerability database (when live)
+## The vulnerability database
 
 [vuln.xolang.org](https://vuln.xolang.org) holds one entry per fixed
 issue, in the [OSV](https://ossf.github.io/osv-schema/) 1.6 format and
@@ -55,7 +53,7 @@ backends (native, LLVM, Go, wasm) or platforms. The reports the database
 is built from are in [xo-lang/vulndb](https://github.com/xo-lang/vulndb);
 aliases name the CVE or Go advisory a fix follows.
 
-## Check a program: `xo vuln` (when live)
+## Check a program: `xo vuln`
 
 ```
 xo vuln .
