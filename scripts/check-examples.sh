@@ -16,9 +16,7 @@ command -v "$XO" >/dev/null 2>&1 || { echo "check-examples: no xo ($XO); set XO=
 fail=0
 for d in examples/tour/*/ examples/book/*/; do
   name=$(basename "$d")
-  # use go needs the Go backend (the default is native, decision 0248)
   be=""
-  case $name in gointerop) be=--backend=go ;; esac
   if ! (cd "$d" && "$XO" check $be . >/dev/null 2>&1); then
     echo "FAIL check $name"; (cd "$d" && "$XO" check $be . 2>&1 | head -20) || true; fail=1; continue
   fi

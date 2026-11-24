@@ -1,7 +1,7 @@
 ---
 title: "std/template"
 linkTitle: "template"
-description: "Go's text/template over a json.Value: the same actions, pipelines, built in functions, output, an..."
+description: "Go's text/template over a json.Value: the same actions, pipelines, built in functions, output, and errors."
 toc: true
 module: "std/template"
 source: "https://github.com/xo-lang/xo/blob/main/std/template.xo"

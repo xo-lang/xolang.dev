@@ -1,7 +1,7 @@
 ---
 title: "std/compress"
 linkTitle: "compress"
-description: "Go's compress/gzip, compress/flate, and compress/zlib over whole buffers: the bytes Go's writers ..."
+description: "Go's compress/gzip, compress/flate, and compress/zlib over whole buffers: the bytes Go's writers write at each level, Go's error texts, and decoders bounded by max_size."
 toc: true
 module: "std/compress"
 source: "https://github.com/xo-lang/xo/blob/main/std/compress.xo"
@@ -12,6 +12,7 @@ generated: "scripts/sync-content.py from `xo doc std/compress`; edit the doc com
 - type [`Level`](#Level)
 - type [`CompressErr`](#CompressErr)
   - method [`CompressErr.display`](#CompressErr.display)
+- type [`GzipHeader`](#GzipHeader)
 - type [`Format`](#Format)
 - type [`Compressor`](#Compressor)
   - method [`Compressor.write`](#Compressor.write)
@@ -23,6 +24,8 @@ generated: "scripts/sync-content.py from `xo doc std/compress`; edit the doc com
 - type [`LzwOrder`](#LzwOrder)
 - fn [`gzip`](#gzip)
 - fn [`gunzip`](#gunzip)
+- fn [`gzip_with`](#gzip_with)
+- fn [`gzip_header`](#gzip_header)
 - fn [`deflate`](#deflate)
 - fn [`inflate`](#inflate)
 - fn [`zlib`](#zlib)
@@ -74,6 +77,25 @@ fn (e: CompressErr) display() -> Str
 
 [Source: `std/compress.xo:25`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L25)
 
+### GzipHeader {#GzipHeader}
+
+```xo
+struct GzipHeader {
+  name: Str = ""
+  comment: Str = ""
+  extra: Bytes = b""
+  mtime: Int = 0
+  os: Int = 255
+} derive Eq, Debug
+```
+
+The fields of a gzip member's header (Go's gzip.Header): name and
+comment are Latin-1 in the stream (every rune 1 to 255), extra is the
+FEXTRA field (none when empty), mtime the modification time in Unix
+seconds (none when 0), os the operating system byte (255: unknown).
+
+[Source: `std/compress.xo:37`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L37)
+
 ### Format {#Format}
 
 ```xo
@@ -86,7 +108,7 @@ enum Format {
 
 The stream formats of a Compressor or Decompressor.
 
-[Source: `std/compress.xo:41`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L41)
+[Source: `std/compress.xo:74`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L74)
 
 ### Compressor {#Compressor}
 
@@ -101,7 +123,7 @@ it all), `finish` the rest and the format's trailer. The concatenation
 of its outputs is what gzip, deflate, or zlib gives for all the data.
 @move_only
 
-[Source: `std/compress.xo:53`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L53)
+[Source: `std/compress.xo:86`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L86)
 
 #### Compressor.write {#Compressor.write}
 
@@ -109,7 +131,7 @@ of its outputs is what gzip, deflate, or zlib gives for all the data.
 fn (var c: Compressor) write(data: Bytes) -> Bytes
 ```
 
-[Source: `std/compress.xo:56`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L56)
+[Source: `std/compress.xo:91`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L91)
 
 #### Compressor.flush {#Compressor.flush}
 
@@ -117,7 +139,7 @@ fn (var c: Compressor) write(data: Bytes) -> Bytes
 fn (var c: Compressor) flush() -> Bytes
 ```
 
-[Source: `std/compress.xo:57`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L57)
+[Source: `std/compress.xo:92`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L92)
 
 #### Compressor.finish {#Compressor.finish}
 
@@ -127,7 +149,7 @@ fn (var c: Compressor) finish() -> Bytes
 
 @moves
 
-[Source: `std/compress.xo:59`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L59)
+[Source: `std/compress.xo:94`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L94)
 
 ### Decompressor {#Decompressor}
 
@@ -137,14 +159,14 @@ struct Decompressor {}
 
 A streaming decompressor: compressed bytes in, decoded bytes out as
 their input arrives (how much each write returns may differ between
-backends: natively each whole DEFLATE block, on the Go backend what Go's
+backends: natively everything decoded so far, on the Go backend what Go's
 reader returns); `finish` returns the rest, or `unexpected EOF` when
 the stream did not end. The concatenation of the outputs is what
 gunzip, inflate, or unzlib gives; more than max_size bytes in all is an
 error at once.
 @move_only
 
-[Source: `std/compress.xo:69`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L69)
+[Source: `std/compress.xo:104`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L104)
 
 #### Decompressor.write {#Decompressor.write}
 
@@ -152,7 +174,7 @@ error at once.
 fn (var d: Decompressor) write(data: Bytes) -> Bytes ! CompressErr
 ```
 
-[Source: `std/compress.xo:72`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L72)
+[Source: `std/compress.xo:109`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L109)
 
 #### Decompressor.finish {#Decompressor.finish}
 
@@ -162,7 +184,7 @@ fn (var d: Decompressor) finish() -> Bytes ! CompressErr
 
 @moves
 
-[Source: `std/compress.xo:74`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L74)
+[Source: `std/compress.xo:111`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L111)
 
 ### LzwOrder {#LzwOrder}
 
@@ -177,7 +199,7 @@ The bit order of an LZW stream (Go's compress/lzw Order): LSB (GIF, and
 TIFF's predecessor) packs codes from the low end of each byte, MSB (PDF,
 TIFF) from the high end.
 
-[Source: `std/compress.xo:79`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L79)
+[Source: `std/compress.xo:116`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L116)
 
 ## Functions
 
@@ -203,57 +225,101 @@ error.
 
 [Source: `std/compress.xo:32`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L32)
 
+### gzip_with {#gzip_with}
+
+```xo
+fn gzip_with(data: Bytes, header: GzipHeader, level: Level = Level.Default) -> Bytes ! CompressErr
+```
+
+gzip with header's fields (gzip.Writer with its Header set): gzip(data,
+level) when header is GzipHeader{}. Errors are Go's texts:
+`gzip.Write: non-Latin-1 header string` for a name or comment with a
+rune of 0 or above 255, `gzip.Write: Extra data is too large` for an
+extra of more than 65535 bytes.
+
+[Source: `std/compress.xo:50`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L50)
+
+### gzip_header {#gzip_header}
+
+```xo
+fn gzip_header(data: Bytes) -> GzipHeader ! CompressErr
+```
+
+The header of the first gzip member in data (gzip.NewReader's Header):
+its errors are Go's (`EOF` for no data, `unexpected EOF`, `gzip:
+invalid header`); the member's body is not read.
+
+[Source: `std/compress.xo:54`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L54)
+
 ### deflate {#deflate}
 
 ```xo
-fn deflate(data: Bytes, level: Level = Level.Default) -> Bytes
+fn deflate(data: Bytes, level: Level = Level.Default, dict: Bytes = b"") -> Bytes
 ```
 
-Raw DEFLATE (RFC 1951).
+Raw DEFLATE (RFC 1951). dict is a preset dictionary (Go's
+flate.NewWriterDict): the data may refer back into its last 32 KB, and
+the reader must be given the same one. Levels 2 to 9 use it; store,
+BestSpeed, and HuffmanOnly ignore it, as Go's do.
 
-[Source: `std/compress.xo:34`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L34)
+[Source: `std/compress.xo:60`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L60)
 
 ### inflate {#inflate}
 
 ```xo
-fn inflate(data: Bytes, max_size: Int = 1073741824) -> Bytes ! CompressErr
+fn inflate(data: Bytes, max_size: Int = 1073741824, dict: Bytes = b"") -> Bytes ! CompressErr
 ```
 
-[Source: `std/compress.xo:35`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L35)
+flate.NewReaderDict when dict is not empty: back references reach into
+it, and the output does not include it.
+
+[Source: `std/compress.xo:63`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L63)
 
 ### zlib {#zlib}
 
 ```xo
-fn zlib(data: Bytes, level: Level = Level.Default) -> Bytes
+fn zlib(data: Bytes, level: Level = Level.Default, dict: Bytes = b"") -> Bytes
 ```
 
-zlib (RFC 1950): a two byte header, DEFLATE, and the Adler-32 sum.
+zlib (RFC 1950): a two byte header, DEFLATE, and the Adler-32 sum. A
+non-empty dict sets the header's FDICT bit and writes its Adler-32
+after it (zlib.NewWriterLevelDict).
 
-[Source: `std/compress.xo:37`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L37)
+[Source: `std/compress.xo:67`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L67)
 
 ### unzlib {#unzlib}
 
 ```xo
-fn unzlib(data: Bytes, max_size: Int = 1073741824) -> Bytes ! CompressErr
+fn unzlib(data: Bytes, max_size: Int = 1073741824, dict: Bytes = b"") -> Bytes ! CompressErr
 ```
 
-[Source: `std/compress.xo:38`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L38)
+zlib.NewReaderDict: a header that names a dictionary needs dict to be
+it (`zlib: invalid dictionary` otherwise, Go's ErrDictionary); dict is
+ignored when the header names none.
+
+[Source: `std/compress.xo:71`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L71)
 
 ### compressor {#compressor}
 
 ```xo
-fn compressor(format: Format, level: Level = Level.Default) -> Compressor
+fn compressor(format: Format, level: Level = Level.Default, dict: Bytes = b"") -> Compressor
 ```
 
-[Source: `std/compress.xo:55`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L55)
+dict: a preset dictionary for Deflate and Zlib as in deflate and zlib;
+a fault for Gzip, which has none.
+
+[Source: `std/compress.xo:90`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L90)
 
 ### decompressor {#decompressor}
 
 ```xo
-fn decompressor(format: Format, max_size: Int = 1073741824) -> Decompressor
+fn decompressor(format: Format, max_size: Int = 1073741824, dict: Bytes = b"") -> Decompressor
 ```
 
-[Source: `std/compress.xo:71`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L71)
+dict: a preset dictionary for Deflate and Zlib as in inflate and
+unzlib; a fault for Gzip, which has none.
+
+[Source: `std/compress.xo:108`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L108)
 
 ### lzw_encode {#lzw_encode}
 
@@ -267,7 +333,7 @@ out, then the end code. lit_width (2 to 8) is the width of a literal code
 and every byte must fit in it. Errors are Go's texts: `lzw: litWidth 9
 out of range`, `lzw: input byte too large for the litWidth`.
 
-[Source: `std/compress.xo:89`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L89)
+[Source: `std/compress.xo:126`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L126)
 
 ### lzw_decode {#lzw_decode}
 
@@ -280,4 +346,4 @@ code (anything after it is ignored). Errors are Go's texts: `lzw: invalid
 code`, `unexpected EOF` (no end code), `lzw: litWidth 1 out of range`, or
 `lzw: output exceeds max_size (N bytes)`.
 
-[Source: `std/compress.xo:95`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L95)
+[Source: `std/compress.xo:132`](https://github.com/xo-lang/xo/blob/main/std/compress.xo#L132)

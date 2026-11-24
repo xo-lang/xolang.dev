@@ -60,9 +60,10 @@ where Go is still the better choice.
 
 ## Can Xo use Go packages?
 
-Yes: with `use go`, a program calls any Go package directly through the Go
-backend (`--backend=go`), with the Go toolchain installed. The
-[tour's last step](../tour/12-go-packages/) shows it.
+Not directly since Xo 0.56, which removed `use go` (decision 0746). Port
+the code to Xo (the prelude and std cover most of Go's standard library),
+run the Go code as its own program or service, or reach a C library with
+`use c`, which the [tour's last step](../tour/12-c-libraries/) shows.
 
 ## How do you say "Xo"?
 
@@ -121,8 +122,8 @@ library, and a compatibility promise. By default Xo compiles to native code
 with its own runtime and scheduler (Xo's own compiler, assembler, and
 linkers on arm64 and x86-64, or LLVM with `--backend=llvm`). A Go backend (`--backend=go`) compiles
 through Go instead, with Go's garbage collector and cross compilation to
-every Go target, and lets a program
-[use any Go package directly](../tour/12-go-packages/).
+every Go target, until it is retired (decision 0746). A program calls C
+libraries with [`use c`](../tour/12-c-libraries/).
 
 The differences are where Go lets a bug compile: Xo has `Result` errors you
 must handle, optionals instead of nil, sum types with exhaustive `match`,

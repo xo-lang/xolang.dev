@@ -1,7 +1,7 @@
 ---
 title: "std/timego"
 linkTitle: "timego"
-description: "Go's time layouts (\"2006-01-02T15:04:05Z07:00\") for code ported from Go: Go's own layout scanner,..."
+description: "Go's time layouts (\"2006-01-02T15:04:05Z07:00\") for code ported from Go: Go's own layout scanner, formatter and parser over core time's civil functions."
 toc: true
 module: "std/timego"
 source: "https://github.com/xo-lang/xo/blob/main/std/timego.xo"
@@ -97,6 +97,8 @@ generated: "scripts/sync-content.py from `xo doc std/timego`; edit the doc comme
 - fn [`parse_signed_offset`](#parse_signed_offset)
 - fn [`parse_zone_name`](#parse_zone_name)
 - fn [`skip_lit`](#skip_lit)
+- fn [`two_digits`](#two_digits)
+- fn [`four_digits`](#four_digits)
 - fn [`parse_rfc3339`](#parse_rfc3339)
 - fn [`unix_time`](#unix_time)
 
@@ -254,7 +256,7 @@ pub const TIME_ONLY: Str = "15:04:05"
 const LIT: Int = 0
 ```
 
-[Source: `std/timego.xo:600`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L600)
+[Source: `std/timego.xo:642`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L642)
 
 ### YEAR2 {#YEAR2}
 
@@ -262,7 +264,7 @@ const LIT: Int = 0
 const YEAR2: Int = 1
 ```
 
-[Source: `std/timego.xo:602`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L602)
+[Source: `std/timego.xo:644`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L644)
 
 ### YEAR4 {#YEAR4}
 
@@ -270,7 +272,7 @@ const YEAR2: Int = 1
 const YEAR4: Int = 2
 ```
 
-[Source: `std/timego.xo:604`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L604)
+[Source: `std/timego.xo:646`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L646)
 
 ### MONTH_LONG {#MONTH_LONG}
 
@@ -278,7 +280,7 @@ const YEAR4: Int = 2
 const MONTH_LONG: Int = 3
 ```
 
-[Source: `std/timego.xo:606`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L606)
+[Source: `std/timego.xo:648`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L648)
 
 ### MONTH_SHORT {#MONTH_SHORT}
 
@@ -286,7 +288,7 @@ const MONTH_LONG: Int = 3
 const MONTH_SHORT: Int = 4
 ```
 
-[Source: `std/timego.xo:608`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L608)
+[Source: `std/timego.xo:650`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L650)
 
 ### MONTH_NUM {#MONTH_NUM}
 
@@ -294,7 +296,7 @@ const MONTH_SHORT: Int = 4
 const MONTH_NUM: Int = 5
 ```
 
-[Source: `std/timego.xo:610`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L610)
+[Source: `std/timego.xo:652`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L652)
 
 ### MONTH_ZERO {#MONTH_ZERO}
 
@@ -302,7 +304,7 @@ const MONTH_NUM: Int = 5
 const MONTH_ZERO: Int = 6
 ```
 
-[Source: `std/timego.xo:612`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L612)
+[Source: `std/timego.xo:654`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L654)
 
 ### WD_LONG {#WD_LONG}
 
@@ -310,7 +312,7 @@ const MONTH_ZERO: Int = 6
 const WD_LONG: Int = 7
 ```
 
-[Source: `std/timego.xo:614`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L614)
+[Source: `std/timego.xo:656`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L656)
 
 ### WD_SHORT {#WD_SHORT}
 
@@ -318,7 +320,7 @@ const WD_LONG: Int = 7
 const WD_SHORT: Int = 8
 ```
 
-[Source: `std/timego.xo:616`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L616)
+[Source: `std/timego.xo:658`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L658)
 
 ### DAY {#DAY}
 
@@ -326,7 +328,7 @@ const WD_SHORT: Int = 8
 const DAY: Int = 9
 ```
 
-[Source: `std/timego.xo:618`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L618)
+[Source: `std/timego.xo:660`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L660)
 
 ### DAY_UNDER {#DAY_UNDER}
 
@@ -334,7 +336,7 @@ const DAY: Int = 9
 const DAY_UNDER: Int = 10
 ```
 
-[Source: `std/timego.xo:620`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L620)
+[Source: `std/timego.xo:662`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L662)
 
 ### DAY_ZERO {#DAY_ZERO}
 
@@ -342,7 +344,7 @@ const DAY_UNDER: Int = 10
 const DAY_ZERO: Int = 11
 ```
 
-[Source: `std/timego.xo:622`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L622)
+[Source: `std/timego.xo:664`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L664)
 
 ### YDAY_UNDER {#YDAY_UNDER}
 
@@ -350,7 +352,7 @@ const DAY_ZERO: Int = 11
 const YDAY_UNDER: Int = 12
 ```
 
-[Source: `std/timego.xo:624`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L624)
+[Source: `std/timego.xo:666`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L666)
 
 ### YDAY_ZERO {#YDAY_ZERO}
 
@@ -358,7 +360,7 @@ const YDAY_UNDER: Int = 12
 const YDAY_ZERO: Int = 13
 ```
 
-[Source: `std/timego.xo:626`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L626)
+[Source: `std/timego.xo:668`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L668)
 
 ### HOUR24 {#HOUR24}
 
@@ -366,7 +368,7 @@ const YDAY_ZERO: Int = 13
 const HOUR24: Int = 14
 ```
 
-[Source: `std/timego.xo:628`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L628)
+[Source: `std/timego.xo:670`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L670)
 
 ### HOUR12 {#HOUR12}
 
@@ -374,7 +376,7 @@ const HOUR24: Int = 14
 const HOUR12: Int = 15
 ```
 
-[Source: `std/timego.xo:630`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L630)
+[Source: `std/timego.xo:672`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L672)
 
 ### HOUR12_ZERO {#HOUR12_ZERO}
 
@@ -382,7 +384,7 @@ const HOUR12: Int = 15
 const HOUR12_ZERO: Int = 16
 ```
 
-[Source: `std/timego.xo:632`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L632)
+[Source: `std/timego.xo:674`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L674)
 
 ### MIN {#MIN}
 
@@ -390,7 +392,7 @@ const HOUR12_ZERO: Int = 16
 const MIN: Int = 17
 ```
 
-[Source: `std/timego.xo:634`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L634)
+[Source: `std/timego.xo:676`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L676)
 
 ### MIN_ZERO {#MIN_ZERO}
 
@@ -398,7 +400,7 @@ const MIN: Int = 17
 const MIN_ZERO: Int = 18
 ```
 
-[Source: `std/timego.xo:636`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L636)
+[Source: `std/timego.xo:678`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L678)
 
 ### SEC {#SEC}
 
@@ -406,7 +408,7 @@ const MIN_ZERO: Int = 18
 const SEC: Int = 19
 ```
 
-[Source: `std/timego.xo:638`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L638)
+[Source: `std/timego.xo:680`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L680)
 
 ### SEC_ZERO {#SEC_ZERO}
 
@@ -414,7 +416,7 @@ const SEC: Int = 19
 const SEC_ZERO: Int = 20
 ```
 
-[Source: `std/timego.xo:640`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L640)
+[Source: `std/timego.xo:682`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L682)
 
 ### PM_UP {#PM_UP}
 
@@ -422,7 +424,7 @@ const SEC_ZERO: Int = 20
 const PM_UP: Int = 21
 ```
 
-[Source: `std/timego.xo:642`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L642)
+[Source: `std/timego.xo:684`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L684)
 
 ### PM_LO {#PM_LO}
 
@@ -430,7 +432,7 @@ const PM_UP: Int = 21
 const PM_LO: Int = 22
 ```
 
-[Source: `std/timego.xo:644`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L644)
+[Source: `std/timego.xo:686`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L686)
 
 ### TZ_NAME {#TZ_NAME}
 
@@ -438,7 +440,7 @@ const PM_LO: Int = 22
 const TZ_NAME: Int = 23
 ```
 
-[Source: `std/timego.xo:646`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L646)
+[Source: `std/timego.xo:688`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L688)
 
 ### ISO_BASIC {#ISO_BASIC}
 
@@ -446,7 +448,7 @@ const TZ_NAME: Int = 23
 const ISO_BASIC: Int = 24
 ```
 
-[Source: `std/timego.xo:648`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L648)
+[Source: `std/timego.xo:690`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L690)
 
 ### ISO_SECS {#ISO_SECS}
 
@@ -454,7 +456,7 @@ const ISO_BASIC: Int = 24
 const ISO_SECS: Int = 25
 ```
 
-[Source: `std/timego.xo:650`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L650)
+[Source: `std/timego.xo:692`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L692)
 
 ### ISO_SHORT {#ISO_SHORT}
 
@@ -462,7 +464,7 @@ const ISO_SECS: Int = 25
 const ISO_SHORT: Int = 26
 ```
 
-[Source: `std/timego.xo:652`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L652)
+[Source: `std/timego.xo:694`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L694)
 
 ### ISO_COLON {#ISO_COLON}
 
@@ -470,7 +472,7 @@ const ISO_SHORT: Int = 26
 const ISO_COLON: Int = 27
 ```
 
-[Source: `std/timego.xo:654`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L654)
+[Source: `std/timego.xo:696`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L696)
 
 ### ISO_COLON_SECS {#ISO_COLON_SECS}
 
@@ -478,7 +480,7 @@ const ISO_COLON: Int = 27
 const ISO_COLON_SECS: Int = 28
 ```
 
-[Source: `std/timego.xo:656`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L656)
+[Source: `std/timego.xo:698`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L698)
 
 ### NUM_BASIC {#NUM_BASIC}
 
@@ -486,7 +488,7 @@ const ISO_COLON_SECS: Int = 28
 const NUM_BASIC: Int = 29
 ```
 
-[Source: `std/timego.xo:658`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L658)
+[Source: `std/timego.xo:700`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L700)
 
 ### NUM_SECS {#NUM_SECS}
 
@@ -494,7 +496,7 @@ const NUM_BASIC: Int = 29
 const NUM_SECS: Int = 30
 ```
 
-[Source: `std/timego.xo:660`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L660)
+[Source: `std/timego.xo:702`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L702)
 
 ### NUM_SHORT {#NUM_SHORT}
 
@@ -502,7 +504,7 @@ const NUM_SECS: Int = 30
 const NUM_SHORT: Int = 31
 ```
 
-[Source: `std/timego.xo:662`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L662)
+[Source: `std/timego.xo:704`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L704)
 
 ### NUM_COLON {#NUM_COLON}
 
@@ -510,7 +512,7 @@ const NUM_SHORT: Int = 31
 const NUM_COLON: Int = 32
 ```
 
-[Source: `std/timego.xo:664`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L664)
+[Source: `std/timego.xo:706`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L706)
 
 ### NUM_COLON_SECS {#NUM_COLON_SECS}
 
@@ -518,7 +520,7 @@ const NUM_COLON: Int = 32
 const NUM_COLON_SECS: Int = 33
 ```
 
-[Source: `std/timego.xo:666`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L666)
+[Source: `std/timego.xo:708`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L708)
 
 ### FRAC0 {#FRAC0}
 
@@ -526,7 +528,7 @@ const NUM_COLON_SECS: Int = 33
 const FRAC0: Int = 34
 ```
 
-[Source: `std/timego.xo:668`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L668)
+[Source: `std/timego.xo:710`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L710)
 
 ### FRAC9 {#FRAC9}
 
@@ -534,7 +536,7 @@ const FRAC0: Int = 34
 const FRAC9: Int = 35
 ```
 
-[Source: `std/timego.xo:670`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L670)
+[Source: `std/timego.xo:712`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L712)
 
 ## Types
 
@@ -573,7 +575,7 @@ pub fn (l: Layout) parse(s: Str, z: time.Zone) -> Time ! time.ParseErr
 Go's time.ParseInLocation for the layout: `z` is the zone of a text without an offset. A time outside what a
 `Time` holds (1677 to 2262) is a `ParseErr`; a civil time in a daylight saving gap or overlap is the earlier one.
 
-[Source: `std/timego.xo:201`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L201)
+[Source: `std/timego.xo:230`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L230)
 
 ## Functions
 
@@ -595,7 +597,7 @@ pub fn format(t: Time, z: time.Zone, go_layout: Str) -> Str
 
 `layout(go_layout).format(t, z)`.
 
-[Source: `std/timego.xo:579`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L579)
+[Source: `std/timego.xo:621`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L621)
 
 ### parse {#parse}
 
@@ -605,7 +607,7 @@ pub fn parse(s: Str, go_layout: Str, z: time.Zone) -> Time ! time.ParseErr
 
 `layout(go_layout).parse(s, z)`.
 
-[Source: `std/timego.xo:584`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L584)
+[Source: `std/timego.xo:626`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L626)
 
 ### go_text {#go_text}
 
@@ -617,7 +619,7 @@ The text Go's time.Parse gives for the same failure (`parsing time "X" as "LAYOU
 `parsing time "X": extra text: "REST"`, `parsing time "X": month out of range`) when `e` came from a timego parse; the
 display text of `e` for any other failure (a time outside what a Time holds, an error of core time's parser).
 
-[Source: `std/timego.xo:591`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L591)
+[Source: `std/timego.xo:633`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L633)
 
 ### month_name {#month_name}
 
@@ -627,7 +629,7 @@ fn month_name(m: Int, long: Bool) -> Bytes
 
 The name tables are functions over Bytes literals: a package level List allocates at each use (gotchas/std-port-costly-go-idioms.md).
 
-[Source: `std/timego.xo:673`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L673)
+[Source: `std/timego.xo:715`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L715)
 
 ### day_name {#day_name}
 
@@ -637,7 +639,7 @@ fn day_name(d: Int, long: Bool) -> Bytes
 
 Weekday d, Sunday 0.
 
-[Source: `std/timego.xo:691`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L691)
+[Source: `std/timego.xo:733`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L733)
 
 ### days_before {#days_before}
 
@@ -647,7 +649,7 @@ fn days_before(m: Int) -> Int
 
 Days before month m (1 to 13) of a common year.
 
-[Source: `std/timego.xo:704`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L704)
+[Source: `std/timego.xo:746`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L746)
 
 ### at_is {#at_is}
 
@@ -655,7 +657,7 @@ Days before month m (1 to 13) of a common year.
 fn at_is(b: Bytes, i: Int, p: Bytes) -> Bool
 ```
 
-[Source: `std/timego.xo:722`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L722)
+[Source: `std/timego.xo:764`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L764)
 
 ### lower_at {#lower_at}
 
@@ -663,7 +665,7 @@ fn at_is(b: Bytes, i: Int, p: Bytes) -> Bool
 fn lower_at(b: Bytes, j: Int) -> Bool
 ```
 
-[Source: `std/timego.xo:736`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L736)
+[Source: `std/timego.xo:778`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L778)
 
 ### digit_at {#digit_at}
 
@@ -671,7 +673,7 @@ fn lower_at(b: Bytes, j: Int) -> Bool
 fn digit_at(b: Bytes, j: Int) -> Bool
 ```
 
-[Source: `std/timego.xo:738`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L738)
+[Source: `std/timego.xo:780`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L780)
 
 ### std_at {#std_at}
 
@@ -681,15 +683,15 @@ fn std_at(b: Bytes, i: Int) -> (Int, Int, Int)
 
 The reference element at byte i of a layout: (kind, length, digits), kind -1 for none.
 
-[Source: `std/timego.xo:741`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L741)
+[Source: `std/timego.xo:783`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L783)
 
 ### put_int {#put_int}
 
 ```xo
-fn put_int(out: BytesBuilder, n: Int, width: Int, pad: Int) -> BytesBuilder
+fn put_int(var o: BytesBuilder, n: Int, width: Int, pad: Int)
 ```
 
-[Source: `std/timego.xo:854`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L854)
+[Source: `std/timego.xo:896`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L896)
 
 ### is_leap {#is_leap}
 
@@ -697,7 +699,7 @@ fn put_int(out: BytesBuilder, n: Int, width: Int, pad: Int) -> BytesBuilder
 fn is_leap(y: Int) -> Bool
 ```
 
-[Source: `std/timego.xo:874`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L874)
+[Source: `std/timego.xo:935`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L935)
 
 ### days_in {#days_in}
 
@@ -705,7 +707,7 @@ fn is_leap(y: Int) -> Bool
 fn days_in(m: Int, y: Int) -> Int
 ```
 
-[Source: `std/timego.xo:876`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L876)
+[Source: `std/timego.xo:937`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L937)
 
 ### yday_of {#yday_of}
 
@@ -713,15 +715,15 @@ fn days_in(m: Int, y: Int) -> Int
 fn yday_of(y: Int, m: Int, d: Int) -> Int
 ```
 
-[Source: `std/timego.xo:880`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L880)
+[Source: `std/timego.xo:941`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L941)
 
 ### put_zone {#put_zone}
 
 ```xo
-fn put_zone(out: BytesBuilder, kind: Int, offset: Int) -> BytesBuilder
+fn put_zone(var o: BytesBuilder, kind: Int, offset: Int)
 ```
 
-[Source: `std/timego.xo:884`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L884)
+[Source: `std/timego.xo:945`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L945)
 
 ### perr {#perr}
 
@@ -729,7 +731,7 @@ fn put_zone(out: BytesBuilder, kind: Int, offset: Int) -> BytesBuilder
 fn perr(s: Str, go_layout: Str, at: Int, msg: Str) -> time.ParseErr
 ```
 
-[Source: `std/timego.xo:917`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L917)
+[Source: `std/timego.xo:979`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L979)
 
 ### perr_go {#perr_go}
 
@@ -739,7 +741,7 @@ fn perr_go(s: Str, go_layout: Str, at: Int, msg: Str, kind: Int, elem: Str, rest
 
 A parse error that also carries what Go's text needs: kind 1 `cannot parse REST as ELEM`, 2 `extra text: REST`, 3 a message.
 
-[Source: `std/timego.xo:922`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L922)
+[Source: `std/timego.xo:984`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L984)
 
 ### elem_text {#elem_text}
 
@@ -749,7 +751,7 @@ fn elem_text(k: Int, lit: Str, n: Int) -> Str
 
 The reference text of a layout element (what Go quotes in `cannot parse "REST" as "ELEM"`).
 
-[Source: `std/timego.xo:927`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L927)
+[Source: `std/timego.xo:989`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L989)
 
 ### go_quote {#go_quote}
 
@@ -759,7 +761,7 @@ fn go_quote(s: Str) -> Str
 
 Go's time.quote: `"`, `\` escaped, bytes below a space and non ASCII bytes as \xNN.
 
-[Source: `std/timego.xo:969`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L969)
+[Source: `std/timego.xo:1031`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1031)
 
 ### lit_fail_pos {#lit_fail_pos}
 
@@ -769,7 +771,7 @@ fn lit_fail_pos(v: Bytes, p0: Int, lit: Bytes) -> Int
 
 The position in v where the literal lit stops matching from p0 (skip_lit's walk).
 
-[Source: `std/timego.xo:993`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L993)
+[Source: `std/timego.xo:1055`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1055)
 
 ### lower_byte {#lower_byte}
 
@@ -777,7 +779,7 @@ The position in v where the literal lit stops matching from p0 (skip_lit's walk)
 fn lower_byte(c: Int) -> Int
 ```
 
-[Source: `std/timego.xo:1018`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1018)
+[Source: `std/timego.xo:1080`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1080)
 
 ### lookup_name {#lookup_name}
 
@@ -787,7 +789,7 @@ fn lookup_name(month: Bool, long: Bool, v: Bytes, p: Int) -> Int
 
 Go's lookup: the number of the month (1 to 12) or weekday (0 to 6) whose name v begins with at p (case insensitive), -1 for none.
 
-[Source: `std/timego.xo:1021`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1021)
+[Source: `std/timego.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1083)
 
 ### getnum {#getnum}
 
@@ -797,7 +799,7 @@ fn getnum(v: Bytes, p: Int, fixed: Bool) -> (Int, Int)
 
 Go's getnum: one or two digits (two when fixed): (value, next position), value -1 when bad.
 
-[Source: `std/timego.xo:1046`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1046)
+[Source: `std/timego.xo:1108`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1108)
 
 ### getnum3 {#getnum3}
 
@@ -805,7 +807,7 @@ Go's getnum: one or two digits (two when fixed): (value, next position), value -
 fn getnum3(v: Bytes, p: Int, fixed: Bool) -> (Int, Int)
 ```
 
-[Source: `std/timego.xo:1059`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1059)
+[Source: `std/timego.xo:1121`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1121)
 
 ### digits_at {#digits_at}
 
@@ -813,7 +815,7 @@ fn getnum3(v: Bytes, p: Int, fixed: Bool) -> (Int, Int)
 fn digits_at(v: Bytes, p: Int, n: Int) -> Int
 ```
 
-[Source: `std/timego.xo:1072`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1072)
+[Source: `std/timego.xo:1134`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1134)
 
 ### comma_or_period {#comma_or_period}
 
@@ -821,17 +823,19 @@ fn digits_at(v: Bytes, p: Int, n: Int) -> Int
 fn comma_or_period(v: Bytes, p: Int) -> Bool
 ```
 
-[Source: `std/timego.xo:1085`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1085)
+[Source: `std/timego.xo:1147`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1147)
 
 ### parse_nanos {#parse_nanos}
 
 ```xo
-fn parse_nanos(v: Bytes, p: Int, nbytes: Int) -> Int
+fn parse_nanos(v: Bytes, p: Int, nbytes: Int) -> (Int, Bool)
 ```
 
-Go's parseNanoseconds over nbytes at p (the separator included): nanoseconds, or -1.
+Go's parseNanoseconds over nbytes at p (the separator included): the nanoseconds and whether the digits
+parsed. As Go's atoi, the digits may start with a sign, so the nanoseconds may be negative (Go's
+"fractional second out of range").
 
-[Source: `std/timego.xo:1088`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1088)
+[Source: `std/timego.xo:1152`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1152)
 
 ### parse_signed_offset {#parse_signed_offset}
 
@@ -841,7 +845,7 @@ fn parse_signed_offset(v: Bytes, p: Int) -> Int
 
 Go's parseSignedOffset (a sign and a hour of at most 23): the length, 0 when none.
 
-[Source: `std/timego.xo:1111`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1111)
+[Source: `std/timego.xo:1180`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1180)
 
 ### parse_zone_name {#parse_zone_name}
 
@@ -851,7 +855,7 @@ fn parse_zone_name(v: Bytes, p: Int) -> Int
 
 Go's parseTimeZone: the length of a zone name at p, 0 when it is not one.
 
-[Source: `std/timego.xo:1131`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1131)
+[Source: `std/timego.xo:1200`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1200)
 
 ### skip_lit {#skip_lit}
 
@@ -862,7 +866,28 @@ fn skip_lit(v: Bytes, p0: Int, lit: Bytes) -> Int
 Whether the literal prefix of a layout matches at p (Go's skip: a space in the layout matches a run of spaces).
 The next position, or -1.
 
-[Source: `std/timego.xo:1165`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1165)
+[Source: `std/timego.xo:1234`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1234)
+
+### two_digits {#two_digits}
+
+```xo
+fn two_digits(v: Bytes, p: Int) -> Int
+```
+
+The two digits at v[p] and v[p + 1] as a number, -1 when either is not a digit (digits_at(v, p, 2) for a caller
+that has checked the length: one subtraction and range check a byte, no call per byte).
+
+[Source: `std/timego.xo:1261`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1261)
+
+### four_digits {#four_digits}
+
+```xo
+fn four_digits(v: Bytes, p: Int) -> Int
+```
+
+digits_at(v, p, 4) for a caller that has checked the length.
+
+[Source: `std/timego.xo:1271`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1271)
 
 ### parse_rfc3339 {#parse_rfc3339}
 
@@ -873,7 +898,7 @@ fn parse_rfc3339(v: Bytes, z: time.Zone) -> Time?
 Go's RFC 3339 fast path: the text of the two reference layouts when it is plain, otherwise a failure the general
 parser then explains (as in Go, the result is the general parser's).
 
-[Source: `std/timego.xo:1192`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1192)
+[Source: `std/timego.xo:1282`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1282)
 
 ### unix_time {#unix_time}
 
@@ -883,4 +908,4 @@ fn unix_time(year: Int, month: Int, day: Int, hour: Int, minute: Int, sec: Int, 
 
 The instant of a civil time in UTC (year 1678 to 2261) less the offset, by Hinnant's days from civil.
 
-[Source: `std/timego.xo:1245`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1245)
+[Source: `std/timego.xo:1336`](https://github.com/xo-lang/xo/blob/main/std/timego.xo#L1336)

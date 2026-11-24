@@ -65,7 +65,7 @@ in the measurements below, at 1.5 times its CPU per request.
 | Values and aliasing | Ownership and borrowing: one mutable reference or many shared ones, checked by the borrow checker, with lifetimes in signatures where needed | Value semantics with copy-on-write; no references to annotate; mutation is visible in signatures (`var` parameters) ([core 5](../spec/core/)) |
 | Concurrency | Threads in std; `async`/`await` in the language, but "Most languages that support async bundle a runtime, but Rust does not" ([the book, 17.1](https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html)); tokio is the usual choice | Tasks in the language with one built-in scheduler; structured concurrency (`scope`), cancellation without a parameter, channels and `select` ([core 7](../spec/core/)) |
 | Side effects | Not in signatures | Effects in signatures (`uses (net, fs)`), capability values passed from `main`, and fakes for tests ([core 6](../spec/core/)) |
-| Escape hatch | `unsafe` blocks for raw pointers, FFI and other operations the compiler cannot check | No raw pointers in Xo code; C and Go code through `use c` and `use go`, which `xo audit` lists ([Dependencies](../dependencies/)) |
+| Escape hatch | `unsafe` blocks for raw pointers, FFI and other operations the compiler cannot check | No raw pointers in Xo code; C code through `use c`, which `xo audit` lists ([Dependencies](../dependencies/)) |
 
 ## Memory
 

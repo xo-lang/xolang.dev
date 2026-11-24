@@ -1,0 +1,7 @@
+use c "greet.h" link "greet.c" uses none
+
+fn main(os: Os) {
+  os.stdio.println(greet.greet_version())
+  os.stdio.println("2 + 40 = ${greet.greet_add(2, 40)}")
+  os.stdio.println("vowels in education: ${greet.greet_vowels("education")}")
+}

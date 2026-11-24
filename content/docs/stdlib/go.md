@@ -1,7 +1,7 @@
 ---
 title: "std/go"
 linkTitle: "go"
-description: "values that cross the Go interop boundary (decision 0041, prototype 2026-10-08)."
+description: "Values that cross the Go interop boundary."
 toc: true
 module: "std/go"
 source: "https://github.com/xo-lang/xo/blob/main/std/go.xo"

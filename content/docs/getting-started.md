@@ -8,7 +8,7 @@ To install Xo, download the archive for your platform from the latest
 GitHub release ({{< release "version" >}}: macOS and Linux on arm64 and
 x86-64, Windows on x86-64), check it against `SHA256SUMS`, unpack it,
 and put its `bin` directory on your `PATH`; `xo version` confirms it.
-Go is needed only for the Go backend and `use go`.
+Go is needed only for the Go backend (`--backend=go`).
 Xo is experimental, and the language may change before 1.0.
 
 ## Install
@@ -101,11 +101,11 @@ open keeps the `PATH` it started with: open a new one.
   runs. If macOS still refuses a binary from a browser download, clear
   the download's quarantine flag:
   `xattr -dr com.apple.quarantine ~/xo`.
-- **Windows:** `xo.exe` and `xo-gobind.exe` are Authenticode signed
+- **Windows:** `xo.exe` is Authenticode signed
   (since 0.26.0). PowerShell's `Get-AuthenticodeSignature bin\xo.exe`
   shows the signature and its timestamp.
-- Go is needed only for the Go backend (`--backend=go`) and `use go`;
-  the native backends need no Go.
+- Go is needed only for the Go backend (`--backend=go`); the native
+  backends need no Go.
 
 ## Editor support
 
@@ -172,7 +172,7 @@ on the backend:
 - `--backend=amd64`, the default on x86-64 hosts: nothing, for Linux,
   Intel Macs, and Windows.
 - `--backend=llvm`: clang.
-- `--backend=go`, needed for `use go`: Go 1.24 or newer on the `PATH`
+- `--backend=go`: Go 1.24 or newer on the `PATH`
   (or `XO_GO` set to its go command); an older Go is reported as
   [`XO1502`](/docs/diagnostics/xo1502/), and no Go at all as
   [`XO1503`](/docs/diagnostics/xo1503/).

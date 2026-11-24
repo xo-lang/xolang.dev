@@ -1,7 +1,7 @@
 ---
 title: "std/deque"
 linkTitle: "deque"
-description: "A double ended queue on a ring buffer: O(1) at both ends (amortized: it doubles when full), as a ..."
+description: "A double ended queue on a ring buffer: O(1) at both ends (amortized: it doubles when full), as a slice ring or Go's container/list used as a queue."
 toc: true
 module: "std/deque"
 source: "https://github.com/xo-lang/xo/blob/main/std/deque.xo"

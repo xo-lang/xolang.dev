@@ -1,7 +1,7 @@
 ---
 title: "std/sqlite"
 linkTitle: "sqlite"
-description: "A SQLite driver for std/sql's open_driver, over the SQLite library (public domain) linked into th..."
+description: "A SQLite driver for std/sql's open_driver, over the SQLite library (public domain) linked into the program through `use c`: native backends only (XO1201 on the Go backend, unsupported on wasm)."
 toc: true
 module: "std/sqlite"
 source: "https://github.com/xo-lang/xo/blob/main/std/sqlite.xo"
@@ -25,12 +25,13 @@ struct Config {
   keys: List[Str]
   busy_ms: Int
   pragmas: List[Str]
+  begin: Str
 }
 ```
 
 A parsed DSN (see the module comment).
 
-[Source: `std/sqlite.xo:30`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L30)
+[Source: `std/sqlite.xo:47`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L47)
 
 ## Functions
 
@@ -43,7 +44,7 @@ fn driver(fs: Fs) -> sql.Driver[fs]
 The driver, opening database files through fs; its Db's operations
 perform fs.
 
-[Source: `std/sqlite.xo:40`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L40)
+[Source: `std/sqlite.xo:58`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L58)
 
 ### config {#config}
 
@@ -53,7 +54,7 @@ fn config(dsn: Str) -> Config ! sql.SqlErr
 
 The DSN's parts; Param for an unknown `_` key or a bad value.
 
-[Source: `std/sqlite.xo:43`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L43)
+[Source: `std/sqlite.xo:61`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L61)
 
 ### version {#version}
 
@@ -63,4 +64,4 @@ fn version() -> Str uses fs
 
 The SQLite library's version, e.g. "3.54.1".
 
-[Source: `std/sqlite.xo:46`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L46)
+[Source: `std/sqlite.xo:64`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L64)

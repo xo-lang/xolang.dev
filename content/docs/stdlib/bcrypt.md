@@ -1,7 +1,7 @@
 ---
 title: "std/bcrypt"
 linkTitle: "bcrypt"
-description: "golang.org/x/crypto/bcrypt: password hashes in the bcrypt format ($2a$ with a cost, a 22 characte..."
+description: "Password hashes in the bcrypt format ($2a$ with a cost, a 22 character salt and a 31 character hash), `hash` and `compare` as GenerateFromPassword and CompareHashAndPassword, to verify hashes made by other systems and to make new ones (port of golang.org/x/crypto/bcrypt)."
 toc: true
 module: "std/bcrypt"
 source: "https://github.com/xo-lang/xo/blob/main/std/bcrypt.xo"
@@ -1185,7 +1185,7 @@ const MAGIC: Bytes = b"OrpheanBeholderScryDoubt"
 ### BcryptErr {#BcryptErr}
 
 ```xo
-pub enum BcryptErr {
+pub open enum BcryptErr {
   Mismatch
   HashTooShort
   VersionTooNew(version: Int)

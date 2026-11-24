@@ -1,7 +1,7 @@
 ---
 title: "std/path"
 linkTitle: "path"
-description: "Pure helpers for `/` separated paths, the form every Fs capability uses on every OS (std.md 3.1)."
+description: "Pure helpers for `/` separated paths, the form every Fs capability uses on every OS."
 toc: true
 module: "std/path"
 source: "https://github.com/xo-lang/xo/blob/main/std/path.xo"
@@ -18,6 +18,8 @@ generated: "scripts/sync-content.py from `xo doc std/path`; edit the doc comment
 - fn [`ext`](#ext)
 - fn [`clean`](#clean)
 - fn [`is_abs`](#is_abs)
+- fn [`rel`](#rel)
+- fn [`is_local`](#is_local)
 - fn [`is_match`](#is_match)
 - fn [`cut`](#cut)
 - fn [`is_clean`](#is_clean)
@@ -26,6 +28,8 @@ generated: "scripts/sync-content.py from `xo doc std/path`; edit the doc comment
 - fn [`get_esc`](#get_esc)
 - fn [`match_chunk`](#match_chunk)
 - fn [`scan_chunk`](#scan_chunk)
+- fn [`last_sep`](#last_sep)
+- fn [`eval_symlinks`](#eval_symlinks)
 
 ## Types
 
@@ -39,7 +43,7 @@ pub struct PathErr {
 
 A path pattern `is_match` cannot parse (Go's path.ErrBadPattern).
 
-[Source: `std/path.xo:208`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L208)
+[Source: `std/path.xo:311`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L311)
 
 #### PathErr.display {#PathErr.display}
 
@@ -47,7 +51,7 @@ A path pattern `is_match` cannot parse (Go's path.ErrBadPattern).
 pub fn (e: PathErr) display() -> Str
 ```
 
-[Source: `std/path.xo:212`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L212)
+[Source: `std/path.xo:315`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L315)
 
 ## Functions
 
@@ -89,7 +93,7 @@ pub fn base(p: Str) -> Str
 pub fn ext(p: Str) -> Str
 ```
 
-[Source: `std/path.xo:60`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L60)
+[Source: `std/path.xo:69`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L69)
 
 ### clean {#clean}
 
@@ -97,7 +101,7 @@ pub fn ext(p: Str) -> Str
 pub fn clean(p: Str) -> Str
 ```
 
-[Source: `std/path.xo:72`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L72)
+[Source: `std/path.xo:86`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L86)
 
 ### is_abs {#is_abs}
 
@@ -105,7 +109,32 @@ pub fn clean(p: Str) -> Str
 pub fn is_abs(p: Str) -> Bool
 ```
 
-[Source: `std/path.xo:205`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L205)
+[Source: `std/path.xo:219`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L219)
+
+### rel {#rel}
+
+```xo
+pub fn rel(base: Str, target: Str) -> Str?
+```
+
+The path of target relative to base (Go's filepath.Rel, lexical): so
+that `join(base, rel(base, target))` cleans to `clean(target)`. None
+where Go errors: one path absolute and the other not, or base reaching
+above target with `..` (which needs the file system).
+
+[Source: `std/path.xo:225`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L225)
+
+### is_local {#is_local}
+
+```xo
+pub fn is_local(p: Str) -> Bool
+```
+
+Whether p is local (Go's filepath.IsLocal on Unix): not empty, not
+absolute, and not reaching above its start with `..` once cleaned, so
+joining it to a directory stays inside it.
+
+[Source: `std/path.xo:288`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L288)
 
 ### is_match {#is_match}
 
@@ -117,7 +146,7 @@ Whether name matches the shell pattern: `*` any sequence of non-`/`
 characters, `?` one non-`/` character, `[a-z]` and `[^a-z]` a byte
 class, `\c` the character c. The pattern must match all of name.
 
-[Source: `std/path.xo:217`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L217)
+[Source: `std/path.xo:320`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L320)
 
 ### cut {#cut}
 
@@ -130,7 +159,7 @@ cut path makes): a view with no UTF-8 boundary check, which a Str slice
 makes at each end (a call on the hot path of parts; profile and timings
 in std/evidence/path/perf.md, row parts).
 
-[Source: `std/path.xo:289`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L289)
+[Source: `std/path.xo:392`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L392)
 
 ### is_clean {#is_clean}
 
@@ -141,7 +170,7 @@ fn is_clean(path: Bytes) -> Bool
 Whether path has no empty, `.` or `..` element and no trailing `/`
 (`/` alone counts as clean): clean returns such a path as it is.
 
-[Source: `std/path.xo:293`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L293)
+[Source: `std/path.xo:396`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L396)
 
 ### clean_list {#clean_list}
 
@@ -152,7 +181,7 @@ fn clean_list(p: Str) -> Str
 clean of a path that keeps more than 8 elements at once: their ranges
 in a list.
 
-[Source: `std/path.xo:318`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L318)
+[Source: `std/path.xo:421`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L421)
 
 ### last_slash {#last_slash}
 
@@ -160,7 +189,7 @@ in a list.
 fn last_slash(p: Str) -> Int
 ```
 
-[Source: `std/path.xo:404`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L404)
+[Source: `std/path.xo:507`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L507)
 
 ### get_esc {#get_esc}
 
@@ -168,7 +197,7 @@ fn last_slash(p: Str) -> Int
 fn get_esc(p: Bytes, i0: Int, end: Int) -> (Int, Int, Bool)
 ```
 
-[Source: `std/path.xo:418`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L418)
+[Source: `std/path.xo:521`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L521)
 
 ### match_chunk {#match_chunk}
 
@@ -176,7 +205,7 @@ fn get_esc(p: Bytes, i0: Int, end: Int) -> (Int, Int, Bool)
 fn match_chunk(p: Bytes, c0: Int, ce: Int, s: Bytes, s0: Int) -> (Int, Bool, Bool)
 ```
 
-[Source: `std/path.xo:443`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L443)
+[Source: `std/path.xo:554`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L554)
 
 ### scan_chunk {#scan_chunk}
 
@@ -184,4 +213,29 @@ fn match_chunk(p: Bytes, c0: Int, ce: Int, s: Bytes, s0: Int) -> (Int, Bool, Boo
 fn scan_chunk(p: Bytes, i0: Int) -> (Bool, Int, Int, Int)
 ```
 
-[Source: `std/path.xo:529`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L529)
+[Source: `std/path.xo:649`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L649)
+
+### last_sep {#last_sep}
+
+```xo
+fn last_sep(d: Str, lo: Int) -> Int
+```
+
+The index of the last `/` in d at or after lo, or lo - 1 for none.
+
+[Source: `std/path.xo:680`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L680)
+
+### eval_symlinks {#eval_symlinks}
+
+```xo
+pub fn eval_symlinks(fs: Fs, p: Str) -> Str ! FsErr uses fs.read
+```
+
+p with every symbolic link in it replaced by its target, cleaned (Go's
+filepath.EvalSymlinks): each component is looked up in fs in turn, a
+link's target (relative to the link's directory, or absolute) joined
+with the rest. NotFound for a component that is not there, NotDir
+for a file before more components, and `EvalSymlinks: too many links`
+(an Io error on p) after 255 links. A relative p stays relative.
+
+[Source: `std/path.xo:698`](https://github.com/xo-lang/xo/blob/main/std/path.xo#L698)

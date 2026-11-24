@@ -47,11 +47,10 @@
 
       <div class="interop">
         <div class="ix">
-          <div class="from">interop · Go</div>
-          <h3>Use any Go package</h3>
-          <p>To help with adoption, Go libraries can be used with Xo until its own library support grows. Bindings are generated on the fly. <code>(T, error)</code> becomes <code>T ! go.Error</code>, and a nil pointer becomes <code>T?</code>.</p>
-<pre class="snip"><span class="p">use</span> go <span class="str">"regexp"</span>
-<span class="p">use</span> go <span class="str">"github.com/google/uuid"</span> <span class="p">as</span> uuid</pre>
+          <div class="from">interop · WebAssembly</div>
+          <h3>Ship a WASI component</h3>
+          <p>A service that calls <code>http.serve_component</code> builds as a wasi:http 0.2 component that any component host can run, from the same source as the native binary.</p>
+<pre class="snip">xo build --targets=wasip2/wasm .</pre>
         </div>
         <div class="ix">
           <div class="from">interop · C</div>
@@ -139,7 +138,7 @@ main/main.xo:4:6: <span class="e">error XO1309</span>: `charge` of github.com/ac
         <div class="cell"><div class="from">native · default on arm64</div><h3>arm64 backend</h3><p>Fast builds on Apple silicon Macs, arm64 Linux, and arm64 FreeBSD, static Linux and FreeBSD binaries from a Mac, and binaries smaller than LLVM's. Windows on arm64 is experimental (<code>--backend=arm64</code>).</p><code class="use">xo build</code></div>
         <div class="cell"><div class="from">native · default on x86-64</div><h3>x86-64 backend</h3><p>Fast builds on x86-64 Linux, Intel Macs, Windows, and FreeBSD, built the same way as arm64's, with no C toolchain. Within about 6 percent of LLVM's instructions on our benchmarks, and closing (<a href="{{ "blog/correct-first-fast-later/" | relURL }}">how</a>).</p><code class="use">xo build</code></div>
         <div class="cell"><div class="from">native · optional</div><h3>LLVM backend</h3><p>Builds optimized native code with clang, for every native target, Windows included, when you want clang's optimizer. It is the only backend for 64-bit RISC-V Linux (<code>linux/riscv64</code>, with a riscv64 sysroot).</p><code class="use">xo build --backend=llvm</code></div>
-        <div class="cell"><div class="from">reference</div><h3>Go backend</h3><p>Writes Go source that points back to your <code>.xo</code> lines, for every Go target, with Go's garbage collector, and can <code>use go</code> any Go package.</p><code class="use">xo build --backend=go</code></div>
+        <div class="cell"><div class="from">reference</div><h3>Go backend</h3><p>Writes Go source that points back to your <code>.xo</code> lines, for every Go target, with Go's garbage collector.</p><code class="use">xo build --backend=go</code></div>
         <div class="cell"><div class="from">experimental</div><h3>WebAssembly backend</h3><p>WebAssembly that runs over WASI with its own runtime. It builds the compiler that runs <a href="{{ "play/" | relURL }}">the playground</a>; a program it cannot build yet stops with a clear error, never with wrong output.</p><code class="use">xo build --backend=wasm</code></div>
         <div class="cell"><div class="from">all five</div><h3>Same program, same output</h3><p>Every backend is tested against the others: the test programs and randomly generated ones must print the same output on each, and every change to the compiler must rebuild it byte for byte.</p></div>
       </div>

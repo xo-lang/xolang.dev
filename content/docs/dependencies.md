@@ -95,19 +95,18 @@ accept-effects` and `xo get --accept-effects` do. On the publishing side,
 `xo publish` rejects a minor or patch release that adds an effect to an
 export (`XO1310`).
 
-## Vouches for Go and C code
+## Vouches for C code
 
-Go code (`use go` of a package that is not pure) and C code (`use c`)
-can reach files and the network without a capability, so the checker
-cannot see what they do. In a dependency, each of these escape hatches
-needs a `vouch` line in **your** xo.mod, for the exact version you
+C code (`use c`) can reach files and the network without a capability,
+so the checker cannot see what it does. In a dependency, each `use c`
+line needs a `vouch` line in **your** xo.mod, for the exact version you
 reviewed. `xo get` refuses an update that brings an escape hatch you have
 not vouched for, before it writes xo.mod or xo.lock:
 
 ```
 $ xo get --accept-effects github.com/acme/billing@v1.2.0
-cache/github.com/acme/billing@v1.2.0/billing.xo:1:1: error XO1316: `use go "os"` of github.com/acme/billing v1.2.0 is not vouched for by the consuming module: Go code reaches files, the network, and processes without a capability
-  note: after reviewing the code, add to xo.mod: vouch github.com/acme/billing v1.2.0 go "os"
+cache/github.com/acme/billing@v1.2.0/billing.xo:1:1: error XO1316: `use c "zlib.h"` of github.com/acme/billing v1.2.0 is not vouched for by the consuming module: its C code counts only with a vouch, so the binding performs `ffi`
+  note: after reviewing the code, add to xo.mod: vouch github.com/acme/billing v1.2.0 c "zlib.h"
 ```
 
 `--accept-effects` accepts new effects only; it never stands in for a
@@ -116,7 +115,7 @@ vouch. After reviewing the code, add the line and run `xo get` again:
 ```
 require github.com/acme/billing v1.1.0
 
-vouch github.com/acme/billing v1.2.0 go "os"
+vouch github.com/acme/billing v1.2.0 c "zlib.h"
 ```
 
 ```

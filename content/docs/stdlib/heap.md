@@ -1,7 +1,7 @@
 ---
 title: "std/heap"
 linkTitle: "heap"
-description: "A binary heap ordered by a comparison the caller gives, after Go's container/heap (heap.go: Init,..."
+description: "A binary heap ordered by a comparison the caller gives, after Go's container/heap (heap.go: Init, Push, Pop, Remove, Fix), with a callback that reports where each element lands in place of Go's Swap bookkeeping."
 toc: true
 module: "std/heap"
 source: "https://github.com/xo-lang/xo/blob/main/std/heap.xo"
@@ -34,7 +34,7 @@ generated: "scripts/sync-content.py from `xo doc std/heap`; edit the doc comment
 pub struct Heap[T] {
   _items: List[T]
   _less: fn(T, T) -> Bool
-  _moved: fn(T, Int)
+  _moved: fn(T, Int) uses sync
 }
 ```
 
@@ -175,7 +175,7 @@ An empty heap; less(a, b) is true when a comes out before b.
 ### tracked {#tracked}
 
 ```xo
-pub fn tracked[T](less: fn(T, T) -> Bool, moved: fn(T, Int)) -> Heap[T]
+pub fn tracked[T](less: fn(T, T) -> Bool, moved: fn(T, Int) uses sync) -> Heap[T]
 ```
 
 An empty heap that calls moved(x, i) each time an element x lands at

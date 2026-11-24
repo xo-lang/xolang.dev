@@ -1,7 +1,7 @@
 ---
 title: "std/base32"
 linkTitle: "base32"
-description: "Go's encoding/base32: the alphabets of RFC 4648."
+description: "The alphabets of RFC 4648 (port of Go's encoding/base32)."
 toc: true
 module: "std/base32"
 source: "https://github.com/xo-lang/xo/blob/main/std/base32.xo"
@@ -16,10 +16,16 @@ generated: "scripts/sync-content.py from `xo doc std/base32`; edit the doc comme
 - type [`Base32`](#Base32)
 - type [`DecodeErr`](#DecodeErr)
   - method [`DecodeErr.display`](#DecodeErr.display)
+- type [`Encoding`](#Encoding)
+  - method [`Encoding.encode`](#Encoding.encode)
+  - method [`Encoding.decode`](#Encoding.decode)
 - fn [`alphabet`](#alphabet)
 - fn [`padded`](#padded)
 - fn [`encode`](#encode)
+- fn [`encode_with`](#encode_with)
 - fn [`decode`](#decode)
+- fn [`decode_with`](#decode_with)
+- fn [`custom`](#custom)
 
 ## Constants
 
@@ -95,6 +101,42 @@ pub fn (e: DecodeErr) display() -> Str
 
 [Source: `std/base32.xo:23`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L23)
 
+### Encoding {#Encoding}
+
+```xo
+pub struct Encoding {
+  _alphabet: Bytes
+  _table: Bytes
+  _pad: Int
+}
+```
+
+An encoding over an alphabet of the caller's (Go's NewEncoding, with
+WithPadding): made by `custom`.
+
+[Source: `std/base32.xo:195`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L195)
+
+#### Encoding.encode {#Encoding.encode}
+
+```xo
+pub fn (e: Encoding) encode(data: Bytes) -> Str
+```
+
+data in the encoding (Go's Encoding.EncodeToString).
+
+[Source: `std/base32.xo:237`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L237)
+
+#### Encoding.decode {#Encoding.decode}
+
+```xo
+pub fn (e: Encoding) decode(s: Str) -> Bytes ! DecodeErr
+```
+
+s decoded, with `encode`'s rules for `\r`, `\n` and errors (Go's
+Encoding.DecodeString).
+
+[Source: `std/base32.xo:241`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L241)
+
 ## Functions
 
 ### alphabet {#alphabet}
@@ -121,6 +163,17 @@ pub fn encode(data: Bytes, enc: Base32 = Base32.Std) -> Str
 
 [Source: `std/base32.xo:43`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L43)
 
+### encode_with {#encode_with}
+
+```xo
+fn encode_with(data: Bytes, a: Bytes, pad: Int) -> Str
+```
+
+encode over alphabet a, writing pad (a byte, or -1 for none) after a
+partial block.
+
+[Source: `std/base32.xo:49`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L49)
+
 ### decode {#decode}
 
 ```xo
@@ -131,4 +184,28 @@ pub fn decode(s: Str, enc: Base32 = Base32.Std) -> Bytes ! DecodeErr
 or padding where the encoding has none, is DecodeErr at its byte
 offset in the input without them.
 
-[Source: `std/base32.xo:88`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L88)
+[Source: `std/base32.xo:93`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L93)
+
+### decode_with {#decode_with}
+
+```xo
+fn decode_with(s: Str, tbl: Bytes, pad_byte: Int) -> Bytes ! DecodeErr
+```
+
+decode with the value table tbl (255 outside the alphabet) and pad (a
+byte, or -1 for none).
+
+[Source: `std/base32.xo:99`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L99)
+
+### custom {#custom}
+
+```xo
+pub fn custom(alphabet: Str, padding: Str = "=") -> Encoding
+```
+
+The encoding over alphabet (32 distinct bytes, none of them `\r`, `\n`
+or the padding), padded with `padding` (one byte, `=` as RFC 4648, or ""
+for none: Go's WithPadding(NoPadding)). Anything else is a fault, as Go's
+NewEncoding and WithPadding panic: a programmer error, found at start.
+
+[Source: `std/base32.xo:205`](https://github.com/xo-lang/xo/blob/main/std/base32.xo#L205)

@@ -1,7 +1,7 @@
 ---
 title: "std/debug"
 linkTitle: "debug"
-description: "A router a server mounts to profile and inspect itself while it runs: CPU and heap profiles, the ..."
+description: "A router a server mounts to profile and inspect itself while it runs: CPU and heap profiles, the scheduler's counters."
 toc: true
 module: "std/debug"
 source: "https://github.com/xo-lang/xo/blob/main/std/debug.xo"

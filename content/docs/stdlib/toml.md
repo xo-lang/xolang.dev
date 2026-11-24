@@ -1,7 +1,7 @@
 ---
 title: "std/toml"
 linkTitle: "toml"
-description: "TOML 1.0 configuration files decoded into the same types as JSON (`derive Json`, std.md 5): a tab..."
+description: "TOML 1.0 configuration files decoded into the same types as JSON: a table is an object, an array an array, a date or time its RFC 3339 text."
 toc: true
 module: "std/toml"
 source: "https://github.com/xo-lang/xo/blob/main/std/toml.xo"
@@ -11,11 +11,15 @@ generated: "scripts/sync-content.py from `xo doc std/toml`; edit the doc comment
 
 - type [`TomlErr`](#TomlErr)
   - method [`TomlErr.display`](#TomlErr.display)
+- type [`EncodeOptions`](#EncodeOptions)
 - type [`DecodeErr`](#DecodeErr)
   - method [`DecodeErr.display`](#DecodeErr.display)
+- type [`StrictErr`](#StrictErr)
+  - method [`StrictErr.display`](#StrictErr.display)
 - fn [`decode`](#decode)
 - fn [`to_json`](#to_json)
 - fn [`encode`](#encode)
+- fn [`encode_with`](#encode_with)
 
 ## Types
 
@@ -41,18 +45,43 @@ fn (e: TomlErr) display() -> Str
 
 [Source: `std/toml.xo:15`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L15)
 
-### DecodeErr {#DecodeErr}
+### EncodeOptions {#EncodeOptions}
 
 ```xo
-enum DecodeErr {
-  Syntax(err: TomlErr)
-  Value(err: json.DecodeErr)
+struct EncodeOptions {
+  tables_inline: Bool = false
+  arrays_multiline: Bool = false
+  indent_tables: Bool = false
+  indent: Str = "  "
 }
 ```
 
-Why decode failed: the text is not TOML, or its values do not fit T.
+go-toml's Encoder settings. `tables_inline` (SetTablesInline): every
+table and array of tables is an inline value (`a = {x = 1}`,
+`b = [{y = 2}]`) on its key's line, in field order. `arrays_multiline`
+(SetArraysMultiline): a non-empty array writes an element a line, each
+one `indent` deeper than its key, with no trailing comma. `indent_tables`
+(SetIndentTables): a table's keys and its sub-tables' headers are
+indented one `indent` (SetIndentSymbol) per level of nesting.
 
-[Source: `std/toml.xo:34`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L34)
+[Source: `std/toml.xo:42`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L42)
+
+### DecodeErr {#DecodeErr}
+
+```xo
+open enum DecodeErr {
+  Syntax(err: TomlErr)
+  Value(err: json.DecodeErr)
+  Strict(errs: List[StrictErr])
+}
+```
+
+Why decode failed: the text is not TOML, its values do not fit T, or
+(strict decode) it has keys T has no field for (go-toml's
+StrictMissingError, whose text Strict displays as: `strict mode:
+fields in the document are missing in the target struct`).
+
+[Source: `std/toml.xo:56`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L56)
 
 #### DecodeErr.display {#DecodeErr.display}
 
@@ -60,20 +89,48 @@ Why decode failed: the text is not TOML, or its values do not fit T.
 fn (e: DecodeErr) display() -> Str
 ```
 
-[Source: `std/toml.xo:39`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L39)
+[Source: `std/toml.xo:83`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L83)
+
+### StrictErr {#StrictErr}
+
+```xo
+struct StrictErr {
+  line: Int
+  column: Int
+  key: List[Str]
+  msg: Str
+  context: Str
+}
+```
+
+A key of the document that a strict decode found no field for
+(go-toml's DecodeError in a StrictMissingError). Displays as
+`toml: line 3: unknown field server.port`.
+
+[Source: `std/toml.xo:65`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L65)
+
+#### StrictErr.display {#StrictErr.display}
+
+```xo
+fn (e: StrictErr) display() -> Str
+```
+
+[Source: `std/toml.xo:81`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L81)
 
 ## Functions
 
 ### decode {#decode}
 
 ```xo
-fn decode[T: Json](text: Str) -> T ! DecodeErr
+fn decode[T: Json](text: Str, strict: Bool = false) -> T ! DecodeErr
 ```
 
 The document decoded into T by the rules of json.decode; a document
-that is not valid TOML is TomlErr.
+that is not valid TOML is TomlErr. With `strict` (go-toml's
+Decoder.DisallowUnknownFields) a key or table T has no field for is
+an error, DecodeErr.Strict listing each one in document order.
 
-[Source: `std/toml.xo:19`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L19)
+[Source: `std/toml.xo:21`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L21)
 
 ### to_json {#to_json}
 
@@ -83,7 +140,7 @@ fn to_json(text: Str) -> Str ! TomlErr
 
 The document as JSON text, its keys in document order.
 
-[Source: `std/toml.xo:21`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L21)
+[Source: `std/toml.xo:23`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L23)
 
 ### encode {#encode}
 
@@ -101,4 +158,14 @@ are their JSON strings, and a Float with no fraction is an integer
 (decode reads each back). TomlErr (line 0) when v is not a record or
 map, or an array holds a None.
 
-[Source: `std/toml.xo:31`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L31)
+[Source: `std/toml.xo:33`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L33)
+
+### encode_with {#encode_with}
+
+```xo
+fn encode_with[T: Json](v: T, opts: EncodeOptions) -> Str ! TomlErr
+```
+
+`encode` with opts (go-toml's NewEncoder with its setters).
+
+[Source: `std/toml.xo:50`](https://github.com/xo-lang/xo/blob/main/std/toml.xo#L50)

@@ -26,7 +26,6 @@ toolchain relative to itself:
 
 ```
 bin/xo          the toolchain
-bin/xo-gobind   a helper that binds Go packages for use go
 lib/xo/         std (with the IANA time zone database), third_party,
                 race (the ThreadSanitizer runtime for --race, where the
                 platform has one)
@@ -107,9 +106,9 @@ backend needs different tools on the machine.
   `--icon=FILE.ico` and `--manifest=FILE` (decision 0560).
 - `--targets=wasip2/wasm` builds a program that calls
   `http.serve_component` as a wasi:http 0.2 component (decision 0447).
-- `use c` works only on the native backends. `use go` needs
-  `--backend=go`: without it, such a program is a usage error naming the
-  Go package.
+- `use c` works only on the native backends. `use go` was removed in
+  0.56 (decision 0746): a `use go` line is `XO1108`, whose note says
+  what to do instead.
 - The flags only the Go backend has (`--hybrid`, deprecated, `xo test
   --explore`, `xo run --seed` and `--record`) choose it when no backend is
   given; `--holes` builds natively. `--race` keeps the native backend
@@ -238,7 +237,6 @@ ceilings and vouches.
 
 | Command | What it does | Example |
 |---|---|---|
-| `xo bind` | Generate bindings of Go packages for `use go` (runs `xo-gobind`) | `xo bind github.com/google/uuid` |
 | `xo bind --c` | Generate bindings of C headers for `use c` | `xo bind --c --link z zlib.h` |
 | `xo proto gen` | Generate `derive Proto` structs and enums from `.proto` files (proto2 and proto3; no services) | `xo proto gen --out=gen api.proto` |
 

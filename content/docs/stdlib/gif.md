@@ -1,7 +1,7 @@
 ---
 title: "std/gif"
 linkTitle: "gif"
-description: "Go's image/gif over whole buffers: Decode, DecodeAll, DecodeConfig, Encode and EncodeAll, with Go..."
+description: "Go's image/gif over whole buffers: Decode, DecodeAll, DecodeConfig, Encode and EncodeAll, with Go's error texts, frames as std/image Paletted images (palette entries 0xRRGGBBAA, not premultiplied, as std/image's palettes are) and LZW from std/compress."
 toc: true
 module: "std/gif"
 source: "https://github.com/xo-lang/xo/blob/main/std/gif.xo"

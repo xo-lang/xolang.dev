@@ -149,7 +149,7 @@ pub fn get_i16_be(b: Bytes, at: Int) -> Int
 
 The same, sign extended (Go's int16(binary.BigEndian.Uint16(b))).
 
-[Source: `std/binary.xo:54`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L54)
+[Source: `std/binary.xo:55`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L55)
 
 ### get_i32_be {#get_i32_be}
 
@@ -157,7 +157,7 @@ The same, sign extended (Go's int16(binary.BigEndian.Uint16(b))).
 pub fn get_i32_be(b: Bytes, at: Int) -> Int
 ```
 
-[Source: `std/binary.xo:56`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L56)
+[Source: `std/binary.xo:57`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L57)
 
 ### get_i16_le {#get_i16_le}
 
@@ -165,7 +165,7 @@ pub fn get_i32_be(b: Bytes, at: Int) -> Int
 pub fn get_i16_le(b: Bytes, at: Int) -> Int
 ```
 
-[Source: `std/binary.xo:58`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L58)
+[Source: `std/binary.xo:59`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L59)
 
 ### get_i32_le {#get_i32_le}
 
@@ -173,7 +173,7 @@ pub fn get_i16_le(b: Bytes, at: Int) -> Int
 pub fn get_i32_le(b: Bytes, at: Int) -> Int
 ```
 
-[Source: `std/binary.xo:60`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L60)
+[Source: `std/binary.xo:61`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L61)
 
 ### uvarint {#uvarint}
 
@@ -183,7 +183,7 @@ pub fn uvarint(n: Int) -> Bytes
 
 n as an unsigned 64 bit word in the varint encoding (binary.AppendUvarint).
 
-[Source: `std/binary.xo:63`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L63)
+[Source: `std/binary.xo:64`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L64)
 
 ### varint {#varint}
 
@@ -193,7 +193,7 @@ pub fn varint(n: Int) -> Bytes
 
 n zig-zag encoded (binary.AppendVarint).
 
-[Source: `std/binary.xo:76`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L76)
+[Source: `std/binary.xo:77`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L77)
 
 ### get_uvarint {#get_uvarint}
 
@@ -204,7 +204,7 @@ pub fn get_uvarint(b: Bytes, at: Int) -> (Int, Int)?
 The value at byte at and the bytes it took; None when the input ends
 first or the value overflows 64 bits (binary.Uvarint's n \<= 0).
 
-[Source: `std/binary.xo:83`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L83)
+[Source: `std/binary.xo:84`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L84)
 
 ### get_varint {#get_varint}
 
@@ -212,7 +212,7 @@ first or the value overflows 64 bits (binary.Uvarint's n \<= 0).
 pub fn get_varint(b: Bytes, at: Int) -> (Int, Int)?
 ```
 
-[Source: `std/binary.xo:108`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L108)
+[Source: `std/binary.xo:109`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L109)
 
 ### check_at {#check_at}
 
@@ -220,7 +220,7 @@ pub fn get_varint(b: Bytes, at: Int) -> (Int, Int)?
 fn check_at(b: Bytes, at: Int, size: Int)
 ```
 
-[Source: `std/binary.xo:117`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L117)
+[Source: `std/binary.xo:118`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L118)
 
 ### swap16 {#swap16}
 
@@ -228,7 +228,7 @@ fn check_at(b: Bytes, at: Int, size: Int)
 fn swap16(n: Int) -> Int
 ```
 
-[Source: `std/binary.xo:123`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L123)
+[Source: `std/binary.xo:124`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L124)
 
 ### swap32 {#swap32}
 
@@ -236,7 +236,7 @@ fn swap16(n: Int) -> Int
 fn swap32(n: Int) -> Int
 ```
 
-[Source: `std/binary.xo:125`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L125)
+[Source: `std/binary.xo:126`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L126)
 
 ### swap64 {#swap64}
 
@@ -244,7 +244,7 @@ fn swap32(n: Int) -> Int
 fn swap64(n: Int) -> Int
 ```
 
-[Source: `std/binary.xo:127`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L127)
+[Source: `std/binary.xo:128`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L128)
 
 ### le {#le}
 
@@ -252,7 +252,7 @@ fn swap64(n: Int) -> Int
 fn le(n: Int, size: Int) -> Bytes
 ```
 
-[Source: `std/binary.xo:129`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L129)
+[Source: `std/binary.xo:130`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L130)
 
 ### be {#be}
 
@@ -260,7 +260,7 @@ fn le(n: Int, size: Int) -> Bytes
 fn be(n: Int, size: Int) -> Bytes
 ```
 
-[Source: `std/binary.xo:135`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L135)
+[Source: `std/binary.xo:136`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L136)
 
 ### signed {#signed}
 
@@ -268,4 +268,4 @@ fn be(n: Int, size: Int) -> Bytes
 fn signed(v: Int, bits: Int) -> Int
 ```
 
-[Source: `std/binary.xo:141`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L141)
+[Source: `std/binary.xo:142`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L142)

@@ -1,7 +1,7 @@
 ---
 title: "std/cli"
 linkTitle: "cli"
-description: "Command line parsing for tools: a command is a value built by functions (flags, positional argume..."
+description: "Command line parsing for tools: a command is a value built by functions (flags, positional arguments, subcommands), `parse` reads the arguments into a `Parsed` with typed accessors, and `parse_or_exit` prints the generated help or a usage error (exit status 2) for `main`."
 toc: true
 module: "std/cli"
 source: "https://github.com/xo-lang/xo/blob/main/std/cli.xo"
@@ -230,7 +230,7 @@ The arguments collected by `rest`.
 ### CliErr {#CliErr}
 
 ```xo
-enum CliErr {
+open enum CliErr {
   Help(text: Str)
   Version(text: Str)
   Usage(msg: Str, usage: Str)

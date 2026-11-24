@@ -1,2 +1,0 @@
-HELLO FROM GO
-xolang.dev tour

@@ -1,7 +1,7 @@
 ---
 title: "std/rate"
 linkTitle: "rate"
-description: "A token bucket rate limiter, golang.org/x/time/rate's Limiter: limit tokens a second fill a bucke..."
+description: "A token bucket rate limiter, golang.org/x/time/rate's Limiter: limit tokens a second fill a bucket of burst tokens, which starts full; an event takes n."
 toc: true
 module: "std/rate"
 source: "https://github.com/xo-lang/xo/blob/main/std/rate.xo"
@@ -11,6 +11,7 @@ generated: "scripts/sync-content.py from `xo doc std/rate`; edit the doc comment
 
 - const [`INF`](#INF)
 - const [`MAX_NANOS`](#MAX_NANOS)
+- type [`At`](#At)
 - type [`LimitState`](#LimitState)
 - type [`Limiter`](#Limiter)
   - method [`Limiter.limit`](#Limiter.limit)
@@ -30,12 +31,18 @@ generated: "scripts/sync-content.py from `xo doc std/rate`; edit the doc comment
   - method [`Reservation.cancel`](#Reservation.cancel)
 - type [`RateErr`](#RateErr)
   - method [`RateErr.display`](#RateErr.display)
+- type [`SometimesState`](#SometimesState)
+- type [`Sometimes`](#Sometimes)
+  - method [`Sometimes.do`](#Sometimes.do)
 - fn [`new`](#new)
 - fn [`every`](#every)
 - fn [`inf_duration`](#inf_duration)
-- fn [`time_end`](#time_end)
-- fn [`time_start`](#time_start)
-- fn [`add_sat`](#add_sat)
+- fn [`go_zero`](#go_zero)
+- fn [`at_of`](#at_of)
+- fn [`time_of`](#time_of)
+- fn [`add`](#add)
+- fn [`sub`](#sub)
+- fn [`before`](#before)
 - fn [`sub_sat`](#sub_sat)
 - fn [`delay_from`](#delay_from)
 - fn [`cancel_at`](#cancel_at)
@@ -44,6 +51,7 @@ generated: "scripts/sync-content.py from `xo doc std/rate`; edit the doc comment
 - fn [`advance`](#advance)
 - fn [`duration_from_tokens`](#duration_from_tokens)
 - fn [`tokens_from_duration`](#tokens_from_duration)
+- fn [`sometimes`](#sometimes)
 
 ## Constants
 
@@ -63,9 +71,25 @@ A limit that allows every event (rate.Inf).
 const MAX_NANOS: Int = Int.max
 ```
 
-[Source: `std/rate.xo:153`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L153)
+[Source: `std/rate.xo:161`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L161)
 
 ## Types
+
+### At {#At}
+
+```xo
+pub struct At {
+  pub sec: Int
+  pub ns: Int
+}
+```
+
+An instant as Go's Time keeps it: seconds from the Unix epoch and
+nanoseconds, so it reaches the years past 2262 that a wait at a tiny
+limit lands in (Xo's Time is Unix nanoseconds in an Int, Go's reaches
+year 292277026596). Internal.
+
+[Source: `std/rate.xo:20`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L20)
 
 ### LimitState {#LimitState}
 
@@ -74,28 +98,28 @@ pub struct LimitState {
   pub limit: Float
   pub burst: Int
   pub tokens: Float
-  pub last: Time
-  pub last_event: Time
+  pub last: At
+  pub last_event: At
 }
 ```
 
 A limiter's state. Internal: use the methods.
 
-[Source: `std/rate.xo:17`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L17)
+[Source: `std/rate.xo:26`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L26)
 
 ### Limiter {#Limiter}
 
 ```xo
 pub struct Limiter {
   pub st: Mutex[LimitState]
-  pub clock: Clock
+  pub clock: Clock[clock]
 }
 ```
 
 A token bucket: `limit` tokens a second, at most `burst` at once.
 A handle: copies share the bucket, and tasks may use it at once.
 
-[Source: `std/rate.xo:27`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L27)
+[Source: `std/rate.xo:36`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L36)
 
 #### Limiter.limit {#Limiter.limit}
 
@@ -103,7 +127,7 @@ A handle: copies share the bucket, and tasks may use it at once.
 pub fn (l: Limiter) limit() -> Float
 ```
 
-[Source: `std/rate.xo:76`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L76)
+[Source: `std/rate.xo:84`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L84)
 
 #### Limiter.burst {#Limiter.burst}
 
@@ -111,7 +135,7 @@ pub fn (l: Limiter) limit() -> Float
 pub fn (l: Limiter) burst() -> Int
 ```
 
-[Source: `std/rate.xo:78`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L78)
+[Source: `std/rate.xo:86`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L86)
 
 #### Limiter.tokens {#Limiter.tokens}
 
@@ -121,7 +145,7 @@ pub fn (l: Limiter) tokens() -> Float uses clock
 
 The tokens in the bucket now (negative while reservations wait).
 
-[Source: `std/rate.xo:81`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L81)
+[Source: `std/rate.xo:89`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L89)
 
 #### Limiter.allow {#Limiter.allow}
 
@@ -131,7 +155,7 @@ pub fn (l: Limiter) allow() -> Bool uses clock
 
 Whether one event may happen now; takes its token if so (rate.Allow).
 
-[Source: `std/rate.xo:87`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L87)
+[Source: `std/rate.xo:95`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L95)
 
 #### Limiter.allow_n {#Limiter.allow_n}
 
@@ -141,7 +165,7 @@ pub fn (l: Limiter) allow_n(n: Int) -> Bool uses clock
 
 Whether n events may happen now; takes n tokens if so.
 
-[Source: `std/rate.xo:90`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L90)
+[Source: `std/rate.xo:98`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L98)
 
 #### Limiter.reserve {#Limiter.reserve}
 
@@ -152,7 +176,7 @@ pub fn (l: Limiter) reserve() -> Reservation uses clock
 Reserves a token for an event: act after `delay()`, or `cancel()` to
 give the token back (rate.Reserve). Not ok when n is over the burst.
 
-[Source: `std/rate.xo:94`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L94)
+[Source: `std/rate.xo:102`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L102)
 
 #### Limiter.reserve_n {#Limiter.reserve_n}
 
@@ -160,7 +184,7 @@ give the token back (rate.Reserve). Not ok when n is over the burst.
 pub fn (l: Limiter) reserve_n(n: Int) -> Reservation uses clock
 ```
 
-[Source: `std/rate.xo:96`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L96)
+[Source: `std/rate.xo:104`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L104)
 
 #### Limiter.wait {#Limiter.wait}
 
@@ -170,7 +194,7 @@ pub fn (l: Limiter) wait() -> () ! RateErr uses clock
 
 Sleeps on the clock until one event may happen (rate.Wait).
 
-[Source: `std/rate.xo:99`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L99)
+[Source: `std/rate.xo:107`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L107)
 
 #### Limiter.wait_n {#Limiter.wait_n}
 
@@ -180,7 +204,7 @@ pub fn (l: Limiter) wait_n(n: Int) -> () ! RateErr uses clock
 
 Sleeps until n events may happen; Exceeds when n is over the burst.
 
-[Source: `std/rate.xo:102`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L102)
+[Source: `std/rate.xo:110`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L110)
 
 #### Limiter.set_limit {#Limiter.set_limit}
 
@@ -190,7 +214,7 @@ pub fn (l: Limiter) set_limit(limit: Float) uses clock
 
 Changes the limit, the tokens so far kept (rate.SetLimit).
 
-[Source: `std/rate.xo:123`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L123)
+[Source: `std/rate.xo:131`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L131)
 
 #### Limiter.set_burst {#Limiter.set_burst}
 
@@ -200,7 +224,7 @@ pub fn (l: Limiter) set_burst(burst: Int) uses clock
 
 Changes the burst (rate.SetBurst).
 
-[Source: `std/rate.xo:133`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L133)
+[Source: `std/rate.xo:141`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L141)
 
 ### Reservation {#Reservation}
 
@@ -211,14 +235,13 @@ pub struct Reservation {
   pub tokens: Int
   pub time_to_act: Time
   pub limit: Float
-  pub made: Time
-  pub wait: Duration
+  pub act: At
 }
 ```
 
 The tokens an event reserved and when it may happen (rate.Reservation).
 
-[Source: `std/rate.xo:33`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L33)
+[Source: `std/rate.xo:42`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L42)
 
 #### Reservation.ok {#Reservation.ok}
 
@@ -228,7 +251,7 @@ pub fn (r: Reservation) ok() -> Bool
 
 False when the limiter can never allow the event (n over the burst).
 
-[Source: `std/rate.xo:143`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L143)
+[Source: `std/rate.xo:151`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L151)
 
 #### Reservation.delay {#Reservation.delay}
 
@@ -239,7 +262,7 @@ pub fn (r: Reservation) delay() -> Duration uses clock
 How long to wait before acting: 0 when now is fine; the longest
 Duration when not ok.
 
-[Source: `std/rate.xo:147`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L147)
+[Source: `std/rate.xo:155`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L155)
 
 #### Reservation.cancel {#Reservation.cancel}
 
@@ -250,12 +273,12 @@ pub fn (r: Reservation) cancel() uses clock
 Gives back the reservation's tokens, as far as later reservations
 have not counted on them (rate.CancelAt).
 
-[Source: `std/rate.xo:151`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L151)
+[Source: `std/rate.xo:159`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L159)
 
 ### RateErr {#RateErr}
 
 ```xo
-pub enum RateErr {
+pub open enum RateErr {
   Exceeds(n: Int, burst: Int)
   Canceled
 }
@@ -263,7 +286,7 @@ pub enum RateErr {
 
 Why wait failed.
 
-[Source: `std/rate.xo:46`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L46)
+[Source: `std/rate.xo:53`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L53)
 
 #### RateErr.display {#RateErr.display}
 
@@ -273,20 +296,65 @@ pub fn (e: RateErr) display() -> Str
 
 `rate: Wait(n=5) exceeds limiter's burst 3`, `rate: canceled`.
 
-[Source: `std/rate.xo:54`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L54)
+[Source: `std/rate.xo:61`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L61)
+
+### SometimesState {#SometimesState}
+
+```xo
+pub struct SometimesState {
+  pub count: Int
+  pub last: Time
+}
+```
+
+Sometimes's state. Internal: use `do`.
+
+[Source: `std/rate.xo:362`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L362)
+
+### Sometimes {#Sometimes}
+
+```xo
+pub struct Sometimes {
+  pub first: Int
+  pub every: Int
+  pub interval: Duration
+  pub st: Mutex[SometimesState]
+  pub clock: Clock[clock]
+}
+```
+
+An action run only sometimes (rate.Sometimes, x/time v0.16.0
+sometimes.go): `do` runs it on the first call, on each of the first
+`first` calls, on every `every`th call, and when `interval` has passed
+on the clock since it last ran; with none set it runs once, as Go's
+zero value does (a sync.Once). A handle: copies share the count, and
+tasks may call `do` at once (one runs the action at a time).
+
+[Source: `std/rate.xo:373`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L373)
+
+#### Sometimes.do {#Sometimes.do}
+
+```xo
+pub fn (s: Sometimes) do[fx: Effects](f: fn() uses fx) uses (clock, fx)
+```
+
+Runs f when one of the Sometimes's rules says so (Sometimes.Do), and
+counts the call either way.
+
+[Source: `std/rate.xo:389`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L389)
 
 ## Functions
 
 ### new {#new}
 
 ```xo
-pub fn new(limit: Float, burst: Int, clock: Clock) -> Limiter
+pub fn new(limit: Float, burst: Int, clock: Clock[clock]) -> Limiter
 ```
 
 A limiter of limit tokens a second and a bucket of burst, full
 (rate.NewLimiter); limit 0 with burst 0 allows nothing, INF everything.
 
-[Source: `std/rate.xo:63`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L63)
+[Source: `std/rate.xo:70`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L70)
 
 ### every {#every}
 
@@ -296,7 +364,7 @@ pub fn every(interval: Duration) -> Float
 
 The limit of one token per interval (rate.Every; INF for 0 or less).
 
-[Source: `std/rate.xo:69`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L69)
+[Source: `std/rate.xo:77`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L77)
 
 ### inf_duration {#inf_duration}
 
@@ -304,40 +372,66 @@ The limit of one token per interval (rate.Every; INF for 0 or less).
 fn inf_duration() -> Duration
 ```
 
-[Source: `std/rate.xo:155`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L155)
-
-### time_end {#time_end}
-
-```xo
-fn time_end() -> Time
-```
-
-The latest Time: an event that waits InfDuration (a limit of 0) acts
-then. Go's Time reaches year 2293 there; Xo's Unix nanoseconds stop
-at 2262, so t + wait saturates.
-
-[Source: `std/rate.xo:160`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L160)
-
-### time_start {#time_start}
-
-```xo
-fn time_start() -> Time
-```
-
-The earliest Time Xo's Unix nanoseconds reach: time_end()'s mirror.
-
 [Source: `std/rate.xo:163`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L163)
 
-### add_sat {#add_sat}
+### go_zero {#go_zero}
 
 ```xo
-fn add_sat(t: Time, d: Duration) -> Time
+fn go_zero() -> At
 ```
 
-t + d, or time_end() past it and time_start() before it: Go's
-Time.Add reaches years Xo's Time does not, and never faults.
+Go's zero Time (January 1, year 1, UTC) from the Unix epoch.
 
-[Source: `std/rate.xo:167`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L167)
+[Source: `std/rate.xo:166`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L166)
+
+### at_of {#at_of}
+
+```xo
+fn at_of(t: Time) -> At
+```
+
+t as an At.
+
+[Source: `std/rate.xo:169`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L169)
+
+### time_of {#time_of}
+
+```xo
+fn time_of(a: At) -> Time
+```
+
+a as a Time, held to Xo's range: Reservation.time_to_act.
+
+[Source: `std/rate.xo:181`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L181)
+
+### add {#add}
+
+```xo
+fn add(a: At, d: Duration) -> At
+```
+
+a + d (Go's Time.Add).
+
+[Source: `std/rate.xo:193`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L193)
+
+### sub {#sub}
+
+```xo
+fn sub(a: At, b: At) -> Duration
+```
+
+a - b, the longest Duration either way when it does not fit (Go's
+Time.Sub).
+
+[Source: `std/rate.xo:209`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L209)
+
+### before {#before}
+
+```xo
+fn before(a: At, b: At) -> Bool
+```
+
+[Source: `std/rate.xo:236`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L236)
 
 ### sub_sat {#sub_sat}
 
@@ -345,9 +439,9 @@ Time.Add reaches years Xo's Time does not, and never faults.
 fn sub_sat(a: Time, b: Time) -> Duration
 ```
 
-a - b, saturating as Go's Time.Sub does.
+a - b for Sometimes, as Go's time.Since.
 
-[Source: `std/rate.xo:180`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L180)
+[Source: `std/rate.xo:239`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L239)
 
 ### delay_from {#delay_from}
 
@@ -355,39 +449,39 @@ a - b, saturating as Go's Time.Sub does.
 fn delay_from(r: Reservation, t: Time) -> Duration
 ```
 
-[Source: `std/rate.xo:192`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L192)
+[Source: `std/rate.xo:241`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L241)
 
 ### cancel_at {#cancel_at}
 
 ```xo
-fn cancel_at(r: Reservation, t: Time)
+fn cancel_at(r: Reservation, t0: Time)
 ```
 
-[Source: `std/rate.xo:220`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L220)
+[Source: `std/rate.xo:253`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L253)
 
 ### allow_at {#allow_at}
 
 ```xo
-fn allow_at(l: Limiter, t: Time, n: Int) -> Bool
+fn allow_at(l: Limiter, t0: Time, n: Int) -> Bool
 ```
 
-[Source: `std/rate.xo:249`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L249)
+[Source: `std/rate.xo:283`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L283)
 
 ### reserve_at {#reserve_at}
 
 ```xo
-fn reserve_at(l: Limiter, t: Time, n: Int, max_future: Duration) -> Reservation
+fn reserve_at(l: Limiter, t0: Time, n: Int, max_future: Duration) -> Reservation
 ```
 
-[Source: `std/rate.xo:270`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L270)
+[Source: `std/rate.xo:305`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L305)
 
 ### advance {#advance}
 
 ```xo
-fn advance(s: LimitState, t: Time) -> Float
+fn advance(s: LimitState, t: At) -> Float
 ```
 
-[Source: `std/rate.xo:293`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L293)
+[Source: `std/rate.xo:329`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L329)
 
 ### duration_from_tokens {#duration_from_tokens}
 
@@ -395,7 +489,10 @@ fn advance(s: LimitState, t: Time) -> Float
 fn duration_from_tokens(limit: Float, tokens: Float) -> Duration
 ```
 
-[Source: `std/rate.xo:302`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L302)
+Go's durationFromTokens: a float64 past Int.min converts to Int.min
+(arm64 and amd64 alike), one past Int.max is InfDuration.
+
+[Source: `std/rate.xo:340`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L340)
 
 ### tokens_from_duration {#tokens_from_duration}
 
@@ -403,4 +500,15 @@ fn duration_from_tokens(limit: Float, tokens: Float) -> Duration
 fn tokens_from_duration(limit: Float, d: Duration) -> Float
 ```
 
-[Source: `std/rate.xo:316`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L316)
+[Source: `std/rate.xo:354`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L354)
+
+### sometimes {#sometimes}
+
+```xo
+pub fn sometimes(clock: Clock[clock], first: Int = 0, every: Int = 0, interval: Duration = 0s) -> Sometimes
+```
+
+A Sometimes reading `clock` for `interval` (rate.Sometimes{First,
+Every, Interval}); 0 leaves a rule off.
+
+[Source: `std/rate.xo:383`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L383)

@@ -1,7 +1,7 @@
 ---
 title: "std/htmlent"
 linkTitle: "htmlent"
-description: "the HTML entity tables std/html and std/htmltok share (internal; use std/html's escape_string and..."
+description: "The HTML entity tables std/html and std/htmltok share (internal; use std/html's escape_string and unescape_string)."
 toc: true
 module: "std/htmlent"
 source: "https://github.com/xo-lang/xo/blob/main/std/htmlent.xo"
@@ -10,10 +10,14 @@ generated: "scripts/sync-content.py from `xo doc std/htmlent`; edit the doc comm
 ## Index
 
 - const [`REPLACEMENT`](#REPLACEMENT)
+- const [`ENTITY_AT`](#ENTITY_AT)
 - const [`LONGEST_ENTITY_WITHOUT_SEMICOLON`](#LONGEST_ENTITY_WITHOUT_SEMICOLON)
 - const [`ENTITY`](#ENTITY)
+- const [`LEGACY`](#LEGACY)
 - const [`ENTITY2`](#ENTITY2)
 - fn [`entity_of`](#entity_of)
+- fn [`search`](#search)
+- fn [`search_in`](#search_in)
 - fn [`entity2_of`](#entity2_of)
 
 ## Constants
@@ -27,7 +31,19 @@ pub const REPLACEMENT: List[Str] = ["\u{20AC}", "\u{0081}", "\u{201A}", "\u{0192
 0x80 to 0x9F in a numeric reference, as Go's replacementTable
 (what browsers substitute for the C1 controls).
 
-[Source: `std/htmlent.xo:50`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L50)
+[Source: `std/htmlent.xo:69`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L69)
+
+### ENTITY_AT {#ENTITY_AT}
+
+```xo
+const ENTITY_AT: List[Int] = [0, 27, 39, 75, 129, 159, 167, 189, 201, 230, 237, 245, 305, 314, 367, 396, 415, 420, 465, 505, 527, 567, 584, 589, 593, 604, 614, 614, 614, 614, 614, 614, 614, 682, 796, 893, 959, 1026, 1064, 1121, 1149, 1205, 1213, 1223, 1373, 1413, 1535, 1596, 1665, 1676, 1779, 1934, 1992, 2044, 2076, 2087, 2111, 2125, 2138]
+```
+
+ENTITY_AT[b - 65] is the index in ENTITY of the first name whose first byte is at least b
+(`A` 65 to `{` 123, one past `z`), so a search looks only among the names that start like its
+own: about 6 compares, not 11 (task #87, 2026-11-16; std/htmlent_test.xo checks it against ENTITY).
+
+[Source: `std/htmlent.xo:74`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L74)
 
 ### LONGEST_ENTITY_WITHOUT_SEMICOLON {#LONGEST_ENTITY_WITHOUT_SEMICOLON}
 
@@ -35,7 +51,7 @@ pub const REPLACEMENT: List[Str] = ["\u{20AC}", "\u{0081}", "\u{201A}", "\u{0192
 pub const LONGEST_ENTITY_WITHOUT_SEMICOLON = 6
 ```
 
-[Source: `std/htmlent.xo:56`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L56)
+[Source: `std/htmlent.xo:80`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L80)
 
 ### ENTITY {#ENTITY}
 
@@ -828,7 +844,7 @@ const ENTITY: List[(Str, Str)] = [
   ("bsemi;", "⁏"),
   ("bsim;", "∽"),
   ("bsime;", "⋍"),
-  ("bsol;", "\\\\"),
+  ("bsol;", "\\"),
   ("bsolb;", "⧅"),
   ("bsolhsub;", "⟈"),
   ("bull;", "•"),
@@ -2182,7 +2198,122 @@ const ENTITY: List[(Str, Str)] = [
 ]
 ```
 
-[Source: `std/htmlent.xo:58`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L58)
+[Source: `std/htmlent.xo:82`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L82)
+
+### LEGACY {#LEGACY}
+
+```xo
+const LEGACY: List[(Str, Str)] = [
+  ("AElig", "Æ"),
+  ("AMP", "&"),
+  ("Aacute", "Á"),
+  ("Acirc", "Â"),
+  ("Agrave", "À"),
+  ("Aring", "Å"),
+  ("Atilde", "Ã"),
+  ("Auml", "Ä"),
+  ("COPY", "©"),
+  ("Ccedil", "Ç"),
+  ("ETH", "Ð"),
+  ("Eacute", "É"),
+  ("Ecirc", "Ê"),
+  ("Egrave", "È"),
+  ("Euml", "Ë"),
+  ("GT", ">"),
+  ("Iacute", "Í"),
+  ("Icirc", "Î"),
+  ("Igrave", "Ì"),
+  ("Iuml", "Ï"),
+  ("LT", "<"),
+  ("Ntilde", "Ñ"),
+  ("Oacute", "Ó"),
+  ("Ocirc", "Ô"),
+  ("Ograve", "Ò"),
+  ("Oslash", "Ø"),
+  ("Otilde", "Õ"),
+  ("Ouml", "Ö"),
+  ("QUOT", "\""),
+  ("REG", "®"),
+  ("THORN", "Þ"),
+  ("Uacute", "Ú"),
+  ("Ucirc", "Û"),
+  ("Ugrave", "Ù"),
+  ("Uuml", "Ü"),
+  ("Yacute", "Ý"),
+  ("aacute", "á"),
+  ("acirc", "â"),
+  ("acute", "´"),
+  ("aelig", "æ"),
+  ("agrave", "à"),
+  ("amp", "&"),
+  ("aring", "å"),
+  ("atilde", "ã"),
+  ("auml", "ä"),
+  ("brvbar", "¦"),
+  ("ccedil", "ç"),
+  ("cedil", "¸"),
+  ("cent", "¢"),
+  ("copy", "©"),
+  ("curren", "¤"),
+  ("deg", "°"),
+  ("divide", "÷"),
+  ("eacute", "é"),
+  ("ecirc", "ê"),
+  ("egrave", "è"),
+  ("eth", "ð"),
+  ("euml", "ë"),
+  ("frac12", "½"),
+  ("frac14", "¼"),
+  ("frac34", "¾"),
+  ("gt", ">"),
+  ("iacute", "í"),
+  ("icirc", "î"),
+  ("iexcl", "¡"),
+  ("igrave", "ì"),
+  ("iquest", "¿"),
+  ("iuml", "ï"),
+  ("laquo", "«"),
+  ("lt", "<"),
+  ("macr", "¯"),
+  ("micro", "µ"),
+  ("middot", "·"),
+  ("nbsp", " "),
+  ("not", "¬"),
+  ("ntilde", "ñ"),
+  ("oacute", "ó"),
+  ("ocirc", "ô"),
+  ("ograve", "ò"),
+  ("ordf", "ª"),
+  ("ordm", "º"),
+  ("oslash", "ø"),
+  ("otilde", "õ"),
+  ("ouml", "ö"),
+  ("para", "¶"),
+  ("plusmn", "±"),
+  ("pound", "£"),
+  ("quot", "\""),
+  ("raquo", "»"),
+  ("reg", "®"),
+  ("sect", "§"),
+  ("shy", "­"),
+  ("sup1", "¹"),
+  ("sup2", "²"),
+  ("sup3", "³"),
+  ("szlig", "ß"),
+  ("thorn", "þ"),
+  ("times", "×"),
+  ("uacute", "ú"),
+  ("ucirc", "û"),
+  ("ugrave", "ù"),
+  ("uml", "¨"),
+  ("uuml", "ü"),
+  ("yacute", "ý"),
+  ("yen", "¥"),
+  ("yuml", "ÿ"),
+]
+```
+
+[Source: `std/htmlent.xo:2227`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L2227)
 
 ### ENTITY2 {#ENTITY2}
 
@@ -2222,10 +2353,8 @@ const ENTITY2: List[(Str, Str)] = [
   ("lvertneqq;", "≨︀"),
   ("lvnE;", "≨︀"),
   ("nGg;", "⋙̸"),
-  ("nGt;", "≫⃒"),
   ("nGtv;", "≫̸"),
   ("nLl;", "⋘̸"),
-  ("nLt;", "≪⃒"),
   ("nLtv;", "≪̸"),
   ("nang;", "∠⃒"),
   ("napE;", "⩰̸"),
@@ -2284,9 +2413,7 @@ const ENTITY2: List[(Str, Str)] = [
 ]
 ```
 
-Entities of two characters.
-
-[Source: `std/htmlent.xo:2200`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L2200)
+[Source: `std/htmlent.xo:2340`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L2340)
 
 ## Functions
 
@@ -2300,6 +2427,26 @@ The character of an entity name without `&`, "" for none (`amp;` and the semicol
 
 [Source: `std/htmlent.xo:9`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L9)
 
+### search {#search}
+
+```xo
+fn search(t: List[(Str, Str)], name: Str) -> Str
+```
+
+A binary search of a table sorted by name.
+
+[Source: `std/htmlent.xo:38`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L38)
+
+### search_in {#search_in}
+
+```xo
+fn search_in(t: List[(Str, Str)], lo0: Int, hi0: Int, name: Str) -> Str
+```
+
+A binary search of t[lo0..hi0], sorted by name.
+
+[Source: `std/htmlent.xo:41`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L41)
+
 ### entity2_of {#entity2_of}
 
 ```xo
@@ -2308,4 +2455,4 @@ pub fn entity2_of(name: Str) -> Str
 
 The two character expansion of an entity name, "" for none.
 
-[Source: `std/htmlent.xo:39`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L39)
+[Source: `std/htmlent.xo:58`](https://github.com/xo-lang/xo/blob/main/std/htmlent.xo#L58)
