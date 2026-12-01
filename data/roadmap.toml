@@ -79,7 +79,7 @@ text = "Code that builds keeps building."
 [[milestones]]
 title = "Native backends out of preview"
 status = "now"
-text = "Native is the default backend on arm64 hosts since 0.19.0 (decision 0248) and on x86-64 hosts since 0.23.0 (decision 0270), with LLVM by choice and the Go backend for <code>use go</code>. The runtime has no C since 0.16.0, Linux programs without <code>use c</code> link no C library, debuggers see variables and types, and since 0.21.0 native binaries drop every function nothing calls (a hello world 26.5% smaller). Next: closing the x86-64 backend's remaining gap to LLVM's instructions."
+text = "Native is the default backend on arm64 hosts since 0.19.0 (decision 0248) and on x86-64 hosts since 0.23.0 (decision 0270), with LLVM by choice; the Go backend and <code>use go</code> were removed in 0.56 (decision 0746). The runtime has no C since 0.16.0, Linux programs without <code>use c</code> link no C library, debuggers see variables and types, and since 0.21.0 native binaries drop every function nothing calls (a hello world 26.5% smaller). Next: closing the x86-64 backend's remaining gap to LLVM's instructions."
 
 [[plan]]
 title = "Front end in Xo"
@@ -124,7 +124,7 @@ text = "On arm64 Macs the self-hosted compiler now assembles and links its own e
 [[plan]]
 title = "Go code generator in Xo"
 status = "done"
-text = "467 of 467 compared runs generate byte identical Go (all 27,864 declarations), and the Xo compiler builds itself with <code>--backend=go</code> to a fixed point. That backend keeps using the Go toolchain for your programs, <code>use go</code>, and Go's targets."
+text = "467 of 467 compared runs generate byte identical Go (all 27,864 declarations), and the Xo compiler builds itself with <code>--backend=go</code> to a fixed point. That backend was removed in 0.56 with <code>use go</code> (decision 0746), once the native backends covered every target."
 
 [[plan]]
 title = "Retire the Go implementation"

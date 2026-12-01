@@ -79,6 +79,55 @@ generated: "scripts/sync-content.py from `xo doc std/protowkt`; edit the doc com
 - fn [`decode_struct`](#decode_struct)
 - fn [`encode_list_value`](#encode_list_value)
 - fn [`decode_list_value`](#decode_list_value)
+- fn [`proto_mergedepth__Value`](#proto_mergedepth__Value)
+- fn [`proto_mergedepth__Struct`](#proto_mergedepth__Struct)
+- fn [`proto_mergedepth__ListValue`](#proto_mergedepth__ListValue)
+- fn [`proto_zero__Value`](#proto_zero__Value)
+- fn [`proto_sizes__Value`](#proto_sizes__Value)
+- fn [`proto_size__Value`](#proto_size__Value)
+- fn [`proto_csize__Value`](#proto_csize__Value)
+- fn [`proto_write__Value`](#proto_write__Value)
+- fn [`proto_cwrite__Value`](#proto_cwrite__Value)
+- fn [`proto_kwrite__Value`](#proto_kwrite__Value)
+- fn [`proto_marshal__Value`](#proto_marshal__Value)
+- fn [`proto_unmarshal__Value`](#proto_unmarshal__Value)
+- fn [`proto_unmarshal_with__Value`](#proto_unmarshal_with__Value)
+- fn [`proto_merge__Value`](#proto_merge__Value)
+- fn [`proto_merge_from__Value`](#proto_merge_from__Value)
+- fn [`proto_desc__Value`](#proto_desc__Value)
+- fn [`proto_descriptor__Value`](#proto_descriptor__Value)
+- fn [`proto_message_name__Value`](#proto_message_name__Value)
+- fn [`proto_zero__Struct`](#proto_zero__Struct)
+- fn [`proto_sizes__Struct`](#proto_sizes__Struct)
+- fn [`proto_size__Struct`](#proto_size__Struct)
+- fn [`proto_csize__Struct`](#proto_csize__Struct)
+- fn [`proto_write__Struct`](#proto_write__Struct)
+- fn [`proto_cwrite__Struct`](#proto_cwrite__Struct)
+- fn [`proto_kwrite__Struct`](#proto_kwrite__Struct)
+- fn [`proto_marshal__Struct`](#proto_marshal__Struct)
+- fn [`proto_unmarshal__Struct`](#proto_unmarshal__Struct)
+- fn [`proto_unmarshal_with__Struct`](#proto_unmarshal_with__Struct)
+- fn [`proto_merge__Struct`](#proto_merge__Struct)
+- fn [`proto_merge_from__Struct`](#proto_merge_from__Struct)
+- fn [`proto_desc__Struct`](#proto_desc__Struct)
+- fn [`proto_descriptor__Struct`](#proto_descriptor__Struct)
+- fn [`proto_message_name__Struct`](#proto_message_name__Struct)
+- fn [`proto_zero__ListValue`](#proto_zero__ListValue)
+- fn [`proto_sizes__ListValue`](#proto_sizes__ListValue)
+- fn [`proto_size__ListValue`](#proto_size__ListValue)
+- fn [`proto_csize__ListValue`](#proto_csize__ListValue)
+- fn [`proto_write__ListValue`](#proto_write__ListValue)
+- fn [`proto_cwrite__ListValue`](#proto_cwrite__ListValue)
+- fn [`proto_kwrite__ListValue`](#proto_kwrite__ListValue)
+- fn [`proto_marshal__ListValue`](#proto_marshal__ListValue)
+- fn [`proto_unmarshal__ListValue`](#proto_unmarshal__ListValue)
+- fn [`proto_unmarshal_with__ListValue`](#proto_unmarshal_with__ListValue)
+- fn [`proto_merge__ListValue`](#proto_merge__ListValue)
+- fn [`proto_merge_from__ListValue`](#proto_merge_from__ListValue)
+- fn [`proto_desc__ListValue`](#proto_desc__ListValue)
+- fn [`proto_descriptor__ListValue`](#proto_descriptor__ListValue)
+- fn [`proto_message_name__ListValue`](#proto_message_name__ListValue)
+- fn [`wkt_fd`](#wkt_fd)
 - fn [`wfix64`](#wfix64)
 - fn [`secs_nanos_text`](#secs_nanos_text)
 - fn [`timestamp_of`](#timestamp_of)
@@ -350,7 +399,7 @@ timestamppb's AsTime: the instant, None when it is outside Time's range
 (1677 to 2262; Go's time.Time reaches further). Nanos outside 0..1e9
 carry into the seconds, as time.Unix does.
 
-[Source: `std/protowkt.xo:263`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L263)
+[Source: `std/protowkt.xo:412`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L412)
 
 #### Timestamp.is_valid {#Timestamp.is_valid}
 
@@ -360,7 +409,7 @@ pub fn (ts: Timestamp) is_valid() -> Bool
 
 timestamppb's IsValid: CheckValid finds nothing wrong.
 
-[Source: `std/protowkt.xo:285`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L285)
+[Source: `std/protowkt.xo:434`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L434)
 
 #### Timestamp.check_valid {#Timestamp.check_valid}
 
@@ -371,7 +420,7 @@ pub fn (ts: Timestamp) check_valid() -> () ! WktErr
 timestamppb's CheckValid: seconds from 0001-01-01 to 9999-12-31 and
 nanos in 0..1e9.
 
-[Source: `std/protowkt.xo:289`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L289)
+[Source: `std/protowkt.xo:438`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L438)
 
 ### Duration {#Duration}
 
@@ -394,7 +443,7 @@ durationpb's AsDuration as nanoseconds (`Duration.from_nanos(dp.as_nanos())`
 elsewhere), saturating at Int.min or Int.max when it does not fit (by the
 seconds' sign).
 
-[Source: `std/protowkt.xo:314`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L314)
+[Source: `std/protowkt.xo:463`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L463)
 
 #### Duration.is_valid {#Duration.is_valid}
 
@@ -404,7 +453,7 @@ pub fn (dp: Duration) is_valid() -> Bool
 
 durationpb's IsValid: CheckValid finds nothing wrong.
 
-[Source: `std/protowkt.xo:328`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L328)
+[Source: `std/protowkt.xo:477`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L477)
 
 #### Duration.check_valid {#Duration.check_valid}
 
@@ -415,7 +464,7 @@ pub fn (dp: Duration) check_valid() -> () ! WktErr
 durationpb's CheckValid: at most 10000 years either way, nanos within a
 second and with the seconds' sign.
 
-[Source: `std/protowkt.xo:332`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L332)
+[Source: `std/protowkt.xo:481`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L481)
 
 ### Empty {#Empty}
 
@@ -446,7 +495,7 @@ pub fn (fm: FieldMask) normalize() -> FieldMask
 fieldmaskpb's Normalize: the paths sorted (a `.` before any other byte)
 without duplicates and without a path under another one.
 
-[Source: `std/protowkt.xo:414`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L414)
+[Source: `std/protowkt.xo:563`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L563)
 
 #### FieldMask.append {#FieldMask.append}
 
@@ -457,7 +506,7 @@ pub fn (var fm: FieldMask) append(files: List[protodesc.FileDesc], name: Str, pa
 fieldmaskpb's Append: adds `paths` up to the first one that is not a
 path of message `name` (as `new_mask`), which is the error.
 
-[Source: `std/protowkt.xo:584`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L584)
+[Source: `std/protowkt.xo:733`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L733)
 
 #### FieldMask.is_valid {#FieldMask.is_valid}
 
@@ -468,7 +517,7 @@ pub fn (fm: FieldMask) is_valid(files: List[protodesc.FileDesc], name: Str) -> B
 fieldmaskpb's IsValid: every path is a path of message `name` of `files`
 (as `new_mask`).
 
-[Source: `std/protowkt.xo:600`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L600)
+[Source: `std/protowkt.xo:749`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L749)
 
 #### FieldMask.append_paths {#FieldMask.append_paths}
 
@@ -481,7 +530,7 @@ fieldmaskpb's Append for a derive Proto message's descriptor
 not a path of the message (as `new_field_mask`), which is the error.
 (`append` takes a message of std/protodesc files.)
 
-[Source: `std/protowkt.xo:618`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L618)
+[Source: `std/protowkt.xo:767`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L767)
 
 #### FieldMask.is_valid_for {#FieldMask.is_valid_for}
 
@@ -493,7 +542,7 @@ fieldmaskpb's IsValid for a derive Proto message's descriptor
 (`protobuf.descriptor[T]()`): every path is a path of the message (as
 `new_field_mask`).
 
-[Source: `std/protowkt.xo:634`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L634)
+[Source: `std/protowkt.xo:783`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L783)
 
 ### Any {#Any}
 
@@ -519,7 +568,7 @@ anypb's UnmarshalTo, its type check: the packed wire bytes when the Any
 holds full_name (message_is), for `protobuf.unmarshal[T]`; else Go's
 `mismatched message type` error.
 
-[Source: `std/protowkt.xo:359`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L359)
+[Source: `std/protowkt.xo:508`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L508)
 
 #### Any.message_is {#Any.message_is}
 
@@ -529,7 +578,7 @@ pub fn (a: Any) message_is(full_name: Str) -> Bool
 
 anypb's MessageIs: the type URL is full_name or ends in `/` + full_name.
 
-[Source: `std/protowkt.xo:367`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L367)
+[Source: `std/protowkt.xo:516`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L516)
 
 #### Any.message_name {#Any.message_name}
 
@@ -540,7 +589,7 @@ pub fn (a: Any) message_name() -> Str
 anypb's MessageName: the type URL after its last `/`, "" when that is
 not a valid full name (dot separated identifiers).
 
-[Source: `std/protowkt.xo:377`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L377)
+[Source: `std/protowkt.xo:526`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L526)
 
 ### DoubleValue {#DoubleValue}
 
@@ -643,7 +692,7 @@ NaN and the infinities the strings "NaN", "Infinity" and "-Infinity" (as
 AsInterface gives them), an object's fields sorted by key, an unset
 Value null (Go's nil).
 
-[Source: `std/protowkt.xo:533`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L533)
+[Source: `std/protowkt.xo:682`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L682)
 
 ### Struct {#Struct}
 
@@ -663,7 +712,7 @@ pub fn (st: Struct) to_json() -> json.Value
 
 structpb's AsMap as a JSON object, fields sorted by key.
 
-[Source: `std/protowkt.xo:551`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L551)
+[Source: `std/protowkt.xo:700`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L700)
 
 ### ListValue {#ListValue}
 
@@ -683,7 +732,7 @@ pub fn (lv: ListValue) to_json() -> json.Value
 
 structpb's AsSlice as a JSON list.
 
-[Source: `std/protowkt.xo:565`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L565)
+[Source: `std/protowkt.xo:714`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L714)
 
 ### WktErr {#WktErr}
 
@@ -698,7 +747,7 @@ as protobuf-go's error text (`proto: timestamp (seconds:-62135596801)
 before 0001-01-01`). A message's text is `field:value` pairs with one
 space between them, where Go's prototext puts one or two at random.
 
-[Source: `std/protowkt.xo:238`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L238)
+[Source: `std/protowkt.xo:387`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L387)
 
 #### WktErr.display {#WktErr.display}
 
@@ -706,7 +755,7 @@ space between them, where Go's prototext puts one or two at random.
 pub fn (e: WktErr) display() -> Str
 ```
 
-[Source: `std/protowkt.xo:242`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L242)
+[Source: `std/protowkt.xo:391`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L391)
 
 ## Functions
 
@@ -958,7 +1007,7 @@ pub fn decode_value(b: Bytes) -> Value ! protobuf.ProtoErr
 pub fn encode_struct(m: Struct) -> Bytes
 ```
 
-[Source: `std/protowkt.xo:174`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L174)
+[Source: `std/protowkt.xo:156`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L156)
 
 ### decode_struct {#decode_struct}
 
@@ -966,7 +1015,7 @@ pub fn encode_struct(m: Struct) -> Bytes
 pub fn decode_struct(b: Bytes) -> Struct ! protobuf.ProtoErr
 ```
 
-[Source: `std/protowkt.xo:186`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L186)
+[Source: `std/protowkt.xo:168`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L168)
 
 ### encode_list_value {#encode_list_value}
 
@@ -974,7 +1023,7 @@ pub fn decode_struct(b: Bytes) -> Struct ! protobuf.ProtoErr
 pub fn encode_list_value(m: ListValue) -> Bytes
 ```
 
-[Source: `std/protowkt.xo:205`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L205)
+[Source: `std/protowkt.xo:170`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L170)
 
 ### decode_list_value {#decode_list_value}
 
@@ -982,7 +1031,399 @@ pub fn encode_list_value(m: ListValue) -> Bytes
 pub fn decode_list_value(b: Bytes) -> ListValue ! protobuf.ProtoErr
 ```
 
-[Source: `std/protowkt.xo:213`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L213)
+[Source: `std/protowkt.xo:178`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L178)
+
+### proto_mergedepth__Value {#proto_mergedepth__Value}
+
+```xo
+pub fn proto_mergedepth__Value(r0: Value, data: Bytes, d__: Int, du__: Bool) -> Value ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:188`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L188)
+
+### proto_mergedepth__Struct {#proto_mergedepth__Struct}
+
+```xo
+pub fn proto_mergedepth__Struct(r0: Struct, data: Bytes, d__: Int, du__: Bool) -> Struct ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:217`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L217)
+
+### proto_mergedepth__ListValue {#proto_mergedepth__ListValue}
+
+```xo
+pub fn proto_mergedepth__ListValue(r0: ListValue, data: Bytes, d__: Int, du__: Bool) -> ListValue ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:237`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L237)
+
+### proto_zero__Value {#proto_zero__Value}
+
+```xo
+pub fn proto_zero__Value() -> Value
+```
+
+[Source: `std/protowkt.xo:248`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L248)
+
+### proto_sizes__Value {#proto_sizes__Value}
+
+```xo
+pub fn proto_sizes__Value(v: Value, sz__: List[Int]) -> Int
+```
+
+[Source: `std/protowkt.xo:251`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L251)
+
+### proto_size__Value {#proto_size__Value}
+
+```xo
+pub fn proto_size__Value(v: Value) -> Int
+```
+
+[Source: `std/protowkt.xo:255`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L255)
+
+### proto_csize__Value {#proto_csize__Value}
+
+```xo
+pub fn proto_csize__Value(v: Value, var sz__: List[Int]) -> Int
+```
+
+[Source: `std/protowkt.xo:256`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L256)
+
+### proto_write__Value {#proto_write__Value}
+
+```xo
+pub fn proto_write__Value(b0: BytesBuilder, v: Value, sz__: List[Int], at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:261`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L261)
+
+### proto_cwrite__Value {#proto_cwrite__Value}
+
+```xo
+pub fn proto_cwrite__Value(b: BytesBuilder, v: Value, sz__: List[Int], var at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:267`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L267)
+
+### proto_kwrite__Value {#proto_kwrite__Value}
+
+```xo
+pub fn proto_kwrite__Value(b: BytesBuilder, key: Int, v: Value, sz__: List[Int], var at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:272`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L272)
+
+### proto_marshal__Value {#proto_marshal__Value}
+
+```xo
+pub fn proto_marshal__Value(v: Value) -> Bytes
+```
+
+[Source: `std/protowkt.xo:277`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L277)
+
+### proto_unmarshal__Value {#proto_unmarshal__Value}
+
+```xo
+pub fn proto_unmarshal__Value(data: Bytes) -> Value ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:278`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L278)
+
+### proto_unmarshal_with__Value {#proto_unmarshal_with__Value}
+
+```xo
+pub fn proto_unmarshal_with__Value(data: Bytes, o: protobuf.UnmarshalOptions) -> Value ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:279`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L279)
+
+### proto_merge__Value {#proto_merge__Value}
+
+```xo
+pub fn proto_merge__Value(r0: Value, data: Bytes) -> Value ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:280`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L280)
+
+### proto_merge_from__Value {#proto_merge_from__Value}
+
+```xo
+pub fn proto_merge_from__Value(dst: Value, src: Value) -> Value
+```
+
+[Source: `std/protowkt.xo:281`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L281)
+
+### proto_desc__Value {#proto_desc__Value}
+
+```xo
+pub fn proto_desc__Value() -> protobuf.MessageDesc
+```
+
+[Source: `std/protowkt.xo:282`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L282)
+
+### proto_descriptor__Value {#proto_descriptor__Value}
+
+```xo
+pub fn proto_descriptor__Value() -> protobuf.MessageDesc
+```
+
+[Source: `std/protowkt.xo:285`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L285)
+
+### proto_message_name__Value {#proto_message_name__Value}
+
+```xo
+pub fn proto_message_name__Value() -> Str
+```
+
+[Source: `std/protowkt.xo:286`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L286)
+
+### proto_zero__Struct {#proto_zero__Struct}
+
+```xo
+pub fn proto_zero__Struct() -> Struct
+```
+
+[Source: `std/protowkt.xo:288`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L288)
+
+### proto_sizes__Struct {#proto_sizes__Struct}
+
+```xo
+pub fn proto_sizes__Struct(v: Struct, sz__: List[Int]) -> Int
+```
+
+[Source: `std/protowkt.xo:291`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L291)
+
+### proto_size__Struct {#proto_size__Struct}
+
+```xo
+pub fn proto_size__Struct(v: Struct) -> Int
+```
+
+[Source: `std/protowkt.xo:295`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L295)
+
+### proto_csize__Struct {#proto_csize__Struct}
+
+```xo
+pub fn proto_csize__Struct(v: Struct, var sz__: List[Int]) -> Int
+```
+
+[Source: `std/protowkt.xo:296`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L296)
+
+### proto_write__Struct {#proto_write__Struct}
+
+```xo
+pub fn proto_write__Struct(b0: BytesBuilder, v: Struct, sz__: List[Int], at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:301`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L301)
+
+### proto_cwrite__Struct {#proto_cwrite__Struct}
+
+```xo
+pub fn proto_cwrite__Struct(b: BytesBuilder, v: Struct, sz__: List[Int], var at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:307`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L307)
+
+### proto_kwrite__Struct {#proto_kwrite__Struct}
+
+```xo
+pub fn proto_kwrite__Struct(b: BytesBuilder, key: Int, v: Struct, sz__: List[Int], var at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:312`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L312)
+
+### proto_marshal__Struct {#proto_marshal__Struct}
+
+```xo
+pub fn proto_marshal__Struct(v: Struct) -> Bytes
+```
+
+[Source: `std/protowkt.xo:317`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L317)
+
+### proto_unmarshal__Struct {#proto_unmarshal__Struct}
+
+```xo
+pub fn proto_unmarshal__Struct(data: Bytes) -> Struct ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:318`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L318)
+
+### proto_unmarshal_with__Struct {#proto_unmarshal_with__Struct}
+
+```xo
+pub fn proto_unmarshal_with__Struct(data: Bytes, o: protobuf.UnmarshalOptions) -> Struct ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:319`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L319)
+
+### proto_merge__Struct {#proto_merge__Struct}
+
+```xo
+pub fn proto_merge__Struct(r0: Struct, data: Bytes) -> Struct ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:320`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L320)
+
+### proto_merge_from__Struct {#proto_merge_from__Struct}
+
+```xo
+pub fn proto_merge_from__Struct(dst: Struct, src: Struct) -> Struct
+```
+
+[Source: `std/protowkt.xo:321`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L321)
+
+### proto_desc__Struct {#proto_desc__Struct}
+
+```xo
+pub fn proto_desc__Struct() -> protobuf.MessageDesc
+```
+
+[Source: `std/protowkt.xo:322`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L322)
+
+### proto_descriptor__Struct {#proto_descriptor__Struct}
+
+```xo
+pub fn proto_descriptor__Struct() -> protobuf.MessageDesc
+```
+
+[Source: `std/protowkt.xo:325`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L325)
+
+### proto_message_name__Struct {#proto_message_name__Struct}
+
+```xo
+pub fn proto_message_name__Struct() -> Str
+```
+
+[Source: `std/protowkt.xo:326`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L326)
+
+### proto_zero__ListValue {#proto_zero__ListValue}
+
+```xo
+pub fn proto_zero__ListValue() -> ListValue
+```
+
+[Source: `std/protowkt.xo:328`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L328)
+
+### proto_sizes__ListValue {#proto_sizes__ListValue}
+
+```xo
+pub fn proto_sizes__ListValue(v: ListValue, sz__: List[Int]) -> Int
+```
+
+[Source: `std/protowkt.xo:331`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L331)
+
+### proto_size__ListValue {#proto_size__ListValue}
+
+```xo
+pub fn proto_size__ListValue(v: ListValue) -> Int
+```
+
+[Source: `std/protowkt.xo:335`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L335)
+
+### proto_csize__ListValue {#proto_csize__ListValue}
+
+```xo
+pub fn proto_csize__ListValue(v: ListValue, var sz__: List[Int]) -> Int
+```
+
+[Source: `std/protowkt.xo:336`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L336)
+
+### proto_write__ListValue {#proto_write__ListValue}
+
+```xo
+pub fn proto_write__ListValue(b0: BytesBuilder, v: ListValue, sz__: List[Int], at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:341`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L341)
+
+### proto_cwrite__ListValue {#proto_cwrite__ListValue}
+
+```xo
+pub fn proto_cwrite__ListValue(b: BytesBuilder, v: ListValue, sz__: List[Int], var at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:347`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L347)
+
+### proto_kwrite__ListValue {#proto_kwrite__ListValue}
+
+```xo
+pub fn proto_kwrite__ListValue(b: BytesBuilder, key: Int, v: ListValue, sz__: List[Int], var at__: Int) -> BytesBuilder
+```
+
+[Source: `std/protowkt.xo:352`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L352)
+
+### proto_marshal__ListValue {#proto_marshal__ListValue}
+
+```xo
+pub fn proto_marshal__ListValue(v: ListValue) -> Bytes
+```
+
+[Source: `std/protowkt.xo:357`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L357)
+
+### proto_unmarshal__ListValue {#proto_unmarshal__ListValue}
+
+```xo
+pub fn proto_unmarshal__ListValue(data: Bytes) -> ListValue ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:358`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L358)
+
+### proto_unmarshal_with__ListValue {#proto_unmarshal_with__ListValue}
+
+```xo
+pub fn proto_unmarshal_with__ListValue(data: Bytes, o: protobuf.UnmarshalOptions) -> ListValue ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:359`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L359)
+
+### proto_merge__ListValue {#proto_merge__ListValue}
+
+```xo
+pub fn proto_merge__ListValue(r0: ListValue, data: Bytes) -> ListValue ! protobuf.ProtoErr
+```
+
+[Source: `std/protowkt.xo:360`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L360)
+
+### proto_merge_from__ListValue {#proto_merge_from__ListValue}
+
+```xo
+pub fn proto_merge_from__ListValue(dst: ListValue, src: ListValue) -> ListValue
+```
+
+[Source: `std/protowkt.xo:361`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L361)
+
+### proto_desc__ListValue {#proto_desc__ListValue}
+
+```xo
+pub fn proto_desc__ListValue() -> protobuf.MessageDesc
+```
+
+[Source: `std/protowkt.xo:362`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L362)
+
+### proto_descriptor__ListValue {#proto_descriptor__ListValue}
+
+```xo
+pub fn proto_descriptor__ListValue() -> protobuf.MessageDesc
+```
+
+[Source: `std/protowkt.xo:365`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L365)
+
+### proto_message_name__ListValue {#proto_message_name__ListValue}
+
+```xo
+pub fn proto_message_name__ListValue() -> Str
+```
+
+[Source: `std/protowkt.xo:366`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L366)
+
+### wkt_fd {#wkt_fd}
+
+```xo
+fn wkt_fd(name: Str, json_name: Str, number: Int, kind: protobuf.FieldKind, card: protobuf.Cardinality, oneof: Str?, message: (fn() -> protobuf.MessageDesc)?) -> protobuf.FieldDesc
+```
+
+[Source: `std/protowkt.xo:368`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L368)
 
 ### wfix64 {#wfix64}
 
@@ -990,7 +1431,7 @@ pub fn decode_list_value(b: Bytes) -> ListValue ! protobuf.ProtoErr
 fn wfix64(var o: BytesBuilder, num: Int, v: Int)
 ```
 
-[Source: `std/protowkt.xo:223`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L223)
+[Source: `std/protowkt.xo:372`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L372)
 
 ### secs_nanos_text {#secs_nanos_text}
 
@@ -998,7 +1439,7 @@ fn wfix64(var o: BytesBuilder, num: Int, v: Int)
 fn secs_nanos_text(secs: Int, nanos: Int) -> Str
 ```
 
-[Source: `std/protowkt.xo:244`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L244)
+[Source: `std/protowkt.xo:393`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L393)
 
 ### timestamp_of {#timestamp_of}
 
@@ -1008,7 +1449,7 @@ pub fn timestamp_of(t: Time) -> Timestamp
 
 timestamppb.New: the seconds and nanoseconds of t since the Unix epoch.
 
-[Source: `std/protowkt.xo:256`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L256)
+[Source: `std/protowkt.xo:405`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L405)
 
 ### duration_from_nanos {#duration_from_nanos}
 
@@ -1020,7 +1461,7 @@ durationpb.New of a Duration's nanoseconds (`duration_from_nanos(d.nanos())`;
 this module's Duration hides the prelude's): whole seconds and the
 nanoseconds left, both with the sign of ns.
 
-[Source: `std/protowkt.xo:306`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L306)
+[Source: `std/protowkt.xo:455`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L455)
 
 ### pack_any {#pack_any}
 
@@ -1032,7 +1473,7 @@ anypb.New and MarshalFrom: a message's wire bytes (`protobuf.marshal(m)`)
 under the type URL `type.googleapis.com/` + full_name. A derive Proto
 type has no descriptor, so the caller names it (`pkg.Msg`).
 
-[Source: `std/protowkt.xo:352`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L352)
+[Source: `std/protowkt.xo:501`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L501)
 
 ### valid_full_name {#valid_full_name}
 
@@ -1042,7 +1483,7 @@ fn valid_full_name(s: Str) -> Bool
 
 protoreflect's FullName.IsValid.
 
-[Source: `std/protowkt.xo:387`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L387)
+[Source: `std/protowkt.xo:536`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L536)
 
 ### ident_start {#ident_start}
 
@@ -1050,7 +1491,7 @@ protoreflect's FullName.IsValid.
 fn ident_start(c: UInt8) -> Bool
 ```
 
-[Source: `std/protowkt.xo:410`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L410)
+[Source: `std/protowkt.xo:559`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L559)
 
 ### union_masks {#union_masks}
 
@@ -1060,7 +1501,7 @@ pub fn union_masks(masks: List[FieldMask]) -> FieldMask
 
 fieldmaskpb.Union: every path of the masks, normalized.
 
-[Source: `std/protowkt.xo:417`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L417)
+[Source: `std/protowkt.xo:566`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L566)
 
 ### intersect_masks {#intersect_masks}
 
@@ -1070,7 +1511,7 @@ pub fn intersect_masks(masks: List[FieldMask]) -> FieldMask
 
 fieldmaskpb.Intersect: the paths every mask covers, normalized.
 
-[Source: `std/protowkt.xo:428`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L428)
+[Source: `std/protowkt.xo:577`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L577)
 
 ### normalize_paths {#normalize_paths}
 
@@ -1078,7 +1519,7 @@ fieldmaskpb.Intersect: the paths every mask covers, normalized.
 fn normalize_paths(paths: List[Str]) -> List[Str]
 ```
 
-[Source: `std/protowkt.xo:456`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L456)
+[Source: `std/protowkt.xo:605`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L605)
 
 ### has_path_prefix {#has_path_prefix}
 
@@ -1086,7 +1527,7 @@ fn normalize_paths(paths: List[Str]) -> List[Str]
 fn has_path_prefix(path: Str, prefix: Str) -> Bool
 ```
 
-[Source: `std/protowkt.xo:470`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L470)
+[Source: `std/protowkt.xo:619`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L619)
 
 ### less_path {#less_path}
 
@@ -1097,7 +1538,7 @@ fn less_path(x: Str, y: Str) -> Bool
 Go's lessPath: bytes compared after subtracting `.` (mod 256), so `.`
 sorts first; a prefix sorts before the longer path.
 
-[Source: `std/protowkt.xo:476`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L476)
+[Source: `std/protowkt.xo:625`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L625)
 
 ### value_from_json {#value_from_json}
 
@@ -1110,7 +1551,7 @@ its Float, as Go converts integers), text, a list and an object become
 the Value kinds (an object's later duplicate key wins, as a Go map keeps
 one); any other json.Value is Go's `invalid type` error.
 
-[Source: `std/protowkt.xo:493`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L493)
+[Source: `std/protowkt.xo:642`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L642)
 
 ### struct_from_json {#struct_from_json}
 
@@ -1121,7 +1562,7 @@ pub fn struct_from_json(v: json.Value) -> Struct ! WktErr
 structpb.NewStruct: an object's fields as a Struct; Go's `invalid type`
 error for a value that is not an object or holds an unsupported one.
 
-[Source: `std/protowkt.xo:508`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L508)
+[Source: `std/protowkt.xo:657`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L657)
 
 ### list_from_json {#list_from_json}
 
@@ -1131,7 +1572,7 @@ pub fn list_from_json(items: List[json.Value]) -> ListValue ! WktErr
 
 structpb.NewList: the items as a ListValue.
 
-[Source: `std/protowkt.xo:521`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L521)
+[Source: `std/protowkt.xo:670`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L670)
 
 ### new_mask {#new_mask}
 
@@ -1147,7 +1588,7 @@ last, and a group is named by its message's name. The first path that
 is not is the error (`proto: invalid path "x" for message "pkg.Msg"`),
 where Go's New also returns the paths before it.
 
-[Source: `std/protowkt.xo:576`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L576)
+[Source: `std/protowkt.xo:725`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L725)
 
 ### new_field_mask {#new_field_mask}
 
@@ -1160,7 +1601,7 @@ fieldmaskpb.New for a derive Proto message, from its descriptor
 0683): `paths` as `new_mask` checks them, the error naming the message's
 full name.
 
-[Source: `std/protowkt.xo:608`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L608)
+[Source: `std/protowkt.xo:757`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L757)
 
 ### desc_valid_paths {#desc_valid_paths}
 
@@ -1172,7 +1613,7 @@ numValidPaths over a derive Proto descriptor: how many of paths, from
 the first, are paths of md. A field is found by its .proto name; a
 repeated or map field, or one that holds no message, ends a path.
 
-[Source: `std/protowkt.xo:641`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L641)
+[Source: `std/protowkt.xo:790`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L790)
 
 ### mask_messages {#mask_messages}
 
@@ -1182,7 +1623,7 @@ fn mask_messages(files: List[protodesc.FileDesc]) -> Map[Str, protodesc.MessageD
 
 The messages of files by full name (`pkg.Outer.Inner`).
 
-[Source: `std/protowkt.xo:676`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L676)
+[Source: `std/protowkt.xo:825`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L825)
 
 ### add_mask_message {#add_mask_message}
 
@@ -1190,7 +1631,7 @@ The messages of files by full name (`pkg.Outer.Inner`).
 fn add_mask_message(var out: Map[Str, protodesc.MessageDesc], prefix: Str, m: protodesc.MessageDesc)
 ```
 
-[Source: `std/protowkt.xo:687`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L687)
+[Source: `std/protowkt.xo:836`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L836)
 
 ### valid_paths {#valid_paths}
 
@@ -1200,7 +1641,7 @@ fn valid_paths(msgs: Map[Str, protodesc.MessageDesc], name: Str, paths: List[Str
 
 numValidPaths: how many of paths, from the first, are paths of message name.
 
-[Source: `std/protowkt.xo:696`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L696)
+[Source: `std/protowkt.xo:845`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L845)
 
 ### mask_field {#mask_field}
 
@@ -1211,7 +1652,7 @@ fn mask_field(msgs: Map[Str, protodesc.MessageDesc], m: protodesc.MessageDesc, s
 The field of m that a path segment names: a field by its name, except a
 group, whose segment is its message's name (the field's name lowercased).
 
-[Source: `std/protowkt.xo:723`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L723)
+[Source: `std/protowkt.xo:872`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L872)
 
 ### group_name {#group_name}
 
@@ -1219,7 +1660,7 @@ group, whose segment is its message's name (the field's name lowercased).
 fn group_name(msgs: Map[Str, protodesc.MessageDesc], fd: protodesc.FieldDesc) -> Str
 ```
 
-[Source: `std/protowkt.xo:741`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L741)
+[Source: `std/protowkt.xo:890`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L890)
 
 ### proto_zero__Timestamp {#proto_zero__Timestamp}
 
@@ -1611,7 +2052,7 @@ Defined at std/protowkt.xo#derive:202:8.
 pub fn proto_zero__FieldMask() -> FieldMask
 ```
 
-Defined at std/protowkt.xo#derive:221:8.
+Defined at std/protowkt.xo#derive:225:8.
 
 ### proto_sizes__FieldMask {#proto_sizes__FieldMask}
 
@@ -1619,7 +2060,7 @@ Defined at std/protowkt.xo#derive:221:8.
 pub fn proto_sizes__FieldMask(v: FieldMask, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:222:8.
+Defined at std/protowkt.xo#derive:226:8.
 
 ### proto_size__FieldMask {#proto_size__FieldMask}
 
@@ -1627,7 +2068,7 @@ Defined at std/protowkt.xo#derive:222:8.
 pub fn proto_size__FieldMask(v: FieldMask) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:228:8.
+Defined at std/protowkt.xo#derive:232:8.
 
 ### proto_csize__FieldMask {#proto_csize__FieldMask}
 
@@ -1635,7 +2076,7 @@ Defined at std/protowkt.xo#derive:228:8.
 pub fn proto_csize__FieldMask(v: FieldMask, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:232:8.
+Defined at std/protowkt.xo#derive:236:8.
 
 ### proto_write__FieldMask {#proto_write__FieldMask}
 
@@ -1643,7 +2084,7 @@ Defined at std/protowkt.xo#derive:232:8.
 pub fn proto_write__FieldMask(b0: BytesBuilder, v: FieldMask, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:239:8.
+Defined at std/protowkt.xo#derive:243:8.
 
 ### proto_cwrite__FieldMask {#proto_cwrite__FieldMask}
 
@@ -1651,7 +2092,7 @@ Defined at std/protowkt.xo#derive:239:8.
 pub fn proto_cwrite__FieldMask(b: BytesBuilder, v: FieldMask, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:245:8.
+Defined at std/protowkt.xo#derive:249:8.
 
 ### proto_kwrite__FieldMask {#proto_kwrite__FieldMask}
 
@@ -1659,7 +2100,7 @@ Defined at std/protowkt.xo#derive:245:8.
 pub fn proto_kwrite__FieldMask(b: BytesBuilder, key: Int, v: FieldMask, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:250:8.
+Defined at std/protowkt.xo#derive:254:8.
 
 ### proto_marshal__FieldMask {#proto_marshal__FieldMask}
 
@@ -1667,7 +2108,7 @@ Defined at std/protowkt.xo#derive:250:8.
 pub fn proto_marshal__FieldMask(v: FieldMask) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:255:8.
+Defined at std/protowkt.xo#derive:259:8.
 
 ### proto_unmarshal__FieldMask {#proto_unmarshal__FieldMask}
 
@@ -1675,7 +2116,7 @@ Defined at std/protowkt.xo#derive:255:8.
 pub fn proto_unmarshal__FieldMask(data: Bytes) -> FieldMask ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:261:8.
+Defined at std/protowkt.xo#derive:265:8.
 
 ### proto_desc__FieldMask {#proto_desc__FieldMask}
 
@@ -1683,7 +2124,7 @@ Defined at std/protowkt.xo#derive:261:8.
 pub fn proto_desc__FieldMask() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:262:8.
+Defined at std/protowkt.xo#derive:266:8.
 
 ### proto_descriptor__FieldMask {#proto_descriptor__FieldMask}
 
@@ -1691,7 +2132,7 @@ Defined at std/protowkt.xo#derive:262:8.
 pub fn proto_descriptor__FieldMask() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:265:8.
+Defined at std/protowkt.xo#derive:269:8.
 
 ### proto_message_name__FieldMask {#proto_message_name__FieldMask}
 
@@ -1699,7 +2140,7 @@ Defined at std/protowkt.xo#derive:265:8.
 pub fn proto_message_name__FieldMask() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:266:8.
+Defined at std/protowkt.xo#derive:270:8.
 
 ### proto_unmarshal_with__FieldMask {#proto_unmarshal_with__FieldMask}
 
@@ -1707,7 +2148,7 @@ Defined at std/protowkt.xo#derive:266:8.
 pub fn proto_unmarshal_with__FieldMask(data: Bytes, o: protobuf.UnmarshalOptions) -> FieldMask ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:267:8.
+Defined at std/protowkt.xo#derive:271:8.
 
 ### proto_merge_from__FieldMask {#proto_merge_from__FieldMask}
 
@@ -1715,7 +2156,7 @@ Defined at std/protowkt.xo#derive:267:8.
 pub fn proto_merge_from__FieldMask(dst: FieldMask, src: FieldMask) -> FieldMask
 ```
 
-Defined at std/protowkt.xo#derive:268:8.
+Defined at std/protowkt.xo#derive:272:8.
 
 ### proto_merge__FieldMask {#proto_merge__FieldMask}
 
@@ -1723,7 +2164,7 @@ Defined at std/protowkt.xo#derive:268:8.
 pub fn proto_merge__FieldMask(r0: FieldMask, data: Bytes) -> FieldMask ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:269:8.
+Defined at std/protowkt.xo#derive:273:8.
 
 ### proto_mergedepth__FieldMask {#proto_mergedepth__FieldMask}
 
@@ -1731,7 +2172,7 @@ Defined at std/protowkt.xo#derive:269:8.
 pub fn proto_mergedepth__FieldMask(r0: FieldMask, data: Bytes, d__: Int, du__: Bool) -> FieldMask ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:270:8.
+Defined at std/protowkt.xo#derive:274:8.
 
 ### proto_zero__Any {#proto_zero__Any}
 
@@ -1739,7 +2180,7 @@ Defined at std/protowkt.xo#derive:270:8.
 pub fn proto_zero__Any() -> Any
 ```
 
-Defined at std/protowkt.xo#derive:289:8.
+Defined at std/protowkt.xo#derive:293:8.
 
 ### proto_sizes__Any {#proto_sizes__Any}
 
@@ -1747,7 +2188,7 @@ Defined at std/protowkt.xo#derive:289:8.
 pub fn proto_sizes__Any(v: Any, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:290:8.
+Defined at std/protowkt.xo#derive:294:8.
 
 ### proto_size__Any {#proto_size__Any}
 
@@ -1755,7 +2196,7 @@ Defined at std/protowkt.xo#derive:290:8.
 pub fn proto_size__Any(v: Any) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:297:8.
+Defined at std/protowkt.xo#derive:301:8.
 
 ### proto_csize__Any {#proto_csize__Any}
 
@@ -1763,7 +2204,7 @@ Defined at std/protowkt.xo#derive:297:8.
 pub fn proto_csize__Any(v: Any, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:301:8.
+Defined at std/protowkt.xo#derive:305:8.
 
 ### proto_write__Any {#proto_write__Any}
 
@@ -1771,7 +2212,7 @@ Defined at std/protowkt.xo#derive:301:8.
 pub fn proto_write__Any(b0: BytesBuilder, v: Any, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:308:8.
+Defined at std/protowkt.xo#derive:312:8.
 
 ### proto_cwrite__Any {#proto_cwrite__Any}
 
@@ -1779,7 +2220,7 @@ Defined at std/protowkt.xo#derive:308:8.
 pub fn proto_cwrite__Any(b: BytesBuilder, v: Any, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:315:8.
+Defined at std/protowkt.xo#derive:319:8.
 
 ### proto_kwrite__Any {#proto_kwrite__Any}
 
@@ -1787,7 +2228,7 @@ Defined at std/protowkt.xo#derive:315:8.
 pub fn proto_kwrite__Any(b: BytesBuilder, key: Int, v: Any, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:320:8.
+Defined at std/protowkt.xo#derive:324:8.
 
 ### proto_marshal__Any {#proto_marshal__Any}
 
@@ -1795,7 +2236,7 @@ Defined at std/protowkt.xo#derive:320:8.
 pub fn proto_marshal__Any(v: Any) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:325:8.
+Defined at std/protowkt.xo#derive:329:8.
 
 ### proto_unmarshal__Any {#proto_unmarshal__Any}
 
@@ -1803,7 +2244,7 @@ Defined at std/protowkt.xo#derive:325:8.
 pub fn proto_unmarshal__Any(data: Bytes) -> Any ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:331:8.
+Defined at std/protowkt.xo#derive:335:8.
 
 ### proto_desc__Any {#proto_desc__Any}
 
@@ -1811,7 +2252,7 @@ Defined at std/protowkt.xo#derive:331:8.
 pub fn proto_desc__Any() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:332:8.
+Defined at std/protowkt.xo#derive:336:8.
 
 ### proto_descriptor__Any {#proto_descriptor__Any}
 
@@ -1819,7 +2260,7 @@ Defined at std/protowkt.xo#derive:332:8.
 pub fn proto_descriptor__Any() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:335:8.
+Defined at std/protowkt.xo#derive:339:8.
 
 ### proto_message_name__Any {#proto_message_name__Any}
 
@@ -1827,7 +2268,7 @@ Defined at std/protowkt.xo#derive:335:8.
 pub fn proto_message_name__Any() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:336:8.
+Defined at std/protowkt.xo#derive:340:8.
 
 ### proto_unmarshal_with__Any {#proto_unmarshal_with__Any}
 
@@ -1835,7 +2276,7 @@ Defined at std/protowkt.xo#derive:336:8.
 pub fn proto_unmarshal_with__Any(data: Bytes, o: protobuf.UnmarshalOptions) -> Any ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:337:8.
+Defined at std/protowkt.xo#derive:341:8.
 
 ### proto_merge_from__Any {#proto_merge_from__Any}
 
@@ -1843,7 +2284,7 @@ Defined at std/protowkt.xo#derive:337:8.
 pub fn proto_merge_from__Any(dst: Any, src: Any) -> Any
 ```
 
-Defined at std/protowkt.xo#derive:338:8.
+Defined at std/protowkt.xo#derive:342:8.
 
 ### proto_merge__Any {#proto_merge__Any}
 
@@ -1851,7 +2292,7 @@ Defined at std/protowkt.xo#derive:338:8.
 pub fn proto_merge__Any(r0: Any, data: Bytes) -> Any ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:339:8.
+Defined at std/protowkt.xo#derive:343:8.
 
 ### proto_mergedepth__Any {#proto_mergedepth__Any}
 
@@ -1859,7 +2300,7 @@ Defined at std/protowkt.xo#derive:339:8.
 pub fn proto_mergedepth__Any(r0: Any, data: Bytes, d__: Int, du__: Bool) -> Any ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:340:8.
+Defined at std/protowkt.xo#derive:344:8.
 
 ### proto_zero__DoubleValue {#proto_zero__DoubleValue}
 
@@ -1867,7 +2308,7 @@ Defined at std/protowkt.xo#derive:340:8.
 pub fn proto_zero__DoubleValue() -> DoubleValue
 ```
 
-Defined at std/protowkt.xo#derive:363:8.
+Defined at std/protowkt.xo#derive:367:8.
 
 ### proto_sizes__DoubleValue {#proto_sizes__DoubleValue}
 
@@ -1875,7 +2316,7 @@ Defined at std/protowkt.xo#derive:363:8.
 pub fn proto_sizes__DoubleValue(v: DoubleValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:364:8.
+Defined at std/protowkt.xo#derive:368:8.
 
 ### proto_size__DoubleValue {#proto_size__DoubleValue}
 
@@ -1883,7 +2324,7 @@ Defined at std/protowkt.xo#derive:364:8.
 pub fn proto_size__DoubleValue(v: DoubleValue) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:370:8.
+Defined at std/protowkt.xo#derive:374:8.
 
 ### proto_csize__DoubleValue {#proto_csize__DoubleValue}
 
@@ -1891,7 +2332,7 @@ Defined at std/protowkt.xo#derive:370:8.
 pub fn proto_csize__DoubleValue(v: DoubleValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:374:8.
+Defined at std/protowkt.xo#derive:378:8.
 
 ### proto_write__DoubleValue {#proto_write__DoubleValue}
 
@@ -1899,7 +2340,7 @@ Defined at std/protowkt.xo#derive:374:8.
 pub fn proto_write__DoubleValue(b0: BytesBuilder, v: DoubleValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:381:8.
+Defined at std/protowkt.xo#derive:385:8.
 
 ### proto_cwrite__DoubleValue {#proto_cwrite__DoubleValue}
 
@@ -1907,7 +2348,7 @@ Defined at std/protowkt.xo#derive:381:8.
 pub fn proto_cwrite__DoubleValue(b: BytesBuilder, v: DoubleValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:387:8.
+Defined at std/protowkt.xo#derive:391:8.
 
 ### proto_kwrite__DoubleValue {#proto_kwrite__DoubleValue}
 
@@ -1915,7 +2356,7 @@ Defined at std/protowkt.xo#derive:387:8.
 pub fn proto_kwrite__DoubleValue(b: BytesBuilder, key: Int, v: DoubleValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:392:8.
+Defined at std/protowkt.xo#derive:396:8.
 
 ### proto_marshal__DoubleValue {#proto_marshal__DoubleValue}
 
@@ -1923,7 +2364,7 @@ Defined at std/protowkt.xo#derive:392:8.
 pub fn proto_marshal__DoubleValue(v: DoubleValue) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:397:8.
+Defined at std/protowkt.xo#derive:401:8.
 
 ### proto_unmarshal__DoubleValue {#proto_unmarshal__DoubleValue}
 
@@ -1931,7 +2372,7 @@ Defined at std/protowkt.xo#derive:397:8.
 pub fn proto_unmarshal__DoubleValue(data: Bytes) -> DoubleValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:403:8.
+Defined at std/protowkt.xo#derive:407:8.
 
 ### proto_desc__DoubleValue {#proto_desc__DoubleValue}
 
@@ -1939,7 +2380,7 @@ Defined at std/protowkt.xo#derive:403:8.
 pub fn proto_desc__DoubleValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:404:8.
+Defined at std/protowkt.xo#derive:408:8.
 
 ### proto_descriptor__DoubleValue {#proto_descriptor__DoubleValue}
 
@@ -1947,7 +2388,7 @@ Defined at std/protowkt.xo#derive:404:8.
 pub fn proto_descriptor__DoubleValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:407:8.
+Defined at std/protowkt.xo#derive:411:8.
 
 ### proto_message_name__DoubleValue {#proto_message_name__DoubleValue}
 
@@ -1955,7 +2396,7 @@ Defined at std/protowkt.xo#derive:407:8.
 pub fn proto_message_name__DoubleValue() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:408:8.
+Defined at std/protowkt.xo#derive:412:8.
 
 ### proto_unmarshal_with__DoubleValue {#proto_unmarshal_with__DoubleValue}
 
@@ -1963,7 +2404,7 @@ Defined at std/protowkt.xo#derive:408:8.
 pub fn proto_unmarshal_with__DoubleValue(data: Bytes, o: protobuf.UnmarshalOptions) -> DoubleValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:409:8.
+Defined at std/protowkt.xo#derive:413:8.
 
 ### proto_merge_from__DoubleValue {#proto_merge_from__DoubleValue}
 
@@ -1971,7 +2412,7 @@ Defined at std/protowkt.xo#derive:409:8.
 pub fn proto_merge_from__DoubleValue(dst: DoubleValue, src: DoubleValue) -> DoubleValue
 ```
 
-Defined at std/protowkt.xo#derive:410:8.
+Defined at std/protowkt.xo#derive:414:8.
 
 ### proto_merge__DoubleValue {#proto_merge__DoubleValue}
 
@@ -1979,7 +2420,7 @@ Defined at std/protowkt.xo#derive:410:8.
 pub fn proto_merge__DoubleValue(r0: DoubleValue, data: Bytes) -> DoubleValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:411:8.
+Defined at std/protowkt.xo#derive:415:8.
 
 ### proto_mergedepth__DoubleValue {#proto_mergedepth__DoubleValue}
 
@@ -1987,7 +2428,7 @@ Defined at std/protowkt.xo#derive:411:8.
 pub fn proto_mergedepth__DoubleValue(r0: DoubleValue, data: Bytes, d__: Int, du__: Bool) -> DoubleValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:412:8.
+Defined at std/protowkt.xo#derive:416:8.
 
 ### proto_zero__FloatValue {#proto_zero__FloatValue}
 
@@ -1995,7 +2436,7 @@ Defined at std/protowkt.xo#derive:412:8.
 pub fn proto_zero__FloatValue() -> FloatValue
 ```
 
-Defined at std/protowkt.xo#derive:431:8.
+Defined at std/protowkt.xo#derive:435:8.
 
 ### proto_sizes__FloatValue {#proto_sizes__FloatValue}
 
@@ -2003,7 +2444,7 @@ Defined at std/protowkt.xo#derive:431:8.
 pub fn proto_sizes__FloatValue(v: FloatValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:432:8.
+Defined at std/protowkt.xo#derive:436:8.
 
 ### proto_size__FloatValue {#proto_size__FloatValue}
 
@@ -2011,7 +2452,7 @@ Defined at std/protowkt.xo#derive:432:8.
 pub fn proto_size__FloatValue(v: FloatValue) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:438:8.
+Defined at std/protowkt.xo#derive:442:8.
 
 ### proto_csize__FloatValue {#proto_csize__FloatValue}
 
@@ -2019,7 +2460,7 @@ Defined at std/protowkt.xo#derive:438:8.
 pub fn proto_csize__FloatValue(v: FloatValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:442:8.
+Defined at std/protowkt.xo#derive:446:8.
 
 ### proto_write__FloatValue {#proto_write__FloatValue}
 
@@ -2027,7 +2468,7 @@ Defined at std/protowkt.xo#derive:442:8.
 pub fn proto_write__FloatValue(b0: BytesBuilder, v: FloatValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:449:8.
+Defined at std/protowkt.xo#derive:453:8.
 
 ### proto_cwrite__FloatValue {#proto_cwrite__FloatValue}
 
@@ -2035,7 +2476,7 @@ Defined at std/protowkt.xo#derive:449:8.
 pub fn proto_cwrite__FloatValue(b: BytesBuilder, v: FloatValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:455:8.
+Defined at std/protowkt.xo#derive:459:8.
 
 ### proto_kwrite__FloatValue {#proto_kwrite__FloatValue}
 
@@ -2043,7 +2484,7 @@ Defined at std/protowkt.xo#derive:455:8.
 pub fn proto_kwrite__FloatValue(b: BytesBuilder, key: Int, v: FloatValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:460:8.
+Defined at std/protowkt.xo#derive:464:8.
 
 ### proto_marshal__FloatValue {#proto_marshal__FloatValue}
 
@@ -2051,7 +2492,7 @@ Defined at std/protowkt.xo#derive:460:8.
 pub fn proto_marshal__FloatValue(v: FloatValue) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:465:8.
+Defined at std/protowkt.xo#derive:469:8.
 
 ### proto_unmarshal__FloatValue {#proto_unmarshal__FloatValue}
 
@@ -2059,7 +2500,7 @@ Defined at std/protowkt.xo#derive:465:8.
 pub fn proto_unmarshal__FloatValue(data: Bytes) -> FloatValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:471:8.
+Defined at std/protowkt.xo#derive:475:8.
 
 ### proto_desc__FloatValue {#proto_desc__FloatValue}
 
@@ -2067,7 +2508,7 @@ Defined at std/protowkt.xo#derive:471:8.
 pub fn proto_desc__FloatValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:472:8.
+Defined at std/protowkt.xo#derive:476:8.
 
 ### proto_descriptor__FloatValue {#proto_descriptor__FloatValue}
 
@@ -2075,7 +2516,7 @@ Defined at std/protowkt.xo#derive:472:8.
 pub fn proto_descriptor__FloatValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:475:8.
+Defined at std/protowkt.xo#derive:479:8.
 
 ### proto_message_name__FloatValue {#proto_message_name__FloatValue}
 
@@ -2083,7 +2524,7 @@ Defined at std/protowkt.xo#derive:475:8.
 pub fn proto_message_name__FloatValue() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:476:8.
+Defined at std/protowkt.xo#derive:480:8.
 
 ### proto_unmarshal_with__FloatValue {#proto_unmarshal_with__FloatValue}
 
@@ -2091,7 +2532,7 @@ Defined at std/protowkt.xo#derive:476:8.
 pub fn proto_unmarshal_with__FloatValue(data: Bytes, o: protobuf.UnmarshalOptions) -> FloatValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:477:8.
+Defined at std/protowkt.xo#derive:481:8.
 
 ### proto_merge_from__FloatValue {#proto_merge_from__FloatValue}
 
@@ -2099,7 +2540,7 @@ Defined at std/protowkt.xo#derive:477:8.
 pub fn proto_merge_from__FloatValue(dst: FloatValue, src: FloatValue) -> FloatValue
 ```
 
-Defined at std/protowkt.xo#derive:478:8.
+Defined at std/protowkt.xo#derive:482:8.
 
 ### proto_merge__FloatValue {#proto_merge__FloatValue}
 
@@ -2107,7 +2548,7 @@ Defined at std/protowkt.xo#derive:478:8.
 pub fn proto_merge__FloatValue(r0: FloatValue, data: Bytes) -> FloatValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:479:8.
+Defined at std/protowkt.xo#derive:483:8.
 
 ### proto_mergedepth__FloatValue {#proto_mergedepth__FloatValue}
 
@@ -2115,7 +2556,7 @@ Defined at std/protowkt.xo#derive:479:8.
 pub fn proto_mergedepth__FloatValue(r0: FloatValue, data: Bytes, d__: Int, du__: Bool) -> FloatValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:480:8.
+Defined at std/protowkt.xo#derive:484:8.
 
 ### proto_zero__Int64Value {#proto_zero__Int64Value}
 
@@ -2123,7 +2564,7 @@ Defined at std/protowkt.xo#derive:480:8.
 pub fn proto_zero__Int64Value() -> Int64Value
 ```
 
-Defined at std/protowkt.xo#derive:499:8.
+Defined at std/protowkt.xo#derive:503:8.
 
 ### proto_sizes__Int64Value {#proto_sizes__Int64Value}
 
@@ -2131,7 +2572,7 @@ Defined at std/protowkt.xo#derive:499:8.
 pub fn proto_sizes__Int64Value(v: Int64Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:500:8.
+Defined at std/protowkt.xo#derive:504:8.
 
 ### proto_size__Int64Value {#proto_size__Int64Value}
 
@@ -2139,7 +2580,7 @@ Defined at std/protowkt.xo#derive:500:8.
 pub fn proto_size__Int64Value(v: Int64Value) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:506:8.
+Defined at std/protowkt.xo#derive:510:8.
 
 ### proto_csize__Int64Value {#proto_csize__Int64Value}
 
@@ -2147,7 +2588,7 @@ Defined at std/protowkt.xo#derive:506:8.
 pub fn proto_csize__Int64Value(v: Int64Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:510:8.
+Defined at std/protowkt.xo#derive:514:8.
 
 ### proto_write__Int64Value {#proto_write__Int64Value}
 
@@ -2155,7 +2596,7 @@ Defined at std/protowkt.xo#derive:510:8.
 pub fn proto_write__Int64Value(b0: BytesBuilder, v: Int64Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:517:8.
+Defined at std/protowkt.xo#derive:521:8.
 
 ### proto_cwrite__Int64Value {#proto_cwrite__Int64Value}
 
@@ -2163,7 +2604,7 @@ Defined at std/protowkt.xo#derive:517:8.
 pub fn proto_cwrite__Int64Value(b: BytesBuilder, v: Int64Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:523:8.
+Defined at std/protowkt.xo#derive:527:8.
 
 ### proto_kwrite__Int64Value {#proto_kwrite__Int64Value}
 
@@ -2171,7 +2612,7 @@ Defined at std/protowkt.xo#derive:523:8.
 pub fn proto_kwrite__Int64Value(b: BytesBuilder, key: Int, v: Int64Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:528:8.
+Defined at std/protowkt.xo#derive:532:8.
 
 ### proto_marshal__Int64Value {#proto_marshal__Int64Value}
 
@@ -2179,7 +2620,7 @@ Defined at std/protowkt.xo#derive:528:8.
 pub fn proto_marshal__Int64Value(v: Int64Value) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:533:8.
+Defined at std/protowkt.xo#derive:537:8.
 
 ### proto_unmarshal__Int64Value {#proto_unmarshal__Int64Value}
 
@@ -2187,7 +2628,7 @@ Defined at std/protowkt.xo#derive:533:8.
 pub fn proto_unmarshal__Int64Value(data: Bytes) -> Int64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:539:8.
+Defined at std/protowkt.xo#derive:543:8.
 
 ### proto_desc__Int64Value {#proto_desc__Int64Value}
 
@@ -2195,7 +2636,7 @@ Defined at std/protowkt.xo#derive:539:8.
 pub fn proto_desc__Int64Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:540:8.
+Defined at std/protowkt.xo#derive:544:8.
 
 ### proto_descriptor__Int64Value {#proto_descriptor__Int64Value}
 
@@ -2203,7 +2644,7 @@ Defined at std/protowkt.xo#derive:540:8.
 pub fn proto_descriptor__Int64Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:543:8.
+Defined at std/protowkt.xo#derive:547:8.
 
 ### proto_message_name__Int64Value {#proto_message_name__Int64Value}
 
@@ -2211,7 +2652,7 @@ Defined at std/protowkt.xo#derive:543:8.
 pub fn proto_message_name__Int64Value() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:544:8.
+Defined at std/protowkt.xo#derive:548:8.
 
 ### proto_unmarshal_with__Int64Value {#proto_unmarshal_with__Int64Value}
 
@@ -2219,7 +2660,7 @@ Defined at std/protowkt.xo#derive:544:8.
 pub fn proto_unmarshal_with__Int64Value(data: Bytes, o: protobuf.UnmarshalOptions) -> Int64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:545:8.
+Defined at std/protowkt.xo#derive:549:8.
 
 ### proto_merge_from__Int64Value {#proto_merge_from__Int64Value}
 
@@ -2227,7 +2668,7 @@ Defined at std/protowkt.xo#derive:545:8.
 pub fn proto_merge_from__Int64Value(dst: Int64Value, src: Int64Value) -> Int64Value
 ```
 
-Defined at std/protowkt.xo#derive:546:8.
+Defined at std/protowkt.xo#derive:550:8.
 
 ### proto_merge__Int64Value {#proto_merge__Int64Value}
 
@@ -2235,7 +2676,7 @@ Defined at std/protowkt.xo#derive:546:8.
 pub fn proto_merge__Int64Value(r0: Int64Value, data: Bytes) -> Int64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:547:8.
+Defined at std/protowkt.xo#derive:551:8.
 
 ### proto_mergedepth__Int64Value {#proto_mergedepth__Int64Value}
 
@@ -2243,7 +2684,7 @@ Defined at std/protowkt.xo#derive:547:8.
 pub fn proto_mergedepth__Int64Value(r0: Int64Value, data: Bytes, d__: Int, du__: Bool) -> Int64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:548:8.
+Defined at std/protowkt.xo#derive:552:8.
 
 ### proto_zero__UInt64Value {#proto_zero__UInt64Value}
 
@@ -2251,7 +2692,7 @@ Defined at std/protowkt.xo#derive:548:8.
 pub fn proto_zero__UInt64Value() -> UInt64Value
 ```
 
-Defined at std/protowkt.xo#derive:567:8.
+Defined at std/protowkt.xo#derive:571:8.
 
 ### proto_sizes__UInt64Value {#proto_sizes__UInt64Value}
 
@@ -2259,7 +2700,7 @@ Defined at std/protowkt.xo#derive:567:8.
 pub fn proto_sizes__UInt64Value(v: UInt64Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:568:8.
+Defined at std/protowkt.xo#derive:572:8.
 
 ### proto_size__UInt64Value {#proto_size__UInt64Value}
 
@@ -2267,7 +2708,7 @@ Defined at std/protowkt.xo#derive:568:8.
 pub fn proto_size__UInt64Value(v: UInt64Value) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:574:8.
+Defined at std/protowkt.xo#derive:578:8.
 
 ### proto_csize__UInt64Value {#proto_csize__UInt64Value}
 
@@ -2275,7 +2716,7 @@ Defined at std/protowkt.xo#derive:574:8.
 pub fn proto_csize__UInt64Value(v: UInt64Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:578:8.
+Defined at std/protowkt.xo#derive:582:8.
 
 ### proto_write__UInt64Value {#proto_write__UInt64Value}
 
@@ -2283,7 +2724,7 @@ Defined at std/protowkt.xo#derive:578:8.
 pub fn proto_write__UInt64Value(b0: BytesBuilder, v: UInt64Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:585:8.
+Defined at std/protowkt.xo#derive:589:8.
 
 ### proto_cwrite__UInt64Value {#proto_cwrite__UInt64Value}
 
@@ -2291,7 +2732,7 @@ Defined at std/protowkt.xo#derive:585:8.
 pub fn proto_cwrite__UInt64Value(b: BytesBuilder, v: UInt64Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:591:8.
+Defined at std/protowkt.xo#derive:595:8.
 
 ### proto_kwrite__UInt64Value {#proto_kwrite__UInt64Value}
 
@@ -2299,7 +2740,7 @@ Defined at std/protowkt.xo#derive:591:8.
 pub fn proto_kwrite__UInt64Value(b: BytesBuilder, key: Int, v: UInt64Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:596:8.
+Defined at std/protowkt.xo#derive:600:8.
 
 ### proto_marshal__UInt64Value {#proto_marshal__UInt64Value}
 
@@ -2307,7 +2748,7 @@ Defined at std/protowkt.xo#derive:596:8.
 pub fn proto_marshal__UInt64Value(v: UInt64Value) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:601:8.
+Defined at std/protowkt.xo#derive:605:8.
 
 ### proto_unmarshal__UInt64Value {#proto_unmarshal__UInt64Value}
 
@@ -2315,7 +2756,7 @@ Defined at std/protowkt.xo#derive:601:8.
 pub fn proto_unmarshal__UInt64Value(data: Bytes) -> UInt64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:607:8.
+Defined at std/protowkt.xo#derive:611:8.
 
 ### proto_desc__UInt64Value {#proto_desc__UInt64Value}
 
@@ -2323,7 +2764,7 @@ Defined at std/protowkt.xo#derive:607:8.
 pub fn proto_desc__UInt64Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:608:8.
+Defined at std/protowkt.xo#derive:612:8.
 
 ### proto_descriptor__UInt64Value {#proto_descriptor__UInt64Value}
 
@@ -2331,7 +2772,7 @@ Defined at std/protowkt.xo#derive:608:8.
 pub fn proto_descriptor__UInt64Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:611:8.
+Defined at std/protowkt.xo#derive:615:8.
 
 ### proto_message_name__UInt64Value {#proto_message_name__UInt64Value}
 
@@ -2339,7 +2780,7 @@ Defined at std/protowkt.xo#derive:611:8.
 pub fn proto_message_name__UInt64Value() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:612:8.
+Defined at std/protowkt.xo#derive:616:8.
 
 ### proto_unmarshal_with__UInt64Value {#proto_unmarshal_with__UInt64Value}
 
@@ -2347,7 +2788,7 @@ Defined at std/protowkt.xo#derive:612:8.
 pub fn proto_unmarshal_with__UInt64Value(data: Bytes, o: protobuf.UnmarshalOptions) -> UInt64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:613:8.
+Defined at std/protowkt.xo#derive:617:8.
 
 ### proto_merge_from__UInt64Value {#proto_merge_from__UInt64Value}
 
@@ -2355,7 +2796,7 @@ Defined at std/protowkt.xo#derive:613:8.
 pub fn proto_merge_from__UInt64Value(dst: UInt64Value, src: UInt64Value) -> UInt64Value
 ```
 
-Defined at std/protowkt.xo#derive:614:8.
+Defined at std/protowkt.xo#derive:618:8.
 
 ### proto_merge__UInt64Value {#proto_merge__UInt64Value}
 
@@ -2363,7 +2804,7 @@ Defined at std/protowkt.xo#derive:614:8.
 pub fn proto_merge__UInt64Value(r0: UInt64Value, data: Bytes) -> UInt64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:615:8.
+Defined at std/protowkt.xo#derive:619:8.
 
 ### proto_mergedepth__UInt64Value {#proto_mergedepth__UInt64Value}
 
@@ -2371,7 +2812,7 @@ Defined at std/protowkt.xo#derive:615:8.
 pub fn proto_mergedepth__UInt64Value(r0: UInt64Value, data: Bytes, d__: Int, du__: Bool) -> UInt64Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:616:8.
+Defined at std/protowkt.xo#derive:620:8.
 
 ### proto_zero__Int32Value {#proto_zero__Int32Value}
 
@@ -2379,7 +2820,7 @@ Defined at std/protowkt.xo#derive:616:8.
 pub fn proto_zero__Int32Value() -> Int32Value
 ```
 
-Defined at std/protowkt.xo#derive:635:8.
+Defined at std/protowkt.xo#derive:639:8.
 
 ### proto_sizes__Int32Value {#proto_sizes__Int32Value}
 
@@ -2387,7 +2828,7 @@ Defined at std/protowkt.xo#derive:635:8.
 pub fn proto_sizes__Int32Value(v: Int32Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:636:8.
+Defined at std/protowkt.xo#derive:640:8.
 
 ### proto_size__Int32Value {#proto_size__Int32Value}
 
@@ -2395,7 +2836,7 @@ Defined at std/protowkt.xo#derive:636:8.
 pub fn proto_size__Int32Value(v: Int32Value) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:642:8.
+Defined at std/protowkt.xo#derive:646:8.
 
 ### proto_csize__Int32Value {#proto_csize__Int32Value}
 
@@ -2403,7 +2844,7 @@ Defined at std/protowkt.xo#derive:642:8.
 pub fn proto_csize__Int32Value(v: Int32Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:646:8.
+Defined at std/protowkt.xo#derive:650:8.
 
 ### proto_write__Int32Value {#proto_write__Int32Value}
 
@@ -2411,7 +2852,7 @@ Defined at std/protowkt.xo#derive:646:8.
 pub fn proto_write__Int32Value(b0: BytesBuilder, v: Int32Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:653:8.
+Defined at std/protowkt.xo#derive:657:8.
 
 ### proto_cwrite__Int32Value {#proto_cwrite__Int32Value}
 
@@ -2419,7 +2860,7 @@ Defined at std/protowkt.xo#derive:653:8.
 pub fn proto_cwrite__Int32Value(b: BytesBuilder, v: Int32Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:659:8.
+Defined at std/protowkt.xo#derive:663:8.
 
 ### proto_kwrite__Int32Value {#proto_kwrite__Int32Value}
 
@@ -2427,7 +2868,7 @@ Defined at std/protowkt.xo#derive:659:8.
 pub fn proto_kwrite__Int32Value(b: BytesBuilder, key: Int, v: Int32Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:664:8.
+Defined at std/protowkt.xo#derive:668:8.
 
 ### proto_marshal__Int32Value {#proto_marshal__Int32Value}
 
@@ -2435,7 +2876,7 @@ Defined at std/protowkt.xo#derive:664:8.
 pub fn proto_marshal__Int32Value(v: Int32Value) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:669:8.
+Defined at std/protowkt.xo#derive:673:8.
 
 ### proto_unmarshal__Int32Value {#proto_unmarshal__Int32Value}
 
@@ -2443,7 +2884,7 @@ Defined at std/protowkt.xo#derive:669:8.
 pub fn proto_unmarshal__Int32Value(data: Bytes) -> Int32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:675:8.
+Defined at std/protowkt.xo#derive:679:8.
 
 ### proto_desc__Int32Value {#proto_desc__Int32Value}
 
@@ -2451,7 +2892,7 @@ Defined at std/protowkt.xo#derive:675:8.
 pub fn proto_desc__Int32Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:676:8.
+Defined at std/protowkt.xo#derive:680:8.
 
 ### proto_descriptor__Int32Value {#proto_descriptor__Int32Value}
 
@@ -2459,7 +2900,7 @@ Defined at std/protowkt.xo#derive:676:8.
 pub fn proto_descriptor__Int32Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:679:8.
+Defined at std/protowkt.xo#derive:683:8.
 
 ### proto_message_name__Int32Value {#proto_message_name__Int32Value}
 
@@ -2467,7 +2908,7 @@ Defined at std/protowkt.xo#derive:679:8.
 pub fn proto_message_name__Int32Value() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:680:8.
+Defined at std/protowkt.xo#derive:684:8.
 
 ### proto_unmarshal_with__Int32Value {#proto_unmarshal_with__Int32Value}
 
@@ -2475,7 +2916,7 @@ Defined at std/protowkt.xo#derive:680:8.
 pub fn proto_unmarshal_with__Int32Value(data: Bytes, o: protobuf.UnmarshalOptions) -> Int32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:681:8.
+Defined at std/protowkt.xo#derive:685:8.
 
 ### proto_merge_from__Int32Value {#proto_merge_from__Int32Value}
 
@@ -2483,7 +2924,7 @@ Defined at std/protowkt.xo#derive:681:8.
 pub fn proto_merge_from__Int32Value(dst: Int32Value, src: Int32Value) -> Int32Value
 ```
 
-Defined at std/protowkt.xo#derive:682:8.
+Defined at std/protowkt.xo#derive:686:8.
 
 ### proto_merge__Int32Value {#proto_merge__Int32Value}
 
@@ -2491,7 +2932,7 @@ Defined at std/protowkt.xo#derive:682:8.
 pub fn proto_merge__Int32Value(r0: Int32Value, data: Bytes) -> Int32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:683:8.
+Defined at std/protowkt.xo#derive:687:8.
 
 ### proto_mergedepth__Int32Value {#proto_mergedepth__Int32Value}
 
@@ -2499,7 +2940,7 @@ Defined at std/protowkt.xo#derive:683:8.
 pub fn proto_mergedepth__Int32Value(r0: Int32Value, data: Bytes, d__: Int, du__: Bool) -> Int32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:684:8.
+Defined at std/protowkt.xo#derive:688:8.
 
 ### proto_zero__UInt32Value {#proto_zero__UInt32Value}
 
@@ -2507,7 +2948,7 @@ Defined at std/protowkt.xo#derive:684:8.
 pub fn proto_zero__UInt32Value() -> UInt32Value
 ```
 
-Defined at std/protowkt.xo#derive:703:8.
+Defined at std/protowkt.xo#derive:707:8.
 
 ### proto_sizes__UInt32Value {#proto_sizes__UInt32Value}
 
@@ -2515,7 +2956,7 @@ Defined at std/protowkt.xo#derive:703:8.
 pub fn proto_sizes__UInt32Value(v: UInt32Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:704:8.
+Defined at std/protowkt.xo#derive:708:8.
 
 ### proto_size__UInt32Value {#proto_size__UInt32Value}
 
@@ -2523,7 +2964,7 @@ Defined at std/protowkt.xo#derive:704:8.
 pub fn proto_size__UInt32Value(v: UInt32Value) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:710:8.
+Defined at std/protowkt.xo#derive:714:8.
 
 ### proto_csize__UInt32Value {#proto_csize__UInt32Value}
 
@@ -2531,7 +2972,7 @@ Defined at std/protowkt.xo#derive:710:8.
 pub fn proto_csize__UInt32Value(v: UInt32Value, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:714:8.
+Defined at std/protowkt.xo#derive:718:8.
 
 ### proto_write__UInt32Value {#proto_write__UInt32Value}
 
@@ -2539,7 +2980,7 @@ Defined at std/protowkt.xo#derive:714:8.
 pub fn proto_write__UInt32Value(b0: BytesBuilder, v: UInt32Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:721:8.
+Defined at std/protowkt.xo#derive:725:8.
 
 ### proto_cwrite__UInt32Value {#proto_cwrite__UInt32Value}
 
@@ -2547,7 +2988,7 @@ Defined at std/protowkt.xo#derive:721:8.
 pub fn proto_cwrite__UInt32Value(b: BytesBuilder, v: UInt32Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:727:8.
+Defined at std/protowkt.xo#derive:731:8.
 
 ### proto_kwrite__UInt32Value {#proto_kwrite__UInt32Value}
 
@@ -2555,7 +2996,7 @@ Defined at std/protowkt.xo#derive:727:8.
 pub fn proto_kwrite__UInt32Value(b: BytesBuilder, key: Int, v: UInt32Value, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:732:8.
+Defined at std/protowkt.xo#derive:736:8.
 
 ### proto_marshal__UInt32Value {#proto_marshal__UInt32Value}
 
@@ -2563,7 +3004,7 @@ Defined at std/protowkt.xo#derive:732:8.
 pub fn proto_marshal__UInt32Value(v: UInt32Value) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:737:8.
+Defined at std/protowkt.xo#derive:741:8.
 
 ### proto_unmarshal__UInt32Value {#proto_unmarshal__UInt32Value}
 
@@ -2571,7 +3012,7 @@ Defined at std/protowkt.xo#derive:737:8.
 pub fn proto_unmarshal__UInt32Value(data: Bytes) -> UInt32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:743:8.
+Defined at std/protowkt.xo#derive:747:8.
 
 ### proto_desc__UInt32Value {#proto_desc__UInt32Value}
 
@@ -2579,7 +3020,7 @@ Defined at std/protowkt.xo#derive:743:8.
 pub fn proto_desc__UInt32Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:744:8.
+Defined at std/protowkt.xo#derive:748:8.
 
 ### proto_descriptor__UInt32Value {#proto_descriptor__UInt32Value}
 
@@ -2587,7 +3028,7 @@ Defined at std/protowkt.xo#derive:744:8.
 pub fn proto_descriptor__UInt32Value() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:747:8.
+Defined at std/protowkt.xo#derive:751:8.
 
 ### proto_message_name__UInt32Value {#proto_message_name__UInt32Value}
 
@@ -2595,7 +3036,7 @@ Defined at std/protowkt.xo#derive:747:8.
 pub fn proto_message_name__UInt32Value() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:748:8.
+Defined at std/protowkt.xo#derive:752:8.
 
 ### proto_unmarshal_with__UInt32Value {#proto_unmarshal_with__UInt32Value}
 
@@ -2603,7 +3044,7 @@ Defined at std/protowkt.xo#derive:748:8.
 pub fn proto_unmarshal_with__UInt32Value(data: Bytes, o: protobuf.UnmarshalOptions) -> UInt32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:749:8.
+Defined at std/protowkt.xo#derive:753:8.
 
 ### proto_merge_from__UInt32Value {#proto_merge_from__UInt32Value}
 
@@ -2611,7 +3052,7 @@ Defined at std/protowkt.xo#derive:749:8.
 pub fn proto_merge_from__UInt32Value(dst: UInt32Value, src: UInt32Value) -> UInt32Value
 ```
 
-Defined at std/protowkt.xo#derive:750:8.
+Defined at std/protowkt.xo#derive:754:8.
 
 ### proto_merge__UInt32Value {#proto_merge__UInt32Value}
 
@@ -2619,7 +3060,7 @@ Defined at std/protowkt.xo#derive:750:8.
 pub fn proto_merge__UInt32Value(r0: UInt32Value, data: Bytes) -> UInt32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:751:8.
+Defined at std/protowkt.xo#derive:755:8.
 
 ### proto_mergedepth__UInt32Value {#proto_mergedepth__UInt32Value}
 
@@ -2627,7 +3068,7 @@ Defined at std/protowkt.xo#derive:751:8.
 pub fn proto_mergedepth__UInt32Value(r0: UInt32Value, data: Bytes, d__: Int, du__: Bool) -> UInt32Value ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:752:8.
+Defined at std/protowkt.xo#derive:756:8.
 
 ### proto_zero__BoolValue {#proto_zero__BoolValue}
 
@@ -2635,7 +3076,7 @@ Defined at std/protowkt.xo#derive:752:8.
 pub fn proto_zero__BoolValue() -> BoolValue
 ```
 
-Defined at std/protowkt.xo#derive:771:8.
+Defined at std/protowkt.xo#derive:775:8.
 
 ### proto_sizes__BoolValue {#proto_sizes__BoolValue}
 
@@ -2643,7 +3084,7 @@ Defined at std/protowkt.xo#derive:771:8.
 pub fn proto_sizes__BoolValue(v: BoolValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:772:8.
+Defined at std/protowkt.xo#derive:776:8.
 
 ### proto_size__BoolValue {#proto_size__BoolValue}
 
@@ -2651,7 +3092,7 @@ Defined at std/protowkt.xo#derive:772:8.
 pub fn proto_size__BoolValue(v: BoolValue) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:778:8.
+Defined at std/protowkt.xo#derive:782:8.
 
 ### proto_csize__BoolValue {#proto_csize__BoolValue}
 
@@ -2659,7 +3100,7 @@ Defined at std/protowkt.xo#derive:778:8.
 pub fn proto_csize__BoolValue(v: BoolValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:782:8.
+Defined at std/protowkt.xo#derive:786:8.
 
 ### proto_write__BoolValue {#proto_write__BoolValue}
 
@@ -2667,7 +3108,7 @@ Defined at std/protowkt.xo#derive:782:8.
 pub fn proto_write__BoolValue(b0: BytesBuilder, v: BoolValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:789:8.
+Defined at std/protowkt.xo#derive:793:8.
 
 ### proto_cwrite__BoolValue {#proto_cwrite__BoolValue}
 
@@ -2675,7 +3116,7 @@ Defined at std/protowkt.xo#derive:789:8.
 pub fn proto_cwrite__BoolValue(b: BytesBuilder, v: BoolValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:795:8.
+Defined at std/protowkt.xo#derive:799:8.
 
 ### proto_kwrite__BoolValue {#proto_kwrite__BoolValue}
 
@@ -2683,7 +3124,7 @@ Defined at std/protowkt.xo#derive:795:8.
 pub fn proto_kwrite__BoolValue(b: BytesBuilder, key: Int, v: BoolValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:800:8.
+Defined at std/protowkt.xo#derive:804:8.
 
 ### proto_marshal__BoolValue {#proto_marshal__BoolValue}
 
@@ -2691,7 +3132,7 @@ Defined at std/protowkt.xo#derive:800:8.
 pub fn proto_marshal__BoolValue(v: BoolValue) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:805:8.
+Defined at std/protowkt.xo#derive:809:8.
 
 ### proto_unmarshal__BoolValue {#proto_unmarshal__BoolValue}
 
@@ -2699,7 +3140,7 @@ Defined at std/protowkt.xo#derive:805:8.
 pub fn proto_unmarshal__BoolValue(data: Bytes) -> BoolValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:811:8.
+Defined at std/protowkt.xo#derive:815:8.
 
 ### proto_desc__BoolValue {#proto_desc__BoolValue}
 
@@ -2707,7 +3148,7 @@ Defined at std/protowkt.xo#derive:811:8.
 pub fn proto_desc__BoolValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:812:8.
+Defined at std/protowkt.xo#derive:816:8.
 
 ### proto_descriptor__BoolValue {#proto_descriptor__BoolValue}
 
@@ -2715,7 +3156,7 @@ Defined at std/protowkt.xo#derive:812:8.
 pub fn proto_descriptor__BoolValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:815:8.
+Defined at std/protowkt.xo#derive:819:8.
 
 ### proto_message_name__BoolValue {#proto_message_name__BoolValue}
 
@@ -2723,7 +3164,7 @@ Defined at std/protowkt.xo#derive:815:8.
 pub fn proto_message_name__BoolValue() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:816:8.
+Defined at std/protowkt.xo#derive:820:8.
 
 ### proto_unmarshal_with__BoolValue {#proto_unmarshal_with__BoolValue}
 
@@ -2731,7 +3172,7 @@ Defined at std/protowkt.xo#derive:816:8.
 pub fn proto_unmarshal_with__BoolValue(data: Bytes, o: protobuf.UnmarshalOptions) -> BoolValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:817:8.
+Defined at std/protowkt.xo#derive:821:8.
 
 ### proto_merge_from__BoolValue {#proto_merge_from__BoolValue}
 
@@ -2739,7 +3180,7 @@ Defined at std/protowkt.xo#derive:817:8.
 pub fn proto_merge_from__BoolValue(dst: BoolValue, src: BoolValue) -> BoolValue
 ```
 
-Defined at std/protowkt.xo#derive:818:8.
+Defined at std/protowkt.xo#derive:822:8.
 
 ### proto_merge__BoolValue {#proto_merge__BoolValue}
 
@@ -2747,7 +3188,7 @@ Defined at std/protowkt.xo#derive:818:8.
 pub fn proto_merge__BoolValue(r0: BoolValue, data: Bytes) -> BoolValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:819:8.
+Defined at std/protowkt.xo#derive:823:8.
 
 ### proto_mergedepth__BoolValue {#proto_mergedepth__BoolValue}
 
@@ -2755,7 +3196,7 @@ Defined at std/protowkt.xo#derive:819:8.
 pub fn proto_mergedepth__BoolValue(r0: BoolValue, data: Bytes, d__: Int, du__: Bool) -> BoolValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:820:8.
+Defined at std/protowkt.xo#derive:824:8.
 
 ### proto_zero__StringValue {#proto_zero__StringValue}
 
@@ -2763,7 +3204,7 @@ Defined at std/protowkt.xo#derive:820:8.
 pub fn proto_zero__StringValue() -> StringValue
 ```
 
-Defined at std/protowkt.xo#derive:839:8.
+Defined at std/protowkt.xo#derive:843:8.
 
 ### proto_sizes__StringValue {#proto_sizes__StringValue}
 
@@ -2771,7 +3212,7 @@ Defined at std/protowkt.xo#derive:839:8.
 pub fn proto_sizes__StringValue(v: StringValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:840:8.
+Defined at std/protowkt.xo#derive:844:8.
 
 ### proto_size__StringValue {#proto_size__StringValue}
 
@@ -2779,7 +3220,7 @@ Defined at std/protowkt.xo#derive:840:8.
 pub fn proto_size__StringValue(v: StringValue) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:846:8.
+Defined at std/protowkt.xo#derive:850:8.
 
 ### proto_csize__StringValue {#proto_csize__StringValue}
 
@@ -2787,7 +3228,7 @@ Defined at std/protowkt.xo#derive:846:8.
 pub fn proto_csize__StringValue(v: StringValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:850:8.
+Defined at std/protowkt.xo#derive:854:8.
 
 ### proto_write__StringValue {#proto_write__StringValue}
 
@@ -2795,7 +3236,7 @@ Defined at std/protowkt.xo#derive:850:8.
 pub fn proto_write__StringValue(b0: BytesBuilder, v: StringValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:857:8.
+Defined at std/protowkt.xo#derive:861:8.
 
 ### proto_cwrite__StringValue {#proto_cwrite__StringValue}
 
@@ -2803,7 +3244,7 @@ Defined at std/protowkt.xo#derive:857:8.
 pub fn proto_cwrite__StringValue(b: BytesBuilder, v: StringValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:863:8.
+Defined at std/protowkt.xo#derive:867:8.
 
 ### proto_kwrite__StringValue {#proto_kwrite__StringValue}
 
@@ -2811,7 +3252,7 @@ Defined at std/protowkt.xo#derive:863:8.
 pub fn proto_kwrite__StringValue(b: BytesBuilder, key: Int, v: StringValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:868:8.
+Defined at std/protowkt.xo#derive:872:8.
 
 ### proto_marshal__StringValue {#proto_marshal__StringValue}
 
@@ -2819,7 +3260,7 @@ Defined at std/protowkt.xo#derive:868:8.
 pub fn proto_marshal__StringValue(v: StringValue) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:873:8.
+Defined at std/protowkt.xo#derive:877:8.
 
 ### proto_unmarshal__StringValue {#proto_unmarshal__StringValue}
 
@@ -2827,7 +3268,7 @@ Defined at std/protowkt.xo#derive:873:8.
 pub fn proto_unmarshal__StringValue(data: Bytes) -> StringValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:879:8.
+Defined at std/protowkt.xo#derive:883:8.
 
 ### proto_desc__StringValue {#proto_desc__StringValue}
 
@@ -2835,7 +3276,7 @@ Defined at std/protowkt.xo#derive:879:8.
 pub fn proto_desc__StringValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:880:8.
+Defined at std/protowkt.xo#derive:884:8.
 
 ### proto_descriptor__StringValue {#proto_descriptor__StringValue}
 
@@ -2843,7 +3284,7 @@ Defined at std/protowkt.xo#derive:880:8.
 pub fn proto_descriptor__StringValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:883:8.
+Defined at std/protowkt.xo#derive:887:8.
 
 ### proto_message_name__StringValue {#proto_message_name__StringValue}
 
@@ -2851,7 +3292,7 @@ Defined at std/protowkt.xo#derive:883:8.
 pub fn proto_message_name__StringValue() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:884:8.
+Defined at std/protowkt.xo#derive:888:8.
 
 ### proto_unmarshal_with__StringValue {#proto_unmarshal_with__StringValue}
 
@@ -2859,7 +3300,7 @@ Defined at std/protowkt.xo#derive:884:8.
 pub fn proto_unmarshal_with__StringValue(data: Bytes, o: protobuf.UnmarshalOptions) -> StringValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:885:8.
+Defined at std/protowkt.xo#derive:889:8.
 
 ### proto_merge_from__StringValue {#proto_merge_from__StringValue}
 
@@ -2867,7 +3308,7 @@ Defined at std/protowkt.xo#derive:885:8.
 pub fn proto_merge_from__StringValue(dst: StringValue, src: StringValue) -> StringValue
 ```
 
-Defined at std/protowkt.xo#derive:886:8.
+Defined at std/protowkt.xo#derive:890:8.
 
 ### proto_merge__StringValue {#proto_merge__StringValue}
 
@@ -2875,7 +3316,7 @@ Defined at std/protowkt.xo#derive:886:8.
 pub fn proto_merge__StringValue(r0: StringValue, data: Bytes) -> StringValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:887:8.
+Defined at std/protowkt.xo#derive:891:8.
 
 ### proto_mergedepth__StringValue {#proto_mergedepth__StringValue}
 
@@ -2883,7 +3324,7 @@ Defined at std/protowkt.xo#derive:887:8.
 pub fn proto_mergedepth__StringValue(r0: StringValue, data: Bytes, d__: Int, du__: Bool) -> StringValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:888:8.
+Defined at std/protowkt.xo#derive:892:8.
 
 ### proto_zero__BytesValue {#proto_zero__BytesValue}
 
@@ -2891,7 +3332,7 @@ Defined at std/protowkt.xo#derive:888:8.
 pub fn proto_zero__BytesValue() -> BytesValue
 ```
 
-Defined at std/protowkt.xo#derive:907:8.
+Defined at std/protowkt.xo#derive:911:8.
 
 ### proto_sizes__BytesValue {#proto_sizes__BytesValue}
 
@@ -2899,7 +3340,7 @@ Defined at std/protowkt.xo#derive:907:8.
 pub fn proto_sizes__BytesValue(v: BytesValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:908:8.
+Defined at std/protowkt.xo#derive:912:8.
 
 ### proto_size__BytesValue {#proto_size__BytesValue}
 
@@ -2907,7 +3348,7 @@ Defined at std/protowkt.xo#derive:908:8.
 pub fn proto_size__BytesValue(v: BytesValue) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:914:8.
+Defined at std/protowkt.xo#derive:918:8.
 
 ### proto_csize__BytesValue {#proto_csize__BytesValue}
 
@@ -2915,7 +3356,7 @@ Defined at std/protowkt.xo#derive:914:8.
 pub fn proto_csize__BytesValue(v: BytesValue, var sz__: List[Int]) -> Int
 ```
 
-Defined at std/protowkt.xo#derive:918:8.
+Defined at std/protowkt.xo#derive:922:8.
 
 ### proto_write__BytesValue {#proto_write__BytesValue}
 
@@ -2923,7 +3364,7 @@ Defined at std/protowkt.xo#derive:918:8.
 pub fn proto_write__BytesValue(b0: BytesBuilder, v: BytesValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:925:8.
+Defined at std/protowkt.xo#derive:929:8.
 
 ### proto_cwrite__BytesValue {#proto_cwrite__BytesValue}
 
@@ -2931,7 +3372,7 @@ Defined at std/protowkt.xo#derive:925:8.
 pub fn proto_cwrite__BytesValue(b: BytesBuilder, v: BytesValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:931:8.
+Defined at std/protowkt.xo#derive:935:8.
 
 ### proto_kwrite__BytesValue {#proto_kwrite__BytesValue}
 
@@ -2939,7 +3380,7 @@ Defined at std/protowkt.xo#derive:931:8.
 pub fn proto_kwrite__BytesValue(b: BytesBuilder, key: Int, v: BytesValue, sz__: List[Int], var at__: Int) -> BytesBuilder
 ```
 
-Defined at std/protowkt.xo#derive:936:8.
+Defined at std/protowkt.xo#derive:940:8.
 
 ### proto_marshal__BytesValue {#proto_marshal__BytesValue}
 
@@ -2947,7 +3388,7 @@ Defined at std/protowkt.xo#derive:936:8.
 pub fn proto_marshal__BytesValue(v: BytesValue) -> Bytes
 ```
 
-Defined at std/protowkt.xo#derive:941:8.
+Defined at std/protowkt.xo#derive:945:8.
 
 ### proto_unmarshal__BytesValue {#proto_unmarshal__BytesValue}
 
@@ -2955,7 +3396,7 @@ Defined at std/protowkt.xo#derive:941:8.
 pub fn proto_unmarshal__BytesValue(data: Bytes) -> BytesValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:947:8.
+Defined at std/protowkt.xo#derive:951:8.
 
 ### proto_desc__BytesValue {#proto_desc__BytesValue}
 
@@ -2963,7 +3404,7 @@ Defined at std/protowkt.xo#derive:947:8.
 pub fn proto_desc__BytesValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:948:8.
+Defined at std/protowkt.xo#derive:952:8.
 
 ### proto_descriptor__BytesValue {#proto_descriptor__BytesValue}
 
@@ -2971,7 +3412,7 @@ Defined at std/protowkt.xo#derive:948:8.
 pub fn proto_descriptor__BytesValue() -> protobuf.MessageDesc
 ```
 
-Defined at std/protowkt.xo#derive:951:8.
+Defined at std/protowkt.xo#derive:955:8.
 
 ### proto_message_name__BytesValue {#proto_message_name__BytesValue}
 
@@ -2979,7 +3420,7 @@ Defined at std/protowkt.xo#derive:951:8.
 pub fn proto_message_name__BytesValue() -> Str
 ```
 
-Defined at std/protowkt.xo#derive:952:8.
+Defined at std/protowkt.xo#derive:956:8.
 
 ### proto_unmarshal_with__BytesValue {#proto_unmarshal_with__BytesValue}
 
@@ -2987,7 +3428,7 @@ Defined at std/protowkt.xo#derive:952:8.
 pub fn proto_unmarshal_with__BytesValue(data: Bytes, o: protobuf.UnmarshalOptions) -> BytesValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:953:8.
+Defined at std/protowkt.xo#derive:957:8.
 
 ### proto_merge_from__BytesValue {#proto_merge_from__BytesValue}
 
@@ -2995,7 +3436,7 @@ Defined at std/protowkt.xo#derive:953:8.
 pub fn proto_merge_from__BytesValue(dst: BytesValue, src: BytesValue) -> BytesValue
 ```
 
-Defined at std/protowkt.xo#derive:954:8.
+Defined at std/protowkt.xo#derive:958:8.
 
 ### proto_merge__BytesValue {#proto_merge__BytesValue}
 
@@ -3003,7 +3444,7 @@ Defined at std/protowkt.xo#derive:954:8.
 pub fn proto_merge__BytesValue(r0: BytesValue, data: Bytes) -> BytesValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:955:8.
+Defined at std/protowkt.xo#derive:959:8.
 
 ### proto_mergedepth__BytesValue {#proto_mergedepth__BytesValue}
 
@@ -3011,4 +3452,4 @@ Defined at std/protowkt.xo#derive:955:8.
 pub fn proto_mergedepth__BytesValue(r0: BytesValue, data: Bytes, d__: Int, du__: Bool) -> BytesValue ! protobuf.ProtoErr
 ```
 
-Defined at std/protowkt.xo#derive:956:8.
+Defined at std/protowkt.xo#derive:960:8.

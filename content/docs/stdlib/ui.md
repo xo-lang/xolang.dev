@@ -17,6 +17,7 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
 - const [`RUNTIME_JS`](#RUNTIME_JS)
 - const [`ROOM_JS`](#ROOM_JS)
 - type [`App`](#App)
+  - method [`App.public_user`](#App.public_user)
   - method [`App.with_server`](#App.with_server)
   - method [`App.step`](#App.step)
   - method [`App.confirming`](#App.confirming)
@@ -39,6 +40,9 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
   - method [`Server.applied`](#Server.applied)
   - method [`Server.receive`](#Server.receive)
   - method [`Server.receive_as`](#Server.receive_as)
+  - method [`Server.is_forgotten`](#Server.is_forgotten)
+  - method [`Server.forget`](#Server.forget)
+  - method [`Server.clients`](#Server.clients)
   - method [`Server.apply`](#Server.apply)
   - method [`Server.reply`](#Server.reply)
   - method [`Server.batch`](#Server.batch)
@@ -73,6 +77,8 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
   - method [`Replica.pending`](#Replica.pending)
   - method [`Replica.outbox`](#Replica.outbox)
   - method [`Replica.receive`](#Replica.receive)
+  - method [`Replica.forgotten`](#Replica.forgotten)
+  - method [`Replica.renew`](#Replica.renew)
   - method [`Replica.drop_through`](#Replica.drop_through)
 - type [`PageState`](#PageState)
 - type [`Sync`](#Sync)
@@ -134,6 +140,7 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
   - method [`Rooms.run`](#Rooms.run)
   - method [`Rooms.mount`](#Rooms.mount)
 - type [`RoomStats`](#RoomStats)
+- fn [`from_client`](#from_client)
 - fn [`app`](#app)
 - fn [`text`](#text)
 - fn [`el`](#el)
@@ -213,7 +220,7 @@ The client id of the Msgs the server applies itself (Server.apply,
 Host.apply). The runtime's ids never take it, and a sync naming it is
 refused.
 
-[Source: `std/ui.xo:446`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L446)
+[Source: `std/ui.xo:516`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L516)
 
 ### commit_tries {#commit_tries}
 
@@ -221,7 +228,7 @@ refused.
 const commit_tries = 100
 ```
 
-[Source: `std/ui.xo:663`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L663)
+[Source: `std/ui.xo:736`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L736)
 
 ### FIELD_MARK {#FIELD_MARK}
 
@@ -229,7 +236,7 @@ const commit_tries = 100
 const FIELD_MARK = "\u{E000}"
 ```
 
-[Source: `std/ui.xo:1487`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1487)
+[Source: `std/ui.xo:1586`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1586)
 
 ### forwarded {#forwarded}
 
@@ -237,7 +244,7 @@ const FIELD_MARK = "\u{E000}"
 const forwarded = "X-Xo-Ui-Forwarded"
 ```
 
-[Source: `std/ui.xo:1741`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1741)
+[Source: `std/ui.xo:1840`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1840)
 
 ### USER_SCOPE {#USER_SCOPE}
 
@@ -245,7 +252,7 @@ const forwarded = "X-Xo-Ui-Forwarded"
 const USER_SCOPE = "~user/"
 ```
 
-[Source: `std/ui.xo:1799`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1799)
+[Source: `std/ui.xo:1898`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1898)
 
 ### RUNTIME_JS {#RUNTIME_JS}
 
@@ -434,7 +441,10 @@ function boot(){
   }
   // a replace between pointerdown and pointerup removes the element under
   // the pointer, so its click never fires: hold it until the click is done
-  // (at most a second: a pointerup outside the window may never arrive)
+  // (at most a second: a pointerup outside the window may never arrive).
+  // A page script that moves the view itself (a drag) sets data-xo-hold
+  // on the html element: views wait while it is there, however long, and
+  // the last one shows at the next pointerup or view after it is gone.
   var down=false,downAt=0,held=null;
   on(document,"pointerdown",function(){down=true;downAt=Date.now();},true);
   function release(){down=false;if(held!==null){setTimeout(function(){if(!down&&held!==null){var h=held;held=null;show(h);}},0);}}
@@ -442,7 +452,8 @@ function boot(){
   on(document,"pointercancel",release,true);
   function show(html){
     if(stopped||html===last)return;
-    if(down&&Date.now()-downAt<1000){held=html;return;}
+    var hd=document.documentElement;
+    if(down&&Date.now()-downAt<1000||hd&&hd.hasAttribute&&hd.hasAttribute("data-xo-hold")){held=html;return;}
     held=null;
     if(document.createElement){
       var t=document.createElement("template");t.innerHTML=html;
@@ -747,7 +758,7 @@ and replaces the view with the server's when it changed. The html
 element carries data-xo-pending while Msgs wait and data-xo-offline
 after a failed sync, for the app's CSS.
 
-[Source: `std/ui.xo:2822`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2822)
+[Source: `std/ui.xo:2926`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2926)
 
 ### ROOM_JS {#ROOM_JS}
 
@@ -779,7 +790,7 @@ window.xoRoom=function(url,onframe){
 
 The browser's room client (served at prefix/_xo/room.js).
 
-[Source: `std/ui.xo:3729`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3729)
+[Source: `std/ui.xo:3837`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3837)
 
 ## Types
 
@@ -801,6 +812,14 @@ A UI program.
 
 [Source: `std/ui.xo:34`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L34)
 
+#### App.public_user {#App.public_user}
+
+```xo
+fn (a: App[M, E, sx]) public_user(u: Str) -> Str
+```
+
+[Source: `std/ui.xo:77`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L77)
+
 #### App.with_server {#App.with_server}
 
 ```xo
@@ -812,7 +831,7 @@ applies, and only there: never in a client, predict or the wasm build.
 serve may read and write the model's `server` fields, which update and
 view cannot (decision 0659 point 5, task #200).
 
-[Source: `std/ui.xo:70`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L70)
+[Source: `std/ui.xo:88`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L88)
 
 #### App.step {#App.step}
 
@@ -820,7 +839,7 @@ view cannot (decision 0659 point 5, task #200).
 fn (a: App[M, E, sx]) step(m: M, e: E) -> M uses sx
 ```
 
-[Source: `std/ui.xo:75`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L75)
+[Source: `std/ui.xo:93`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L93)
 
 #### App.confirming {#App.confirming}
 
@@ -830,7 +849,7 @@ pub fn (a: App[M, E, sx]) confirming(confirm: fn(E) -> Bool) -> App[M, E, sx]
 
 The same App with confirm deciding which Msgs wait for the server.
 
-[Source: `std/ui.xo:89`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L89)
+[Source: `std/ui.xo:107`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L107)
 
 #### App.with_url_view {#App.with_url_view}
 
@@ -845,7 +864,7 @@ on a first load (decision 0672). A link or a GET form changes it (the
 page layer of decision 0670 fetches the new URL and morphs the page);
 the shared model is not touched, and other viewers see nothing.
 
-[Source: `std/ui.xo:99`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L99)
+[Source: `std/ui.xo:117`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L117)
 
 #### App.with_user {#App.with_user}
 
@@ -861,7 +880,7 @@ and may emit shared Msgs, which go through `allow` as the principal's;
 view shows the shared model, the user's state and the page's query.
 A Host refuses user state without `auth` (a fault at host).
 
-[Source: `std/ui.xo:110`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L110)
+[Source: `std/ui.xo:128`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L128)
 
 #### App.show {#App.show}
 
@@ -869,7 +888,7 @@ A Host refuses user state without `auth` (a fault at host).
 fn (a: App[M, E, sx]) show(m: M, query: Str, user: Str? = None) -> Html
 ```
 
-[Source: `std/ui.xo:128`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L128)
+[Source: `std/ui.xo:149`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L149)
 
 ### UserPart {#UserPart}
 
@@ -878,6 +897,7 @@ struct UserPart[M, E] {
   init: Str
   step: fn(M, Str, Str) -> (Str, List[E])?
   view: fn(M, Str, url.Values) -> Html
+  public: fn(Str) -> Str
 }
 ```
 
@@ -895,7 +915,7 @@ pub enum Html {
 A view: text or an element. There is no raw HTML: text and attribute
 values are always escaped.
 
-[Source: `std/ui.xo:143`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L143)
+[Source: `std/ui.xo:164`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L164)
 
 ### Attr {#Attr}
 
@@ -908,7 +928,7 @@ pub struct Attr {
 
 An attribute; build one with `attr` or `on`.
 
-[Source: `std/ui.xo:149`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L149)
+[Source: `std/ui.xo:170`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L170)
 
 ### Envelope {#Envelope}
 
@@ -921,7 +941,7 @@ pub struct Envelope[E] {
 
 One Msg from a client, numbered from 1 per client.
 
-[Source: `std/ui.xo:293`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L293)
+[Source: `std/ui.xo:314`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L314)
 
 ### Entry {#Entry}
 
@@ -937,7 +957,7 @@ pub struct Entry[E] {
 
 A Msg the server applied: the log's entry `ver` (from 1).
 
-[Source: `std/ui.xo:299`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L299)
+[Source: `std/ui.xo:320`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L320)
 
 ### Up {#Up}
 
@@ -955,7 +975,7 @@ pub struct Up[E] {
 A client's sync: its Msgs the server has not acknowledged, and the log
 version it has.
 
-[Source: `std/ui.xo:311`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L311)
+[Source: `std/ui.xo:332`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L332)
 
 ### UserUp {#UserUp}
 
@@ -970,7 +990,7 @@ A client's sync of its principal's state (App.with_user): the user
 version it has and its actions (each msg the action's JSON text),
 numbered from 1 per client as Envelopes are.
 
-[Source: `std/ui.xo:329`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L329)
+[Source: `std/ui.xo:350`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L350)
 
 ### UserDown {#UserDown}
 
@@ -985,7 +1005,7 @@ pub struct UserDown {
 The principal's state after a sync: its version, the last seq of this
 client the server applied, and the state as JSON text.
 
-[Source: `std/ui.xo:336`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L336)
+[Source: `std/ui.xo:357`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L357)
 
 ### Snapshot {#Snapshot}
 
@@ -1001,7 +1021,7 @@ The model at a log version, sent to a client too far behind for the
 log the server kept (or ahead of it). `applied` is the last seq of
 this client's Msgs the snapshot includes.
 
-[Source: `std/ui.xo:345`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L345)
+[Source: `std/ui.xo:366`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L366)
 
 ### Down {#Down}
 
@@ -1011,6 +1031,7 @@ pub struct Down[M, E] {
   pub reset: Snapshot[M]?
   pub entries: List[Entry[E]]
   pub refused: Int = 0
+  pub forgotten: Bool = false
 } derive Json
 ```
 
@@ -1018,7 +1039,7 @@ The server's reply: the last seq of this client it applied, a
 snapshot when the client must restart from one, and the log after the
 client's version (at most the server's batch).
 
-[Source: `std/ui.xo:354`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L354)
+[Source: `std/ui.xo:375`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L375)
 
 ### Server {#Server}
 
@@ -1038,7 +1059,7 @@ pub struct Server[M, E, sx: Effects] {
 
 The authority: the model, the log, and each client's last seq.
 
-[Source: `std/ui.xo:364`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L364)
+[Source: `std/ui.xo:390`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L390)
 
 #### Server.model {#Server.model}
 
@@ -1048,7 +1069,7 @@ pub fn (s: Server[M, E, sx]) model() -> M
 
 The authoritative model.
 
-[Source: `std/ui.xo:386`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L386)
+[Source: `std/ui.xo:412`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L412)
 
 #### Server.version {#Server.version}
 
@@ -1059,7 +1080,7 @@ pub fn (s: Server[M, E, sx]) version() -> Int
 The log version of the model: the number of Msgs logged (applied, or
 refused by `allow`).
 
-[Source: `std/ui.xo:392`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L392)
+[Source: `std/ui.xo:418`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L418)
 
 #### Server.applied {#Server.applied}
 
@@ -1069,7 +1090,7 @@ pub fn (s: Server[M, E, sx]) applied(client: Str) -> Int
 
 The last seq applied for a client (0 for none).
 
-[Source: `std/ui.xo:397`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L397)
+[Source: `std/ui.xo:423`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L423)
 
 #### Server.receive {#Server.receive}
 
@@ -1079,9 +1100,11 @@ pub fn (var s: Server[M, E, sx]) receive(up: Up[E]) -> Down[M, E] uses sx
 
 Applies the client's next Msgs (each seq once, in order: a duplicate
 or one after a gap is skipped, and the client sends it again) and
-returns the reply.
+returns the reply. A client id the server does not know whose first
+Msg is not seq 1 (forget dropped it) gets a reply with forgotten set
+and nothing applied.
 
-[Source: `std/ui.xo:404`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L404)
+[Source: `std/ui.xo:432`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L432)
 
 #### Server.receive_as {#Server.receive_as}
 
@@ -1094,7 +1117,47 @@ belongs to the principal of its first call, and None answers another
 principal using it. Each next Msg that allow refuses is acknowledged,
 counted in the reply's refused and logged as refused, not applied.
 
-[Source: `std/ui.xo:420`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L420)
+[Source: `std/ui.xo:451`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L451)
+
+#### Server.is_forgotten {#Server.is_forgotten}
+
+```xo
+fn (s: Server[M, E, sx]) is_forgotten(up: Up[E]) -> Bool
+```
+
+Whether up comes from a client id the server forgot (or never knew)
+that carries on past seq 1.
+
+[Source: `std/ui.xo:479`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L479)
+
+#### Server.forget {#Server.forget}
+
+```xo
+pub fn (var s: Server[M, E, sx]) forget(client: Str)
+```
+
+Forgets a client id (task #888, decision #388): its last seq, its
+principal and its seq at the log's base, so the server keeps nothing
+per id for clients that left; the host decides when (an idle time, a
+signed out session). The log's entries of the client stay until
+compact drops them. The id's next sync with Msgs past seq 1 gets a
+reply with forgotten set, and the client starts again under a new id;
+a client still waiting on Msgs the server applied sends them again
+under that id, so forget a client only once it has nothing in flight.
+SERVER_CLIENT is never forgotten.
+
+[Source: `std/ui.xo:498`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L498)
+
+#### Server.clients {#Server.clients}
+
+```xo
+pub fn (s: Server[M, E, sx]) clients() -> Int
+```
+
+The number of client ids the server keeps a seq for (SERVER_CLIENT's
+too, once it applied a Msg).
+
+[Source: `std/ui.xo:509`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L509)
 
 #### Server.apply {#Server.apply}
 
@@ -1106,7 +1169,7 @@ Applies a Msg of the server's own (data loaded from elsewhere, a
 timer): logged as the next seq of SERVER_CLIENT, so every replica
 applies it in order; `allow` is not asked.
 
-[Source: `std/ui.xo:451`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L451)
+[Source: `std/ui.xo:521`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L521)
 
 #### Server.reply {#Server.reply}
 
@@ -1116,7 +1179,7 @@ pub fn (s: Server[M, E, sx]) reply(client: Str, ver: Int) -> Down[M, E]
 
 The reply for a client at version ver, without new Msgs.
 
-[Source: `std/ui.xo:459`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L459)
+[Source: `std/ui.xo:529`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L529)
 
 #### Server.batch {#Server.batch}
 
@@ -1124,7 +1187,7 @@ The reply for a client at version ver, without new Msgs.
 fn (s: Server[M, E, sx]) batch(from: Int) -> List[Entry[E]]
 ```
 
-[Source: `std/ui.xo:468`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L468)
+[Source: `std/ui.xo:538`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L538)
 
 #### Server.compact {#Server.compact}
 
@@ -1135,7 +1198,7 @@ pub fn (var s: Server[M, E, sx]) compact(keep: Int) uses sx
 Drops all but the newest keep log entries; a client older than the
 rest gets a snapshot.
 
-[Source: `std/ui.xo:475`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L475)
+[Source: `std/ui.xo:545`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L545)
 
 #### Server.replay {#Server.replay}
 
@@ -1143,7 +1206,7 @@ rest gets a snapshot.
 fn (var s: Server[M, E, sx]) replay(e: Entry[E], principal: Str) uses sx
 ```
 
-[Source: `std/ui.xo:611`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L611)
+[Source: `std/ui.xo:684`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L684)
 
 ### Batch {#Batch}
 
@@ -1158,7 +1221,7 @@ pub struct Batch {
 One append to a scope's log: count entries as the versions after
 `after`, encoded by the Scope (a backend never reads them).
 
-[Source: `std/ui.xo:495`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L495)
+[Source: `std/ui.xo:568`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L568)
 
 ### Store {#Store}
 
@@ -1177,7 +1240,7 @@ directory, Postgres, S3, ...): it writes the batch only if the
 scope's log ends at `after`, and answers false when another writer
 took that version first.
 
-[Source: `std/ui.xo:506`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L506)
+[Source: `std/ui.xo:579`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L579)
 
 ### Snap {#Snap}
 
@@ -1189,7 +1252,7 @@ struct Snap[M] {
 } derive Json
 ```
 
-[Source: `std/ui.xo:567`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L567)
+[Source: `std/ui.xo:640`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L640)
 
 ### Logged {#Logged}
 
@@ -1200,7 +1263,7 @@ struct Logged[E] {
 } derive Json
 ```
 
-[Source: `std/ui.xo:575`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L575)
+[Source: `std/ui.xo:648`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L648)
 
 ### Scope {#Scope}
 
@@ -1223,7 +1286,7 @@ Scope lacks, applies the Msgs, and appends the new entries after the
 version it read; when another Scope appended first it reads that
 batch and applies the Msgs again.
 
-[Source: `std/ui.xo:586`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L586)
+[Source: `std/ui.xo:659`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L659)
 
 #### Scope.load_snapshot {#Scope.load_snapshot}
 
@@ -1231,7 +1294,7 @@ batch and applies the Msgs again.
 fn (var c: Scope[M, E, fx, sx]) load_snapshot() -> Bool ! Str uses (sync, fx) uses sx
 ```
 
-[Source: `std/ui.xo:623`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L623)
+[Source: `std/ui.xo:696`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L696)
 
 #### Scope.catch_up {#Scope.catch_up}
 
@@ -1242,7 +1305,7 @@ pub fn (var c: Scope[M, E, fx, sx]) catch_up() -> () ! Str uses (sync, fx) uses 
 Reads and applies the entries other Scopes appended (from the store's
 snapshot first when this copy is older than the batches kept).
 
-[Source: `std/ui.xo:635`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L635)
+[Source: `std/ui.xo:708`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L708)
 
 #### Scope.commit {#Scope.commit}
 
@@ -1250,7 +1313,7 @@ snapshot first when this copy is older than the batches kept).
 fn (var c: Scope[M, E, fx, sx]) commit[T](principal: Str, change: fn(var Server[M, E, sx]) -> T uses sx) -> T ! Str uses (sync, fx, sx)
 ```
 
-[Source: `std/ui.xo:668`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L668)
+[Source: `std/ui.xo:741`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L741)
 
 #### Scope.commit_all {#Scope.commit_all}
 
@@ -1258,7 +1321,7 @@ fn (var c: Scope[M, E, fx, sx]) commit[T](principal: Str, change: fn(var Server[
 fn (var c: Scope[M, E, fx, sx]) commit_all[T](changes: List[Change[M, E, T, sx]]) -> List[T] ! Str uses (sync, fx, sx)
 ```
 
-[Source: `std/ui.xo:681`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L681)
+[Source: `std/ui.xo:754`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L754)
 
 #### Scope.receive {#Scope.receive}
 
@@ -1268,7 +1331,7 @@ pub fn (var c: Scope[M, E, fx, sx]) receive(up: Up[E]) -> Down[M, E] ! Str uses 
 
 Server.receive through the store.
 
-[Source: `std/ui.xo:736`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L736)
+[Source: `std/ui.xo:809`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L809)
 
 #### Scope.receive_as {#Scope.receive_as}
 
@@ -1278,7 +1341,7 @@ pub fn (var c: Scope[M, E, fx, sx]) receive_as(up: Up[E], principal: Str, allow:
 
 Server.receive_as through the store.
 
-[Source: `std/ui.xo:741`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L741)
+[Source: `std/ui.xo:814`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L814)
 
 #### Scope.apply {#Scope.apply}
 
@@ -1288,7 +1351,7 @@ pub fn (var c: Scope[M, E, fx, sx]) apply(msg: E) -> () ! Str uses (sync, fx, sx
 
 Server.apply through the store.
 
-[Source: `std/ui.xo:746`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L746)
+[Source: `std/ui.xo:819`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L819)
 
 #### Scope.reply {#Scope.reply}
 
@@ -1298,7 +1361,7 @@ pub fn (var c: Scope[M, E, fx, sx]) reply(client: Str, ver: Int) -> Down[M, E] !
 
 Server.reply after catching up.
 
-[Source: `std/ui.xo:751`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L751)
+[Source: `std/ui.xo:824`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L824)
 
 #### Scope.model {#Scope.model}
 
@@ -1309,7 +1372,7 @@ pub fn (c: Scope[M, E, fx, sx]) model() -> M
 The model and version this Scope has read (catch_up first for the
 store's newest).
 
-[Source: `std/ui.xo:758`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L758)
+[Source: `std/ui.xo:831`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L831)
 
 #### Scope.version {#Scope.version}
 
@@ -1317,7 +1380,7 @@ store's newest).
 pub fn (c: Scope[M, E, fx, sx]) version() -> Int
 ```
 
-[Source: `std/ui.xo:762`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L762)
+[Source: `std/ui.xo:835`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L835)
 
 #### Scope.compact {#Scope.compact}
 
@@ -1328,7 +1391,7 @@ pub fn (var c: Scope[M, E, fx, sx]) compact(keep: Int) -> () ! Str uses (sync, f
 Server.compact on this Scope's copy, and a snapshot at the new base
 for the store (which may then drop the batches before it).
 
-[Source: `std/ui.xo:768`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L768)
+[Source: `std/ui.xo:841`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L841)
 
 #### Scope.fresh {#Scope.fresh}
 
@@ -1336,7 +1399,7 @@ for the store (which may then drop the batches before it).
 fn (var c: Scope[M, E, fx, sx]) fresh(latest: Int, again: Bool = false) -> () ! Str uses (sync, fx) uses sx
 ```
 
-[Source: `std/ui.xo:779`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L779)
+[Source: `std/ui.xo:852`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L852)
 
 ### Change {#Change}
 
@@ -1347,7 +1410,7 @@ struct Change[M: Json, E: Json, T, sx: Effects] {
 }
 ```
 
-[Source: `std/ui.xo:673`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L673)
+[Source: `std/ui.xo:746`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L746)
 
 ### Objects {#Objects}
 
@@ -1363,7 +1426,7 @@ pub struct Objects[fx: Effects] {
 Objects in a bucket (S3, R2, GCS, MinIO, ...): the four calls
 object_store needs, which a program writes over its SDK.
 
-[Source: `std/ui.xo:962`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L962)
+[Source: `std/ui.xo:1035`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1035)
 
 ### Bus {#Bus}
 
@@ -1383,7 +1446,7 @@ instance keeps the scopes it serves and skips the rest), and a negative
 version when notices may have been missed (a reconnect): it then reads
 the store before it trusts any copy again.
 
-[Source: `std/ui.xo:1168`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1168)
+[Source: `std/ui.xo:1241`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1241)
 
 ### Replica {#Replica}
 
@@ -1396,13 +1459,14 @@ pub struct Replica[M, E] {
   pending: List[Envelope[E]]
   next_seq: Int
   acked: Int
+  lost: Bool = false
 }
 ```
 
 A client's copy: the confirmed model at a log version and its own
 Msgs not yet in the log.
 
-[Source: `std/ui.xo:1317`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1317)
+[Source: `std/ui.xo:1390`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1390)
 
 #### Replica.send {#Replica.send}
 
@@ -1412,7 +1476,7 @@ pub fn (var r: Replica[M, E]) send(msg: E)
 
 Applies msg locally at once and queues it for the server.
 
-[Source: `std/ui.xo:1334`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1334)
+[Source: `std/ui.xo:1409`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1409)
 
 #### Replica.model {#Replica.model}
 
@@ -1423,7 +1487,7 @@ pub fn (r: Replica[M, E]) model() -> M
 What the client shows: its pending Msgs over the confirmed model,
 except those the App confirms (they wait for the server).
 
-[Source: `std/ui.xo:1341`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1341)
+[Source: `std/ui.xo:1416`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1416)
 
 #### Replica.awaiting {#Replica.awaiting}
 
@@ -1434,7 +1498,7 @@ pub fn (r: Replica[M, E]) awaiting() -> List[E]
 The pending Msgs the App confirms, oldest first: the view shows them
 as waiting, never as done.
 
-[Source: `std/ui.xo:1349`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1349)
+[Source: `std/ui.xo:1424`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1424)
 
 #### Replica.confirmed {#Replica.confirmed}
 
@@ -1444,7 +1508,7 @@ pub fn (r: Replica[M, E]) confirmed() -> M
 
 The confirmed model, as the server had it at version().
 
-[Source: `std/ui.xo:1355`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1355)
+[Source: `std/ui.xo:1430`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1430)
 
 #### Replica.version {#Replica.version}
 
@@ -1454,7 +1518,7 @@ pub fn (r: Replica[M, E]) version() -> Int
 
 The log version the confirmed model is at.
 
-[Source: `std/ui.xo:1360`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1360)
+[Source: `std/ui.xo:1435`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1435)
 
 #### Replica.pending {#Replica.pending}
 
@@ -1464,7 +1528,7 @@ pub fn (r: Replica[M, E]) pending() -> Int
 
 The number of Msgs not yet confirmed.
 
-[Source: `std/ui.xo:1365`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1365)
+[Source: `std/ui.xo:1440`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1440)
 
 #### Replica.outbox {#Replica.outbox}
 
@@ -1475,7 +1539,7 @@ pub fn (r: Replica[M, E]) outbox() -> Up[E]
 The sync to send: the Msgs the server has not acknowledged. Send it
 whenever there is a connection; a lost one is sent again next time.
 
-[Source: `std/ui.xo:1371`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1371)
+[Source: `std/ui.xo:1446`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1446)
 
 #### Replica.receive {#Replica.receive}
 
@@ -1487,7 +1551,30 @@ Takes the server's reply: a snapshot if any, then the log entries that
 follow the confirmed version (others are skipped); confirmed Msgs of
 this client leave pending.
 
-[Source: `std/ui.xo:1379`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1379)
+[Source: `std/ui.xo:1454`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1454)
+
+#### Replica.forgotten {#Replica.forgotten}
+
+```xo
+pub fn (r: Replica[M, E]) forgotten() -> Bool
+```
+
+Whether the server's last reply said it forgot this client's id
+(Down.forgotten): the replica waits for renew.
+
+[Source: `std/ui.xo:1481`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1481)
+
+#### Replica.renew {#Replica.renew}
+
+```xo
+pub fn (var r: Replica[M, E]) renew(client: Str)
+```
+
+Takes client as the replica's new id after the server forgot the old
+one: the pending Msgs are numbered again from 1 and sent with the
+next outbox.
+
+[Source: `std/ui.xo:1488`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1488)
 
 #### Replica.drop_through {#Replica.drop_through}
 
@@ -1495,7 +1582,7 @@ this client leave pending.
 fn (var r: Replica[M, E]) drop_through(seq: Int)
 ```
 
-[Source: `std/ui.xo:1401`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1401)
+[Source: `std/ui.xo:1500`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1500)
 
 ### PageState {#PageState}
 
@@ -1510,7 +1597,7 @@ pub struct PageState[M] {
 
 The page's state as the client runtime reads it.
 
-[Source: `std/ui.xo:1413`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1413)
+[Source: `std/ui.xo:1512`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1512)
 
 ### Sync {#Sync}
 
@@ -1530,7 +1617,7 @@ pub struct Sync[M, E] {
 The reply to the browser runtime: the protocol reply, the log version
 the server is at, and the view rendered for the server's model.
 
-[Source: `std/ui.xo:1501`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1501)
+[Source: `std/ui.xo:1600`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1600)
 
 ### ClientIn {#ClientIn}
 
@@ -1547,7 +1634,7 @@ pub struct ClientIn[M, E] {
 What a browser hands its App's client program: the server's confirmed
 model and the Msgs it has sent that the server has not confirmed.
 
-[Source: `std/ui.xo:1527`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1527)
+[Source: `std/ui.xo:1626`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1626)
 
 ### ClientOut {#ClientOut}
 
@@ -1561,7 +1648,7 @@ pub struct ClientOut {
 What the client program answers: the view of the predicted model, and
 how many of the pending Msgs wait for the server (App.confirm).
 
-[Source: `std/ui.xo:1543`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1543)
+[Source: `std/ui.xo:1642`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1642)
 
 ### Lease {#Lease}
 
@@ -1584,7 +1671,7 @@ lease, or whose holder is unreachable, still writes correctly. The
 Host performs what the calls do (they reach other instances and read
 a clock).
 
-[Source: `std/ui.xo:1684`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1684)
+[Source: `std/ui.xo:1783`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1783)
 
 ### Commands {#Commands}
 
@@ -1603,7 +1690,7 @@ result, if any, is applied as a server Msg (Host.apply), so every
 replica sees it. At most once: a crash before a command finishes
 loses it.
 
-[Source: `std/ui.xo:1703`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1703)
+[Source: `std/ui.xo:1802`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1802)
 
 ### Held {#Held}
 
@@ -1615,7 +1702,7 @@ struct Held {
 }
 ```
 
-[Source: `std/ui.xo:1728`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1728)
+[Source: `std/ui.xo:1827`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1827)
 
 ### LeaseRec {#LeaseRec}
 
@@ -1626,7 +1713,7 @@ struct LeaseRec {
 } derive Json
 ```
 
-[Source: `std/ui.xo:1735`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1735)
+[Source: `std/ui.xo:1834`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1834)
 
 ### Host {#Host}
 
@@ -1663,7 +1750,7 @@ pub struct Host[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Eff
 An App served over HTTP (decision 0686): its state in scopes of a
 store, each scope this instance serves cached here behind its own lock.
 
-[Source: `std/ui.xo:1745`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1745)
+[Source: `std/ui.xo:1844`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1844)
 
 #### Host.slot {#Host.slot}
 
@@ -1671,7 +1758,7 @@ store, each scope this instance serves cached here behind its own lock.
 fn (h: Host[M, E, fx, bx, lx, cx, sx]) slot(key: Str) -> Slot[M, E, fx, sx]
 ```
 
-[Source: `std/ui.xo:1936`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1936)
+[Source: `std/ui.xo:2035`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2035)
 
 #### Host.uslot {#Host.uslot}
 
@@ -1679,7 +1766,7 @@ fn (h: Host[M, E, fx, bx, lx, cx, sx]) slot(key: Str) -> Slot[M, E, fx, sx]
 fn (h: Host[M, E, fx, bx, lx, cx, sx]) uslot(p: Str) -> Slot[Str, Str, fx, ()]
 ```
 
-[Source: `std/ui.xo:1950`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1950)
+[Source: `std/ui.xo:2049`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2049)
 
 #### Host.held {#Host.held}
 
@@ -1687,7 +1774,7 @@ fn (h: Host[M, E, fx, bx, lx, cx, sx]) uslot(p: Str) -> Slot[Str, Str, fx, ()]
 fn (h: Host[M, E]) held() -> Int
 ```
 
-[Source: `std/ui.xo:1999`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1999)
+[Source: `std/ui.xo:2098`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2098)
 
 #### Host.shown {#Host.shown}
 
@@ -1695,7 +1782,7 @@ fn (h: Host[M, E]) held() -> Int
 fn (h: Host[M, E]) shown(m: M, p: Str, q: Str = "") -> M
 ```
 
-[Source: `std/ui.xo:2005`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2005)
+[Source: `std/ui.xo:2104`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2104)
 
 #### Host.shaped {#Host.shaped}
 
@@ -1703,7 +1790,7 @@ fn (h: Host[M, E]) shown(m: M, p: Str, q: Str = "") -> M
 fn (h: Host[M, E]) shaped() -> Bool
 ```
 
-[Source: `std/ui.xo:2019`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2019)
+[Source: `std/ui.xo:2118`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2118)
 
 #### Host.digest {#Host.digest}
 
@@ -1711,7 +1798,7 @@ fn (h: Host[M, E]) shaped() -> Bool
 fn (h: Host[M, E]) digest(m: M, p: Str, q: Str = "") -> Str
 ```
 
-[Source: `std/ui.xo:2025`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2025)
+[Source: `std/ui.xo:2124`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2124)
 
 #### Host.subscribe {#Host.subscribe}
 
@@ -1719,7 +1806,7 @@ fn (h: Host[M, E]) digest(m: M, p: Str, q: Str = "") -> Str
 fn (h: Host[M, E]) subscribe(p: Str = "", scope: Str? = None) -> (Int, Chan[Int])
 ```
 
-[Source: `std/ui.xo:2032`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2032)
+[Source: `std/ui.xo:2131`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2131)
 
 #### Host.news {#Host.news}
 
@@ -1727,7 +1814,7 @@ fn (h: Host[M, E]) subscribe(p: Str = "", scope: Str? = None) -> (Int, Chan[Int]
 fn (h: Host[M, E]) news(p: Str, last: Str, key: Str? = None, q: Str = "") -> Str?
 ```
 
-[Source: `std/ui.xo:2048`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2048)
+[Source: `std/ui.xo:2147`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2147)
 
 #### Host.uwoken {#Host.uwoken}
 
@@ -1735,7 +1822,7 @@ fn (h: Host[M, E]) news(p: Str, last: Str, key: Str? = None, q: Str = "") -> Str
 fn (h: Host[M, E]) uwoken(id: Int) -> Bool
 ```
 
-[Source: `std/ui.xo:2057`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2057)
+[Source: `std/ui.xo:2156`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2156)
 
 #### Host.unsubscribe {#Host.unsubscribe}
 
@@ -1743,7 +1830,7 @@ fn (h: Host[M, E]) uwoken(id: Int) -> Bool
 fn (h: Host[M, E]) unsubscribe(id: Int)
 ```
 
-[Source: `std/ui.xo:2066`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2066)
+[Source: `std/ui.xo:2165`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2165)
 
 #### Host.live {#Host.live}
 
@@ -1753,7 +1840,7 @@ pub fn (h: Host[M, E]) live() -> Int
 
 The number of live connections.
 
-[Source: `std/ui.xo:2071`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2071)
+[Source: `std/ui.xo:2170`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2170)
 
 #### Host.apply {#Host.apply}
 
@@ -1765,7 +1852,7 @@ Applies a Msg of the server's own (Server.apply) to a scope (the
 Host's own by default) and wakes its live pages: how data from
 elsewhere (a database, a queue, a timer) reaches the model.
 
-[Source: `std/ui.xo:2078`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2078)
+[Source: `std/ui.xo:2177`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2177)
 
 #### Host.try_apply {#Host.try_apply}
 
@@ -1775,7 +1862,7 @@ pub fn (h: Host[M, E, fx, bx, lx, cx, sx]) try_apply(msg: E, scope: Str? = None)
 
 Host.apply, with the store's error (decision 0686).
 
-[Source: `std/ui.xo:2083`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2083)
+[Source: `std/ui.xo:2182`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2182)
 
 #### Host.planned {#Host.planned}
 
@@ -1783,7 +1870,7 @@ Host.apply, with the store's error (decision 0686).
 fn (h: Host[M, E, fx, bx, lx, cx, sx]) planned(c: Scope[M, E, fx, sx]) -> List[fn() -> E? uses cx]
 ```
 
-[Source: `std/ui.xo:2116`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2116)
+[Source: `std/ui.xo:2215`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2215)
 
 #### Host.run_commands {#Host.run_commands}
 
@@ -1791,7 +1878,7 @@ fn (h: Host[M, E, fx, bx, lx, cx, sx]) planned(c: Scope[M, E, fx, sx]) -> List[f
 fn (h: Host[M, E, fx, bx, lx, cx, sx]) run_commands(key: Str, jobs: List[fn() -> E? uses cx]) uses (sync, fx, bx, lx, cx, sx)
 ```
 
-[Source: `std/ui.xo:2135`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2135)
+[Source: `std/ui.xo:2234`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2234)
 
 #### Host.commands_running {#Host.commands_running}
 
@@ -1801,7 +1888,7 @@ pub fn (h: Host[M, E]) commands_running() -> Int
 
 The commands started and not yet finished (their result applied).
 
-[Source: `std/ui.xo:2151`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2151)
+[Source: `std/ui.xo:2250`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2250)
 
 #### Host.model {#Host.model}
 
@@ -1811,7 +1898,7 @@ pub fn (h: Host[M, E]) model(scope: Str? = None) -> M uses sync
 
 The model of a scope (the Host's own by default) now.
 
-[Source: `std/ui.xo:2159`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2159)
+[Source: `std/ui.xo:2258`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2258)
 
 #### Host.version_of {#Host.version_of}
 
@@ -1819,7 +1906,7 @@ The model of a scope (the Host's own by default) now.
 fn (h: Host[M, E]) version_of(key: Str) -> Int
 ```
 
-[Source: `std/ui.xo:2171`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2171)
+[Source: `std/ui.xo:2270`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2270)
 
 #### Host.leader {#Host.leader}
 
@@ -1827,7 +1914,7 @@ fn (h: Host[M, E]) version_of(key: Str) -> Int
 fn (h: Host[M, E]) leader(key: Str) -> Str?
 ```
 
-[Source: `std/ui.xo:2178`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2178)
+[Source: `std/ui.xo:2277`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2277)
 
 #### Host.try_lease {#Host.try_lease}
 
@@ -1835,7 +1922,7 @@ fn (h: Host[M, E]) leader(key: Str) -> Str?
 fn (h: Host[M, E]) try_lease(key: Str)
 ```
 
-[Source: `std/ui.xo:2202`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2202)
+[Source: `std/ui.xo:2301`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2301)
 
 #### Host.take_lease {#Host.take_lease}
 
@@ -1843,7 +1930,7 @@ fn (h: Host[M, E]) try_lease(key: Str)
 fn (h: Host[M, E]) take_lease(key: Str, term: Int)
 ```
 
-[Source: `std/ui.xo:2218`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2218)
+[Source: `std/ui.xo:2317`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2317)
 
 #### Host.read_lease {#Host.read_lease}
 
@@ -1851,7 +1938,7 @@ fn (h: Host[M, E]) take_lease(key: Str, term: Int)
 fn (h: Host[M, E]) read_lease(key: Str, term: Int) -> Held
 ```
 
-[Source: `std/ui.xo:2246`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2246)
+[Source: `std/ui.xo:2345`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2345)
 
 #### Host.poll {#Host.poll}
 
@@ -1865,7 +1952,7 @@ another instance appended to since this one last read it wakes its
 live pages, as a notice on a bus would. Answers how many scopes had
 news; a scope the store cannot read now is tried at the next poll.
 
-[Source: `std/ui.xo:2277`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2277)
+[Source: `std/ui.xo:2376`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2376)
 
 #### Host.poll_every {#Host.poll_every}
 
@@ -1877,7 +1964,7 @@ Polls (Host.poll) every `every` in a task of tasks until it is
 canceled: with local_bus, Hosts on one store hear each other's appends
 within `every`, at one store read per held scope each time.
 
-[Source: `std/ui.xo:2320`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2320)
+[Source: `std/ui.xo:2419`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2419)
 
 #### Host.user_state {#Host.user_state}
 
@@ -1885,7 +1972,7 @@ within `every`, at one store read per held scope each time.
 fn (h: Host[M, E]) user_state(p: Str) -> (Str, Int) uses sync
 ```
 
-[Source: `std/ui.xo:2334`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2334)
+[Source: `std/ui.xo:2433`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2433)
 
 #### Host.user_sync {#Host.user_sync}
 
@@ -1893,7 +1980,7 @@ fn (h: Host[M, E]) user_state(p: Str) -> (Str, Int) uses sync
 fn (h: Host[M, E]) user_sync(p: Str, client: Str, uu: UserUp, shown: M) -> (UserDown, List[E])? ! Str uses sync
 ```
 
-[Source: `std/ui.xo:2348`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2348)
+[Source: `std/ui.xo:2447`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2447)
 
 #### Host.write_queued {#Host.write_queued}
 
@@ -1901,7 +1988,7 @@ fn (h: Host[M, E]) user_sync(p: Str, client: Str, uu: UserUp, shown: M) -> (User
 fn (h: Host[M, E, fx, bx, lx, cx, sx]) write_queued(key: Str, sl: Slot[M, E, fx, sx]) uses (bx, fx, lx, cx, sx)
 ```
 
-[Source: `std/ui.xo:2407`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2407)
+[Source: `std/ui.xo:2506`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2506)
 
 #### Host.scope_for {#Host.scope_for}
 
@@ -1909,7 +1996,7 @@ fn (h: Host[M, E, fx, bx, lx, cx, sx]) write_queued(key: Str, sl: Slot[M, E, fx,
 fn (h: Host[M, E]) scope_for(page: Str, p: Str) -> Str?
 ```
 
-[Source: `std/ui.xo:2468`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2468)
+[Source: `std/ui.xo:2567`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2567)
 
 #### Host.mount {#Host.mount}
 
@@ -1929,7 +2016,7 @@ that shows the rendered view; `?model=1` adds the model the client
 predicts from, and `?model=1&view=0` leaves the rendered view out, for
 a wasm client that renders its own (task #451).
 
-[Source: `std/ui.xo:2488`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2488)
+[Source: `std/ui.xo:2587`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2587)
 
 #### Host.frame {#Host.frame}
 
@@ -1937,7 +2024,7 @@ a wasm client that renders its own (task #451).
 fn (h: Host[M, E]) frame(key: Str, p: Str, q: Str, build: Str) -> Str
 ```
 
-[Source: `std/ui.xo:2701`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2701)
+[Source: `std/ui.xo:2805`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2805)
 
 ### Slot {#Slot}
 
@@ -1954,7 +2041,7 @@ struct Slot[M: Json, E: Json, fx: Effects, sx: Effects] {
 }
 ```
 
-[Source: `std/ui.xo:1804`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1804)
+[Source: `std/ui.xo:1903`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1903)
 
 ### Frame {#Frame}
 
@@ -1966,7 +2053,7 @@ struct Frame {
 }
 ```
 
-[Source: `std/ui.xo:1821`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1821)
+[Source: `std/ui.xo:1920`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1920)
 
 ### Push {#Push}
 
@@ -1981,7 +2068,7 @@ struct Push {
 } derive Json
 ```
 
-[Source: `std/ui.xo:1830`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1830)
+[Source: `std/ui.xo:1929`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1929)
 
 ### Waiting {#Waiting}
 
@@ -1992,7 +2079,7 @@ struct Waiting[M: Json, E: Json, sx: Effects] {
 }
 ```
 
-[Source: `std/ui.xo:1841`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1841)
+[Source: `std/ui.xo:1940`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1940)
 
 ### Sub {#Sub}
 
@@ -2005,7 +2092,7 @@ struct Sub {
 }
 ```
 
-[Source: `std/ui.xo:1926`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1926)
+[Source: `std/ui.xo:2025`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2025)
 
 ### RoomEvent {#RoomEvent}
 
@@ -2020,7 +2107,7 @@ pub enum RoomEvent[I] {
 What a room's step is given each tick (decision 0695): the events the
 room received since the last tick, in the order it received them.
 
-[Source: `std/ui.xo:3311`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3311)
+[Source: `std/ui.xo:3419`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3419)
 
 ### Game {#Game}
 
@@ -2038,7 +2125,7 @@ tick through step with the tick's events, and each player is sent
 view's bytes of it, as a delta from the bytes they were last sent (a
 fixed layout keeps deltas small).
 
-[Source: `std/ui.xo:3325`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3325)
+[Source: `std/ui.xo:3433`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3433)
 
 ### Inbox {#Inbox}
 
@@ -2049,7 +2136,7 @@ struct Inbox[I] {
 }
 ```
 
-[Source: `std/ui.xo:3337`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3337)
+[Source: `std/ui.xo:3445`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3445)
 
 ### RoomOut {#RoomOut}
 
@@ -2061,7 +2148,7 @@ struct RoomOut {
 }
 ```
 
-[Source: `std/ui.xo:3345`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3345)
+[Source: `std/ui.xo:3453`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3453)
 
 ### RoomConn {#RoomConn}
 
@@ -2072,7 +2159,7 @@ struct RoomConn {
 }
 ```
 
-[Source: `std/ui.xo:3351`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3351)
+[Source: `std/ui.xo:3459`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3459)
 
 ### Room {#Room}
 
@@ -2085,7 +2172,7 @@ struct Room[I] {
 }
 ```
 
-[Source: `std/ui.xo:3358`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3358)
+[Source: `std/ui.xo:3466`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3466)
 
 ### RoomUp {#RoomUp}
 
@@ -2096,7 +2183,7 @@ struct RoomUp[I] {
 } derive Json
 ```
 
-[Source: `std/ui.xo:3366`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3366)
+[Source: `std/ui.xo:3474`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3474)
 
 ### Rooms {#Rooms}
 
@@ -2128,7 +2215,7 @@ room opened again starts from its snapshot. One instance serves a
 room (route a room's connections to one instance until rooms take a
 lease).
 
-[Source: `std/ui.xo:3378`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3378)
+[Source: `std/ui.xo:3486`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3486)
 
 #### Rooms.stats {#Rooms.stats}
 
@@ -2136,7 +2223,7 @@ lease).
 pub fn (r: Rooms[S, I, fx]) stats() -> RoomStats uses sync
 ```
 
-[Source: `std/ui.xo:3423`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3423)
+[Source: `std/ui.xo:3531`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3531)
 
 #### Rooms.tick_of {#Rooms.tick_of}
 
@@ -2146,7 +2233,7 @@ pub fn (r: Rooms[S, I, fx]) tick_of(key: Str) -> Int? uses sync
 
 The tick room key is at, None when it is not open.
 
-[Source: `std/ui.xo:3428`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3428)
+[Source: `std/ui.xo:3536`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3536)
 
 #### Rooms.join {#Rooms.join}
 
@@ -2154,7 +2241,7 @@ The tick room key is at, None when it is not open.
 fn (r: Rooms[S, I, fx]) join(key: Str, player: Str) -> (Room[I], Int, RoomConn) uses (sync, fx, clock)
 ```
 
-[Source: `std/ui.xo:3434`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3434)
+[Source: `std/ui.xo:3542`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3542)
 
 #### Rooms.leave {#Rooms.leave}
 
@@ -2162,7 +2249,7 @@ fn (r: Rooms[S, I, fx]) join(key: Str, player: Str) -> (Room[I], Int, RoomConn) 
 fn (r: Rooms[S, I, fx]) leave(room: Room[I], id: Int, player: Str) uses sync
 ```
 
-[Source: `std/ui.xo:3455`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3455)
+[Source: `std/ui.xo:3563`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3563)
 
 #### Rooms.snapshot {#Rooms.snapshot}
 
@@ -2170,7 +2257,7 @@ fn (r: Rooms[S, I, fx]) leave(room: Room[I], id: Int, player: Str) uses sync
 fn (r: Rooms[S, I, fx]) snapshot(key: Str, s: S, tick: Int) uses fx
 ```
 
-[Source: `std/ui.xo:3464`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3464)
+[Source: `std/ui.xo:3572`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3572)
 
 #### Rooms.run {#Rooms.run}
 
@@ -2178,7 +2265,7 @@ fn (r: Rooms[S, I, fx]) snapshot(key: Str, s: S, tick: Int) uses fx
 fn (r: Rooms[S, I, fx]) run(room: Room[I]) uses (sync, fx, clock)
 ```
 
-[Source: `std/ui.xo:3473`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3473)
+[Source: `std/ui.xo:3581`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3581)
 
 #### Rooms.mount {#Rooms.mount}
 
@@ -2192,7 +2279,7 @@ onframe) connects, calls onframe(view, tick, ack) with each view as a
 Uint8Array, and answers an object whose send(input) sends an input
 and answers its seq).
 
-[Source: `std/ui.xo:3708`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3708)
+[Source: `std/ui.xo:3816`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3816)
 
 ### RoomStats {#RoomStats}
 
@@ -2209,9 +2296,17 @@ pub struct RoomStats {
 What the rooms did: open rooms, ticks stepped, time in step and view
 (microseconds), ticks that started late, and snapshots put.
 
-[Source: `std/ui.xo:3415`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3415)
+[Source: `std/ui.xo:3523`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3523)
 
 ## Functions
+
+### from_client {#from_client}
+
+```xo
+fn from_client[T: Json](v: T) -> T ! json.DecodeErr
+```
+
+[Source: `std/ui.xo:72`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L72)
 
 ### app {#app}
 
@@ -2221,7 +2316,7 @@ pub fn app[M, E](init: M, update: fn(M, E) -> M, view: fn(M) -> Html) -> App[M, 
 
 An App whose Msgs all show at once (confirm says false for each).
 
-[Source: `std/ui.xo:84`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L84)
+[Source: `std/ui.xo:102`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L102)
 
 ### text {#text}
 
@@ -2231,7 +2326,7 @@ pub fn text(s: Str) -> Html
 
 A text node.
 
-[Source: `std/ui.xo:155`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L155)
+[Source: `std/ui.xo:176`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L176)
 
 ### el {#el}
 
@@ -2243,7 +2338,7 @@ An element. A tag is lower case letters, digits and `-`, starting with
 a letter; `script`, `style`, `iframe`, `object` and `embed` are
 refused (a fault at render), since a view never carries code.
 
-[Source: `std/ui.xo:162`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L162)
+[Source: `std/ui.xo:183`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L183)
 
 ### attr {#attr}
 
@@ -2257,7 +2352,7 @@ render otherwise. A URL attribute (href, src, action, formaction)
 whose scheme is not http, https, mailto or tel, or relative, renders
 as `about:invalid#xo-unsafe` (html/template's rule).
 
-[Source: `std/ui.xo:171`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L171)
+[Source: `std/ui.xo:192`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L192)
 
 ### public_json {#public_json}
 
@@ -2265,7 +2360,7 @@ as `about:invalid#xo-unsafe` (html/template's rule).
 fn public_json[T: Json](status: Int, v: T) -> http.Response
 ```
 
-[Source: `std/ui.xo:178`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L178)
+[Source: `std/ui.xo:199`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L199)
 
 ### on {#on}
 
@@ -2276,7 +2371,7 @@ pub fn on[E: Json](event: Str, msg: E) -> Attr
 An event that sends msg: `on("click", Msg.Add)` renders
 `data-xo-click` holding msg as JSON, which the client runtime sends.
 
-[Source: `std/ui.xo:184`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L184)
+[Source: `std/ui.xo:205`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L205)
 
 ### on_user {#on_user}
 
@@ -2289,7 +2384,7 @@ renders `data-xo-u` and the event (`data-xo-uclick`), queued apart from
 shared Msgs and synced to every device of the principal. `field`
 placeholders work as in `on`.
 
-[Source: `std/ui.xo:192`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L192)
+[Source: `std/ui.xo:213`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L213)
 
 ### name_ok {#name_ok}
 
@@ -2297,7 +2392,7 @@ placeholders work as in `on`.
 fn name_ok(s: Str) -> Bool
 ```
 
-[Source: `std/ui.xo:196`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L196)
+[Source: `std/ui.xo:217`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L217)
 
 ### void_tag {#void_tag}
 
@@ -2305,7 +2400,7 @@ fn name_ok(s: Str) -> Bool
 fn void_tag(t: Str) -> Bool
 ```
 
-[Source: `std/ui.xo:216`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L216)
+[Source: `std/ui.xo:237`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L237)
 
 ### url_attr {#url_attr}
 
@@ -2313,7 +2408,7 @@ fn void_tag(t: Str) -> Bool
 fn url_attr(n: Str) -> Bool
 ```
 
-[Source: `std/ui.xo:223`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L223)
+[Source: `std/ui.xo:244`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L244)
 
 ### safe_url {#safe_url}
 
@@ -2321,7 +2416,7 @@ fn url_attr(n: Str) -> Bool
 fn safe_url(v: Str) -> Bool
 ```
 
-[Source: `std/ui.xo:227`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L227)
+[Source: `std/ui.xo:248`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L248)
 
 ### render {#render}
 
@@ -2331,7 +2426,7 @@ pub fn render(h: Html) -> Str
 
 The HTML text of a view.
 
-[Source: `std/ui.xo:246`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L246)
+[Source: `std/ui.xo:267`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L267)
 
 ### write_html {#write_html}
 
@@ -2339,7 +2434,7 @@ The HTML text of a view.
 fn write_html(var b: BytesBuilder, h: Html)
 ```
 
-[Source: `std/ui.xo:252`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L252)
+[Source: `std/ui.xo:273`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L273)
 
 ### server {#server}
 
@@ -2350,7 +2445,7 @@ pub fn server[M, E, sx: Effects](app: App[M, E, sx], max_batch: Int = 256) -> Se
 A server at the app's initial model. A reply carries at most
 max_batch log entries (at least 1).
 
-[Source: `std/ui.xo:381`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L381)
+[Source: `std/ui.xo:407`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L407)
 
 ### memory_store {#memory_store}
 
@@ -2361,7 +2456,7 @@ pub fn memory_store() -> Store[sync]
 A store in this process's memory: one instance, or tests of several
 Scopes sharing it.
 
-[Source: `std/ui.xo:521`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L521)
+[Source: `std/ui.xo:594`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L594)
 
 ### scope {#scope}
 
@@ -2371,7 +2466,7 @@ pub fn scope[M: Json, E: Json, fx: Effects, sx: Effects](app: App[M, E, sx], sto
 
 A Scope of store's log key, for app.
 
-[Source: `std/ui.xo:602`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L602)
+[Source: `std/ui.xo:675`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L675)
 
 ### ui_scope {#ui_scope}
 
@@ -2379,7 +2474,7 @@ A Scope of store's log key, for app.
 fn ui_scope[M: Json, E: Json, fx: Effects, sx: Effects](app: App[M, E, sx], store: Store[fx], key: Str, max_batch: Int) -> Scope[M, E, fx, sx]
 ```
 
-[Source: `std/ui.xo:606`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L606)
+[Source: `std/ui.xo:679`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L679)
 
 ### dir_store {#dir_store}
 
@@ -2393,7 +2488,7 @@ the scope's file lock, checks the log ends at `after`, and renames the
 batch into place, so processes on one host (or one shared file system
 with working locks) share it and a reader never sees part of a batch.
 
-[Source: `std/ui.xo:795`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L795)
+[Source: `std/ui.xo:868`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L868)
 
 ### sql_store {#sql_store}
 
@@ -2409,7 +2504,7 @@ a lost append. Instances on any number of hosts share it.
 Open db with max_idle at max_open: with sql.open's 2 a loaded Host
 closes and redials connections until it runs out of local ports.
 
-[Source: `std/ui.xo:862`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L862)
+[Source: `std/ui.xo:935`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L935)
 
 ### sql_create {#sql_create}
 
@@ -2417,7 +2512,7 @@ closes and redials connections until it runs out of local ports.
 fn sql_create[fx: Effects](db: sql.Db[fx], q: Str) -> () ! Str uses (net.dial, fx)
 ```
 
-[Source: `std/ui.xo:926`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L926)
+[Source: `std/ui.xo:999`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L999)
 
 ### sql_top {#sql_top}
 
@@ -2425,7 +2520,7 @@ fn sql_create[fx: Effects](db: sql.Db[fx], q: Str) -> () ! Str uses (net.dial, f
 fn sql_top[fx: Effects](db: sql.Db[fx], t: Str, ts: Str, scope: Str) -> Int ! Str uses (net.dial, fx)
 ```
 
-[Source: `std/ui.xo:940`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L940)
+[Source: `std/ui.xo:1013`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1013)
 
 ### sql_msg {#sql_msg}
 
@@ -2433,7 +2528,7 @@ fn sql_top[fx: Effects](db: sql.Db[fx], t: Str, ts: Str, scope: Str) -> Int ! St
 fn sql_msg(e: sql.SqlErr) -> Str
 ```
 
-[Source: `std/ui.xo:952`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L952)
+[Source: `std/ui.xo:1025`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1025)
 
 ### fs_msg {#fs_msg}
 
@@ -2441,7 +2536,7 @@ fn sql_msg(e: sql.SqlErr) -> Str
 fn fs_msg(e: FsErr) -> Str
 ```
 
-[Source: `std/ui.xo:956`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L956)
+[Source: `std/ui.xo:1029`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1029)
 
 ### object_store {#object_store}
 
@@ -2459,7 +2554,7 @@ again by a writer that had not seen it, so a bucket lifecycle rule
 must not expire them); readers start at the snapshot's batch, so the
 old ones are not read.
 
-[Source: `std/ui.xo:986`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L986)
+[Source: `std/ui.xo:1059`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1059)
 
 ### obj_dir {#obj_dir}
 
@@ -2467,7 +2562,7 @@ old ones are not read.
 fn obj_dir(prefix: Str, scope: Str) -> Str
 ```
 
-[Source: `std/ui.xo:1056`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1056)
+[Source: `std/ui.xo:1129`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1129)
 
 ### obj_name {#obj_name}
 
@@ -2475,7 +2570,7 @@ fn obj_dir(prefix: Str, scope: Str) -> Str
 fn obj_name(after: Int) -> Str
 ```
 
-[Source: `std/ui.xo:1061`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1061)
+[Source: `std/ui.xo:1134`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1134)
 
 ### obj_starts {#obj_starts}
 
@@ -2483,7 +2578,7 @@ fn obj_name(after: Int) -> Str
 fn obj_starts[fx: Effects](o: Objects[fx], d: Str, low: Int) -> List[Int] ! Str uses fx
 ```
 
-[Source: `std/ui.xo:1066`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1066)
+[Source: `std/ui.xo:1139`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1139)
 
 ### note_from {#note_from}
 
@@ -2491,7 +2586,7 @@ fn obj_starts[fx: Effects](o: Objects[fx], d: Str, low: Int) -> List[Int] ! Str 
 fn note_from(froms: Mutex[Map[Str, Int]], scope: Str, from: Int)
 ```
 
-[Source: `std/ui.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1079)
+[Source: `std/ui.xo:1152`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1152)
 
 ### obj_fetch {#obj_fetch}
 
@@ -2499,7 +2594,7 @@ fn note_from(froms: Mutex[Map[Str, Int]], scope: Str, from: Int)
 fn obj_fetch[fx: Effects](o: Objects[fx], d: Str, scope: Str, ns: List[Int], after: Int) -> List[Batch] ! Str uses fx
 ```
 
-[Source: `std/ui.xo:1088`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1088)
+[Source: `std/ui.xo:1161`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1161)
 
 ### obj_snap_decode {#obj_snap_decode}
 
@@ -2507,7 +2602,7 @@ fn obj_fetch[fx: Effects](o: Objects[fx], d: Str, scope: Str, ns: List[Int], aft
 fn obj_snap_decode(raw: Bytes) -> (Int, Batch) ! Str
 ```
 
-[Source: `std/ui.xo:1101`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1101)
+[Source: `std/ui.xo:1174`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1174)
 
 ### dir_scope {#dir_scope}
 
@@ -2515,7 +2610,7 @@ fn obj_snap_decode(raw: Bytes) -> (Int, Batch) ! Str
 fn dir_scope(f: Fs, dir: Str, scope: Str) -> Str ! Str uses fs
 ```
 
-[Source: `std/ui.xo:1108`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1108)
+[Source: `std/ui.xo:1181`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1181)
 
 ### dir_name {#dir_name}
 
@@ -2523,7 +2618,7 @@ fn dir_scope(f: Fs, dir: Str, scope: Str) -> Str ! Str uses fs
 fn dir_name(after: Int) -> Str
 ```
 
-[Source: `std/ui.xo:1115`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1115)
+[Source: `std/ui.xo:1188`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1188)
 
 ### dir_batches {#dir_batches}
 
@@ -2531,7 +2626,7 @@ fn dir_name(after: Int) -> Str
 fn dir_batches(f: Fs, d: Str) -> List[Int] ! Str uses fs.read
 ```
 
-[Source: `std/ui.xo:1119`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1119)
+[Source: `std/ui.xo:1192`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1192)
 
 ### dir_top {#dir_top}
 
@@ -2539,7 +2634,7 @@ fn dir_batches(f: Fs, d: Str) -> List[Int] ! Str uses fs.read
 fn dir_top(f: Fs, d: Str) -> Int ! Str uses fs.read
 ```
 
-[Source: `std/ui.xo:1132`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1132)
+[Source: `std/ui.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1205)
 
 ### dir_encode {#dir_encode}
 
@@ -2547,7 +2642,7 @@ fn dir_top(f: Fs, d: Str) -> Int ! Str uses fs.read
 fn dir_encode(b: Batch) -> Bytes
 ```
 
-[Source: `std/ui.xo:1145`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1145)
+[Source: `std/ui.xo:1218`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1218)
 
 ### dir_decode {#dir_decode}
 
@@ -2555,7 +2650,7 @@ fn dir_encode(b: Batch) -> Bytes
 fn dir_decode(raw: Bytes) -> Batch ! Str
 ```
 
-[Source: `std/ui.xo:1149`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1149)
+[Source: `std/ui.xo:1222`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1222)
 
 ### local_bus {#local_bus}
 
@@ -2565,7 +2660,7 @@ pub fn local_bus() -> Bus[sync]
 
 A bus within this process: every Host given it hears the others.
 
-[Source: `std/ui.xo:1174`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1174)
+[Source: `std/ui.xo:1247`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1247)
 
 ### local_bus_of {#local_bus_of}
 
@@ -2573,7 +2668,7 @@ A bus within this process: every Host given it hears the others.
 fn local_bus_of(first: List[fn(Str, Int) uses sync]) -> Bus[sync]
 ```
 
-[Source: `std/ui.xo:1180`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1180)
+[Source: `std/ui.xo:1253`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1253)
 
 ### pg_bus {#pg_bus}
 
@@ -2593,7 +2688,7 @@ to the scope's subscribers. After every LISTEN (the first and each
 reconnect, a second apart while the database is away) the subscribers
 hear -1 and read the store, since notices sent meanwhile are lost.
 
-[Source: `std/ui.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1205)
+[Source: `std/ui.xo:1278`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1278)
 
 ### pg_pending_put {#pg_pending_put}
 
@@ -2601,7 +2696,7 @@ hear -1 and read the store, since notices sent meanwhile are lost.
 fn pg_pending_put(var m: Map[Str, Int], scope: Str, v: Int)
 ```
 
-[Source: `std/ui.xo:1269`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1269)
+[Source: `std/ui.xo:1342`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1342)
 
 ### pg_notify_batches {#pg_notify_batches}
 
@@ -2609,7 +2704,7 @@ fn pg_pending_put(var m: Map[Str, Int], scope: Str, v: Int)
 fn pg_notify_batches(channel: Str, pending: Map[Str, Int]) -> List[(Str, List[sql.SqlValue])]
 ```
 
-[Source: `std/ui.xo:1278`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1278)
+[Source: `std/ui.xo:1351`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1351)
 
 ### pg_listen {#pg_listen}
 
@@ -2617,7 +2712,7 @@ fn pg_notify_batches(channel: Str, pending: Map[Str, Int]) -> List[(Str, List[sq
 fn pg_listen[fx: Effects](db: sql.Db[fx], channel: Str, listening: Atomic[Int], deliver: fn(Str, Int) uses sync) -> () ! sql.SqlErr uses (sync, net.dial, fx)
 ```
 
-[Source: `std/ui.xo:1300`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1300)
+[Source: `std/ui.xo:1373`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1373)
 
 ### replica {#replica}
 
@@ -2628,7 +2723,7 @@ pub fn replica[M, E, sx: Effects](app: App[M, E, sx], client: Str, model: M, ver
 A replica for client starting from model at log version ver (the
 state a server rendered page carries).
 
-[Source: `std/ui.xo:1329`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1329)
+[Source: `std/ui.xo:1404`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1404)
 
 ### page {#page}
 
@@ -2643,7 +2738,7 @@ for the client runtime at runtime_src, which syncs with sync_url and,
 when live_url is not "", listens there for new versions. css,
 if any, goes in a `<style>` element in the head.
 
-[Source: `std/ui.xo:1428`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1428)
+[Source: `std/ui.xo:1527`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1527)
 
 ### field {#field}
 
@@ -2656,7 +2751,7 @@ client runtime when the event fires: `on("submit",
 Msg.Add(title: field("title")))` sends the form's `title` field. A
 field the form lacks is "". Only Str fields of a Msg can hold one.
 
-[Source: `std/ui.xo:1493`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1493)
+[Source: `std/ui.xo:1592`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1592)
 
 ### predict {#predict}
 
@@ -2668,7 +2763,7 @@ The view of the pending Msgs folded over the confirmed model, leaving
 out those the App confirms (they wait for the server, as in a
 Replica). The browser runs this, built for wasm, on every event.
 
-[Source: `std/ui.xo:1551`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1551)
+[Source: `std/ui.xo:1650`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1650)
 
 ### client_main {#client_main}
 
@@ -2680,7 +2775,7 @@ The main of an App's client program, built with `--targets=wasip1/wasm`
 and given to `host(client: ...)`: reads a ClientIn as JSON on stdin and
 writes the ClientOut as JSON on stdout.
 
-[Source: `std/ui.xo:1586`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1586)
+[Source: `std/ui.xo:1685`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1685)
 
 ### serve_runtime {#serve_runtime}
 
@@ -2692,7 +2787,7 @@ Serves the runtime at prefix/_xo/ui.js (a Host's mount does this for
 its prefix): for server pages that load it without an App
 (decision 0670). The stamped URL is runtime_url(prefix).
 
-[Source: `std/ui.xo:1596`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1596)
+[Source: `std/ui.xo:1695`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1695)
 
 ### runtime_url {#runtime_url}
 
@@ -2703,7 +2798,7 @@ pub fn runtime_url(prefix: Str = "") -> Str
 The stamped URL of the runtime served under prefix, for a server
 page's script element (decision 0670).
 
-[Source: `std/ui.xo:1614`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1614)
+[Source: `std/ui.xo:1713`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1713)
 
 ### plain {#plain}
 
@@ -2717,7 +2812,7 @@ full load. body is the page's content; css goes in a style element;
 prefix is where the runtime is served (serve_runtime, or a Host's
 mount).
 
-[Source: `std/ui.xo:1623`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1623)
+[Source: `std/ui.xo:1722`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1722)
 
 ### runtime_stamp {#runtime_stamp}
 
@@ -2727,7 +2822,7 @@ fn runtime_stamp() -> Str
 
 The runtime's stamp: a SHA-256 prefix of RUNTIME_JS.
 
-[Source: `std/ui.xo:1641`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1641)
+[Source: `std/ui.xo:1740`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1740)
 
 ### cache_control {#cache_control}
 
@@ -2739,7 +2834,7 @@ Cache-Control for an asset whose current stamp is v: cached for good
 when the request names that stamp (a new build has a new URL), else
 revalidated, so an old or missing stamp never pins today's bytes.
 
-[Source: `std/ui.xo:1648`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1648)
+[Source: `std/ui.xo:1747`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1747)
 
 ### accepts_gzip {#accepts_gzip}
 
@@ -2750,7 +2845,7 @@ fn accepts_gzip(v: Str) -> Bool
 Whether an Accept-Encoding value accepts gzip (a `gzip` or `*` token
 whose q is not 0).
 
-[Source: `std/ui.xo:1654`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1654)
+[Source: `std/ui.xo:1753`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1753)
 
 ### commands {#commands}
 
@@ -2763,7 +2858,7 @@ Commands: of names the commands for a Msg from the model before it
 performs one, answering the Msg to apply with its result (None: none).
 A Msg the server refuses plans none.
 
-[Source: `std/ui.xo:1713`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1713)
+[Source: `std/ui.xo:1812`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1812)
 
 ### host {#host}
 
@@ -2775,7 +2870,7 @@ A host for app starting at app.init: one instance, its log in memory.
 scope_of puts each page in a scope of its own (a room, a tenant, a
 user), of which the instance keeps at most max_scopes.
 
-[Source: `std/ui.xo:1849`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1849)
+[Source: `std/ui.xo:1948`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1948)
 
 ### host_with {#host_with}
 
@@ -2789,7 +2884,7 @@ behind a load balancer. `scope` is the scope of every page without
 scope_of. The Host performs what the store and bus perform (a memory
 store: sync; a networked one: net).
 
-[Source: `std/ui.xo:1862`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1862)
+[Source: `std/ui.xo:1961`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1961)
 
 ### waker {#waker}
 
@@ -2797,7 +2892,7 @@ store: sync; a networked one: net).
 fn waker[M: Json, E: Json, fx: Effects, sx: Effects](slots: Mutex[Map[Str, Slot[M, E, fx, sx]]], uslots: Mutex[Map[Str, Slot[Str, Str, fx, ()]]], subs: Mutex[Map[Int, Sub]]) -> fn(Str, Int) uses sync
 ```
 
-[Source: `std/ui.xo:1873`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1873)
+[Source: `std/ui.xo:1972`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1972)
 
 ### host_core {#host_core}
 
@@ -2805,7 +2900,7 @@ fn waker[M: Json, E: Json, fx: Effects, sx: Effects](slots: Mutex[Map[Str, Slot[
 fn host_core[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Effects, sx: Effects](app: App[M, E, sx], st: Store[fx], b: Bus[bx], scope: Str, scope_of: (fn(Str, Str) -> Str?)?, max_scopes: Int, slots: Mutex[Map[Str, Slot[M, E, fx, sx]]], uslots: Mutex[Map[Str, Slot[Str, Str, fx, ()]]], subs: Mutex[Map[Int, Sub]], title: Str, css: Str, max_batch: Int, client: Bytes, auth: (fn(http.Request) -> Str? uses sync)?, allow: (fn(M, Str, E) -> Bool)?, redact: (fn(M, Str) -> M)?, signin_url: Str, keep: Int, subset: (fn(M, url.Values) -> M)?) -> Host[M, E, fx, bx, lx, cx, sx]
 ```
 
-[Source: `std/ui.xo:1918`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1918)
+[Source: `std/ui.xo:2017`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2017)
 
 ### slot_in {#slot_in}
 
@@ -2813,7 +2908,7 @@ fn host_core[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Effect
 fn slot_in[M: Json, E: Json, fx: Effects, sx: Effects](slots: Mutex[Map[Str, Slot[M, E, fx, sx]]], app: App[M, E, sx], st: Store[fx], key: Str, mb: Int, cap: Int, t: Int, busy: Set[Str]) -> Slot[M, E, fx, sx]
 ```
 
-[Source: `std/ui.xo:1972`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1972)
+[Source: `std/ui.xo:2071`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2071)
 
 ### lease_key {#lease_key}
 
@@ -2821,7 +2916,7 @@ fn slot_in[M: Json, E: Json, fx: Effects, sx: Effects](slots: Mutex[Map[Str, Slo
 fn lease_key(key: Str) -> Str
 ```
 
-[Source: `std/ui.xo:2268`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2268)
+[Source: `std/ui.xo:2367`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2367)
 
 ### serve_live {#serve_live}
 
@@ -2829,7 +2924,7 @@ fn lease_key(key: Str) -> Str
 fn serve_live[M: Json, E: Json](h: Host[M, E], conn: websocket.WsConn, p: Str, key: Str, push: Str? = None, build: Str = "", q: Str = "")
 ```
 
-[Source: `std/ui.xo:2756`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2756)
+[Source: `std/ui.xo:2860`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2860)
 
 ### game {#game}
 
@@ -2837,7 +2932,7 @@ fn serve_live[M: Json, E: Json](h: Host[M, E], conn: websocket.WsConn, p: Str, k
 pub fn game[S, I](init: fn(Str) -> S, step: fn(S, List[RoomEvent[I]]) -> S, view: fn(S, Str) -> Bytes) -> Game[S, I]
 ```
 
-[Source: `std/ui.xo:3331`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3331)
+[Source: `std/ui.xo:3439`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3439)
 
 ### rooms {#rooms}
 
@@ -2848,7 +2943,7 @@ pub fn rooms[S: Json, I: Json, fx: Effects](g: Game[S, I], store: Store[fx], tas
 Rooms of g whose snapshots go to store and whose tick tasks run in
 tasks.
 
-[Source: `std/ui.xo:3402`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3402)
+[Source: `std/ui.xo:3510`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3510)
 
 ### room_frame {#room_frame}
 
@@ -2863,7 +2958,7 @@ or the delta: the view's length, then runs of (bytes kept from last,
 bytes that follow, those bytes), the rest kept from last. The smaller
 of the two is sent.
 
-[Source: `std/ui.xo:3570`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3570)
+[Source: `std/ui.xo:3678`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3678)
 
 ### room_view {#room_view}
 
@@ -2874,7 +2969,7 @@ pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
 A room frame read against the view last read (room_frame): its tick,
 ack and view; None when it is not a frame of that view.
 
-[Source: `std/ui.xo:3622`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3622)
+[Source: `std/ui.xo:3730`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3730)
 
 ### serve_room {#serve_room}
 
@@ -2882,4 +2977,4 @@ ack and view; None when it is not a frame of that view.
 fn serve_room[S: Json, I: Json, fx: Effects](r: Rooms[S, I, fx], conn: websocket.WsConn, key: Str, player: Str) uses (sync, fx, clock)
 ```
 
-[Source: `std/ui.xo:3666`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3666)
+[Source: `std/ui.xo:3774`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3774)

@@ -133,9 +133,10 @@ fn (v: Value) to_big() -> big.BigInt?
 
 The integer of an unsigned, negative or bignum (tag 2 or 3 on a byte
 string) item, of any size (decoding to big.Int, BigIntDecodeValue,
-IntDecConvertSignedOrBigInt); None for anything else.
+IntDecConvertSignedOrBigInt); None for anything else. Self-described
+CBOR tags (55799) around it are skipped, as fxamacker skips them.
 
-[Source: `std/cbor.xo:75`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L75)
+[Source: `std/cbor.xo:76`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L76)
 
 #### Value.to_time {#Value.to_time}
 
@@ -146,11 +147,14 @@ fn (v: Value) to_time(rule: TagRule = TagRule.Optional, bytes: Bool = false) -> 
 The time of a CBOR time item (decoding into time.Time): RFC 3339 text,
 or seconds as an integer or float, under `rule`; `bytes` also reads a
 byte string of RFC 3339 text (ByteStringToTimeAllowed). Null is the
-epoch, as Go's zero Time. Go's error texts (`wrong tag number for
-time.Time, got 2, expect 0 or 1`, `cannot unmarshal byte string into
-Go value of type time.Time`).
+epoch, as Go's zero Time. Self-described CBOR tags (55799) around it are
+skipped; seconds as a float keep the fraction to the nanosecond
+truncated, as fxamacker's math.Modf does. Go's error texts (`wrong tag
+number for time.Time, got 2, expect 0 or 1`, `cannot unmarshal byte
+string into Go value of type time.Time`, `cannot set X for time.Time:
+parsing time ...`, `... (N overflows Go's int64)`).
 
-[Source: `std/cbor.xo:112`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L112)
+[Source: `std/cbor.xo:116`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L116)
 
 #### Value.get {#Value.get}
 
@@ -161,7 +165,7 @@ fn (v: Value) get(key: Str) -> Value?
 The value in a map with a text key; None for a missing key or a value
 that is not a map.
 
-[Source: `std/cbor.xo:116`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L116)
+[Source: `std/cbor.xo:120`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L120)
 
 #### Value.diagnostic {#Value.diagnostic}
 
@@ -176,7 +180,7 @@ maps `{1: 2}`, tags `N(item)`, `simple(N)`, `true`, `false`, `null`,
 `NaN`, `Infinity`, `-Infinity`; ES6 number text). An indefinite length item
 is written as its definite value.
 
-[Source: `std/cbor.xo:227`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L227)
+[Source: `std/cbor.xo:231`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L231)
 
 #### Value.diagnostic_with {#Value.diagnostic_with}
 
@@ -186,7 +190,7 @@ fn (v: Value) diagnostic_with(bytes: DiagBytes) -> Str
 
 `diagnostic` with byte strings written as `bytes` says.
 
-[Source: `std/cbor.xo:249`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L249)
+[Source: `std/cbor.xo:253`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L253)
 
 #### Value.to_json {#Value.to_json}
 
@@ -203,7 +207,7 @@ key's text), tags dropped (their content kept), `Simple(n)` as the text
 `simple(n)`. NaN and infinity are `Invalid`, as is a map key that is
 not one of those kinds.
 
-[Source: `std/cbor.xo:259`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L259)
+[Source: `std/cbor.xo:263`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L263)
 
 ### CborErr {#CborErr}
 
@@ -264,7 +268,7 @@ enum TimeFormat {
 
 How `from_time_as` writes a Time (fxamacker's TimeMode).
 
-[Source: `std/cbor.xo:78`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L78)
+[Source: `std/cbor.xo:79`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L79)
 
 ### TagRule {#TagRule}
 
@@ -279,7 +283,7 @@ enum TagRule {
 Whether a time must, may or must not carry its tag (fxamacker's
 DecTagMode).
 
-[Source: `std/cbor.xo:97`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L97)
+[Source: `std/cbor.xo:98`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L98)
 
 ### KeyOrder {#KeyOrder}
 
@@ -296,7 +300,7 @@ The order of map keys `encode_sorted` writes (fxamacker's SortMode):
 and Core Deterministic's); `LengthFirst` RFC 7049 3.9's Canonical
 CBOR, the shorter encoded key first and keys of one length bytewise.
 
-[Source: `std/cbor.xo:129`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L129)
+[Source: `std/cbor.xo:133`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L133)
 
 ### Indefinite {#Indefinite}
 
@@ -311,7 +315,7 @@ enum Indefinite {
 
 The kind of an indefinite length item an `Encoder` opens.
 
-[Source: `std/cbor.xo:140`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L140)
+[Source: `std/cbor.xo:144`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L144)
 
 ### Encoder {#Encoder}
 
@@ -329,7 +333,7 @@ whose items (for a string, definite chunks of its own type) the next
 `encode` calls write, and `end_indefinite` writes its break. `bytes`
 is everything written. Make one with `encoder`.
 
-[Source: `std/cbor.xo:152`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L152)
+[Source: `std/cbor.xo:156`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L156)
 
 #### Encoder.encode {#Encoder.encode}
 
@@ -341,7 +345,7 @@ Appends v; inside an indefinite string, v must be a string of its type
 (`Type`: `cannot encode item type ... for indefinite-length text
 string`, as Go).
 
-[Source: `std/cbor.xo:163`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L163)
+[Source: `std/cbor.xo:167`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L167)
 
 #### Encoder.start_indefinite {#Encoder.start_indefinite}
 
@@ -349,7 +353,7 @@ string`, as Go).
 fn (var e: Encoder) start_indefinite(kind: Indefinite)
 ```
 
-[Source: `std/cbor.xo:165`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L165)
+[Source: `std/cbor.xo:169`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L169)
 
 #### Encoder.end_indefinite {#Encoder.end_indefinite}
 
@@ -360,7 +364,7 @@ fn (var e: Encoder) end_indefinite() -> () ! CborErr
 `Invalid` outside an indefinite item (Go's `cannot encode "break" code
 outside indefinite length values`).
 
-[Source: `std/cbor.xo:169`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L169)
+[Source: `std/cbor.xo:173`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L173)
 
 #### Encoder.bytes {#Encoder.bytes}
 
@@ -368,7 +372,7 @@ outside indefinite length values`).
 fn (e: Encoder) bytes() -> Bytes
 ```
 
-[Source: `std/cbor.xo:171`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L171)
+[Source: `std/cbor.xo:175`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L175)
 
 ### DecodeOptions {#DecodeOptions}
 
@@ -402,7 +406,7 @@ are false, true, null and undefined) and 32 to 255; 24 to 31 is
 `Invalid` (`cannot set analog for reserved simple value N`) whatever
 the data. The first refused item in data order is the error.
 
-[Source: `std/cbor.xo:196`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L196)
+[Source: `std/cbor.xo:200`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L200)
 
 ### DiagBytes {#DiagBytes}
 
@@ -419,7 +423,7 @@ How `diagnostic_with` writes byte strings (fxamacker's
 ByteStringEncoding, RFC 8949 8 and 8610 G.2): `h'..'` base16, `b32'..'`
 base32, `h32'..'` base32hex, `b64'..'` base64url, all unpadded.
 
-[Source: `std/cbor.xo:241`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L241)
+[Source: `std/cbor.xo:245`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L245)
 
 ### Raw {#Raw}
 
@@ -436,7 +440,7 @@ through the `Value` tree, so the bytes are the item in the preferred
 serialization (definite lengths, shortest heads), where Go keeps the
 input's own bytes.
 
-[Source: `std/cbor.xo:274`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L274)
+[Source: `std/cbor.xo:278`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L278)
 
 #### Raw.value {#Raw.value}
 
@@ -446,7 +450,7 @@ fn (r: Raw) value() -> Value ! CborErr
 
 The item the bytes hold.
 
-[Source: `std/cbor.xo:279`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L279)
+[Source: `std/cbor.xo:283`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L283)
 
 ### Unm {#Unm}
 
@@ -461,7 +465,7 @@ The state of one `unmarshal`: the first type mismatch is kept and the
 decode goes on (fxamacker's UnmarshalTypeError); `strict` makes a map
 key no field names an error.
 
-[Source: `std/cbor.xo:284`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L284)
+[Source: `std/cbor.xo:288`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L288)
 
 ## Functions
 
@@ -495,7 +499,7 @@ fn from_time_as(t: Time, format: TimeFormat, tag: Bool = false) -> Value
 t as CBOR in `format`; `tag` wraps it in tag 0 (text) or 1 (a number),
 as EncTagRequired does.
 
-[Source: `std/cbor.xo:93`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L93)
+[Source: `std/cbor.xo:94`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L94)
 
 ### encode {#encode}
 
@@ -509,7 +513,7 @@ shortest float that holds the value, definite lengths). With
 sorted bytewise by the encoding of the key. `Invalid` for a `Simple`
 that is not 0 to 19 or 32 to 255.
 
-[Source: `std/cbor.xo:123`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L123)
+[Source: `std/cbor.xo:127`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L127)
 
 ### encode_sorted {#encode_sorted}
 
@@ -520,7 +524,7 @@ fn encode_sorted(v: Value, order: KeyOrder) -> Bytes ! CborErr
 `encode` with the map key order `order` (SortMode, CanonicalEncOptions
 with LengthFirst, CTAP2EncOptions with Bytewise).
 
-[Source: `std/cbor.xo:137`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L137)
+[Source: `std/cbor.xo:141`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L141)
 
 ### encoder {#encoder}
 
@@ -528,7 +532,7 @@ with LengthFirst, CTAP2EncOptions with Bytewise).
 fn encoder(order: KeyOrder = KeyOrder.Unsorted) -> Encoder
 ```
 
-[Source: `std/cbor.xo:158`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L158)
+[Source: `std/cbor.xo:162`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L162)
 
 ### decode {#decode}
 
@@ -540,7 +544,7 @@ One data item; nothing may follow it. `max_depth` bounds the nesting of
 arrays, maps and tags; with `reject_dup_keys` a map with a repeated key
 is `Invalid`.
 
-[Source: `std/cbor.xo:176`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L176)
+[Source: `std/cbor.xo:180`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L180)
 
 ### decode_prefix {#decode_prefix}
 
@@ -551,7 +555,7 @@ fn decode_prefix(data: Bytes, max_depth: Int = 128, reject_dup_keys: Bool = fals
 The first item of data and the number of bytes it takes; what follows is
 left for the caller (a CBOR sequence, RFC 8742).
 
-[Source: `std/cbor.xo:180`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L180)
+[Source: `std/cbor.xo:184`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L184)
 
 ### decode_with {#decode_with}
 
@@ -561,7 +565,7 @@ fn decode_with(data: Bytes, opts: DecodeOptions) -> Value ! CborErr
 
 `decode` with opts: one data item, nothing after it.
 
-[Source: `std/cbor.xo:212`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L212)
+[Source: `std/cbor.xo:216`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L216)
 
 ### decode_prefix_with {#decode_prefix_with}
 
@@ -571,7 +575,7 @@ fn decode_prefix_with(data: Bytes, opts: DecodeOptions) -> (Value, Int) ! CborEr
 
 `decode_prefix` with opts.
 
-[Source: `std/cbor.xo:215`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L215)
+[Source: `std/cbor.xo:219`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L219)
 
 ### well_formed {#well_formed}
 
@@ -582,7 +586,7 @@ fn well_formed(data: Bytes, max_depth: Int = 128) -> Bool
 Whether data is exactly one well formed item (no UTF-8 or duplicate key
 check), as RFC 8949 Section 5.3.1 defines it.
 
-[Source: `std/cbor.xo:219`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L219)
+[Source: `std/cbor.xo:223`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L223)
 
 ### diagnose {#diagnose}
 
@@ -598,7 +602,7 @@ the chunks of a string, `''_` and `""_` for one with none. Otherwise as
 anything but a byte string (`tag number 2 must be followed by byte
 string, got positive integer`).
 
-[Source: `std/cbor.xo:236`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L236)
+[Source: `std/cbor.xo:240`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L240)
 
 ### from_json {#from_json}
 
@@ -610,7 +614,7 @@ RFC 8949 Section 6.1, the JSON value as an item: Null, Bool, Int as Uint
 or Nint, Num as Float, Str as TextString, List as Array, Object as Map
 with text keys. A `Trusted` value is its text.
 
-[Source: `std/cbor.xo:264`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L264)
+[Source: `std/cbor.xo:268`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L268)
 
 ### marshal {#marshal}
 
@@ -622,7 +626,7 @@ Decoded into a struct that derives Cbor, by the types of its fields.
 The call is compiled as a call of the function `derive Cbor` generates
 for T. `deterministic` sorts map keys (section 4.2.1).
 
-[Source: `std/cbor.xo:292`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L292)
+[Source: `std/cbor.xo:296`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L296)
 
 ### unmarshal {#unmarshal}
 
@@ -632,7 +636,7 @@ fn unmarshal[T: Cbor](data: Bytes, strict: Bool = false, max_depth: Int = 128) -
 
 `data` (exactly one item) decoded into T.
 
-[Source: `std/cbor.xo:295`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L295)
+[Source: `std/cbor.xo:299`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L299)
 
 ### unmarshal_prefix {#unmarshal_prefix}
 
@@ -642,7 +646,7 @@ fn unmarshal_prefix[T: Cbor](data: Bytes, strict: Bool = false, max_depth: Int =
 
 The first item of `data` decoded into T, and the bytes it used.
 
-[Source: `std/cbor.xo:298`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L298)
+[Source: `std/cbor.xo:302`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L302)
 
 ### unm_new {#unm_new}
 
@@ -650,7 +654,7 @@ The first item of `data` decoded into T, and the bytes it used.
 fn unm_new(strict: Bool) -> Unm
 ```
 
-[Source: `std/cbor.xo:301`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L301)
+[Source: `std/cbor.xo:305`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L305)
 
 ### dec_error {#dec_error}
 
@@ -658,7 +662,7 @@ fn unm_new(strict: Bool) -> Unm
 fn dec_error(st: Unm) -> CborErr?
 ```
 
-[Source: `std/cbor.xo:302`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L302)
+[Source: `std/cbor.xo:306`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L306)
 
 ### is_null {#is_null}
 
@@ -666,7 +670,7 @@ fn dec_error(st: Unm) -> CborErr?
 fn is_null(v: Value) -> Bool
 ```
 
-[Source: `std/cbor.xo:303`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L303)
+[Source: `std/cbor.xo:307`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L307)
 
 ### to_str {#to_str}
 
@@ -674,7 +678,7 @@ fn is_null(v: Value) -> Bool
 fn to_str(v: Value, var st: Unm) -> (Bool, Str)
 ```
 
-[Source: `std/cbor.xo:304`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L304)
+[Source: `std/cbor.xo:308`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L308)
 
 ### to_int {#to_int}
 
@@ -682,7 +686,7 @@ fn to_str(v: Value, var st: Unm) -> (Bool, Str)
 fn to_int(v: Value, var st: Unm) -> (Bool, Int)
 ```
 
-[Source: `std/cbor.xo:305`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L305)
+[Source: `std/cbor.xo:309`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L309)
 
 ### to_float {#to_float}
 
@@ -690,7 +694,7 @@ fn to_int(v: Value, var st: Unm) -> (Bool, Int)
 fn to_float(v: Value, var st: Unm) -> (Bool, Float)
 ```
 
-[Source: `std/cbor.xo:306`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L306)
+[Source: `std/cbor.xo:310`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L310)
 
 ### to_bool {#to_bool}
 
@@ -698,7 +702,7 @@ fn to_float(v: Value, var st: Unm) -> (Bool, Float)
 fn to_bool(v: Value, var st: Unm) -> (Bool, Bool)
 ```
 
-[Source: `std/cbor.xo:307`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L307)
+[Source: `std/cbor.xo:311`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L311)
 
 ### to_bytes {#to_bytes}
 
@@ -706,7 +710,7 @@ fn to_bool(v: Value, var st: Unm) -> (Bool, Bool)
 fn to_bytes(v: Value, var st: Unm) -> (Bool, Bytes)
 ```
 
-[Source: `std/cbor.xo:308`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L308)
+[Source: `std/cbor.xo:312`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L312)
 
 ### items {#items}
 
@@ -714,7 +718,7 @@ fn to_bytes(v: Value, var st: Unm) -> (Bool, Bytes)
 fn items(v: Value, want: Str, var st: Unm) -> (Bool, List[Value])
 ```
 
-[Source: `std/cbor.xo:309`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L309)
+[Source: `std/cbor.xo:313`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L313)
 
 ### pairs {#pairs}
 
@@ -722,7 +726,7 @@ fn items(v: Value, want: Str, var st: Unm) -> (Bool, List[Value])
 fn pairs(v: Value, want: Str, var st: Unm) -> (Bool, List[(Value, Value)])
 ```
 
-[Source: `std/cbor.xo:310`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L310)
+[Source: `std/cbor.xo:314`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L314)
 
 ### key_text {#key_text}
 
@@ -730,7 +734,7 @@ fn pairs(v: Value, want: Str, var st: Unm) -> (Bool, List[(Value, Value)])
 fn key_text(k: Value) -> Str?
 ```
 
-[Source: `std/cbor.xo:311`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L311)
+[Source: `std/cbor.xo:315`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L315)
 
 ### key_int {#key_int}
 
@@ -738,7 +742,7 @@ fn key_text(k: Value) -> Str?
 fn key_int(k: Value) -> Int?
 ```
 
-[Source: `std/cbor.xo:312`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L312)
+[Source: `std/cbor.xo:316`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L316)
 
 ### unknown_key {#unknown_key}
 
@@ -746,7 +750,7 @@ fn key_int(k: Value) -> Int?
 fn unknown_key(var st: Unm, want: Str, k: Value)
 ```
 
-[Source: `std/cbor.xo:313`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L313)
+[Source: `std/cbor.xo:317`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L317)
 
 ### sorted_keys {#sorted_keys}
 
@@ -754,7 +758,7 @@ fn unknown_key(var st: Unm, want: Str, k: Value)
 fn sorted_keys(keys: List[Str]) -> List[Str]
 ```
 
-[Source: `std/cbor.xo:314`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L314)
+[Source: `std/cbor.xo:318`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L318)
 
 ### to_value {#to_value}
 
@@ -762,7 +766,7 @@ fn sorted_keys(keys: List[Str]) -> List[Str]
 fn to_value(v: Value, var st: Unm) -> (Bool, Value)
 ```
 
-[Source: `std/cbor.xo:315`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L315)
+[Source: `std/cbor.xo:319`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L319)
 
 ### to_raw {#to_raw}
 
@@ -770,7 +774,7 @@ fn to_value(v: Value, var st: Unm) -> (Bool, Value)
 fn to_raw(v: Value, var st: Unm) -> (Bool, Raw)
 ```
 
-[Source: `std/cbor.xo:316`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L316)
+[Source: `std/cbor.xo:320`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L320)
 
 ### from_raw {#from_raw}
 
@@ -778,7 +782,7 @@ fn to_raw(v: Value, var st: Unm) -> (Bool, Raw)
 fn from_raw(r: Raw) -> Value
 ```
 
-[Source: `std/cbor.xo:317`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L317)
+[Source: `std/cbor.xo:321`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L321)
 
 ### put_raw {#put_raw}
 
@@ -786,7 +790,7 @@ fn from_raw(r: Raw) -> Value
 fn put_raw(var out: BytesBuilder, r: Raw) -> () ! CborErr
 ```
 
-[Source: `std/cbor.xo:318`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L318)
+[Source: `std/cbor.xo:322`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L322)
 
 ### from_value {#from_value}
 
@@ -794,7 +798,7 @@ fn put_raw(var out: BytesBuilder, r: Raw) -> () ! CborErr
 fn from_value(v: Value) -> Value
 ```
 
-[Source: `std/cbor.xo:319`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L319)
+[Source: `std/cbor.xo:323`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L323)
 
 ### to_time {#to_time}
 
@@ -802,7 +806,7 @@ fn from_value(v: Value) -> Value
 fn to_time(v: Value, var st: Unm) -> (Bool, Time)
 ```
 
-[Source: `std/cbor.xo:320`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L320)
+[Source: `std/cbor.xo:324`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L324)
 
 ### to_duration {#to_duration}
 
@@ -810,7 +814,7 @@ fn to_time(v: Value, var st: Unm) -> (Bool, Time)
 fn to_duration(v: Value, var st: Unm) -> (Bool, Duration)
 ```
 
-[Source: `std/cbor.xo:321`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L321)
+[Source: `std/cbor.xo:325`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L325)
 
 ### from_time {#from_time}
 
@@ -818,7 +822,7 @@ fn to_duration(v: Value, var st: Unm) -> (Bool, Duration)
 fn from_time(t: Time) -> Value
 ```
 
-[Source: `std/cbor.xo:322`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L322)
+[Source: `std/cbor.xo:326`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L326)
 
 ### from_duration {#from_duration}
 
@@ -826,7 +830,7 @@ fn from_time(t: Time) -> Value
 fn from_duration(d: Duration) -> Value
 ```
 
-[Source: `std/cbor.xo:323`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L323)
+[Source: `std/cbor.xo:327`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L327)
 
 ### put_head {#put_head}
 
@@ -834,7 +838,7 @@ fn from_duration(d: Duration) -> Value
 fn put_head(var out: BytesBuilder, major: Int, n: Int)
 ```
 
-[Source: `std/cbor.xo:326`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L326)
+[Source: `std/cbor.xo:330`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L330)
 
 ### put_int {#put_int}
 
@@ -842,7 +846,7 @@ fn put_head(var out: BytesBuilder, major: Int, n: Int)
 fn put_int(var out: BytesBuilder, n: Int)
 ```
 
-[Source: `std/cbor.xo:327`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L327)
+[Source: `std/cbor.xo:331`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L331)
 
 ### put_float {#put_float}
 
@@ -850,7 +854,7 @@ fn put_int(var out: BytesBuilder, n: Int)
 fn put_float(var out: BytesBuilder, f: Float)
 ```
 
-[Source: `std/cbor.xo:328`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L328)
+[Source: `std/cbor.xo:332`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L332)
 
 ### put_text {#put_text}
 
@@ -858,7 +862,7 @@ fn put_float(var out: BytesBuilder, f: Float)
 fn put_text(var out: BytesBuilder, s: Str)
 ```
 
-[Source: `std/cbor.xo:329`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L329)
+[Source: `std/cbor.xo:333`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L333)
 
 ### put_bytes {#put_bytes}
 
@@ -866,7 +870,7 @@ fn put_text(var out: BytesBuilder, s: Str)
 fn put_bytes(var out: BytesBuilder, b: Bytes)
 ```
 
-[Source: `std/cbor.xo:330`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L330)
+[Source: `std/cbor.xo:334`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L334)
 
 ### put_value {#put_value}
 
@@ -874,7 +878,7 @@ fn put_bytes(var out: BytesBuilder, b: Bytes)
 fn put_value(var out: BytesBuilder, v: Value, deterministic: Bool) -> () ! CborErr
 ```
 
-[Source: `std/cbor.xo:331`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L331)
+[Source: `std/cbor.xo:335`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L335)
 
 ### det_keys {#det_keys}
 
@@ -882,7 +886,7 @@ fn put_value(var out: BytesBuilder, v: Value, deterministic: Bool) -> () ! CborE
 fn det_keys(keys: List[Str]) -> List[Str]
 ```
 
-[Source: `std/cbor.xo:332`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L332)
+[Source: `std/cbor.xo:336`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L336)
 
 ### bad_arity {#bad_arity}
 
@@ -890,7 +894,7 @@ fn det_keys(keys: List[Str]) -> List[Str]
 fn bad_arity(var st: Unm, want: Str, got: Int, need: Int)
 ```
 
-[Source: `std/cbor.xo:333`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L333)
+[Source: `std/cbor.xo:337`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L337)
 
 ### want_tag {#want_tag}
 
@@ -898,7 +902,7 @@ fn bad_arity(var st: Unm, want: Str, got: Int, need: Int)
 fn want_tag(v: Value, n: Int, rule: Str, want: Str, var st: Unm) -> (Bool, Value)
 ```
 
-[Source: `std/cbor.xo:334`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L334)
+[Source: `std/cbor.xo:338`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L338)
 
 ### bad_variant {#bad_variant}
 
@@ -906,4 +910,4 @@ fn want_tag(v: Value, n: Int, rule: Str, want: Str, var st: Unm) -> (Bool, Value
 fn bad_variant(var st: Unm, want: Str, got: Str)
 ```
 
-[Source: `std/cbor.xo:335`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L335)
+[Source: `std/cbor.xo:339`](https://github.com/xo-lang/xo/blob/main/std/cbor.xo#L339)

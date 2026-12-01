@@ -213,7 +213,7 @@ pub fn (u: Uuid) clock_sequence() -> Int
 The clock sequence of a version 1, 2 or 6 UUID: 14 bits (google/uuid's
 UUID.ClockSequence).
 
-[Source: `std/uuid.xo:269`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L269)
+[Source: `std/uuid.xo:271`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L271)
 
 #### Uuid.node_id {#Uuid.node_id}
 
@@ -224,7 +224,7 @@ pub fn (u: Uuid) node_id() -> Bytes
 The node of a version 1, 2 or 6 UUID: its last 6 bytes (google/uuid's
 UUID.NodeID).
 
-[Source: `std/uuid.xo:273`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L273)
+[Source: `std/uuid.xo:275`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L275)
 
 ### UuidErr {#UuidErr}
 

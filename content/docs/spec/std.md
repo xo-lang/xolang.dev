@@ -20,6 +20,12 @@ Everything here joins the compatibility promise with the first frozen
 edition, named at 1.0 (core 13); until then the only edition is `preview`
 (decision 0155), which may still change.
 
+The Go backend (std/rt) was removed in 0.56 (decision 0746 stage 4,
+2026-11-23). What this document says about it, std/rt or
+`std/go_compiled.txt` (deleted in 0.56 with go_optional.txt and
+go_proto_free.txt) records how a module was built before then, not a
+backend a program can choose now.
+
 ## 0. Conventions
 
 - **Capabilities and fakes are handles.** Copying a `Net`, `Fs`, `Clock`, ...
@@ -404,6 +410,16 @@ fn (b: NumBuf[T]) len() -> Int
 fn (b: NumBuf[T]) at(i: Int) -> T
 fn (var b: NumBuf[T]) set(i: Int, x: T)
 fn (b: NumBuf[T]) freeze() -> View[T]                // no copy; moves b
+struct MutBytes {}                                   // move only; made by a `use c` binding alone (core 4.5)
+fn (b: MutBytes) len() -> Int                        // any size (not a Bytes: no 4 GiB bound)
+fn (b: MutBytes) slice(at: Int, n: Int) -> MutBytes  // the same memory; a fault outside b
+fn open_direct(fs: Fs, path: Str) -> File ! FsErr uses fs.read   // fs.open; reads bypass the OS file cache (macOS, Linux; decision 0771)
+struct ReadReq { file: File, offset: Int, dst: MutBytes }
+fn read_ranges(reqs: List[ReadReq]) -> () ! FsErr uses fs.read   // every range in full into its window, concurrently
+struct Reads {}                                      // move only: reads started and not waited for
+fn start_ranges(reqs: List[ReadReq]) -> Reads uses fs.read
+fn (r: Reads) done() -> Bool                         // never blocks
+fn (r: Reads) join() -> () ! FsErr                   // waits; ends r
 fn (var b: NumBuf[Float32]) axpy(a: Float32, x: View[Float32])
 fn (b: NumBuf[Float32]) dot(w: View[Float32]) -> Float
 ```
@@ -416,6 +432,52 @@ blocks, then the last elements' `Float32` products, to a `Float` in
 order. `axpy` is `b[i] = b[i] + a * x[i]`, each product and sum rounded
 to `Float32`. Both fault when the lengths differ, and use SIMD where the
 target has it (NEON on arm64, SSE on amd64).
+
+A `MutBytes` (decision 0771) is a writable window over memory the
+program does not own: the address and length a C library handed out
+through a `use c` binding (a GPU buffer's contents, a shared mapping).
+No Xo code makes one from numbers, it is not a `Bytes` and cannot
+become one, and Xo does not read it: its uses are its length, a
+narrower window, and being the destination of a read.
+
+`read_ranges` (decision 0771) reads `dst.len()` bytes at `offset` of
+each request's file into its window: in full (a short read is
+continued; the file ending first is an error naming the request by its
+index), with no order among the requests, all done at return. In a real
+run on a native target nothing passes through a `Bytes`: the ranges are
+read straight into the windows by as many threads as the machine has
+processors (one a request at most), the caller's among them. In a
+recorded or replayed run and on wasm each range is read with
+`File.read_at`'s reads and copied, as is a file of a test's `MemFs`
+(under `xo test` these three functions are the test file system's, as
+an `Fs` method is). Two requests whose windows overlap give some mix of
+the two.
+
+`open_direct(fs, path)` is `fs.open` for a file whose reads should not
+fill the OS file cache: bytes the program keeps its own copy of. On
+macOS the descriptor gets `F_NOCACHE`, and `read_ranges` keeps each of
+its reads page aligned, which is what makes that flag hold: a range
+whose offset, length and window address are all multiples of 16384 is
+read straight to its place, any other as the aligned span around it,
+8 MiB at a time, into an aligned buffer and copied. On Linux the
+descriptor gets `O_DIRECT`, which the system itself holds to block
+aligned reads: `read_ranges`' aligned reads satisfy it, and any other
+read of such a file (`read`, `read_at`) may be refused with "invalid
+argument", as is the open on a file system with no direct reads
+(tmpfs). On another system `open_direct` is an error, never a cached
+read. In a test world it
+opens the test's `MemFs` file as `fs.open` does (there is no cache to
+bypass, and the real file system is not reached); for a program's own
+`Fs` it is that value's `open`. It is a function because `Fs` is an
+interface.
+
+`start_ranges` is `read_ranges` not waited for. The `Reads` it returns
+can be kept in a struct; `done()` tells without blocking whether every
+request has finished or one has failed, and `join()` waits and gives
+`read_ranges`'s result. A `Reads` must be joined: until then its
+threads write into the windows, and its memory is freed there. A
+blocking `read_ranges` may run while a `Reads` is in flight, on the
+same files.
 
 `read_mapped_at(fs, path, offset, n)` (section 3.1) gives the bytes a
 view of a file range is taken over, and `std/region` (section 92) a
@@ -961,6 +1023,13 @@ fn (f: Fs) create_dir_all(dir: Str) -> () ! FsErr       uses fs.write
 fn create_dir_all_mode(fs: Fs, dir: Str, mode: Int) -> () ! FsErr uses fs  // made ones get mode
 fn (f: Fs) set_modified(path: Str, t: Time) -> () ! FsErr uses fs.write
 ```
+
+On Windows a path of 248 bytes or more (with the working directory when it
+is relative) is passed to the system in the extended form (`\\?\C:\...`,
+`\\?\UNC\server\share\...`) after GetFullPathNameW made it absolute, as Go's
+os package does (fixLongPath; task #864), so file calls are not limited to
+MAX_PATH (260 characters; 248 for a directory). A path already in that form
+or a device path (`\\.\`) is passed as written.
 
 `disk_usage(path)` (decision 0426; Go's `syscall.Statfs`, and
 `GetDiskFreeSpaceEx` on Windows) is the space of the file system that
@@ -1741,6 +1810,21 @@ separated) with the extensions of `PATHEXT`, as Go's exec.LookPath; the
 arguments are quoted for the command line as Go's syscall.EscapeArg
 does, and also when they hold a line end or another space character
 (the MSYS2 and Cygwin runtimes split there).
+A program that resolves to a `.bat` or `.cmd` file (either case; the name
+Windows opens, so `a.bat .. ` is one) runs as `cmd.exe /e:ON /v:OFF /d /c`
+from the system directory with a command line quoted for cmd.exe (task
+#872, Rust's fix of CVE-2024-24576): every argument reaches the batch
+file's program as written, a `"`, `&`, `|`, `<`, `>` or `^` in it runs
+nothing, and `%VAR%` is not expanded (`!VAR!` neither: delayed expansion
+is off). An argument with a line end or a NUL, which cmd.exe cannot be
+given safely, is `ProcErr.Io` ("batch file arguments are invalid") and
+nothing runs. A `"` in an argument is written as two, which the Microsoft
+C runtime (2008 and later) reads back as one inside a quoted argument; a
+program that splits its command line by the older rule
+(CommandLineToArgvW, a Go program) can see such an argument split.
+An Xo program on Windows splits its own command line (`Env.args`) by the C
+runtime's rules: two quotes inside a quoted part are one quote and the
+quoted part goes on (it was CommandLineToArgvW's rule, where it ended).
 
 Returning `Err` from `main` prints the error with its frames to standard error
 and exits with status 1. Prefer that over `exit` for failures.
@@ -1911,8 +1995,13 @@ type Next = fn(Request) -> Response
   Go 1.22's ServeMux (std/changes/http.md
   2026-11-10): a route of the request's method wins over a `GET` route
   for a `HEAD` request, which wins over a route of any method; among
-  those, the route with the most literal segments wins, a route without
-  a rest before one with, the first registered among equals. A request
+  those, the most specific route wins (`GET /{id}/` over `GET /`, in
+  either order). Methods are case-sensitive, as Go's: `get /a` and
+  `GET /a` are two routes, and `new_request` keeps the method it is
+  given. An empty segment in a pattern without a method (`/a//b`) is
+  Go's reading of it, a segment matching any one non-empty segment
+  (`/a/x/b`, not `/a/b`). A conflict's message names each pattern as it
+  was written. A request
   target `*` is 400 with `Connection: close` (the server answers
   `OPTIONS *` itself, before the Router). Registering a route that
   conflicts with one already registered faults, as Go's `Handle`
@@ -2369,12 +2458,13 @@ enum HttpErr { Io(msg: Str), Canceled }
   connects and sends nothing, or a slow one, cannot hold an HTTPS
   connection past them; a handshake past its deadline closes the
   connection without a reply.
-- A body over `with_max_body` is `413` with MaxBytesReader's text and the
-  connection closes, before the handler runs; a body over the default cap
-  (no `with_max_body`) reaches the handler cut to the cap with the
-  connection closed after the response, as before. The Go backend
-  answers 413 from the Content-Length (a chunked body over the cap is
-  cut by MaxBytesReader).
+- A body over the cap (`with_max_body`'s, else the default: 64 MB, or
+  `XO_HTTP_MAX_BODY` bytes) is `413` with MaxBytesReader's text and the
+  connection closes, before the handler runs, whether the body has a
+  Content-Length or is chunked (a chunked body is read no further than
+  the cap). Until 0.55 a body over the default cap reached the handler
+  cut to the cap with status 200, and a chunked body was not capped at
+  all (task #870).
 
 `serve` runs until its scope is cancelled, then stops accepting, waits for
 in flight requests, and returns `Ok(())`. A connection handed over by a
@@ -3618,7 +3708,12 @@ A property test parameter of type `testing.Gen` is the case's generator
 itself (decision 0764): the body builds its input by hand and every draw
 is one of the case's recorded choices, so it replays, shrinks and is
 reported (`g = testing.Gen`, then `(N choices drawn)`) like a generated
-value. Each draw shrinks toward its first value.
+value. Each draw shrinks toward its first value. A replay draws its
+recorded choices, then the first value of each draw: while shrinking, a
+case that draws more than the smallest failing case so far is not smaller
+and stops there; a saved case replayed with 65,536 draws past its
+choices fails (a loop that ends only on a draw above the first value
+would not end, task #848).
 
 ```
 struct Gen {}
@@ -3727,8 +3822,7 @@ components `NotDir`, and more than 255 links an `Io` error with Go's
 text `EvalSymlinks: too many links`.
 
 Go's path package's results on every backend. Every backend runs one
-implementation, std/native/path.xo: the Go backend compiles it too
-(std/go_compiled.txt, decision 0312), and `clean` is Go's algorithm.
+implementation, std/native/path.xo, and `clean` is Go's algorithm.
 
 ---
 
@@ -5299,51 +5393,10 @@ padding (PKCS#7) is the caller's, as in Go. Checked against Go
 
 ## 12. std/go
 
-Values that cross the Go interop boundary (core 4.4, decision 0041).
-Bindings written by `xo bind` import this module; user code needs
-`use std/go` only to name the type, for example in `! go.Error`.
-
-```
-struct Error {}                      // handle; implements Display, so it converts to Error at `?`
-fn (e: Error) display() -> Str       // the Go error's Error() text, captured at the boundary
-fn (e: Error) message() -> Str       // the same text
-fn (e: Error) go_type() -> Str       // the Go dynamic type, for example "*url.Error"
-fn error(message: Str) -> Error      // Go's errors.New, for an Xo callback's Err (decision 0416)
-
-struct Any {}                        // a Go `any` value (decision 0412); Go's == and hash
-fn (a: Any) display() -> Str         // Go's %v
-fn (a: Any) type_name() -> Str       // Go's %T ("<nil>" for nil)
-fn (a: Any) is_nil() -> Bool         // nil, or a nil pointer, slice or map
-fn (a: Any) as_int() -> Int?         // Go's integer types that fit; None on another type
-fn (a: Any) as_float() -> Float?     // float64, float32
-fn (a: Any) as_bool() -> Bool?
-fn (a: Any) as_str() -> Str?         // Go kind string
-fn (a: Any) as_bytes() -> Bytes?     // []byte, copied
-fn (a: Any) as_list() -> List[Any]?  // a slice or array
-fn (a: Any) as_map() -> Map[Str, Any]?  // a map with string keys, in key order
-fn (a: Any) as_handle[T]() -> T?     // the `use go` handle T holding the value
-fn any[T](x: T) -> Any               // Int as int64, Float as float64, Str as string, Bytes as []byte,
-                                     // Duration, Time, a handle's Go value, List/Map/Option of those (else XO1106)
-struct Out[T] {}                     // a Go *T a Go function fills through any
-fn out[T]() -> Out[T]                // a new pointer to T's Go zero value
-fn (o: Out[T]) any() -> Any          // the pointer, passed where Go takes any
-fn (o: Out[T]) get() -> T            // the value Go wrote; a fault on another type
-struct Recv[T] {}                    // a Go channel Xo receives from (decision 0421)
-fn (r: Recv[T]) recv() -> T? uses go         // waits; None once closed and empty; cancelable
-fn (r: Recv[T]) try_recv() -> T?? uses go    // None when no value is ready, Some(None) once closed
-fn (r: Recv[T]) each[fx: Effects](f: fn(T) uses fx) uses go, fx  // f with each value until closed
-```
-
-`fmt.sprintf("%d %s", [n, s])`: the elements of a list literal written for
-a `List[go.Any]` parameter of a Go binding's function (Go's `...any` or
-`[]any`) convert implicitly as `go.any(x)` (core 2.10). In a replay, a
-go.Any a Go call returned is rebuilt from its recorded display text: it
-displays, and its other methods fault unless the function is `replay
-rerun` (core 11.3).
-
-Calling these performs no Go call (no `go` effect), except Recv's
-methods, which receive from the Go channel. The native backends do
-not build `use go` code at all (`XO1201`, impossible).
+Removed in 0.56 with `use go` (decision 0746 stage 4, task #838). It
+held the values that crossed the Go interop boundary (`go.Error`,
+`go.Any`, `go.Out`, `go.Recv`); `use std/go` is now an unknown module.
+The section number stays so later sections keep theirs.
 
 ---
 
@@ -6115,7 +6168,9 @@ their Go backend twins in `std/rt/regexp.go`); since 2026-11-11 the Go
 backend runs the Xo port too, not Go's `regexp` (decision 0164). Every Unicode class
 Go's regexp knows (`\p{Greek}`, `\pN`, `\p{Lu}`, `\p{Assigned}`, the
 category aliases such as `\p{Letter}`) is in native builds too, from
-Go's tables (Unicode 15.0.0), looked up by name as Go does.
+Go's tables (Unicode 15.0.0), looked up by name as Go 1.27 does: a
+script with an underscore is found by any spelling (`\p{Old_Italic}`,
+`\p{OldItalic}`, `\p{old italic}`), which Go 1.25 and 1.26 refused.
 
 ```
 struct Regex {}                          // an immutable compiled value (not a handle, core 2.9)
@@ -6364,8 +6419,9 @@ fn load(fs: Fs) -> Config ! Error uses fs.read {
   go-toml. Defining a key or a table twice, adding
   to an inline table, and mixing a table with an array of tables are
   errors with their line. Conformance: toml-test v1.5.0's TOML 1.1.0
-  documents (internal/stdtest/testdata/toml-test) and an invariant fuzz
-  run on every backend (internal/stdtest/tomlfuzz_test.go).
+  documents (internal/stdtest/testdata/toml-test, frozen in
+  internal/stdtest/testdata/corpus/tomltest) and an invariant property
+  test run on every backend (std/toml_test.xo).
 - `to_json` gives the JSON text, for code that wants to read a document
   without a struct (`json.decode[Map[Str, ...]]`) or print it.
 - `encode(v)` writes a document in the layout of
@@ -6649,7 +6705,9 @@ pub fn qp_decode(data: Bytes) -> Bytes ! MimeErr              // Go's quotedprin
   errors (`mime: invalid RFC 2047 encoded-word`, `illegal base64 data at
   input byte N`, `mime: invalid hex byte 0x..`, `mime: unhandled charset
   "x"`). `decode_header` drops white space between two encoded words and
-  keeps a word that does not decode as written. `decode_word_with` and
+  keeps a word that does not decode as written; adjacent UTF-8 words'
+  bytes join before they become text, as Go's buffer does, so a sequence
+  split across two words decodes. `decode_word_with` and
   `decode_header_with` are the same with Go's `CharsetReader`: a word in
   another charset goes to `reader` with the charset in lower case and
   the word's bytes, and its text or error is the result (std/charset's
@@ -6665,7 +6723,8 @@ pub fn qp_decode(data: Bytes) -> Bytes ! MimeErr              // Go's quotedprin
   name given twice with different values `mime: duplicate parameter
   name`. Go also returns the media type with the first error; Xo returns
   the error alone. A value that decodes to bytes that are not UTF-8 is
-  dropped.
+  dropped (an RFC 2231 continued value whole: its sections' bytes join
+  first, as Go's).
 - `format_media_type` is `mime.FormatMediaType`: lower cased type and
   names, parameters sorted by name, a value written as a token, quoted
   (`\"` and `\\` escaped), or RFC 2231 encoded when it holds a control or
@@ -7143,8 +7202,9 @@ fn pg_tls(os: Os, addr: Str, host: Str) -> tls.TlsConn ! Error uses net.dial {
   `handshake` (Go's lazy handshake, so one slow client does not hold up
   `accept`), bounded by the connection's deadlines and a cancellation
   point. `ServerConfig` holds Go's Config fields for a server:
-  `certificates` (the first is served, or when the client's SNI names a
-  host the first does not cover, the first that covers it; none is `Io("tls: no
+  `certificates` (Go's getCertificate: the first the client supports is
+  served, by its server name, signature schemes, curves and suites as
+  `ClientHelloInfo.supports_certificate` checks, else the first; none is `Io("tls: no
   certificates configured")` at the handshake, and `listen` refuses it
   with Go's "tls: neither Certificates, GetCertificate, nor
   GetConfigForClient set in Config"), `next_protos` (ALPN, the server's
@@ -7229,7 +7289,12 @@ fn pg_tls(os: Os, addr: Str, host: Str) -> tls.TlsConn ! Error uses net.dial {
   encrypts and every key decrypts (rotation by order, Go's
   SetSessionTicketKeys); with none, a `TlsListener` makes its own keys,
   rotated daily and kept a week, shared by its connections, and a bare
-  `server` issues no tickets. A client resumes through `session_cache`
+  `server` issues no tickets. A ticket carries the client's
+  certificates and verified chains; a server resumes it as Go's
+  checkForResumption does: a `client_auth` that requires a certificate
+  only a session with one, `NoClientCert` only one without, the leaf not
+  expired, and under `VerifyIfGiven` or `RequireAndVerify` a chain still
+  valid that ends in one of `client_cas`. A client resumes through `session_cache`
   (keyed by `server_name`, else the remote address) unless its
   `session_tickets_disabled`; a cached session is offered only when Go's
   client would (its version offered, the leaf not expired, the name and
@@ -7263,8 +7328,9 @@ fn pg_tls(os: Os, addr: Str, host: Str) -> tls.TlsConn ! Error uses net.dial {
   (DHKEM P-256, P-384, P-521, X25519; HPKE through std/hpke's
   algorithms) and suite it supports, sends the real hello encrypted in
   an outer hello named for the config's public name, and offers TLS 1.3
-  alone; a malformed list is Go's "tls: malformed ECHConfigList", and a
-  min_version or max_version that rules out TLS 1.3 Go's
+  alone; a malformed list is Go's "tls: malformed ECHConfigList", a
+  max_version below TLS 1.3 Go's "tls: no supported versions satisfy
+  MinVersion and MaxVersion", and a min_version below it Go's
   "MinVersion must be >= VersionTLS13 if EncryptedClientHelloConfigList
   is populated". A server accepts it with a key of
   `encrypted_client_hello_keys` (or `get_encrypted_client_hello_keys`'s)
@@ -7358,8 +7424,8 @@ fn (a: HardwareAddr) display() -> Str         // 00:00:5e:00:53:01 (Go's Hardwar
   allocation. A program that read `a.ip` reads `a.bytes()` (4 bytes for
   IPv4, 16 for IPv6, Go's `AsSlice`; `ip` was always 16) and builds an
   address from bytes with `netip.addr_from_bytes(b)`.
-- `parse_mac` takes Go's forms: pairs separated by ':' or '-', or groups
-  of four separated by '.', for an EUI-48, EUI-64 or 20 byte InfiniBand
+- `parse_mac` takes Go's forms: pairs separated by ':' or '-', groups
+  of four separated by '.', or pairs with no separator (go1.26), for an EUI-48, EUI-64 or 20 byte InfiniBand
   address; anything else is `ParseErr` "address S: invalid MAC address".
   `display` is lower case pairs with ':' ("" for no bytes).
 - A typical use, the client address behind trusted proxies:
@@ -7866,7 +7932,9 @@ pub fn decode[T: Xml](text: Str) -> T ! XmlErr                         // Go's U
     (`strconv.ParseInt` and `strconv.ParseFloat`: `parsing "x": invalid
     syntax`, or `value out of range` for an integer or a float that
     overflows); unknown elements
-    and attributes are ignored; a text with no element is `EOF`.
+    and attributes are ignored; text before the root element is skipped,
+    as Unmarshal reads to the first start element; a text with no
+    element is `EOF`.
   - Not as Go: the document is read whole before fields are set, so a
     syntax error anywhere wins over a value error before it, and text
     after the root element is a syntax error where Go stops reading;
@@ -7900,7 +7968,7 @@ Every function and method of std/prelude.xo, by type, as declared there
 `static` receiver is a function on the type (`Int.parse(s)`); one with an
 UPPER_SNAKE name and no parameters is a constant, read without a call
 (`Time.UNIX_EPOCH`).
-667 declarations.
+674 declarations.
 
 ### Range
 
@@ -8606,6 +8674,13 @@ fn try_lock(self, path: Str) -> FileLock? ! FsErr uses fs.write
 fn (e: DirEntry) info(fs: Fs) -> FileInfo ! FsErr uses fs.read
 ```
 
+### Reads
+
+```
+fn (r: Reads) done() -> Bool
+fn (r: Reads) join() -> () ! FsErr
+```
+
 ### View
 
 ```
@@ -8629,6 +8704,13 @@ fn (var b: NumBuf[T]) set(i: Int, x: T)
 fn (b: NumBuf[T]) freeze() -> View[T]
 fn (var b: NumBuf[Float32]) axpy(a: Float32, x: View[Float32])
 fn (b: NumBuf[Float32]) dot(w: View[Float32]) -> Float
+```
+
+### MutBytes
+
+```
+fn (b: MutBytes) len() -> Int
+fn (b: MutBytes) slice(at: Int, n: Int) -> MutBytes
 ```
 
 ### File
@@ -8921,6 +9003,9 @@ fn read_text_or(fs: Fs, path: Str, default: Str) -> Str ! FsErr uses fs.read
 fn read_or(fs: Fs, path: Str, default: Bytes) -> Bytes ! FsErr uses fs.read
 fn read_mapped(fs: Fs, path: Str) -> Bytes ! FsErr uses fs.read
 fn read_mapped_at(fs: Fs, path: Str, offset: Int, n: Int) -> Bytes ! FsErr uses fs.read
+fn open_direct(fs: Fs, path: Str) -> File ! FsErr uses fs.read
+fn read_ranges(reqs: List[ReadReq]) -> () ! FsErr uses fs.read
+fn start_ranges(reqs: List[ReadReq]) -> Reads uses fs.read
 fn f32_bytes(xs: List[Float32]) -> Bytes
 fn f32_list(b: Bytes) -> List[Float32]
 fn i32_bytes(xs: List[Int32]) -> Bytes
@@ -8992,9 +9077,11 @@ pub fn dial(net: Net, url: Str, headers: Map[Str, Str] = {}, protocols: List[Str
   websocket` tokens (else 400), GET (405), `Sec-WebSocket-Version: 13`
   (400), the `Origin` (403), and a key of 16 bytes in base64 (400); a
   refusal is the status text with `Sec-Websocket-Version: 13`. The
-  `Origin` passes when absent, when its host name is the request's
-  (`req.url.host`; ports are not compared, a Request keeps none), or when
-  `origins` lists its host (with or without the port) or `"*"`. The
+  `Origin` passes when absent, when its host and port are the request's
+  Host as sent (`req.host()`, ASCII case folded, gorilla's
+  `equalASCIIFold(u.Host, r.Host)`: a page on another port of the same
+  host is refused), or when `origins` lists its host (with or without the
+  port) or `"*"`. The
   subprotocol is the first of `protocols` that the client offers.
 - An accepted upgrade is a 101 response that hands the connection over
   (std.md 4.3): the server writes gorilla's 101 (with
@@ -10516,7 +10603,7 @@ fn (p: Parser) parse(spec: Str, zone: time.Zone = time.utc()) -> Schedule ! Cron
 - The spec is robfig's ParseStandard: five fields (minute 0-59, hour 0-23, day of month 1-31, month 1-12 or
   jan-dec, day of week 0-6 or sun-sat), each a comma list of `*`, `?`, a number or name, `a-b`, `a-b/n`, `*/n`,
   `a/n`; or `@yearly`, `@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight`, `@hourly`, `@every DURATION`
-  (at least a second, rounded down to whole seconds); led by `TZ=Name ` or `CRON_TZ=Name ` for the schedule's zone
+  (at least a second, rounded down to whole seconds); led by `TZ=Name ` or `CRON_TZ=Name ` for the schedule's zone (an empty name is UTC, as Go's time.LoadLocation)
   (else `zone`, UTC by default; there is no "local" zone). Both day of month and day of week restricted: either
   matches; either starred: both must.
 - `next` is robfig's SpecSchedule.Next loop for loop, so a time in a daylight saving gap or overlap, and midnight
@@ -10597,7 +10684,8 @@ struct Options { algs: List[Alg], now: Time, leeway: Duration = 0s, issuer: Str?
                  all_audiences: List[Str] = [], subject: Str? = None, require_exp: Bool = true,
                  require_nbf: Bool = false, check_iat: Bool = false, max_age: Duration? = None, max_size: Int = 16384 }
 open enum JwtErr { Malformed(msg: Str), Alg(msg: Str), Signature, Expired(at: Time), NotYetValid(at: Time), Issuer,
-              Audience, Subject, Claim(msg: Str), Key(msg: Str) }
+              Audience, Subject, Claim(msg: Str), Key(msg: Str),
+              Decrypt }  // Decrypt (0.55, JWE): a token that does not decrypt, whichever check failed
 fn (e: JwtErr) display() -> Str
 fn sign[T: Json](r: Rand, alg: Alg, key: Key, claims: T, kid: Str? = None, header: Map[Str, Str] = {}, x5c: List[Str] = []) -> Str ! JwtErr uses rand
 fn verify_with[T: Json](token: Str, key: Key, opts: Options) -> T ! JwtErr
@@ -11500,13 +11588,21 @@ has its message among the messages of the scope the block is in (the file's or t
   bool or string type, a field number has no sign, a group's name starts with a capital letter, and digits
   run into letters (`31reserved`) are no number; syntax errors read as protocompile's (`syntax error:
   unexpected '='`, `unexpected identifier, expecting '='`). `gen` maps
-  `required` to a plain field and proto2 `optional` to an Option, and in an editions file a singular field to an
+  `required` to a plain field and proto2 `optional` to an Option, a proto3 singular message field to an Option
+  (it has presence: unset is `None` and is not written, where a plain struct field wrote an empty message; task
+  #869), a map to a `Map` whose tag keeps the encodings (`map<sint64, fixed32>` is
+  `proto "N,fixed,keyzigzag": Map[Int, UInt32]`: `zigzag` and `fixed` are the value's, `keyzigzag` and
+  `keyfixed` the key's), a field or oneof named with an Xo keyword to that
+  name and an underscore with the .proto name kept in the tag (`string type = 1` is
+  `type_ proto "1,name=type": Str`; more underscores while another field has the name; task #883), and in an editions file a singular field to an
   Option unless its `features.field_presence` (the field's, else the file's; EXPLICIT by default) is IMPLICIT or
   LEGACY_REQUIRED; a repeated number, Bool or enum is written `proto "N,unpacked"` in a proto2 file unless
   `[packed = true]`, in proto3 with `[packed = false]`, and in an editions file when its repeated_field_encoding is
   EXPANDED, so the field's bytes are protoc's. A group, and an editions field with `features.message_encoding =
   DELIMITED`, is an error in `gen`: derive Proto writes a message length prefixed, not with group tags.
-- `gen` writes Xo source: a nested type `Inner` of `Outer` is `OuterInner`, a oneof is an enum held in an optional
+- `gen` writes Xo source: a nested type `Inner` of `Outer` is `OuterInner`, a message or enum whose name
+  starts with a lowercase letter takes its parts in UpperCamel (`lower_case` is `LowerCase`, `type` is `Type`;
+  task #883), a oneof is an enum held in an optional
   field marked `proto "oneof"`, an enum is an open `Int` enum with a catch-all variant. Types and fields are `pub`,
   and the output has no `use` line (`derive Proto` needs none) unless the file has a service.
 - `gen_set` writes a service `S` of package `p` as typed gRPC stubs over std/grpc (decision 0706; protoc-gen-go-grpc's
@@ -11655,7 +11751,11 @@ are protobuf-go's: `Timestamp.nanos`, `Duration.nanos` and `Int32Value.value` ar
 `UInt32`, so a wider varint keeps its low 32 bits. Every type but `Struct`, `Value` and `ListValue` derives `Proto`
 (decision 0549: `derive` expands in std modules too), so `protobuf.marshal` and `protobuf.unmarshal` read and write them
 as `encode_NAME` and `decode_NAME` do; `Value` is a oneof enum holding `Struct` and `ListValue`, and those three keep
-codecs written by hand. Checked against protobuf-go's types marshaled for fixed and seeded random values and against
+codecs written by hand, with the functions `derive Proto` generates for a message written by hand too (task #869), so a
+`derive Proto` struct holds them as fields (alone, in an Option or a List, as a map's value, in a oneof), which is what
+`xo proto gen` writes for `google.protobuf.Struct`, `Value` and `ListValue`; `protobuf.marshal` itself does not take the
+three (they do not implement `Proto`: use `encode_NAME`). Their readers stop at the recursion limit (`ProtoErr.Recursion`
+past 10000 messages, or `UnmarshalOptions.recursion_limit` under a struct) and merge as protobuf-go does. Checked against protobuf-go's types marshaled for fixed and seeded random values and against
 wire it never writes (wide 32 bit varints, `Empty` with unknown fields) (testdata/corpus/protowkt, byte for byte, and
 the decoded values).
 
@@ -12380,7 +12480,9 @@ fn version_of(name: Str) -> Int?
   one transaction, or one statement at a time for NO TRANSACTION. It
   answers the versions applied, `[]` when none was pending. With `to`
   (goose's UpTo; `Int.max`, goose's MaxVersion, by default) it applies
-  only pending versions at or below `to` (`BadVersion` below 1).
+  only pending versions at or below `to` (`BadVersion` below 1). As goose's UpTo,
+  `to` first asks `has_pending` over every version: nothing pending is `[]`
+  whatever `to` is, and a missing version is its error, without the target.
 - `up_by_one` applies the first pending migration and answers its
   version (`NoNext` when none is pending). `apply_version` applies one
   chosen version whatever else is pending (`NotFound`, `AlreadyApplied`,
@@ -12443,7 +12545,7 @@ pub struct Envelope[E] { pub seq: Int, pub msg: E }                        // de
 pub struct Entry[E] { pub ver: Int, pub client: Str, pub seq: Int, pub msg: E, pub refused: Bool = false }
 pub struct Up[E] { pub client: Str, pub ver: Int, pub msgs: List[Envelope[E]], pub seen: Str = "", pub query: Str = "" }
 pub struct Snapshot[M] { pub ver: Int, pub model: M, pub applied: Int }
-pub struct Down[M, E] { pub acked: Int, pub reset: Snapshot[M]?, pub entries: List[Entry[E]], pub refused: Int = 0 }
+pub struct Down[M, E] { pub acked: Int, pub reset: Snapshot[M]?, pub entries: List[Entry[E]], pub refused: Int = 0, pub forgotten: Bool = false }
 pub struct PageState[M] { pub ver: Int, pub model: M }
 
 pub fn server[M, E](app: App[M, E], max_batch: Int = 256) -> Server[M, E]
@@ -12455,6 +12557,8 @@ fn (var s: Server[M, E]) apply(msg: E)
 fn (var s: Server[M, E]) receive_as(up: Up[E], principal: Str, allow: fn(M, Str, E) -> Bool) -> Down[M, E]?   // None: another principal's client
 fn (s: Server[M, E]) reply(client: Str, ver: Int) -> Down[M, E]
 fn (var s: Server[M, E]) compact(keep: Int)
+fn (var s: Server[M, E]) forget(client: Str)   // drops the id's seq, principal and base seq; never SERVER_CLIENT (task #888)
+fn (s: Server[M, E]) clients() -> Int          // the client ids the server keeps a seq for
 
 pub fn replica[M, E](app: App[M, E], client: Str, model: M, ver: Int) -> Replica[M, E]
 fn (var r: Replica[M, E]) send(msg: E)
@@ -12465,6 +12569,8 @@ fn (r: Replica[M, E]) version() -> Int
 fn (r: Replica[M, E]) pending() -> Int
 fn (r: Replica[M, E]) outbox() -> Up[E]     // the Msgs the server has not acknowledged
 fn (var r: Replica[M, E]) receive(d: Down[M, E])
+fn (r: Replica[M, E]) forgotten() -> Bool    // the last reply had forgotten set: renew
+fn (var r: Replica[M, E]) renew(client: Str) // a new id, pending Msgs numbered again from 1
 
 pub struct Sync[M, E] { pub down: Down[M, E], pub ver: Int, pub html: Str, pub model: M? = None, pub same: Bool = false, pub build: Str = "", pub seen: Str = "" }   // derive Json
 pub fn host[M: Json, E: Json, cx: Effects](app: App[M, E], title: Str = "", css: Str = "", max_batch: Int = 256, client: Bytes = b"",
@@ -12579,7 +12685,11 @@ pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
   backoff from 1 s to 30 s, and replaces the view when the server's changed (not while a
   non-empty input or textarea in it has focus). The html element carries
   `data-xo-pending` while Msgs wait and `data-xo-offline` after a failed
-  sync, for the app's CSS.
+  sync, for the app's CSS. A view that arrives while the pointer is down
+  waits until it is up (at most 1 s), and while a page script has set
+  `data-xo-hold` on the html element (a drag that moves rows itself) it
+  waits however long: the last one shows at the next pointerup or the
+  next view after the attribute is gone.
 - The predicting client (decision 0659 stage 3): an App's client program
   is a `main` that calls `client_main(os.stdio, app)`, built with
   `--targets=wasip1/wasm` and passed to `host(client: bytes)`: built with
@@ -12760,7 +12870,12 @@ pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
   live pushes, replayed Msgs, event attributes and predict carry the
   public encoding (`json.encode(v, public: true)`, every server field
   left out at every depth; a client decodes it with the defaults), and
-  the store keeps the full encoding. update and view are pure, so they
+  the store keeps the full encoding. A `with_user` state goes out the same
+  way (the page's state and each sync's), while the server's copy keeps
+  its server fields across acts. What a client sends (a sync's Msgs, a
+  user act, a room input) is read as a client's copy: a server field it
+  names is left at its default, so only the server's own Msgs (`apply`)
+  set one. update and view are pure, so they
   cannot read or write a server field; `with_server(serve)` runs
   `serve(model, msg)` after update for each Msg the server applies
   (receive, apply, compaction and replay alike), never in a client or

@@ -216,7 +216,7 @@ generated: "scripts/sync-content.py from `xo doc std/grpc`; edit the doc comment
 const CODE_NAMES: List[Str] = ["OK", "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", "NOT_FOUND", "ALREADY_EXISTS", "PERMISSION_DENIED", "RESOURCE_EXHAUSTED", "FAILED_PRECONDITION", "ABORTED", "OUT_OF_RANGE", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS", "UNAUTHENTICATED"]
 ```
 
-[Source: `std/grpc.xo:1202`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1202)
+[Source: `std/grpc.xo:1211`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1211)
 
 ### RESOLVE_EVERY {#RESOLVE_EVERY}
 
@@ -226,7 +226,7 @@ const RESOLVE_EVERY: Duration = 30s
 
 grpc-go's min resolution interval: a resolver runs again after every address failed, at most this often.
 
-[Source: `std/grpc.xo:1615`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1615)
+[Source: `std/grpc.xo:1624`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1624)
 
 ## Types
 
@@ -295,7 +295,7 @@ pub struct Status {
 A call's outcome that is not OK, the error of every call: the code, the status message and the raw
 `grpc-status-details-bin` payload when the peer sent one.
 
-[Source: `std/grpc.xo:220`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L220)
+[Source: `std/grpc.xo:226`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L226)
 
 #### Status.display {#Status.display}
 
@@ -305,7 +305,7 @@ pub fn (s: Status) display() -> Str
 
 Displays as `rpc error: code = NotFound desc = no such user` (grpc-go's text).
 
-[Source: `std/grpc.xo:227`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L227)
+[Source: `std/grpc.xo:233`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L233)
 
 ### Call {#Call}
 
@@ -326,7 +326,7 @@ pub struct Call {
 
 The call a handler is serving.
 
-[Source: `std/grpc.xo:232`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L232)
+[Source: `std/grpc.xo:238`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L238)
 
 #### Call.done {#Call.done}
 
@@ -338,7 +338,7 @@ A channel closed when the call's client is gone: it canceled the call (its strea
 ended, or the call finished (grpc-go's `stream.Context().Done()`, decision 0718). Never closed for a call over
 HTTP/1.1 or one built as a struct literal.
 
-[Source: `std/grpc.xo:257`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L257)
+[Source: `std/grpc.xo:263`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L263)
 
 ### SecurityLevel {#SecurityLevel}
 
@@ -353,7 +353,7 @@ pub enum SecurityLevel {
 
 A connection's protection (grpc-go's credentials.SecurityLevel), ordered: a level below another is weaker.
 
-[Source: `std/grpc.xo:260`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L260)
+[Source: `std/grpc.xo:266`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L266)
 
 #### SecurityLevel.number {#SecurityLevel.number}
 
@@ -363,7 +363,7 @@ pub fn (l: SecurityLevel) number() -> Int
 
 The level's number (0 to 3), its order.
 
-[Source: `std/grpc.xo:269`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L269)
+[Source: `std/grpc.xo:275`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L275)
 
 #### SecurityLevel.display {#SecurityLevel.display}
 
@@ -373,7 +373,7 @@ pub fn (l: SecurityLevel) display() -> Str
 
 grpc-go's String: `NoSecurity`, `IntegrityOnly`, `PrivacyAndIntegrity`, `invalid SecurityLevel: 0`.
 
-[Source: `std/grpc.xo:279`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L279)
+[Source: `std/grpc.xo:285`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L285)
 
 ### AuthInfo {#AuthInfo}
 
@@ -388,7 +388,7 @@ pub struct AuthInfo {
 A connection's security as grpc-go's credentials.AuthInfo: `auth_type` "tls" (credentials.TLSInfo, its state
 in `tls`) or "insecure"; `level` is its CommonAuthInfo.SecurityLevel.
 
-[Source: `std/grpc.xo:290`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L290)
+[Source: `std/grpc.xo:296`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L296)
 
 #### AuthInfo.validate_authority {#AuthInfo.validate_authority}
 
@@ -401,7 +401,7 @@ and insecure's ValidateAuthority): over TLS one of the server's certificates mus
 VerifyHostname, the port left out), else Err "credentials: invalid authority \"A\": " and the certificates'
 errors (`<nil>` for a "tls" AuthInfo without certificates); without TLS any authority is valid.
 
-[Source: `std/grpc.xo:311`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L311)
+[Source: `std/grpc.xo:317`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L317)
 
 ### RequestInfo {#RequestInfo}
 
@@ -415,7 +415,7 @@ pub struct RequestInfo {
 
 What per-RPC credentials see of a call (grpc-go's credentials.RequestInfo and GetRequestMetadata's uri).
 
-[Source: `std/grpc.xo:364`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L364)
+[Source: `std/grpc.xo:370`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L370)
 
 ### PerRpcCreds {#PerRpcCreds}
 
@@ -431,7 +431,7 @@ carries (GetRequestMetadata; names made lower case), and `require_tls` refuses a
 (RequireTransportSecurity). The function may read shared state (`sync`: a token in a Mutex that another
 task refreshes) but performs no other effect.
 
-[Source: `std/grpc.xo:377`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L377)
+[Source: `std/grpc.xo:383`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L383)
 
 ### StreamNext {#StreamNext}
 
@@ -442,7 +442,7 @@ pub type StreamNext = fn(Call, Recv, Send) -> () ! Status
 The rest of a stream interceptor's chain: the next interceptor or the method's handler (decision 0703). Like
 `http.Next`, it has no effects in its type: they were counted where the interceptors and handlers were registered.
 
-[Source: `std/grpc.xo:389`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L389)
+[Source: `std/grpc.xo:395`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L395)
 
 ### UnaryNext {#UnaryNext}
 
@@ -452,7 +452,7 @@ pub type UnaryNext = fn(Call, Bytes) -> Bytes ! Status
 
 The rest of a unary interceptor's chain: the next unary interceptor or the method's handler.
 
-[Source: `std/grpc.xo:392`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L392)
+[Source: `std/grpc.xo:398`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L398)
 
 ### Interceptors {#Interceptors}
 
@@ -465,7 +465,7 @@ pub struct Interceptors {
 
 A server's interceptors, shared by every copy of the Server so that they reach methods registered before them.
 
-[Source: `std/grpc.xo:395`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L395)
+[Source: `std/grpc.xo:401`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L401)
 
 ### RecvState {#RecvState}
 
@@ -479,7 +479,7 @@ pub struct RecvState {
 }
 ```
 
-[Source: `std/grpc.xo:416`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L416)
+[Source: `std/grpc.xo:422`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L422)
 
 ### Recv {#Recv}
 
@@ -494,7 +494,7 @@ pub struct Recv {
 
 The messages of a call's request stream, as a handler reads them.
 
-[Source: `std/grpc.xo:427`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L427)
+[Source: `std/grpc.xo:433`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L433)
 
 #### Recv.next {#Recv.next}
 
@@ -505,7 +505,7 @@ pub fn (r: Recv) next() -> Bytes? ! Status
 The next message; None when the client has finished sending. A message above the receive limit is
 `ResourceExhausted`, a cut stream or a bad frame `Internal`, a compressed message `Unimplemented`.
 
-[Source: `std/grpc.xo:437`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L437)
+[Source: `std/grpc.xo:443`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L443)
 
 ### Send {#Send}
 
@@ -521,12 +521,13 @@ pub struct Send {
   method: Str = ""
   md: Mutex[Map[Str, Str]] = Mutex[Map[Str, Str]].new({})
   trl: Mutex[Map[Str, Str]] = Mutex[Map[Str, Str]].new({})
+  late: Mutex[List[(Str, Str)]] = Mutex[List[(Str, Str)]].new([])
 }
 ```
 
 The messages a handler sends back.
 
-[Source: `std/grpc.xo:459`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L459)
+[Source: `std/grpc.xo:465`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L465)
 
 #### Send.traced_head {#Send.traced_head}
 
@@ -536,7 +537,7 @@ fn (s: Send) traced_head()
 
 The head is going out now: OutHeader with the header metadata set.
 
-[Source: `std/grpc.xo:479`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L479)
+[Source: `std/grpc.xo:488`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L488)
 
 #### Send.note_header {#Send.note_header}
 
@@ -544,7 +545,7 @@ The head is going out now: OutHeader with the header metadata set.
 fn (s: Send) note_header(name: Str, value: Str)
 ```
 
-[Source: `std/grpc.xo:487`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L487)
+[Source: `std/grpc.xo:496`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L496)
 
 #### Send.compressing {#Send.compressing}
 
@@ -554,7 +555,7 @@ fn (s: Send) compressing() -> Bool
 
 Whether this call's responses go gzip compressed: set_compressor's choice, else the request's encoding.
 
-[Source: `std/grpc.xo:494`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L494)
+[Source: `std/grpc.xo:503`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L503)
 
 #### Send.set_compressor {#Send.set_compressor}
 
@@ -566,7 +567,7 @@ grpc-go's SetSendCompressor: the responses go compressed with name ("gzip", or "
 the request's encoding. Before the head goes out only; a name std/grpc has no compressor for, or one the
 client did not list in grpc-accept-encoding (Call.accept_encodings), is refused with grpc-go's texts.
 
-[Source: `std/grpc.xo:502`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L502)
+[Source: `std/grpc.xo:511`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L511)
 
 #### Send.set_header {#Send.set_header}
 
@@ -578,7 +579,7 @@ Adds header metadata to the response head (grpc-go's grpc.SetHeader): sent with 
 `send_header`, or with the status; Internal "transport: SendHeader called multiple times" once the head went out.
 The name is made lower case; a `-bin` value is sent as given (encode it with `bin_encode`).
 
-[Source: `std/grpc.xo:527`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L527)
+[Source: `std/grpc.xo:536`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L536)
 
 #### Send.send_header {#Send.send_header}
 
@@ -589,7 +590,7 @@ pub fn (s: Send) send_header(md: Map[Str, Str] = {}) -> () ! Status
 Sends the response head now with md added (grpc-go's grpc.SendHeader); a second call, or one after a message,
 is Internal "transport: SendHeader called multiple times".
 
-[Source: `std/grpc.xo:539`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L539)
+[Source: `std/grpc.xo:548`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L548)
 
 #### Send.send {#Send.send}
 
@@ -599,7 +600,7 @@ pub fn (s: Send) send(msg: Bytes) -> () ! Status
 
 Sends one message (a frame is flushed at once).
 
-[Source: `std/grpc.xo:564`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L564)
+[Source: `std/grpc.xo:573`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L573)
 
 #### Send.set_trailer {#Send.set_trailer}
 
@@ -609,7 +610,7 @@ pub fn (s: Send) set_trailer(name: Str, value: Str)
 
 A trailer sent after the last message, next to `grpc-status` and `grpc-message`.
 
-[Source: `std/grpc.xo:593`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L593)
+[Source: `std/grpc.xo:602`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L602)
 
 ### Server {#Server}
 
@@ -629,7 +630,7 @@ pub struct Server {
 
 A gRPC server: methods registered on it are served through `router()` by an HTTP/2 `http.Server`.
 
-[Source: `std/grpc.xo:601`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L601)
+[Source: `std/grpc.xo:610`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L610)
 
 #### Server.with_stats_handler {#Server.with_stats_handler}
 
@@ -642,7 +643,7 @@ Begin, InHeader, InPayload for each message received, OutHeader when the respons
 each message sent, OutTrailer and End, for every method registered before or after it. The server's clock times
 the events; several handlers run in the order added. f's effects are counted here.
 
-[Source: `std/grpc.xo:639`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L639)
+[Source: `std/grpc.xo:648`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L648)
 
 #### Server.intercept {#Server.intercept}
 
@@ -655,7 +656,7 @@ unary methods and `unknown`'s included, registered before or after it; it calls 
 Recv and Send as they came or replaced, or returns without it. Several run in registration order, the first
 outermost. f's effects are counted here, as `http.Router.wrap`'s.
 
-[Source: `std/grpc.xo:654`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L654)
+[Source: `std/grpc.xo:663`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L663)
 
 #### Server.intercept_unary {#Server.intercept_unary}
 
@@ -667,7 +668,7 @@ grpc-go's UnaryInterceptor and ChainUnaryInterceptor: f runs around every unary 
 message, inside the stream interceptors (grpc-go runs one kind or the other for a method; here a stream
 interceptor sees unary calls too). Several run in registration order, the first outermost.
 
-[Source: `std/grpc.xo:664`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L664)
+[Source: `std/grpc.xo:673`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L673)
 
 #### Server.services {#Server.services}
 
@@ -677,7 +678,7 @@ pub fn (s: Server) services() -> List[ServiceInfo]
 
 grpc-go's Server.GetServiceInfo: every service with a registered method, by name.
 
-[Source: `std/grpc.xo:687`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L687)
+[Source: `std/grpc.xo:696`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L696)
 
 #### Server.with_max_recv {#Server.with_max_recv}
 
@@ -687,7 +688,7 @@ pub fn (s: Server) with_max_recv(n: Int) -> Server
 
 The server with another receive limit in bytes.
 
-[Source: `std/grpc.xo:717`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L717)
+[Source: `std/grpc.xo:726`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L726)
 
 #### Server.with_max_send {#Server.with_max_send}
 
@@ -698,7 +699,7 @@ pub fn (s: Server) with_max_send(n: Int) -> Server
 The server with a send limit in bytes: a larger message is `ResourceExhausted` from `Send.send` (grpc-go's
 MaxSendMsgSize, "grpc: trying to send message larger than max"). Set it before registering methods.
 
-[Source: `std/grpc.xo:723`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L723)
+[Source: `std/grpc.xo:732`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L732)
 
 #### Server.unary {#Server.unary}
 
@@ -708,7 +709,7 @@ pub fn (var s: Server) unary[fx: Effects](method: Str, f: fn(Call, Bytes) -> Byt
 
 Registers a unary method (`/package.Service/Method`).
 
-[Source: `std/grpc.xo:728`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L728)
+[Source: `std/grpc.xo:737`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L737)
 
 #### Server.stream {#Server.stream}
 
@@ -720,7 +721,7 @@ Registers a method of any kind: a handler reads the request messages from `Recv`
 `Send`; returning Ok ends the call with OK, an error with its status. client_stream and server_stream are the
 method's kind as `services` lists it (grpc-go's StreamDesc), a bidirectional stream by default.
 
-[Source: `std/grpc.xo:746`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L746)
+[Source: `std/grpc.xo:755`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L755)
 
 #### Server.unknown {#Server.unknown}
 
@@ -732,7 +733,7 @@ grpc-go's UnknownServiceHandler: f serves every call to a method no service regi
 an unknown method of a known one), as a stream method; `Call.method` is the method the client asked for. Without
 it such a call is `Unimplemented`.
 
-[Source: `std/grpc.xo:767`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L767)
+[Source: `std/grpc.xo:776`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L776)
 
 #### Server.router {#Server.router}
 
@@ -742,7 +743,7 @@ pub fn (s: Server) router() -> http.Router
 
 The routes to give `http.server`, with `http.Protocol.UnencryptedHttp2` (or TLS and ALPN h2) in its protocols.
 
-[Source: `std/grpc.xo:791`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L791)
+[Source: `std/grpc.xo:800`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L800)
 
 ### ServerStats {#ServerStats}
 
@@ -754,7 +755,7 @@ struct ServerStats {
 }
 ```
 
-[Source: `std/grpc.xo:618`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L618)
+[Source: `std/grpc.xo:627`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L627)
 
 ### MethodInfo {#MethodInfo}
 
@@ -769,7 +770,7 @@ pub struct MethodInfo {
 A registered method as grpc-go's MethodInfo: its name within the service (`Method` of
 `/package.Service/Method`) and whether the client and the server send streams.
 
-[Source: `std/grpc.xo:673`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L673)
+[Source: `std/grpc.xo:682`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L682)
 
 ### ServiceInfo {#ServiceInfo}
 
@@ -783,7 +784,7 @@ pub struct ServiceInfo {
 A registered service as grpc-go's ServiceInfo: its full name (`package.Service`) and its methods in
 registration order.
 
-[Source: `std/grpc.xo:681`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L681)
+[Source: `std/grpc.xo:690`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L690)
 
 ### Client {#Client}
 
@@ -826,7 +827,7 @@ pub struct Client {
 
 A gRPC client over an `http.Client`.
 
-[Source: `std/grpc.xo:817`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L817)
+[Source: `std/grpc.xo:826`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L826)
 
 #### Client.with_default_metadata {#Client.with_default_metadata}
 
@@ -837,7 +838,7 @@ pub fn (c: Client) with_default_metadata(md: Map[Str, Str]) -> Client
 The client sending md with every call (grpc-go's WithDefaultCallOptions with metadata): a call's own metadata
 adds to it, and its value wins for a name in both.
 
-[Source: `std/grpc.xo:875`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L875)
+[Source: `std/grpc.xo:884`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L884)
 
 #### Client.with_default_timeout {#Client.with_default_timeout}
 
@@ -847,7 +848,7 @@ pub fn (c: Client) with_default_timeout(d: Duration) -> Client
 
 The client giving every call without a timeout of its own this one (WithDefaultCallOptions for a deadline).
 
-[Source: `std/grpc.xo:880`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L880)
+[Source: `std/grpc.xo:889`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L889)
 
 #### Client.with_on_finish {#Client.with_on_finish}
 
@@ -858,7 +859,7 @@ pub fn (c: Client) with_on_finish[fx: Effects](f: fn(Str, Status?) -> () uses fx
 The client running f when each call ends (grpc-go's OnFinish), with the method and the call's status: None for
 OK. A streaming call ends when `call`'s function returns. f's effects are counted here.
 
-[Source: `std/grpc.xo:886`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L886)
+[Source: `std/grpc.xo:895`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L895)
 
 #### Client.with_stats_handler {#Client.with_stats_handler}
 
@@ -871,7 +872,7 @@ OutPayload for each message sent, InHeader, InPayload for each message received,
 call's attempts each from Begin to End. clock times the events; several handlers run in the order added. f's
 effects are counted here.
 
-[Source: `std/grpc.xo:897`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L897)
+[Source: `std/grpc.xo:906`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L906)
 
 #### Client.tracer {#Client.tracer}
 
@@ -881,7 +882,7 @@ fn (c: Client) tracer() -> Tracer
 
 A call's tracer for the client's stats handlers; one that does nothing when there are none.
 
-[Source: `std/grpc.xo:906`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L906)
+[Source: `std/grpc.xo:915`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L915)
 
 #### Client.opts {#Client.opts}
 
@@ -891,7 +892,7 @@ fn (c: Client) opts(metadata: Map[Str, Str], timeout: Duration?) -> CallOpts
 
 A call's metadata and timeout after the client's defaults.
 
-[Source: `std/grpc.xo:918`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L918)
+[Source: `std/grpc.xo:927`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L927)
 
 #### Client.finished {#Client.finished}
 
@@ -901,7 +902,7 @@ fn (c: Client) finished[T](method: Str, r: Result[T, Status])
 
 Runs the on_finish functions for a call that ended with r.
 
-[Source: `std/grpc.xo:927`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L927)
+[Source: `std/grpc.xo:936`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L936)
 
 #### Client.with_unary_interceptor {#Client.with_unary_interceptor}
 
@@ -913,7 +914,7 @@ The client with f around each `unary` call (grpc-go's WithUnaryInterceptor and W
 gets the method, the request and the options, and calls `invoker` to send it (as it came or changed) or returns
 without it. Several run in the order added, the first outermost. f's effects are counted here.
 
-[Source: `std/grpc.xo:1048`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1048)
+[Source: `std/grpc.xo:1057`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1057)
 
 #### Client.with_stream_interceptor {#Client.with_stream_interceptor}
 
@@ -925,7 +926,7 @@ The client with f before each streaming `call` opens (grpc-go's WithStreamInterc
 method and the options and returns the options to open with, or an error that ends the call before it starts.
 Several run in the order added. Unlike grpc-go's, f does not wrap the call's send and recv.
 
-[Source: `std/grpc.xo:1058`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1058)
+[Source: `std/grpc.xo:1067`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1067)
 
 #### Client.with_message_interceptor {#Client.with_message_interceptor}
 
@@ -940,7 +941,7 @@ on_send, `send` returns it and sends nothing; from on_recv, `recv` returns it an
 run in the order added, the first outermost: on_send first to last, on_recv last to first. Unary calls take
 with_unary_interceptor, as grpc-go's. Their effects are counted here.
 
-[Source: `std/grpc.xo:1071`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1071)
+[Source: `std/grpc.xo:1080`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1080)
 
 #### Client.with_keepalive {#Client.with_keepalive}
 
@@ -951,7 +952,7 @@ pub fn (c: Client) with_keepalive(p: ClientKeepalive) -> Client
 The client with keepalive pings (grpc-go's WithKeepaliveParams): `send_ping_timeout` and `ping_timeout` of its
 http.Client's HTTP/2 settings, which this replaces.
 
-[Source: `std/grpc.xo:1099`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1099)
+[Source: `std/grpc.xo:1108`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1108)
 
 #### Client.with_idle_keepalive {#Client.with_idle_keepalive}
 
@@ -965,7 +966,7 @@ one whose ack misses `timeout`, so a call does not pick a dead connection (std/h
 A server whose policy does not permit pings without a call (grpc-go's default) ends such a connection with
 GOAWAY too_many_pings after its third ping, as grpc-go's.
 
-[Source: `std/grpc.xo:1109`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1109)
+[Source: `std/grpc.xo:1118`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1118)
 
 #### Client.with_service_config {#Client.with_service_config}
 
@@ -976,7 +977,7 @@ pub fn (c: Client) with_service_config(cfg: ServiceConfig, clock: Clock, rand: R
 The client with a service config (grpc-go's WithDefaultServiceConfig, decision 0705): per-method timeouts, message
 limits and retries. clock times the backoff and rand draws its jitter; their effects are counted here.
 
-[Source: `std/grpc.xo:1380`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1380)
+[Source: `std/grpc.xo:1389`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1389)
 
 #### Client.with_disable_retry {#Client.with_disable_retry}
 
@@ -986,7 +987,7 @@ pub fn (c: Client) with_disable_retry() -> Client
 
 The client without retries (grpc-go's WithDisableRetry); timeouts and limits of its service config still apply.
 
-[Source: `std/grpc.xo:1391`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1391)
+[Source: `std/grpc.xo:1400`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1400)
 
 #### Client.with_max_call_attempts {#Client.with_max_call_attempts}
 
@@ -996,7 +997,7 @@ pub fn (c: Client) with_max_call_attempts(n: Int) -> Client
 
 The most attempts a retry policy may ask (grpc-go's WithMaxCallAttempts; 5 by default, below 2 is 5).
 
-[Source: `std/grpc.xo:1396`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1396)
+[Source: `std/grpc.xo:1405`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1405)
 
 #### Client.with_max_retry_buffer {#Client.with_max_retry_buffer}
 
@@ -1007,7 +1008,7 @@ pub fn (c: Client) with_max_retry_buffer(n: Int) -> Client
 The largest request a call keeps to send again (grpc-go's MaxRetryRPCBufferSize; 256 KiB): a larger one is
 not retried.
 
-[Source: `std/grpc.xo:1402`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1402)
+[Source: `std/grpc.xo:1411`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1411)
 
 #### Client.method_config {#Client.method_config}
 
@@ -1018,7 +1019,7 @@ pub fn (c: Client) method_config(method: Str) -> MethodConfig?
 grpc-go's ClientConn.GetMethodConfig: the config of method (`/service/method`): its own entry, else its service's,
 else the default one (both names empty).
 
-[Source: `std/grpc.xo:1408`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1408)
+[Source: `std/grpc.xo:1417`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1417)
 
 #### Client.backoff {#Client.backoff}
 
@@ -1029,7 +1030,7 @@ fn (c: Client) backoff(p: RetryPolicy, n: Int) -> Duration
 The wait before retry n since the last pushback (grpc-go's withRetry): a uniform draw below
 initial_backoff x multiplier^n, capped at max_backoff.
 
-[Source: `std/grpc.xo:1430`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1430)
+[Source: `std/grpc.xo:1439`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1439)
 
 #### Client.throttle_fail {#Client.throttle_fail}
 
@@ -1040,7 +1041,7 @@ fn (c: Client) throttle_fail(t: RetryThrottling?) -> Bool
 A retry throttle step: a failed attempt takes a token and says whether retries may go on; None without
 throttling.
 
-[Source: `std/grpc.xo:1442`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1442)
+[Source: `std/grpc.xo:1451`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1451)
 
 #### Client.throttle_ok {#Client.throttle_ok}
 
@@ -1048,7 +1049,7 @@ throttling.
 fn (c: Client) throttle_ok(t: RetryThrottling?)
 ```
 
-[Source: `std/grpc.xo:1452`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1452)
+[Source: `std/grpc.xo:1461`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1461)
 
 #### Client.with_health_watch {#Client.with_health_watch}
 
@@ -1063,7 +1064,7 @@ the addresses whose last reading was SERVING, or not read yet; a call when every
 Unavailable. A server without the Health service (Unimplemented) counts as healthy, as in grpc-go; a watch that
 fails starts again after grpc-go's backoff, timed by clock. The watches end with the scope tasks belongs to.
 
-[Source: `std/grpc.xo:1523`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1523)
+[Source: `std/grpc.xo:1532`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1532)
 
 #### Client.with_balancer {#Client.with_balancer}
 
@@ -1074,7 +1075,7 @@ pub fn (c: Client) with_balancer(b: Balancer) -> Client
 The client spreading its calls with b (grpc-go's loadBalancingConfig through WithDefaultServiceConfig; a service
 config's balancer wins). Only a client with several addresses (with_addrs, with_dns, with_resolver) balances.
 
-[Source: `std/grpc.xo:1619`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1619)
+[Source: `std/grpc.xo:1628`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1628)
 
 #### Client.with_addrs {#Client.with_addrs}
 
@@ -1085,7 +1086,7 @@ pub fn (c: Client) with_addrs(addrs: List[Str]) -> Client
 The client calling addrs, each "host:port" or "unix:PATH" (grpc-go's manual resolver): the target stays the
 :authority and the TLS server name. An empty list fails each call Unavailable.
 
-[Source: `std/grpc.xo:1625`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1625)
+[Source: `std/grpc.xo:1634`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1634)
 
 #### Client.with_dns {#Client.with_dns}
 
@@ -1096,7 +1097,7 @@ pub fn (c: Client) with_dns(n: Net, clock: Clock) -> Client uses (net.dial, cloc
 The client resolving its target's host with n.lookup_host (grpc-go's dns resolver; port 443 when the target
 has none) on its first call, and again after every address failed, at most every 30 s (clock's time).
 
-[Source: `std/grpc.xo:1631`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1631)
+[Source: `std/grpc.xo:1640`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1640)
 
 #### Client.with_resolver {#Client.with_resolver}
 
@@ -1107,7 +1108,7 @@ pub fn (c: Client) with_resolver[fx: Effects](f: fn() -> List[Str] ! Status uses
 The client asking f for its addresses (grpc-go's resolver.Builder and WithResolvers), when with_dns would
 resolve: on its first call, and after every address failed at most every 30 s. f's error fails the call.
 
-[Source: `std/grpc.xo:1644`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1644)
+[Source: `std/grpc.xo:1653`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1653)
 
 #### Client.with_lb_resolver {#Client.with_lb_resolver}
 
@@ -1115,7 +1116,7 @@ resolve: on its first call, and after every address failed at most every 30 s. f
 fn (c: Client) with_lb_resolver(f: fn() -> List[Str] ! Status, clock: Clock) -> Client uses clock
 ```
 
-[Source: `std/grpc.xo:1649`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1649)
+[Source: `std/grpc.xo:1658`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1658)
 
 #### Client.target {#Client.target}
 
@@ -1125,7 +1126,7 @@ pub fn (c: Client) target() -> Str
 
 grpc-go's ClientConn.Target: the target as given to `client`.
 
-[Source: `std/grpc.xo:1679`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1679)
+[Source: `std/grpc.xo:1688`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1688)
 
 #### Client.canonical_target {#Client.canonical_target}
 
@@ -1136,7 +1137,7 @@ pub fn (c: Client) canonical_target() -> Str
 grpc-go's ClientConn.CanonicalTarget: a target name without a scheme gets grpc-go's default, `dns:///`; a URL or a
 target with a scheme is as given.
 
-[Source: `std/grpc.xo:1685`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1685)
+[Source: `std/grpc.xo:1694`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1694)
 
 #### Client.with_gzip {#Client.with_gzip}
 
@@ -1146,7 +1147,7 @@ pub fn (c: Client) with_gzip() -> Client
 
 The client sending its messages gzip compressed (`grpc-encoding: gzip`); responses are read compressed or not.
 
-[Source: `std/grpc.xo:1763`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1763)
+[Source: `std/grpc.xo:1772`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1772)
 
 #### Client.with_max_recv {#Client.with_max_recv}
 
@@ -1157,7 +1158,7 @@ pub fn (c: Client) with_max_recv(n: Int) -> Client
 The client with a receive limit in bytes: a larger response message is `ResourceExhausted` (grpc-go's
 MaxCallRecvMsgSize).
 
-[Source: `std/grpc.xo:1769`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1769)
+[Source: `std/grpc.xo:1778`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1778)
 
 #### Client.with_max_send {#Client.with_max_send}
 
@@ -1168,7 +1169,7 @@ pub fn (c: Client) with_max_send(n: Int) -> Client
 The client with a send limit in bytes: a larger request message is `ResourceExhausted` and is not sent
 (grpc-go's MaxCallSendMsgSize).
 
-[Source: `std/grpc.xo:1775`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1775)
+[Source: `std/grpc.xo:1784`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1784)
 
 #### Client.with_per_rpc_creds {#Client.with_per_rpc_creds}
 
@@ -1179,7 +1180,7 @@ pub fn (c: Client) with_per_rpc_creds(cr: PerRpcCreds) -> Client
 Every call carries cr's metadata (grpc-go's WithPerRPCCredentials; several add up, later names win). With
 `require_tls` over `http://`, each call fails with Unauthenticated (grpc-go refuses the dial).
 
-[Source: `std/grpc.xo:1781`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1781)
+[Source: `std/grpc.xo:1790`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1790)
 
 #### Client.with_authority {#Client.with_authority}
 
@@ -1191,7 +1192,7 @@ Every call's `:authority` is a (grpc-go's WithAuthority, in place of the base UR
 server name the handshake checks the certificate against (unless the http.Client has its own,
 `with_server_name`); per-RPC credentials see it in their audience.
 
-[Source: `std/grpc.xo:1790`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1790)
+[Source: `std/grpc.xo:1799`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1799)
 
 #### Client.with_call_authority {#Client.with_call_authority}
 
@@ -1204,7 +1205,7 @@ over the client's own. Over https a must be valid for the server's certificate (
 checked on the connection before any request byte is sent; else the call fails Unavailable "failed to validate
 authority" and the server never sees it. Over http:// any authority goes.
 
-[Source: `std/grpc.xo:1802`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1802)
+[Source: `std/grpc.xo:1811`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1811)
 
 #### Client.with_call_creds {#Client.with_call_creds}
 
@@ -1215,7 +1216,7 @@ pub fn (c: Client) with_call_creds(cr: PerRpcCreds) -> Client
 The calls of the returned client carry cr's metadata (grpc-go's PerRPCCredsCallOption, the grpc.PerRPCCredentials
 call option), after the client's own credentials. With `require_tls` over `http://` a call is Unauthenticated.
 
-[Source: `std/grpc.xo:2033`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2033)
+[Source: `std/grpc.xo:2042`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2042)
 
 #### Client.unary {#Client.unary}
 
@@ -1226,7 +1227,7 @@ pub fn (c: Client) unary(method: Str, req: Bytes, metadata: Map[Str, Str] = {}, 
 One unary call: the request message, the response message, or the call's status. `timeout` is sent as
 `grpc-timeout` and bounds the call (DeadlineExceeded).
 
-[Source: `std/grpc.xo:2092`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2092)
+[Source: `std/grpc.xo:2101`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2101)
 
 #### Client.unary_call {#Client.unary_call}
 
@@ -1236,7 +1237,7 @@ fn (c: Client) unary_call(method: Str, req: Bytes, metadata: Map[Str, Str], time
 
 One unary call, after the interceptors: its method config's timeout and limits, and its retries (decision 0705).
 
-[Source: `std/grpc.xo:2106`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2106)
+[Source: `std/grpc.xo:2115`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2115)
 
 #### Client.unary_attempt {#Client.unary_attempt}
 
@@ -1247,7 +1248,7 @@ fn (c: Client) unary_attempt(method: Str, req: Bytes, metadata0: Map[Str, Str], 
 One attempt of a unary call: its outcome, whether a response head came (the call is then committed, grpc-go's
 rule, and not retried), and the server's grpc-retry-pushback-ms.
 
-[Source: `std/grpc.xo:2173`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2173)
+[Source: `std/grpc.xo:2182`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2182)
 
 #### Client.unary_attempt_traced {#Client.unary_attempt_traced}
 
@@ -1255,7 +1256,7 @@ rule, and not retried), and the server's grpc-retry-pushback-ms.
 fn (c: Client) unary_attempt_traced(t: Tracer, method: Str, req: Bytes, metadata0: Map[Str, Str], timeout: Duration?) -> (Result[Bytes, Status], Bool, Str?) uses net.dial
 ```
 
-[Source: `std/grpc.xo:2186`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2186)
+[Source: `std/grpc.xo:2195`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2195)
 
 #### Client.call {#Client.call}
 
@@ -1266,7 +1267,7 @@ pub fn (c: Client) call[R, fx: Effects](method: Str, metadata: Map[Str, Str], ti
 Runs `f` on a streaming call: `f` sends with `send`, ends the request with `close_send` and reads with `recv`.
 The call's status is the result of `recv` after the last message (an error when it is not OK).
 
-[Source: `std/grpc.xo:2279`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2279)
+[Source: `std/grpc.xo:2288`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2288)
 
 #### Client.call_opened {#Client.call_opened}
 
@@ -1276,7 +1277,7 @@ fn (c: Client) call_opened[R, fx: Effects](method: Str, metadata0: Map[Str, Str]
 
 One streaming call, after the interceptors.
 
-[Source: `std/grpc.xo:2296`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2296)
+[Source: `std/grpc.xo:2305`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2305)
 
 ### Stats {#Stats}
 
@@ -1298,7 +1299,7 @@ numbers a call within its client or server, so a handler can pair its events (gr
 is true on the client side. Lengths: length is the message, compressed_length its bytes as sent (compressed or
 not), wire_length those plus the 5-byte message prefix. Metadata is as ClientCall.header gives it.
 
-[Source: `std/grpc.xo:941`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L941)
+[Source: `std/grpc.xo:950`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L950)
 
 ### Tracer {#Tracer}
 
@@ -1314,7 +1315,7 @@ struct Tracer {
 
 One call's view of the stats handlers: off (no handlers) costs one empty-list check per event.
 
-[Source: `std/grpc.xo:953`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L953)
+[Source: `std/grpc.xo:962`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L962)
 
 #### Tracer.on {#Tracer.on}
 
@@ -1322,7 +1323,7 @@ One call's view of the stats handlers: off (no handlers) costs one empty-list ch
 fn (t: Tracer) on() -> Bool
 ```
 
-[Source: `std/grpc.xo:962`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L962)
+[Source: `std/grpc.xo:971`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L971)
 
 #### Tracer.emit {#Tracer.emit}
 
@@ -1330,7 +1331,7 @@ fn (t: Tracer) on() -> Bool
 fn (t: Tracer) emit(e: Stats)
 ```
 
-[Source: `std/grpc.xo:966`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L966)
+[Source: `std/grpc.xo:975`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L975)
 
 #### Tracer.time {#Tracer.time}
 
@@ -1338,7 +1339,7 @@ fn (t: Tracer) emit(e: Stats)
 fn (t: Tracer) time() -> Time
 ```
 
-[Source: `std/grpc.xo:972`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L972)
+[Source: `std/grpc.xo:981`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L981)
 
 #### Tracer.begin {#Tracer.begin}
 
@@ -1348,7 +1349,7 @@ fn (t: Tracer) begin(method: Str, client_stream: Bool, server_stream: Bool) -> T
 
 Begin; the time it gave, for End (None when off).
 
-[Source: `std/grpc.xo:978`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L978)
+[Source: `std/grpc.xo:987`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L987)
 
 #### Tracer.out_header {#Tracer.out_header}
 
@@ -1356,7 +1357,7 @@ Begin; the time it gave, for End (None when off).
 fn (t: Tracer) out_header(method: Str, md: Map[Str, Str], compression: Str, remote: Str)
 ```
 
-[Source: `std/grpc.xo:987`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L987)
+[Source: `std/grpc.xo:996`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L996)
 
 #### Tracer.in_header {#Tracer.in_header}
 
@@ -1364,7 +1365,7 @@ fn (t: Tracer) out_header(method: Str, md: Map[Str, Str], compression: Str, remo
 fn (t: Tracer) in_header(method: Str, md: Map[Str, Str], compression: Str, remote: Str)
 ```
 
-[Source: `std/grpc.xo:993`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L993)
+[Source: `std/grpc.xo:1002`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1002)
 
 #### Tracer.out_payload {#Tracer.out_payload}
 
@@ -1374,7 +1375,7 @@ fn (t: Tracer) out_payload(len: Int, framed: Int)
 
 OutPayload for a message of len bytes sent as a frame of framed bytes.
 
-[Source: `std/grpc.xo:1000`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1000)
+[Source: `std/grpc.xo:1009`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1009)
 
 #### Tracer.in_payload {#Tracer.in_payload}
 
@@ -1384,7 +1385,7 @@ fn (t: Tracer) in_payload(len: Int, wire: Int)
 
 InPayload for a message of len bytes that came as wire bytes after its prefix.
 
-[Source: `std/grpc.xo:1007`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1007)
+[Source: `std/grpc.xo:1016`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1016)
 
 #### Tracer.in_trailer {#Tracer.in_trailer}
 
@@ -1392,7 +1393,7 @@ InPayload for a message of len bytes that came as wire bytes after its prefix.
 fn (t: Tracer) in_trailer(md: Map[Str, Str])
 ```
 
-[Source: `std/grpc.xo:1013`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1013)
+[Source: `std/grpc.xo:1022`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1022)
 
 #### Tracer.out_trailer {#Tracer.out_trailer}
 
@@ -1400,7 +1401,7 @@ fn (t: Tracer) in_trailer(md: Map[Str, Str])
 fn (t: Tracer) out_trailer(md: Map[Str, Str])
 ```
 
-[Source: `std/grpc.xo:1020`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1020)
+[Source: `std/grpc.xo:1029`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1029)
 
 #### Tracer.end {#Tracer.end}
 
@@ -1410,7 +1411,7 @@ fn (t: Tracer) end(begin: Time?, st: Status?)
 
 End, for a call that began at begin.
 
-[Source: `std/grpc.xo:1028`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1028)
+[Source: `std/grpc.xo:1037`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1037)
 
 ### CallOpts {#CallOpts}
 
@@ -1423,7 +1424,7 @@ pub struct CallOpts {
 
 A call's options as a client interceptor sees them: the request metadata and the timeout.
 
-[Source: `std/grpc.xo:1036`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1036)
+[Source: `std/grpc.xo:1045`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1045)
 
 ### Invoker {#Invoker}
 
@@ -1434,7 +1435,7 @@ pub type Invoker = fn(Str, Bytes, CallOpts) -> Bytes ! Status
 The rest of a client unary interceptor's chain (grpc-go's UnaryInvoker): the next interceptor or the call itself,
 with the method, request and options to send. No effects in its type (decision 0703).
 
-[Source: `std/grpc.xo:1043`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1043)
+[Source: `std/grpc.xo:1052`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1052)
 
 ### ClientKeepalive {#ClientKeepalive}
 
@@ -1450,7 +1451,7 @@ PING, and closes the connection when no ack comes within `timeout` (its calls fa
 sends none; below 10 s it is 10 s, as grpc-go's (keepalive.go's minimum). The pings go out only while a call is
 open (grpc-go's PermitWithoutStream false, its default) unless the client has `with_idle_keepalive`.
 
-[Source: `std/grpc.xo:1092`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1092)
+[Source: `std/grpc.xo:1101`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1101)
 
 ### ServerKeepalive {#ServerKeepalive}
 
@@ -1474,7 +1475,7 @@ and after `time` with nothing read the server sends a PING and closes the connec
 sent between them, is a strike, and the third closes the connection with GOAWAY ENHANCE_YOUR_CALM
 "too_many_pings" (http.H2Config `min_ping_interval`; the native backends only).
 
-[Source: `std/grpc.xo:1120`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1120)
+[Source: `std/grpc.xo:1129`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1129)
 
 ### MethodName {#MethodName}
 
@@ -1488,7 +1489,7 @@ pub struct MethodName {
 A method name in a service config (grpc-go's name entry): `service` and `method` both, the service's every method
 with an empty method, or every method with both empty.
 
-[Source: `std/grpc.xo:1143`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1143)
+[Source: `std/grpc.xo:1152`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1152)
 
 ### RetryPolicy {#RetryPolicy}
 
@@ -1504,7 +1505,7 @@ pub struct RetryPolicy {
 
 grpc-go's retryPolicy (decision 0705).
 
-[Source: `std/grpc.xo:1149`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1149)
+[Source: `std/grpc.xo:1158`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1158)
 
 ### RetryThrottling {#RetryThrottling}
 
@@ -1518,7 +1519,7 @@ pub struct RetryThrottling {
 grpc-go's retryThrottling: a retry is allowed while the tokens are above half of max_tokens; a failed attempt
 takes one, a successful call adds token_ratio.
 
-[Source: `std/grpc.xo:1159`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1159)
+[Source: `std/grpc.xo:1168`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1168)
 
 ### MethodConfig {#MethodConfig}
 
@@ -1534,7 +1535,7 @@ pub struct MethodConfig {
 
 grpc-go's MethodConfig: the timeout, retry policy and message limits of the methods named.
 
-[Source: `std/grpc.xo:1165`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1165)
+[Source: `std/grpc.xo:1174`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1174)
 
 ### ServiceConfig {#ServiceConfig}
 
@@ -1549,7 +1550,7 @@ pub struct ServiceConfig {
 
 grpc-go's ServiceConfig, the parts std/grpc uses (decision 0705).
 
-[Source: `std/grpc.xo:1174`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1174)
+[Source: `std/grpc.xo:1183`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1183)
 
 ### Balancer {#Balancer}
 
@@ -1564,7 +1565,7 @@ How a client with several addresses (with_addrs, with_dns, with_resolver) spread
 built-in balancers (decision 0707): PickFirst sends every call to the first address that connects and moves on
 when it fails; RoundRobin turns per call over the addresses whose last connect did not fail.
 
-[Source: `std/grpc.xo:1188`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1188)
+[Source: `std/grpc.xo:1197`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1197)
 
 ### LbState {#LbState}
 
@@ -1585,7 +1586,7 @@ pub struct LbState {
 
 A balancing client's shared state (decision 0707).
 
-[Source: `std/grpc.xo:1485`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1485)
+[Source: `std/grpc.xo:1494`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1494)
 
 ### ClientCall {#ClientCall}
 
@@ -1606,7 +1607,7 @@ pub struct ClientCall {
 
 The client side of a streaming call, valid inside `Client.call`.
 
-[Source: `std/grpc.xo:2248`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2248)
+[Source: `std/grpc.xo:2257`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2257)
 
 #### ClientCall.send {#ClientCall.send}
 
@@ -1616,7 +1617,7 @@ pub fn (c: ClientCall) send(msg0: Bytes) -> () ! Status
 
 Sends one message.
 
-[Source: `std/grpc.xo:2354`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2354)
+[Source: `std/grpc.xo:2363`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2363)
 
 #### ClientCall.close_send {#ClientCall.close_send}
 
@@ -1626,7 +1627,7 @@ pub fn (c: ClientCall) close_send()
 
 Ends the request stream.
 
-[Source: `std/grpc.xo:2373`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2373)
+[Source: `std/grpc.xo:2382`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2382)
 
 #### ClientCall.header {#ClientCall.header}
 
@@ -1637,7 +1638,7 @@ pub fn (c: ClientCall) header() -> Map[Str, Str] ! Status
 The response's header metadata, waiting for the head: grpc-go's `grpc.Header` call option and
 `ClientStream.Header`. Empty for a trailers only response (its metadata is the trailer's).
 
-[Source: `std/grpc.xo:2429`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2429)
+[Source: `std/grpc.xo:2438`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2438)
 
 #### ClientCall.peer {#ClientCall.peer}
 
@@ -1650,7 +1651,7 @@ addresses (with_addrs, with_dns, with_resolver) the one the balancer picked and 
 "unix:PATH"; else the base URL's host:port (443 or 80 when it names no port), or "unix:PATH" for a unix
 target. As grpc-go's, a call that failed to open has none: its status is the error.
 
-[Source: `std/grpc.xo:2448`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2448)
+[Source: `std/grpc.xo:2457`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2457)
 
 #### ClientCall.trailer {#ClientCall.trailer}
 
@@ -1661,7 +1662,7 @@ pub fn (c: ClientCall) trailer() -> Map[Str, Str]
 The response's trailer metadata (grpc-go's `grpc.Trailer` call option and `ClientStream.Trailer`): complete once
 `recv` returned None or the call's status; empty before.
 
-[Source: `std/grpc.xo:2465`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2465)
+[Source: `std/grpc.xo:2474`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2474)
 
 #### ClientCall.recv {#ClientCall.recv}
 
@@ -1669,7 +1670,7 @@ The response's trailer metadata (grpc-go's `grpc.Trailer` call option and `Clien
 pub fn (c: ClientCall) recv() -> Bytes? ! Status uses net.dial
 ```
 
-[Source: `std/grpc.xo:2469`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2469)
+[Source: `std/grpc.xo:2478`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2478)
 
 #### ClientCall.recv_raw {#ClientCall.recv_raw}
 
@@ -1679,7 +1680,7 @@ fn (c: ClientCall) recv_raw() -> Bytes? ! Status uses net.dial
 
 recv before the message interceptors.
 
-[Source: `std/grpc.xo:2488`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2488)
+[Source: `std/grpc.xo:2497`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2497)
 
 ### CallState {#CallState}
 
@@ -1695,7 +1696,7 @@ pub struct CallState {
 }
 ```
 
-[Source: `std/grpc.xo:2265`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2265)
+[Source: `std/grpc.xo:2274`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2274)
 
 ## Functions
 
@@ -1759,7 +1760,7 @@ pub fn encode_message(s: Str) -> Str
 
 `grpc-message` encoding: bytes outside 0x20 to 0x7e and `%` are written as `%XX` (upper case hex).
 
-[Source: `std/grpc.xo:154`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L154)
+[Source: `std/grpc.xo:160`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L160)
 
 ### encode_message_bytes {#encode_message_bytes}
 
@@ -1769,7 +1770,7 @@ pub fn encode_message_bytes(b: Bytes) -> Str
 
 `encode_message` of arbitrary bytes (a status message from another language need not be UTF-8).
 
-[Source: `std/grpc.xo:159`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L159)
+[Source: `std/grpc.xo:165`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L165)
 
 ### decode_message {#decode_message}
 
@@ -1779,7 +1780,7 @@ pub fn decode_message(s: Str) -> Str
 
 The inverse; a malformed escape is kept as written (grpc-go), and bytes that are not UTF-8 become U+FFFD.
 
-[Source: `std/grpc.xo:178`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L178)
+[Source: `std/grpc.xo:184`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L184)
 
 ### decode_message_bytes {#decode_message_bytes}
 
@@ -1789,7 +1790,7 @@ pub fn decode_message_bytes(s: Str) -> Bytes
 
 The inverse as raw bytes, exactly what grpc-go's client reports.
 
-[Source: `std/grpc.xo:183`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L183)
+[Source: `std/grpc.xo:189`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L189)
 
 ### bin_encode {#bin_encode}
 
@@ -1799,7 +1800,7 @@ pub fn bin_encode(data: Bytes) -> Str
 
 A binary metadata value as grpc-go sends it: unpadded standard base64, for a name that ends in `-bin`.
 
-[Source: `std/grpc.xo:204`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L204)
+[Source: `std/grpc.xo:210`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L210)
 
 ### bin_decode {#bin_decode}
 
@@ -1809,7 +1810,7 @@ pub fn bin_decode(value: Str) -> Bytes?
 
 The bytes of a `-bin` metadata value, padded or not (grpc-go accepts both); None when it is not base64.
 
-[Source: `std/grpc.xo:207`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L207)
+[Source: `std/grpc.xo:213`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L213)
 
 ### insecure_info {#insecure_info}
 
@@ -1819,7 +1820,7 @@ pub fn insecure_info() -> AuthInfo
 
 The AuthInfo of a cleartext connection (grpc-go's insecure credentials).
 
-[Source: `std/grpc.xo:298`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L298)
+[Source: `std/grpc.xo:304`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L304)
 
 ### tls_info {#tls_info}
 
@@ -1829,7 +1830,7 @@ pub fn tls_info(state: http.TlsState?) -> AuthInfo
 
 The AuthInfo of a TLS connection (grpc-go's TLSInfo: PrivacyAndIntegrity).
 
-[Source: `std/grpc.xo:303`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L303)
+[Source: `std/grpc.xo:309`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L309)
 
 ### validate_certs {#validate_certs}
 
@@ -1837,7 +1838,7 @@ The AuthInfo of a TLS connection (grpc-go's TLSInfo: PrivacyAndIntegrity).
 fn validate_certs(certs: List[x509.Certificate], authority: Str) -> () ! Str
 ```
 
-[Source: `std/grpc.xo:321`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L321)
+[Source: `std/grpc.xo:327`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L327)
 
 ### authority_host {#authority_host}
 
@@ -1847,7 +1848,7 @@ fn authority_host(authority: Str) -> Str
 
 authority's host: net.SplitHostPort's, the whole authority when it has no port (or is not host:port).
 
-[Source: `std/grpc.xo:335`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L335)
+[Source: `std/grpc.xo:341`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L341)
 
 ### check_security_level {#check_security_level}
 
@@ -1858,7 +1859,7 @@ pub fn check_security_level(ai: AuthInfo?, level: SecurityLevel) -> () ! Str
 Whether ai meets level (grpc-go's credentials.CheckSecurityLevel): Err "AuthInfo is nil" for None, Ok for an
 InvalidSecurityLevel connection, else Err "requires SecurityLevel L; connection has M" when weaker.
 
-[Source: `std/grpc.xo:352`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L352)
+[Source: `std/grpc.xo:358`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L358)
 
 ### pure1 {#pure1}
 
@@ -1870,7 +1871,7 @@ f with its effects counted at this call, as a function whose type has none: inte
 that way (decision 0703, as http's middleware). std/native/grpc_native.xo on the native backends, std/rt/grpc.go on
 the Go backend.
 
-[Source: `std/grpc.xo:385`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L385)
+[Source: `std/grpc.xo:391`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L391)
 
 ### run_stream {#run_stream}
 
@@ -1880,7 +1881,7 @@ fn run_stream(ics: List[fn(Call, Recv, Send, StreamNext) -> () ! Status], i: Int
 
 The stream interceptors from the i-th on, around h.
 
-[Source: `std/grpc.xo:401`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L401)
+[Source: `std/grpc.xo:407`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L407)
 
 ### run_unary {#run_unary}
 
@@ -1890,7 +1891,7 @@ fn run_unary(ics: List[fn(Call, Bytes, UnaryNext) -> Bytes ! Status], i: Int, ca
 
 The unary interceptors from the i-th on, around h.
 
-[Source: `std/grpc.xo:409`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L409)
+[Source: `std/grpc.xo:415`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L415)
 
 ### illegal_header {#illegal_header}
 
@@ -1900,7 +1901,7 @@ fn illegal_header() -> Status
 
 grpc-go's ErrIllegalHeaderWrite: header metadata after the head went out.
 
-[Source: `std/grpc.xo:522`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L522)
+[Source: `std/grpc.xo:531`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L531)
 
 ### send_framed {#send_framed}
 
@@ -1911,7 +1912,7 @@ fn send_framed(s: Send, f: Bytes, prefix: Str) -> () ! Status
 Writes frame f; one above the send limit is ResourceExhausted with grpc-go's text, which a unary method's
 response prefixes with "grpc: " (server.go sendResponse) and a stream's does not (serverStream.SendMsg).
 
-[Source: `std/grpc.xo:570`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L570)
+[Source: `std/grpc.xo:579`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L579)
 
 ### server_tracer {#server_tracer}
 
@@ -1921,7 +1922,7 @@ fn server_tracer(m: Mutex[ServerStats]) -> Tracer
 
 A call's tracer for the server's stats handlers; one that does nothing when there are none.
 
-[Source: `std/grpc.xo:625`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L625)
+[Source: `std/grpc.xo:634`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L634)
 
 ### server {#server}
 
@@ -1932,7 +1933,7 @@ pub fn server(clock: Clock[clock]) -> Server
 A server with grpc-go's 4 MiB receive limit. `clock` times the deadlines clients send: a handler still running at
 its `grpc-timeout` is cancelled and the call ends with `DeadlineExceeded`.
 
-[Source: `std/grpc.xo:712`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L712)
+[Source: `std/grpc.xo:721`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L721)
 
 ### run_invoke {#run_invoke}
 
@@ -1940,7 +1941,7 @@ its `grpc-timeout` is cancelled and the call ends with `DeadlineExceeded`.
 fn run_invoke(ics: List[fn(Str, Bytes, CallOpts, Invoker) -> Bytes ! Status], i: Int, method: Str, req: Bytes, o: CallOpts, last: Invoker) -> Bytes ! Status
 ```
 
-[Source: `std/grpc.xo:1081`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1081)
+[Source: `std/grpc.xo:1090`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1090)
 
 ### keepalive_server {#keepalive_server}
 
@@ -1952,7 +1953,7 @@ h with grpc-go's server keepalive (KeepaliveParams and KeepaliveEnforcementPolic
 `send_ping_timeout`, `ping_timeout`, `min_ping_interval` and `ping_without_stream`, which this replaces, and
 `with_idle_timeout` for `max_connection_idle`.
 
-[Source: `std/grpc.xo:1135`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1135)
+[Source: `std/grpc.xo:1144`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1144)
 
 ### balancer_named {#balancer_named}
 
@@ -1962,7 +1963,7 @@ fn balancer_named(n: Str) -> Balancer?
 
 grpc-go's registered name of a balancer policy ("pick_first", "round_robin"), None for one std/grpc lacks.
 
-[Source: `std/grpc.xo:1194`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1194)
+[Source: `std/grpc.xo:1203`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1203)
 
 ### json_duration {#json_duration}
 
@@ -1972,7 +1973,7 @@ fn json_duration(v: json.Value) -> Duration ! Str
 
 A protobuf JSON Duration ("1.5s", "0.000000001s").
 
-[Source: `std/grpc.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1205)
+[Source: `std/grpc.xo:1214`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1214)
 
 ### json_num {#json_num}
 
@@ -1980,7 +1981,7 @@ A protobuf JSON Duration ("1.5s", "0.000000001s").
 fn json_num(v: json.Value) -> Float?
 ```
 
-[Source: `std/grpc.xo:1232`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1232)
+[Source: `std/grpc.xo:1241`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1241)
 
 ### json_int {#json_int}
 
@@ -1988,7 +1989,7 @@ fn json_num(v: json.Value) -> Float?
 fn json_int(v: json.Value) -> Int?
 ```
 
-[Source: `std/grpc.xo:1240`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1240)
+[Source: `std/grpc.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1249)
 
 ### json_code {#json_code}
 
@@ -1996,7 +1997,7 @@ fn json_int(v: json.Value) -> Int?
 fn json_code(v: json.Value) -> Code ! Str
 ```
 
-[Source: `std/grpc.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1249)
+[Source: `std/grpc.xo:1258`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1258)
 
 ### service_config_json {#service_config_json}
 
@@ -2009,7 +2010,7 @@ grpc-go's service config JSON (WithDefaultServiceConfig): `methodConfig` (`name`
 checking, hedging) are read past. A retry policy needs maxAttempts above 1, both backoffs and the multiplier
 above 0 and a retryable code, as grpc-go's; a name with a method needs its service, and a name may appear once.
 
-[Source: `std/grpc.xo:1268`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1268)
+[Source: `std/grpc.xo:1277`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1277)
 
 ### min_timeout {#min_timeout}
 
@@ -2019,7 +2020,7 @@ fn min_timeout(a: Duration?, b: Duration?) -> Duration?
 
 The shorter of a call's own timeout and its method's.
 
-[Source: `std/grpc.xo:1461`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1461)
+[Source: `std/grpc.xo:1470`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1470)
 
 ### client {#client}
 
@@ -2033,7 +2034,7 @@ server grpc-go asks; std/http's resolver is used), `passthrough:///host:port`, `
 (a Unix domain socket, the authority localhost), or `host:port` with no scheme, which grpc-go reads as
 `dns:///host:port`. A target name is called over plain HTTP/2; TLS takes an https URL.
 
-[Source: `std/grpc.xo:1474`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1474)
+[Source: `std/grpc.xo:1483`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1483)
 
 ### health_backoff {#health_backoff}
 
@@ -2043,7 +2044,7 @@ fn health_backoff(tries: Int) -> Duration
 
 grpc-go's DefaultExponential backoff without its jitter: 1 s, then 1.6 times longer each try, at most 120 s.
 
-[Source: `std/grpc.xo:1506`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1506)
+[Source: `std/grpc.xo:1515`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1515)
 
 ### lb_watch {#lb_watch}
 
@@ -2053,7 +2054,7 @@ fn lb_watch(c: Client, m: Mutex[LbState], service: Str) uses (sync, net.dial)
 
 Starts the health watches open_call's client needs: for each address none runs for yet.
 
-[Source: `std/grpc.xo:1529`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1529)
+[Source: `std/grpc.xo:1538`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1538)
 
 ### set_healthy {#set_healthy}
 
@@ -2061,7 +2062,7 @@ Starts the health watches open_call's client needs: for each address none runs f
 fn set_healthy(m: Mutex[LbState], a: Str, ok: Bool)
 ```
 
-[Source: `std/grpc.xo:1544`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1544)
+[Source: `std/grpc.xo:1553`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1553)
 
 ### health_watch {#health_watch}
 
@@ -2073,7 +2074,7 @@ One address's health watch (grpc-go's clientHealthCheck): Watch, each answer its
 when the stream fails; it ends when the address is gone from the client's list or the server has no Health
 service.
 
-[Source: `std/grpc.xo:1551`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1551)
+[Source: `std/grpc.xo:1560`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1560)
 
 ### health_serving {#health_serving}
 
@@ -2083,7 +2084,7 @@ fn health_serving(msg: Bytes) -> Bool
 
 Whether a HealthCheckResponse's status (field 1) is SERVING (1).
 
-[Source: `std/grpc.xo:1599`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1599)
+[Source: `std/grpc.xo:1608`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1608)
 
 ### varint_bytes {#varint_bytes}
 
@@ -2091,7 +2092,7 @@ Whether a HealthCheckResponse's status (field 1) is SERVING (1).
 fn varint_bytes(n0: Int) -> Bytes
 ```
 
-[Source: `std/grpc.xo:1603`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1603)
+[Source: `std/grpc.xo:1612`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1612)
 
 ### target_host_port {#target_host_port}
 
@@ -2102,7 +2103,7 @@ fn target_host_port(base: Str) -> (Str, Str)
 The host and port of a base URL (`http://host:port`, `https://[::1]:port`); port 443 when it has none, as
 grpc-go's dns resolver.
 
-[Source: `std/grpc.xo:1657`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1657)
+[Source: `std/grpc.xo:1666`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1666)
 
 ### unix_path {#unix_path}
 
@@ -2113,7 +2114,7 @@ fn unix_path(t: Str) -> Str?
 The socket path of a `unix:` target (grpc-go's unix resolver): `unix:///abs/path` or `unix:path`; None for
 another target or `unix://authority/...`, which grpc-go refuses.
 
-[Source: `std/grpc.xo:1692`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1692)
+[Source: `std/grpc.xo:1701`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1701)
 
 ### has_scheme {#has_scheme}
 
@@ -2124,7 +2125,7 @@ fn has_scheme(t: Str) -> Bool
 Whether t starts with a target or URL scheme (`dns:`, `passthrough:`, `unix:`, `http:`, ...): letters, digits,
 `+`, `-` or `.` after a letter, then `:` and not a port's digits (`host:443` has none).
 
-[Source: `std/grpc.xo:1708`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1708)
+[Source: `std/grpc.xo:1717`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1717)
 
 ### target_url {#target_url}
 
@@ -2135,7 +2136,7 @@ fn target_url(t: Str) -> Str
 The URL a target is called at: http and https URLs as they are; `dns:` and `passthrough:` names and a bare
 `host:port` as `http://host:port`; any other scheme as given (the call then fails as an invalid URL).
 
-[Source: `std/grpc.xo:1738`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1738)
+[Source: `std/grpc.xo:1747`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1747)
 
 ### call_authority_of {#call_authority_of}
 
@@ -2145,7 +2146,7 @@ fn call_authority_of(c: Client) -> Str
 
 The `:authority` of c's calls, "" for the base URL's host.
 
-[Source: `std/grpc.xo:1807`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1807)
+[Source: `std/grpc.xo:1816`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1816)
 
 ### conn_of {#conn_of}
 
@@ -2155,7 +2156,7 @@ fn conn_of(c: Client) -> http.Client
 
 The http.Client a call goes on: with a call authority over https, one whose new connections check it.
 
-[Source: `std/grpc.xo:1812`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1812)
+[Source: `std/grpc.xo:1821`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1821)
 
 ### conn_on {#conn_on}
 
@@ -2165,7 +2166,7 @@ fn conn_on(c: Client, base: http.Client, addr: Str) -> http.Client
 
 conn_of over base, the http.Client of the balanced address addr ("" for the client's own).
 
-[Source: `std/grpc.xo:1817`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1817)
+[Source: `std/grpc.xo:1826`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1826)
 
 ### open_call {#open_call}
 
@@ -2177,7 +2178,7 @@ Opens r for a call: on the client's connection, or with addresses (decision 0707
 moving on to the next address when one fails to connect (no byte of the call went out), and resolving again
 once (at most every 30 s) when every address failed.
 
-[Source: `std/grpc.xo:1838`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1838)
+[Source: `std/grpc.xo:1847`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1847)
 
 ### plain_peer {#plain_peer}
 
@@ -2188,7 +2189,7 @@ fn plain_peer(c: Client) -> Str
 The server address a client without balancing calls: "unix:PATH" for a unix target, else the base URL's
 host:port (its scheme's port when it names none).
 
-[Source: `std/grpc.xo:1887`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1887)
+[Source: `std/grpc.xo:1896`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1896)
 
 ### lb_conn {#lb_conn}
 
@@ -2198,7 +2199,7 @@ fn lb_conn(c: Client, m: Mutex[LbState], a: Str) -> http.Client
 
 The http.Client dialing a (made once, kept in the shared state), with conn_of's authority check.
 
-[Source: `std/grpc.xo:1902`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1902)
+[Source: `std/grpc.xo:1911`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1911)
 
 ### lb_conn_http {#lb_conn_http}
 
@@ -2208,7 +2209,7 @@ fn lb_conn_http(c: Client, m: Mutex[LbState], a: Str) -> http.Client
 
 The http.Client dialing a, made once and kept in the shared state.
 
-[Source: `std/grpc.xo:1907`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1907)
+[Source: `std/grpc.xo:1916`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1916)
 
 ### lb_order {#lb_order}
 
@@ -2220,7 +2221,7 @@ The addresses a call tries, in turn, leaving out those it tried: PickFirst from 
 its next turn over the addresses whose last connect did not fail (all when every one failed), then those. The
 first call resolves.
 
-[Source: `std/grpc.xo:1925`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1925)
+[Source: `std/grpc.xo:1934`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1934)
 
 ### lb_resolved {#lb_resolved}
 
@@ -2230,7 +2231,7 @@ fn lb_resolved(st0: LbState) -> LbState ! Status
 
 st after its resolver ran (none: as it is), the time noted; a resolver's error or no address fails the call.
 
-[Source: `std/grpc.xo:1966`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1966)
+[Source: `std/grpc.xo:1975`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1975)
 
 ### lb_reresolve {#lb_reresolve}
 
@@ -2240,7 +2241,7 @@ fn lb_reresolve(m: Mutex[LbState]) -> Bool
 
 Resolves again after every address failed, when the resolver last ran at least 30 s ago; whether it did.
 
-[Source: `std/grpc.xo:1985`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1985)
+[Source: `std/grpc.xo:1994`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L1994)
 
 ### lb_up {#lb_up}
 
@@ -2250,7 +2251,7 @@ fn lb_up(m: Mutex[LbState], bal: Balancer, a: Str)
 
 a connected: it is up again, and PickFirst's address.
 
-[Source: `std/grpc.xo:2006`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2006)
+[Source: `std/grpc.xo:2015`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2015)
 
 ### open_err {#open_err}
 
@@ -2261,7 +2262,7 @@ fn open_err(c: Client, e: http.ClientErr) -> Status
 A failed open as the call's status: a call authority the connection refused is grpc-go's Unavailable
 "failed to validate authority".
 
-[Source: `std/grpc.xo:2021`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2021)
+[Source: `std/grpc.xo:2030`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2030)
 
 ### creds_status {#creds_status}
 
@@ -2272,7 +2273,7 @@ fn creds_status(e: Status) -> Status
 A status a per-RPC credentials function returned, as grpc-go passes it on: the codes the control plane may not
 send (gRFC A54) become Internal.
 
-[Source: `std/grpc.xo:2039`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2039)
+[Source: `std/grpc.xo:2048`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2048)
 
 ### creds_metadata {#creds_metadata}
 
@@ -2283,7 +2284,7 @@ fn creds_metadata(c: Client, method: Str, md: Map[Str, Str]) -> Map[Str, Str] ! 
 The call's metadata with the credentials' added (grpc-go's getTrAuthData and getCallAuthData): the client's,
 then the call's, then md (md wins on a shared name).
 
-[Source: `std/grpc.xo:2048`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2048)
+[Source: `std/grpc.xo:2057`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2057)
 
 ### send_too_large {#send_too_large}
 
@@ -2291,7 +2292,7 @@ then the call's, then md (md wins on a shared name).
 fn send_too_large(n: Int, max: Int) -> Status
 ```
 
-[Source: `std/grpc.xo:2086`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2086)
+[Source: `std/grpc.xo:2095`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2095)
 
 ### await_head {#await_head}
 
@@ -2302,7 +2303,7 @@ fn await_head(c: ClientCall, var s: CallState) -> () ! Status uses sync
 The next response message; None at the end of an OK call, the status as an error otherwise.
 Waits for the response's head when it has not come yet: the stream, or the call's failure.
 
-[Source: `std/grpc.xo:2379`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2379)
+[Source: `std/grpc.xo:2388`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2388)
 
 ### metadata_of {#metadata_of}
 
@@ -2314,7 +2315,7 @@ The metadata of a response's head or trailers as grpc-go's client gives it: lowe
 reserved ones (`grpc-status`, `grpc-message`, `grpc-encoding`, `grpc-timeout`, `te`; `content-type` kept).
 `-bin` values stay base64 (`bin_decode`).
 
-[Source: `std/grpc.xo:2415`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2415)
+[Source: `std/grpc.xo:2424`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2424)
 
 ### frame_msg {#frame_msg}
 
@@ -2324,7 +2325,7 @@ fn frame_msg(msg: Bytes, gzip: Bool) -> Bytes
 
 The frame of msg, gzip compressed when gzip.
 
-[Source: `std/grpc.xo:2543`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2543)
+[Source: `std/grpc.xo:2552`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2552)
 
 ### hex_val {#hex_val}
 
@@ -2332,7 +2333,7 @@ The frame of msg, gzip compressed when gzip.
 fn hex_val(c: Int) -> Int
 ```
 
-[Source: `std/grpc.xo:2550`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2550)
+[Source: `std/grpc.xo:2559`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2559)
 
 ### status_new {#status_new}
 
@@ -2340,7 +2341,7 @@ fn hex_val(c: Int) -> Int
 fn status_new(code: Code, message: Str) -> Status
 ```
 
-[Source: `std/grpc.xo:2562`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2562)
+[Source: `std/grpc.xo:2571`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2571)
 
 ### reserved {#reserved}
 
@@ -2348,7 +2349,7 @@ fn status_new(code: Code, message: Str) -> Status
 fn reserved(name: Str) -> Bool
 ```
 
-[Source: `std/grpc.xo:2566`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2566)
+[Source: `std/grpc.xo:2575`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2575)
 
 ### head_status_fields {#head_status_fields}
 
@@ -2359,7 +2360,7 @@ fn head_status_fields(w: http.BodyWriter, st: Status) -> Bool
 The status as head fields of a response whose head has not gone out (a trailers-only response); false when the
 head was already sent.
 
-[Source: `std/grpc.xo:2572`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2572)
+[Source: `std/grpc.xo:2581`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2581)
 
 ### finish {#finish}
 
@@ -2367,7 +2368,7 @@ head was already sent.
 fn finish(w: http.BodyWriter, st: Status)
 ```
 
-[Source: `std/grpc.xo:2585`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2585)
+[Source: `std/grpc.xo:2594`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2594)
 
 ### pull {#pull}
 
@@ -2377,7 +2378,7 @@ fn pull[fx: Effects](st: RecvState, max: Int, more: fn() -> Bytes? ! Status uses
 
 The next message of the stream whose buffered state is `st`, reading more with `more` (None at its end).
 
-[Source: `std/grpc.xo:2596`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2596)
+[Source: `std/grpc.xo:2605`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2605)
 
 ### trailers_only {#trailers_only}
 
@@ -2385,7 +2386,7 @@ The next message of the stream whose buffered state is `st`, reading more with `
 fn trailers_only(st: Status) -> http.Response
 ```
 
-[Source: `std/grpc.xo:2651`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2651)
+[Source: `std/grpc.xo:2683`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2683)
 
 ### serve_call {#serve_call}
 
@@ -2393,7 +2394,7 @@ fn trailers_only(st: Status) -> http.Response
 fn serve_call[fx: Effects](f: fn(Call, Recv, Send) -> () ! Status uses fx, clock: Clock, max: Int, max_send: Int, method: Str, req: http.Request, body: http.BodyReader, stats: Mutex[ServerStats], client_stream: Bool, server_stream: Bool) -> http.Response uses (fx, clock)
 ```
 
-[Source: `std/grpc.xo:2657`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2657)
+[Source: `std/grpc.xo:2689`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2689)
 
 ### from_client_err {#from_client_err}
 
@@ -2401,7 +2402,7 @@ fn serve_call[fx: Effects](f: fn(Call, Recv, Send) -> () ! Status uses fx, clock
 fn from_client_err(e: http.ClientErr) -> Status
 ```
 
-[Source: `std/grpc.xo:2726`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2726)
+[Source: `std/grpc.xo:2774`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2774)
 
 ### call_headers {#call_headers}
 
@@ -2409,7 +2410,7 @@ fn from_client_err(e: http.ClientErr) -> Status
 fn call_headers(metadata: Map[Str, Str], timeout: Duration?, gzip: Bool) -> Map[Str, Str]
 ```
 
-[Source: `std/grpc.xo:2744`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2744)
+[Source: `std/grpc.xo:2792`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2792)
 
 ### http_to_code {#http_to_code}
 
@@ -2417,7 +2418,7 @@ fn call_headers(metadata: Map[Str, Str], timeout: Duration?, gzip: Bool) -> Map[
 fn http_to_code(status: Int) -> Code
 ```
 
-[Source: `std/grpc.xo:2762`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2762)
+[Source: `std/grpc.xo:2810`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2810)
 
 ### grpc_content_type {#grpc_content_type}
 
@@ -2428,7 +2429,7 @@ fn grpc_content_type(ct: Str) -> Bool
 Whether ct is a gRPC content-type (grpc-go's grpcutil.ContentSubtype): `application/grpc`, alone or followed
 by `+` or `;`, compared as written (case and all).
 
-[Source: `std/grpc.xo:2780`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2780)
+[Source: `std/grpc.xo:2828`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2828)
 
 ### go_quote {#go_quote}
 
@@ -2438,7 +2439,7 @@ fn go_quote(s: Str) -> Str
 
 s as Go's %q writes an ASCII string.
 
-[Source: `std/grpc.xo:2792`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2792)
+[Source: `std/grpc.xo:2840`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2840)
 
 ### head_status {#head_status}
 
@@ -2451,7 +2452,7 @@ content-type is not gRPC's ends the call with the code of its HTTP status (Unkno
 among them) and grpc-go's text, whatever its grpc-status says, and with no message read; a gRPC response's
 HTTP status is not looked at.
 
-[Source: `std/grpc.xo:2817`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2817)
+[Source: `std/grpc.xo:2865`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2865)
 
 ### parse_int32 {#parse_int32}
 
@@ -2461,7 +2462,7 @@ fn parse_int32(s: Str) -> Int ! Str
 
 Go's strconv.ParseInt(s, 10, 32): the value, or the error's text after `parsing "S": `.
 
-[Source: `std/grpc.xo:2837`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2837)
+[Source: `std/grpc.xo:2885`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2885)
 
 ### final_status {#final_status}
 
@@ -2474,7 +2475,7 @@ a trailers only response, as grpc-go reads them: no grpc-status is Unknown with 
 ParseInt refuses is Unknown with its error, and a number past the 17 codes is Unknown (grpc-go keeps the
 number as its code; Code has no case for it).
 
-[Source: `std/grpc.xo:2873`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2873)
+[Source: `std/grpc.xo:2921`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2921)
 
 ### malformed_status {#malformed_status}
 
@@ -2482,4 +2483,4 @@ number as its code; Code has no case for it).
 fn malformed_status(gs: Str, e: Str) -> Status
 ```
 
-[Source: `std/grpc.xo:2893`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2893)
+[Source: `std/grpc.xo:2941`](https://github.com/xo-lang/xo/blob/main/std/grpc.xo#L2941)

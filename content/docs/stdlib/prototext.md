@@ -207,7 +207,7 @@ const HEX = "0123456789abcdef"
 const K_BOF = 0
 ```
 
-[Source: `std/prototext.xo:1066`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1066)
+[Source: `std/prototext.xo:1068`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1068)
 
 ### K_EOF {#K_EOF}
 
@@ -215,7 +215,7 @@ const K_BOF = 0
 const K_EOF = 1
 ```
 
-[Source: `std/prototext.xo:1067`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1067)
+[Source: `std/prototext.xo:1069`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1069)
 
 ### K_NAME {#K_NAME}
 
@@ -223,7 +223,7 @@ const K_EOF = 1
 const K_NAME = 2
 ```
 
-[Source: `std/prototext.xo:1068`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1068)
+[Source: `std/prototext.xo:1070`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1070)
 
 ### K_SCALAR {#K_SCALAR}
 
@@ -231,7 +231,7 @@ const K_NAME = 2
 const K_SCALAR = 3
 ```
 
-[Source: `std/prototext.xo:1069`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1069)
+[Source: `std/prototext.xo:1071`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1071)
 
 ### K_MOPEN {#K_MOPEN}
 
@@ -239,7 +239,7 @@ const K_SCALAR = 3
 const K_MOPEN = 4
 ```
 
-[Source: `std/prototext.xo:1070`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1070)
+[Source: `std/prototext.xo:1072`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1072)
 
 ### K_MCLOSE {#K_MCLOSE}
 
@@ -247,7 +247,7 @@ const K_MOPEN = 4
 const K_MCLOSE = 5
 ```
 
-[Source: `std/prototext.xo:1071`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1071)
+[Source: `std/prototext.xo:1073`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1073)
 
 ### K_LOPEN {#K_LOPEN}
 
@@ -255,7 +255,7 @@ const K_MCLOSE = 5
 const K_LOPEN = 6
 ```
 
-[Source: `std/prototext.xo:1072`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1072)
+[Source: `std/prototext.xo:1074`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1074)
 
 ### K_LCLOSE {#K_LCLOSE}
 
@@ -263,7 +263,7 @@ const K_LOPEN = 6
 const K_LCLOSE = 7
 ```
 
-[Source: `std/prototext.xo:1073`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1073)
+[Source: `std/prototext.xo:1075`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1075)
 
 ### K_COMMA {#K_COMMA}
 
@@ -271,7 +271,7 @@ const K_LCLOSE = 7
 const K_COMMA = 8
 ```
 
-[Source: `std/prototext.xo:1074`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1074)
+[Source: `std/prototext.xo:1076`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1076)
 
 ### K_SEMI {#K_SEMI}
 
@@ -279,7 +279,7 @@ const K_COMMA = 8
 const K_SEMI = 9
 ```
 
-[Source: `std/prototext.xo:1075`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1075)
+[Source: `std/prototext.xo:1077`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1077)
 
 ### N_IDENT {#N_IDENT}
 
@@ -287,7 +287,7 @@ const K_SEMI = 9
 const N_IDENT = 1
 ```
 
-[Source: `std/prototext.xo:1078`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1078)
+[Source: `std/prototext.xo:1080`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1080)
 
 ### N_TYPE {#N_TYPE}
 
@@ -295,7 +295,7 @@ const N_IDENT = 1
 const N_TYPE = 2
 ```
 
-[Source: `std/prototext.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1079)
+[Source: `std/prototext.xo:1081`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1081)
 
 ### N_NUMBER {#N_NUMBER}
 
@@ -303,7 +303,7 @@ const N_TYPE = 2
 const N_NUMBER = 3
 ```
 
-[Source: `std/prototext.xo:1080`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1080)
+[Source: `std/prototext.xo:1082`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1082)
 
 ### S_NUMBER {#S_NUMBER}
 
@@ -311,7 +311,7 @@ const N_NUMBER = 3
 const S_NUMBER = 1
 ```
 
-[Source: `std/prototext.xo:1081`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1081)
+[Source: `std/prototext.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1083)
 
 ### S_STRING {#S_STRING}
 
@@ -319,7 +319,7 @@ const S_NUMBER = 1
 const S_STRING = 2
 ```
 
-[Source: `std/prototext.xo:1082`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1082)
+[Source: `std/prototext.xo:1084`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1084)
 
 ### S_LITERAL {#S_LITERAL}
 
@@ -327,7 +327,7 @@ const S_STRING = 2
 const S_LITERAL = 3
 ```
 
-[Source: `std/prototext.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1083)
+[Source: `std/prototext.xo:1085`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1085)
 
 ### NUM_HEX {#NUM_HEX}
 
@@ -335,7 +335,7 @@ const S_LITERAL = 3
 const NUM_HEX = 1
 ```
 
-[Source: `std/prototext.xo:1086`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1086)
+[Source: `std/prototext.xo:1088`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1088)
 
 ### NUM_OCT {#NUM_OCT}
 
@@ -343,7 +343,7 @@ const NUM_HEX = 1
 const NUM_OCT = 2
 ```
 
-[Source: `std/prototext.xo:1087`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1087)
+[Source: `std/prototext.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1089)
 
 ### NUM_FLOAT {#NUM_FLOAT}
 
@@ -351,7 +351,7 @@ const NUM_OCT = 2
 const NUM_FLOAT = 4
 ```
 
-[Source: `std/prototext.xo:1088`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1088)
+[Source: `std/prototext.xo:1090`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1090)
 
 ### NUM_NEG {#NUM_NEG}
 
@@ -359,7 +359,7 @@ const NUM_FLOAT = 4
 const NUM_NEG = 128
 ```
 
-[Source: `std/prototext.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1089)
+[Source: `std/prototext.xo:1091`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1091)
 
 ## Types
 
@@ -436,7 +436,7 @@ not have and Any fields it does not know (DiscardUnknown), and
 `recursion_limit` caps message nesting (RecursionLimit; 0 is protowire's
 default of 10,000).
 
-[Source: `std/prototext.xo:1034`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1034)
+[Source: `std/prototext.xo:1036`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1036)
 
 ### Tok {#Tok}
 
@@ -457,7 +457,7 @@ or scalar attrs, `sep` whether a name had its colon, `nattrs` a
 number's kind and sign, `str` a string's value, a type name, or a
 number's text (its `f` suffix and the space after a minus dropped).
 
-[Source: `std/prototext.xo:1095`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1095)
+[Source: `std/prototext.xo:1097`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1097)
 
 ### Lex {#Lex}
 
@@ -475,7 +475,7 @@ struct Lex {
 text.Decoder: `at` is where d.in starts, `stack` the open brackets,
 `last` lastToken, `peeked` lastCall == peekCall, `perr` lastErr.
 
-[Source: `std/prototext.xo:1109`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1109)
+[Source: `std/prototext.xo:1111`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1111)
 
 ### Dec {#Dec}
 
@@ -487,7 +487,7 @@ struct Dec {
 }
 ```
 
-[Source: `std/prototext.xo:1118`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1118)
+[Source: `std/prototext.xo:1120`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1120)
 
 ### Miss {#Miss}
 
@@ -500,7 +500,7 @@ struct Miss {
 
 The first missing required field below a message (its field's order).
 
-[Source: `std/prototext.xo:1125`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1125)
+[Source: `std/prototext.xo:1127`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1127)
 
 ### Num {#Num}
 
@@ -513,7 +513,7 @@ struct Num {
 }
 ```
 
-[Source: `std/prototext.xo:1533`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1533)
+[Source: `std/prototext.xo:1535`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1535)
 
 ### Sv {#Sv}
 
@@ -526,7 +526,7 @@ struct Sv {
 
 One scalar or message value ready to write: `v` holds varint and fixed bits, `data` a length delimited payload.
 
-[Source: `std/prototext.xo:2668`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2668)
+[Source: `std/prototext.xo:2670`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2670)
 
 ## Functions
 
@@ -896,7 +896,7 @@ then).
 fn entry_fields(entry: protojson.MsgInfo) -> (protodesc.FieldDesc, protodesc.FieldDesc)
 ```
 
-[Source: `std/prototext.xo:839`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L839)
+[Source: `std/prototext.xo:841`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L841)
 
 ### entry_of {#entry_of}
 
@@ -907,7 +907,7 @@ fn entry_of(kfd: protodesc.FieldDesc, vfd: protodesc.FieldDesc, data: Bytes) -> 
 A map entry's parts: the key and value wire fields (zero when missing)
 and a message value's merged bytes.
 
-[Source: `std/prototext.xo:854`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L854)
+[Source: `std/prototext.xo:856`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L856)
 
 ### key_sort {#key_sort}
 
@@ -919,7 +919,7 @@ A map key's sort key (order.GenericKeyOrder): integers numerically (16
 hex digits, a signed one with its sign bit flipped), bool false before
 true, strings bytewise.
 
-[Source: `std/prototext.xo:874`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L874)
+[Source: `std/prototext.xo:876`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L876)
 
 ### map_out {#map_out}
 
@@ -931,7 +931,7 @@ A map field's entries, the last of a key winning, in key order, each as
 `name:{key:K value:V}` (marshalMap writes both, a missing one as its
 zero value).
 
-[Source: `std/prototext.xo:904`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L904)
+[Source: `std/prototext.xo:906`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L906)
 
 ### scalar_out {#scalar_out}
 
@@ -939,7 +939,7 @@ zero value).
 fn scalar_out(var e: Enc, r: protojson.Registry, fd: protodesc.FieldDesc, f: pw.Fld, utf8: Bool) -> () ! TextErr
 ```
 
-[Source: `std/prototext.xo:937`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L937)
+[Source: `std/prototext.xo:939`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L939)
 
 ### unknowns_out {#unknowns_out}
 
@@ -952,7 +952,7 @@ descriptor does not know, or a known number with another wire type.
 (A closed enum's value it does not name stays the field's value, as
 protobuf-go's dynamicpb reads it.)
 
-[Source: `std/prototext.xo:994`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L994)
+[Source: `std/prototext.xo:996`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L996)
 
 ### unknown_out {#unknown_out}
 
@@ -960,7 +960,7 @@ protobuf-go's dynamicpb reads it.)
 fn unknown_out(var e: Enc, f: pw.Fld) -> () ! TextErr
 ```
 
-[Source: `std/prototext.xo:1003`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1003)
+[Source: `std/prototext.xo:1005`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1005)
 
 ### unmarshal {#unmarshal}
 
@@ -976,7 +976,7 @@ value. An Any takes `type_url` and `value` or the expanded
 `[host/pkg.Msg] {...}` form. Extension fields (`[pkg.ext]` outside an
 Any) are not supported: they are unknown fields.
 
-[Source: `std/prototext.xo:1047`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1047)
+[Source: `std/prototext.xo:1049`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1049)
 
 ### unmarshal_bytes {#unmarshal_bytes}
 
@@ -987,7 +987,7 @@ pub fn unmarshal_bytes(r: protojson.Registry, name: Str, text: Bytes, o: Unmarsh
 unmarshal of text as bytes (Go's Unmarshal takes []byte: invalid UTF-8
 is an error inside a string and a syntax error outside one).
 
-[Source: `std/prototext.xo:1053`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1053)
+[Source: `std/prototext.xo:1055`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1055)
 
 ### tok0 {#tok0}
 
@@ -995,7 +995,7 @@ is an error inside a string and a syntax error outside one).
 fn tok0() -> Tok
 ```
 
-[Source: `std/prototext.xo:1105`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1105)
+[Source: `std/prototext.xo:1107`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1107)
 
 ### note_miss {#note_miss}
 
@@ -1003,7 +1003,7 @@ fn tok0() -> Tok
 fn note_miss(var m: Miss, ord: Int, text: Str)
 ```
 
-[Source: `std/prototext.xo:1130`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1130)
+[Source: `std/prototext.xo:1132`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1132)
 
 ### byte_at {#byte_at}
 
@@ -1011,7 +1011,7 @@ fn note_miss(var m: Miss, ord: Int, text: Str)
 fn byte_at(b: Bytes, i: Int) -> Int
 ```
 
-[Source: `std/prototext.xo:1137`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1137)
+[Source: `std/prototext.xo:1139`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1139)
 
 ### eof_err {#eof_err}
 
@@ -1019,7 +1019,7 @@ fn byte_at(b: Bytes, i: Int) -> Int
 fn eof_err() -> TextErr
 ```
 
-[Source: `std/prototext.xo:1139`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1139)
+[Source: `std/prototext.xo:1141`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1141)
 
 ### position {#position}
 
@@ -1029,7 +1029,7 @@ fn position(orig: Bytes, idx: Int) -> (Int, Int)
 
 Decoder.Position: the line, and the column in runes, of offset idx.
 
-[Source: `std/prototext.xo:1142`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1142)
+[Source: `std/prototext.xo:1144`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1144)
 
 ### syn_at {#syn_at}
 
@@ -1037,7 +1037,7 @@ Decoder.Position: the line, and the column in runes, of offset idx.
 fn syn_at(orig: Bytes, at: Int, msg: Str) -> TextErr
 ```
 
-[Source: `std/prototext.xo:1162`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1162)
+[Source: `std/prototext.xo:1164`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1164)
 
 ### perr_at {#perr_at}
 
@@ -1045,7 +1045,7 @@ fn syn_at(orig: Bytes, at: Int, msg: Str) -> TextErr
 fn perr_at(orig: Bytes, at: Int, msg: Str) -> TextErr
 ```
 
-[Source: `std/prototext.xo:1167`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1167)
+[Source: `std/prototext.xo:1169`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1169)
 
 ### rune_q {#rune_q}
 
@@ -1053,7 +1053,7 @@ fn perr_at(orig: Bytes, at: Int, msg: Str) -> TextErr
 fn rune_q(c: Int) -> Str
 ```
 
-[Source: `std/prototext.xo:1172`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1172)
+[Source: `std/prototext.xo:1174`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1174)
 
 ### skip_ws {#skip_ws}
 
@@ -1063,7 +1063,7 @@ fn skip_ws(b: Bytes, at0: Int) -> Int
 
 consume: skips spaces, newlines, carriage returns, tabs and # comments.
 
-[Source: `std/prototext.xo:1180`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1180)
+[Source: `std/prototext.xo:1182`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1182)
 
 ### is_alnum {#is_alnum}
 
@@ -1071,7 +1071,7 @@ consume: skips spaces, newlines, carriage returns, tabs and # comments.
 fn is_alnum(c: Int) -> Bool
 ```
 
-[Source: `std/prototext.xo:1201`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1201)
+[Source: `std/prototext.xo:1203`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1203)
 
 ### is_delim {#is_delim}
 
@@ -1079,7 +1079,7 @@ fn is_alnum(c: Int) -> Bool
 fn is_delim(c: Int) -> Bool
 ```
 
-[Source: `std/prototext.xo:1203`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1203)
+[Source: `std/prototext.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1205)
 
 ### is_hex_c {#is_hex_c}
 
@@ -1087,7 +1087,7 @@ fn is_delim(c: Int) -> Bool
 fn is_hex_c(c: Int) -> Bool
 ```
 
-[Source: `std/prototext.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1205)
+[Source: `std/prototext.xo:1207`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1207)
 
 ### hex_val {#hex_val}
 
@@ -1095,7 +1095,7 @@ fn is_hex_c(c: Int) -> Bool
 fn hex_val(c: Int) -> Int
 ```
 
-[Source: `std/prototext.xo:1207`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1207)
+[Source: `std/prototext.xo:1209`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1209)
 
 ### is_type_name_char {#is_type_name_char}
 
@@ -1103,7 +1103,7 @@ fn hex_val(c: Int) -> Int
 fn is_type_name_char(c: Int) -> Bool
 ```
 
-[Source: `std/prototext.xo:1217`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1217)
+[Source: `std/prototext.xo:1219`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1219)
 
 ### is_url_extra {#is_url_extra}
 
@@ -1113,7 +1113,7 @@ fn is_url_extra(c: Int) -> Bool
 
 . ~ ! $ & ( ) * + , ; =
 
-[Source: `std/prototext.xo:1220`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1220)
+[Source: `std/prototext.xo:1222`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1222)
 
 ### consume_tok {#consume_tok}
 
@@ -1121,7 +1121,7 @@ fn is_url_extra(c: Int) -> Bool
 fn consume_tok(var l: Lex, kind: Int, size: Int, attrs: Int) -> Tok
 ```
 
-[Source: `std/prototext.xo:1224`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1224)
+[Source: `std/prototext.xo:1226`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1226)
 
 ### open_kind {#open_kind}
 
@@ -1132,7 +1132,7 @@ fn open_kind(l: Lex) -> (Int, Int)
 The open bracket on top of the stack: (MessageOpen or ListOpen, its
 close character), or (bof, 0) at the top level.
 
-[Source: `std/prototext.xo:1232`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1232)
+[Source: `std/prototext.xo:1234`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1234)
 
 ### other_close {#other_close}
 
@@ -1140,7 +1140,7 @@ close character), or (bof, 0) at the top level.
 fn other_close(c: Int) -> Int
 ```
 
-[Source: `std/prototext.xo:1247`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1247)
+[Source: `std/prototext.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1249)
 
 ### push_open {#push_open}
 
@@ -1148,7 +1148,7 @@ fn other_close(c: Int) -> Int
 fn push_open(var l: Lex, c: Int, kind: Int) -> Tok
 ```
 
-[Source: `std/prototext.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1249)
+[Source: `std/prototext.xo:1251`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1251)
 
 ### pop_close {#pop_close}
 
@@ -1156,7 +1156,7 @@ fn push_open(var l: Lex, c: Int, kind: Int) -> Tok
 fn pop_close(var l: Lex, kind: Int) -> Tok
 ```
 
-[Source: `std/prototext.xo:1254`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1254)
+[Source: `std/prototext.xo:1256`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1256)
 
 ### in_message {#in_message}
 
@@ -1167,7 +1167,7 @@ fn in_message(var l: Lex, c: Int, close: Int, seps: Bool) -> Tok ! TextErr
 What may follow a value inside a message: its close, a separator, or
 the next field's name.
 
-[Source: `std/prototext.xo:1261`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1261)
+[Source: `std/prototext.xo:1263`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1263)
 
 ### parse_next {#parse_next}
 
@@ -1177,7 +1177,7 @@ fn parse_next(var l: Lex, last: Int) -> Tok ! TextErr
 
 Decoder.parseNext: the token after one of kind `last`.
 
-[Source: `std/prototext.xo:1281`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1281)
+[Source: `std/prototext.xo:1283`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1283)
 
 ### rd {#rd}
 
@@ -1187,7 +1187,7 @@ fn rd(var l: Lex) -> Tok ! TextErr
 
 Decoder.Read: the next token, a comma or semicolon skipped.
 
-[Source: `std/prototext.xo:1371`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1371)
+[Source: `std/prototext.xo:1373`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1373)
 
 ### pk {#pk}
 
@@ -1197,7 +1197,7 @@ fn pk(var l: Lex) -> Tok ! TextErr
 
 Decoder.Peek: the token Read returns next (an error leaves the zero token as last).
 
-[Source: `std/prototext.xo:1389`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1389)
+[Source: `std/prototext.xo:1391`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1391)
 
 ### parse_field_name {#parse_field_name}
 
@@ -1205,7 +1205,7 @@ Decoder.Peek: the token Read returns next (an error leaves the zero token as las
 fn parse_field_name(var l: Lex) -> Tok ! TextErr
 ```
 
-[Source: `std/prototext.xo:1409`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1409)
+[Source: `std/prototext.xo:1411`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1411)
 
 ### tn_err {#tn_err}
 
@@ -1213,7 +1213,7 @@ fn parse_field_name(var l: Lex) -> Tok ! TextErr
 fn tn_err(l: Lex, s: Int, k: Int) -> TextErr
 ```
 
-[Source: `std/prototext.xo:1439`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1439)
+[Source: `std/prototext.xo:1441`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1441)
 
 ### parse_type_name {#parse_type_name}
 
@@ -1224,7 +1224,7 @@ fn parse_type_name(var l: Lex) -> Tok ! TextErr
 Decoder.parseTypeName: `[` URL or extension name `]`, spaces and
 comments allowed between its characters, %XX kept as it is.
 
-[Source: `std/prototext.xo:1446`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1446)
+[Source: `std/prototext.xo:1448`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1448)
 
 ### parse_ident {#parse_ident}
 
@@ -1235,7 +1235,7 @@ fn parse_ident(b: Bytes, at: Int, allow_neg: Bool) -> Int
 parseIdent: the length of the identifier at `at` (a leading minus with
 allow_neg), 0 when there is none or a non-delimiter follows it.
 
-[Source: `std/prototext.xo:1507`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1507)
+[Source: `std/prototext.xo:1509`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1509)
 
 ### is_digit_c {#is_digit_c}
 
@@ -1243,7 +1243,7 @@ allow_neg), 0 when there is none or a non-delimiter follows it.
 fn is_digit_c(c: Int) -> Bool
 ```
 
-[Source: `std/prototext.xo:1540`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1540)
+[Source: `std/prototext.xo:1542`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1542)
 
 ### parse_number {#parse_number}
 
@@ -1254,7 +1254,7 @@ fn parse_number(b: Bytes, at: Int) -> Num
 parseNumber: a decimal, hex, octal or float literal at `at` (size 0
 when there is none); spaces and comments may follow a minus (`sep`).
 
-[Source: `std/prototext.xo:1544`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1544)
+[Source: `std/prototext.xo:1546`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1546)
 
 ### num_str {#num_str}
 
@@ -1265,7 +1265,7 @@ fn num_str(b: Bytes, at: Int, num: Num) -> Bytes
 number.string: the literal without a float's f suffix or the spaces
 after its minus.
 
-[Source: `std/prototext.xo:1658`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1658)
+[Source: `std/prototext.xo:1660`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1660)
 
 ### err_id {#err_id}
 
@@ -1276,7 +1276,7 @@ fn err_id(b: Bytes, at: Int) -> Str
 errId: the text at `at` up to a delimiter (one rune at least), at most
 32 bytes and an ellipsis.
 
-[Source: `std/prototext.xo:1674`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1674)
+[Source: `std/prototext.xo:1676`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1676)
 
 ### parse_scalar {#parse_scalar}
 
@@ -1284,7 +1284,7 @@ errId: the text at `at` up to a delimiter (one rune at least), at most
 fn parse_scalar(var l: Lex) -> Tok ! TextErr
 ```
 
-[Source: `std/prototext.xo:1694`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1694)
+[Source: `std/prototext.xo:1696`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1696)
 
 ### parse_string_value {#parse_string_value}
 
@@ -1294,7 +1294,7 @@ fn parse_string_value(var l: Lex) -> Tok ! TextErr
 
 parseStringValue: adjacent quoted strings joined.
 
-[Source: `std/prototext.xo:1713`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1713)
+[Source: `std/prototext.xo:1715`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1715)
 
 ### hex_all {#hex_all}
 
@@ -1304,7 +1304,7 @@ fn hex_all(b: Bytes, from: Int, to: Int) -> Int
 
 The hex value of b[from..to], -1 when a byte is not a hex digit.
 
-[Source: `std/prototext.xo:1727`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1727)
+[Source: `std/prototext.xo:1729`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1729)
 
 ### parse_string {#parse_string}
 
@@ -1315,7 +1315,7 @@ fn parse_string(var l: Lex, var out: BytesBuilder) -> () ! TextErr
 parseString: one quoted string at l.at into out (errors are at its
 opening quote, as Go's are).
 
-[Source: `std/prototext.xo:1741`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1741)
+[Source: `std/prototext.xo:1743`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1743)
 
 ### parse_base0 {#parse_base0}
 
@@ -1326,7 +1326,7 @@ fn parse_base0(s: Bytes) -> (Bool, Int, Bool)
 strconv.Parse{Int,Uint}(s, 0, 64)'s parts: (sign, the magnitude's 64
 bits, ok); a magnitude past 2^64 - 1 or a bad digit is not ok.
 
-[Source: `std/prototext.xo:1868`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1868)
+[Source: `std/prototext.xo:1870`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1870)
 
 ### tok_uint {#tok_uint}
 
@@ -1334,7 +1334,7 @@ bits, ok); a magnitude past 2^64 - 1 or a bad digit is not ok.
 fn tok_uint(t: Tok, bits: Int) -> Int?
 ```
 
-[Source: `std/prototext.xo:1923`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1923)
+[Source: `std/prototext.xo:1925`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1925)
 
 ### tok_int {#tok_int}
 
@@ -1342,7 +1342,7 @@ fn tok_uint(t: Tok, bits: Int) -> Int?
 fn tok_int(t: Tok, bits: Int) -> Int?
 ```
 
-[Source: `std/prototext.xo:1937`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1937)
+[Source: `std/prototext.xo:1939`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1939)
 
 ### tok_bool {#tok_bool}
 
@@ -1350,7 +1350,7 @@ fn tok_int(t: Tok, bits: Int) -> Int?
 fn tok_bool(d: Dec, t: Tok) -> Bool?
 ```
 
-[Source: `std/prototext.xo:1956`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1956)
+[Source: `std/prototext.xo:1958`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1958)
 
 ### float_ok {#float_ok}
 
@@ -1361,7 +1361,7 @@ fn float_ok(s: Str) -> Bool
 Whether strconv.ParseFloat(s, 64) takes s (a number token's text):
 decimal only, a digit in the mantissa, an exponent with digits.
 
-[Source: `std/prototext.xo:1983`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1983)
+[Source: `std/prototext.xo:1985`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L1985)
 
 ### tok_float {#tok_float}
 
@@ -1371,7 +1371,7 @@ fn tok_float(d: Dec, t: Tok) -> (Float, Bool)?
 
 Token.Float64: (value, is NaN), None when the token is no float.
 
-[Source: `std/prototext.xo:2001`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2001)
+[Source: `std/prototext.xo:2003`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2003)
 
 ### raw {#raw}
 
@@ -1379,7 +1379,7 @@ Token.Float64: (value, is NaN), None when the token is no float.
 fn raw(d: Dec, t: Tok) -> Str
 ```
 
-[Source: `std/prototext.xo:2029`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2029)
+[Source: `std/prototext.xo:2031`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2031)
 
 ### unexpected {#unexpected}
 
@@ -1387,7 +1387,7 @@ fn raw(d: Dec, t: Tok) -> Str
 fn unexpected(d: Dec, t: Tok) -> TextErr
 ```
 
-[Source: `std/prototext.xo:2031`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2031)
+[Source: `std/prototext.xo:2033`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2033)
 
 ### kind_name {#kind_name}
 
@@ -1395,7 +1395,7 @@ fn unexpected(d: Dec, t: Tok) -> TextErr
 fn kind_name(k: Int) -> Str
 ```
 
-[Source: `std/prototext.xo:2033`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2033)
+[Source: `std/prototext.xo:2035`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2035)
 
 ### d_scalar {#d_scalar}
 
@@ -1405,7 +1405,7 @@ fn d_scalar(var d: Dec, fd: protodesc.FieldDesc, utf8: Bool) -> Sv ! TextErr
 
 unmarshalScalar: the next token as a value of fd's kind.
 
-[Source: `std/prototext.xo:2039`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2039)
+[Source: `std/prototext.xo:2041`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2041)
 
 ### text_name_is {#text_name_is}
 
@@ -1415,7 +1415,7 @@ fn text_name_is(fd: protodesc.FieldDesc, name: Str) -> Bool
 
 A field's TextName: a group like field goes by its message's name.
 
-[Source: `std/prototext.xo:2112`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2112)
+[Source: `std/prototext.xo:2114`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2114)
 
 ### is_message_set {#is_message_set}
 
@@ -1423,7 +1423,7 @@ A field's TextName: a group like field goes by its message's name.
 fn is_message_set(info: protojson.MsgInfo) -> Bool
 ```
 
-[Source: `std/prototext.xo:2127`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2127)
+[Source: `std/prototext.xo:2129`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2129)
 
 ### exts_of {#exts_of}
 
@@ -1437,7 +1437,7 @@ by oneof index.
 The extensions of info the registry holds, in full name order, each named `[full.name]`; only those
 whose number is in one of info's extension ranges (protobuf-go refuses the others).
 
-[Source: `std/prototext.xo:2144`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2144)
+[Source: `std/prototext.xo:2146`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2146)
 
 ### order_of {#order_of}
 
@@ -1445,7 +1445,7 @@ whose number is in one of info's extension ranges (protobuf-go refuses the other
 fn order_of(fd: protodesc.FieldDesc) -> Int
 ```
 
-[Source: `std/prototext.xo:2159`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2159)
+[Source: `std/prototext.xo:2161`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2161)
 
 ### first_required {#first_required}
 
@@ -1453,7 +1453,7 @@ fn order_of(fd: protodesc.FieldDesc) -> Int
 fn first_required(info: protojson.MsgInfo, given: List[Int]) -> Str
 ```
 
-[Source: `std/prototext.xo:2166`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2166)
+[Source: `std/prototext.xo:2168`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2168)
 
 ### rec_msg {#rec_msg}
 
@@ -1461,7 +1461,7 @@ fn first_required(info: protojson.MsgInfo, given: List[Int]) -> Str
 fn rec_msg(num: Int, k: Int, body: Bytes) -> Bytes
 ```
 
-[Source: `std/prototext.xo:2176`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2176)
+[Source: `std/prototext.xo:2178`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2178)
 
 ### d_msg {#d_msg}
 
@@ -1472,7 +1472,7 @@ fn d_msg(var d: Dec, info: protojson.MsgInfo, delims: Bool, lim0: Int, var miss:
 unmarshalMessage: the wire bytes of message `info` (and Any's form);
 `miss` gets the first required field missing in it or below it.
 
-[Source: `std/prototext.xo:2184`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2184)
+[Source: `std/prototext.xo:2186`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2186)
 
 ### map_wire {#map_wire}
 
@@ -1482,7 +1482,7 @@ fn map_wire(var out: BytesBuilder, num: Int, j: Int, entries: List[(Int, Str, By
 
 A map field's entries: the last of each key, in key order.
 
-[Source: `std/prototext.xo:2364`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2364)
+[Source: `std/prototext.xo:2366`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2366)
 
 ### d_list {#d_list}
 
@@ -1492,7 +1492,7 @@ fn d_list(var d: Dec, info: protojson.MsgInfo, fd: protodesc.FieldDesc, sub: pro
 
 unmarshalList: `[a, b]` or one value.
 
-[Source: `std/prototext.xo:2384`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2384)
+[Source: `std/prototext.xo:2386`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2386)
 
 ### d_map {#d_map}
 
@@ -1502,7 +1502,7 @@ fn d_map(var d: Dec, fd: protodesc.FieldDesc, entry: protojson.MsgInfo, j: Int, 
 
 unmarshalMap: `{key: K value: V}` or a list of them.
 
-[Source: `std/prototext.xo:2444`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2444)
+[Source: `std/prototext.xo:2446`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2446)
 
 ### d_entry {#d_entry}
 
@@ -1513,7 +1513,7 @@ fn d_entry(var d: Dec, entry: protojson.MsgInfo, j: Int, var entries: List[(Int,
 unmarshalMapEntry: a missing key or value is its zero value (an enum's
 first value, an empty message).
 
-[Source: `std/prototext.xo:2471`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2471)
+[Source: `std/prototext.xo:2473`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2473)
 
 ### d_any {#d_any}
 
@@ -1523,7 +1523,7 @@ fn d_any(var d: Dec, delims: Bool, lim: Int) -> Bytes ! TextErr
 
 unmarshalAny: type_url and value, or the expanded [url] {...} form.
 
-[Source: `std/prototext.xo:2545`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2545)
+[Source: `std/prototext.xo:2547`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2547)
 
 ### skip_value {#skip_value}
 
@@ -1533,7 +1533,7 @@ fn skip_value(var d: Dec) -> () ! TextErr
 
 skipValue: the value after a skipped field's name.
 
-[Source: `std/prototext.xo:2633`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2633)
+[Source: `std/prototext.xo:2635`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2635)
 
 ### skip_msg {#skip_msg}
 
@@ -1541,7 +1541,7 @@ skipValue: the value after a skipped field's name.
 fn skip_msg(var d: Dec) -> () ! TextErr
 ```
 
-[Source: `std/prototext.xo:2652`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2652)
+[Source: `std/prototext.xo:2654`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2654)
 
 ### enum_of {#enum_of}
 
@@ -1549,7 +1549,7 @@ fn skip_msg(var d: Dec) -> () ! TextErr
 fn enum_of(r: protojson.Registry, fd: protodesc.FieldDesc) -> protodesc.EnumDesc?
 ```
 
-[Source: `std/prototext.xo:2673`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2673)
+[Source: `std/prototext.xo:2675`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2675)
 
 ### zz32 {#zz32}
 
@@ -1557,7 +1557,7 @@ fn enum_of(r: protojson.Registry, fd: protodesc.FieldDesc) -> protodesc.EnumDesc
 fn zz32(n: Int) -> Int
 ```
 
-[Source: `std/prototext.xo:2675`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2675)
+[Source: `std/prototext.xo:2677`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2677)
 
 ### zz64 {#zz64}
 
@@ -1565,7 +1565,7 @@ fn zz32(n: Int) -> Int
 fn zz64(n: Int) -> Int
 ```
 
-[Source: `std/prototext.xo:2677`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2677)
+[Source: `std/prototext.xo:2679`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2679)
 
 ### w_fixed {#w_fixed}
 
@@ -1573,7 +1573,7 @@ fn zz64(n: Int) -> Int
 fn w_fixed(var out: BytesBuilder, v: Int, n: Int)
 ```
 
-[Source: `std/prototext.xo:2679`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2679)
+[Source: `std/prototext.xo:2681`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2681)
 
 ### emit {#emit}
 
@@ -1583,7 +1583,7 @@ fn emit(var out: BytesBuilder, num: Int, k: Int, sv: Sv, tagged: Bool)
 
 Writes `sv` for a field of kind `k`, with its tag when `tagged`.
 
-[Source: `std/prototext.xo:2688`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2688)
+[Source: `std/prototext.xo:2690`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2690)
 
 ### is_packed {#is_packed}
 
@@ -1591,4 +1591,4 @@ Writes `sv` for a field of kind `k`, with its tag when `tagged`.
 fn is_packed(info: protojson.MsgInfo, fd: protodesc.FieldDesc) -> Bool
 ```
 
-[Source: `std/prototext.xo:2708`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2708)
+[Source: `std/prototext.xo:2710`](https://github.com/xo-lang/xo/blob/main/std/prototext.xo#L2710)

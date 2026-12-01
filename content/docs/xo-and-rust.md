@@ -139,8 +139,7 @@ with 0.88 of its memory (1.29 MB against 1.47 MB).
 - **Tests and fuzzing.** Rust has `cargo test`, doc tests, and fuzzing
   through external crates (cargo-fuzz). Xo has `test` blocks, property
   tests, deterministic concurrency tests (`xo test --explore=N`), and
-  contract fuzzing of `requires`/`ensures` contracts, on the Go backend
-  only today ([core 9](../spec/core/)).
+  contract fuzzing of `requires`/`ensures` contracts ([core 9](../spec/core/)).
 - **Formatting and lints.** Both have one formatter (`rustfmt`, `xo
   fmt`); Rust has Clippy, Xo has `xo vet`.
 

@@ -51,7 +51,9 @@ generated: "scripts/sync-content.py from `xo doc std/mime`; edit the doc comment
 - fn [`is_hex`](#is_hex)
 - fn [`unhex`](#unhex)
 - fn [`percent_hex_unescape`](#percent_hex_unescape)
+- fn [`percent_hex_bytes`](#percent_hex_bytes)
 - fn [`decode_2231`](#decode_2231)
+- fn [`decode_2231_bytes`](#decode_2231_bytes)
 - fn [`own`](#own)
 - fn [`builtin_type`](#builtin_type)
 - fn [`sigs_of`](#sigs_of)
@@ -105,7 +107,7 @@ generated: "scripts/sync-content.py from `xo doc std/mime`; edit the doc comment
 const UPPER_HEX: Str = "0123456789ABCDEF"
 ```
 
-[Source: `std/mime.xo:261`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L261)
+[Source: `std/mime.xo:275`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L275)
 
 ### TOKEN_CHARS {#TOKEN_CHARS}
 
@@ -116,7 +118,7 @@ const TOKEN_CHARS: Bytes = b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x0
 grammar.go isTokenChar: a US-ASCII character but space, controls, and tspecials.
 One for each token character (the table of is_token_char).
 
-[Source: `std/mime.xo:271`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L271)
+[Source: `std/mime.xo:285`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L285)
 
 ### OWN_MIN {#OWN_MIN}
 
@@ -128,7 +130,7 @@ A media type longer than this has its tokens copied (Str.clone). The rule
 depends on the value being a small object of its own: the server's header
 values are copies (http1 text_of, text_at), never slices of the read buffer.
 
-[Source: `std/mime.xo:485`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L485)
+[Source: `std/mime.xo:509`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L509)
 
 ### BUILTIN {#BUILTIN}
 
@@ -203,7 +205,7 @@ const BUILTIN: List[(Str, Str)] = [
 
 Go's builtinTypesLower (type.go).
 
-[Source: `std/mime.xo:490`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L490)
+[Source: `std/mime.xo:514`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L514)
 
 ### SIGS {#SIGS}
 
@@ -217,7 +219,7 @@ detect_content_type several times slower than Go's; the detect row of
 std/evidence/mime/perf.md), decoded from
 SIG_DATA (as 51 enum literals the list was 6 KB of a wasm module's code).
 
-[Source: `std/mime.xo:644`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L644)
+[Source: `std/mime.xo:668`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L668)
 
 ### SIG_DATA {#SIG_DATA}
 
@@ -231,7 +233,7 @@ for Html a length and the pattern; for Masked a length, the mask and the
 pattern (each that long) and the index of the content type in
 SIG_TYPES; for Exact a length, the signature and the type's index.
 
-[Source: `std/mime.xo:651`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L651)
+[Source: `std/mime.xo:675`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L675)
 
 ### SIG_TYPES {#SIG_TYPES}
 
@@ -242,7 +244,7 @@ const SIG_TYPES: List[Str] = "text/xml; charset=utf-8\napplication/pdf\napplicat
 The content types SIG_DATA's records name, by index (one literal: as
 a list literal, 29 elements were built one by one).
 
-[Source: `std/mime.xo:655`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L655)
+[Source: `std/mime.xo:679`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L679)
 
 ### INVALID_WORD {#INVALID_WORD}
 
@@ -250,7 +252,7 @@ a list literal, 29 elements were built one by one).
 const INVALID_WORD: Str = "mime: invalid RFC 2047 encoded-word"
 ```
 
-[Source: `std/mime.xo:950`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L950)
+[Source: `std/mime.xo:981`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L981)
 
 ### MAX_CONTENT_LEN {#MAX_CONTENT_LEN}
 
@@ -258,7 +260,7 @@ const INVALID_WORD: Str = "mime: invalid RFC 2047 encoded-word"
 const MAX_CONTENT_LEN: Int = 63
 ```
 
-[Source: `std/mime.xo:951`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L951)
+[Source: `std/mime.xo:982`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L982)
 
 ### MAX_BASE64_LEN {#MAX_BASE64_LEN}
 
@@ -268,7 +270,7 @@ const MAX_BASE64_LEN: Int = 45
 
 base64.StdEncoding.DecodedLen(63)
 
-[Source: `std/mime.xo:953`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L953)
+[Source: `std/mime.xo:984`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L984)
 
 ## Types
 
@@ -318,7 +320,7 @@ enum Sig {
 }
 ```
 
-[Source: `std/mime.xo:631`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L631)
+[Source: `std/mime.xo:655`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L655)
 
 ### WordEncoding {#WordEncoding}
 
@@ -332,7 +334,7 @@ pub enum WordEncoding {
 The encoding of an encoded word (Go's WordEncoder): base64 (`b`) or
 quoted-printable (`q`).
 
-[Source: `std/mime.xo:785`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L785)
+[Source: `std/mime.xo:809`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L809)
 
 ### QpWriter {#QpWriter}
 
@@ -350,7 +352,7 @@ line so far, the last of them a space or tab not yet written when pend
 is that byte (checkLastByte may encode it), and whether the last byte
 was CR.
 
-[Source: `std/mime.xo:1355`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1355)
+[Source: `std/mime.xo:1386`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1386)
 
 #### QpWriter.release {#QpWriter.release}
 
@@ -360,7 +362,7 @@ fn (var w: QpWriter) release()
 
 The held space or tab, as itself.
 
-[Source: `std/mime.xo:1368`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1368)
+[Source: `std/mime.xo:1399`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1399)
 
 #### QpWriter.run {#QpWriter.run}
 
@@ -371,7 +373,7 @@ fn (var w: QpWriter) run(data: Bytes, i: Int, j: Int)
 Go's write of data[i..j], all plain: as many as fit before column 75,
 then a soft line break, as Go's byte loop does.
 
-[Source: `std/mime.xo:1377`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1377)
+[Source: `std/mime.xo:1408`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1408)
 
 #### QpWriter.put {#QpWriter.put}
 
@@ -382,7 +384,7 @@ fn (var w: QpWriter) put(b: UInt8)
 Go's write, one byte: a line break, or a space or tab (held) after a
 soft line break at 75.
 
-[Source: `std/mime.xo:1394`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1394)
+[Source: `std/mime.xo:1425`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1425)
 
 #### QpWriter.encode {#QpWriter.encode}
 
@@ -390,7 +392,7 @@ soft line break at 75.
 fn (var w: QpWriter) encode(b: UInt8)
 ```
 
-[Source: `std/mime.xo:1417`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1417)
+[Source: `std/mime.xo:1448`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1448)
 
 #### QpWriter.check_last {#QpWriter.check_last}
 
@@ -400,7 +402,7 @@ fn (var w: QpWriter) check_last()
 
 checkLastByte: a space or tab at the end of a line is encoded.
 
-[Source: `std/mime.xo:1429`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1429)
+[Source: `std/mime.xo:1460`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1460)
 
 #### QpWriter.soft_break {#QpWriter.soft_break}
 
@@ -408,7 +410,7 @@ checkLastByte: a space or tab at the end of a line is encoded.
 fn (var w: QpWriter) soft_break()
 ```
 
-[Source: `std/mime.xo:1438`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1438)
+[Source: `std/mime.xo:1469`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1469)
 
 #### QpWriter.crlf {#QpWriter.crlf}
 
@@ -416,7 +418,7 @@ fn (var w: QpWriter) soft_break()
 fn (var w: QpWriter) crlf()
 ```
 
-[Source: `std/mime.xo:1444`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1444)
+[Source: `std/mime.xo:1475`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1475)
 
 ## Functions
 
@@ -441,7 +443,7 @@ The text of a media type and its parameters, sorted by name, quoted or
 RFC 2231 encoded as needed (mime.FormatMediaType); "" when the type or
 a name is not a token.
 
-[Source: `std/mime.xo:128`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L128)
+[Source: `std/mime.xo:134`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L134)
 
 ### type_by_extension {#type_by_extension}
 
@@ -452,7 +454,7 @@ pub fn type_by_extension(ext: Str) -> Str?
 The type of an extension (".png" -> "image/png"), from Go's builtin
 table: an exact match, else without ASCII case.
 
-[Source: `std/mime.xo:211`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L211)
+[Source: `std/mime.xo:225`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L225)
 
 ### extensions_by_type {#extensions_by_type}
 
@@ -462,7 +464,7 @@ pub fn extensions_by_type(kind: Str) -> List[Str] ! MimeErr
 
 The extensions of a media type, sorted (mime.ExtensionsByType).
 
-[Source: `std/mime.xo:231`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L231)
+[Source: `std/mime.xo:245`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L245)
 
 ### detect_content_type {#detect_content_type}
 
@@ -474,7 +476,7 @@ The media type of data from its first 512 bytes (WHATWG MIME Sniffing,
 net/http's DetectContentType); "application/octet-stream" when nothing
 matches.
 
-[Source: `std/mime.xo:245`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L245)
+[Source: `std/mime.xo:259`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L259)
 
 ### err {#err}
 
@@ -482,7 +484,7 @@ matches.
 fn err(msg: Str) -> MimeErr
 ```
 
-[Source: `std/mime.xo:259`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L259)
+[Source: `std/mime.xo:273`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L273)
 
 ### is_tspecial {#is_tspecial}
 
@@ -492,7 +494,7 @@ fn is_tspecial(c: UInt8) -> Bool
 
 grammar.go isTSpecial: ( ) \< > @ , ; : \ " / [ ] ? =
 
-[Source: `std/mime.xo:264`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L264)
+[Source: `std/mime.xo:278`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L278)
 
 ### is_token_char {#is_token_char}
 
@@ -500,7 +502,7 @@ grammar.go isTSpecial: ( ) \< > @ , ; : \ " / [ ] ? =
 fn is_token_char(c: UInt8) -> Bool
 ```
 
-[Source: `std/mime.xo:273`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L273)
+[Source: `std/mime.xo:287`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L287)
 
 ### token_case {#token_case}
 
@@ -511,7 +513,7 @@ fn token_case(s: Str) -> Int
 -1 when s is not a token, else 1 when it has an upper case letter and 0
 when not: is_token and the lower case test in one pass.
 
-[Source: `std/mime.xo:280`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L280)
+[Source: `std/mime.xo:294`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L294)
 
 ### write_cased {#write_cased}
 
@@ -521,7 +523,7 @@ fn write_cased(var b: StrBuilder, s: Str, upper: Int)
 
 s (a token) in lower case, given its token_case.
 
-[Source: `std/mime.xo:297`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L297)
+[Source: `std/mime.xo:311`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L311)
 
 ### is_token {#is_token}
 
@@ -529,7 +531,7 @@ s (a token) in lower case, given its token_case.
 fn is_token(s: Str) -> Bool
 ```
 
-[Source: `std/mime.xo:305`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L305)
+[Source: `std/mime.xo:319`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L319)
 
 ### value_class {#value_class}
 
@@ -540,7 +542,7 @@ fn value_class(s: Str) -> Int
 One scan of a parameter value: 2 when it needs encoding (mediatype.go needsEncoding),
 else 1 when it is not a token, else 0.
 
-[Source: `std/mime.xo:319`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L319)
+[Source: `std/mime.xo:333`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L333)
 
 ### consume_token {#consume_token}
 
@@ -550,7 +552,7 @@ fn consume_token(v: Str) -> (Str, Str)
 
 The token at the start of v and the rest (consumeToken).
 
-[Source: `std/mime.xo:333`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L333)
+[Source: `std/mime.xo:347`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L347)
 
 ### check_media_type_disposition {#check_media_type_disposition}
 
@@ -558,7 +560,7 @@ The token at the start of v and the rest (consumeToken).
 fn check_media_type_disposition(s: Str) -> () ! MimeErr
 ```
 
-[Source: `std/mime.xo:342`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L342)
+[Source: `std/mime.xo:356`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L356)
 
 ### consume_value {#consume_value}
 
@@ -568,7 +570,7 @@ fn consume_value(v: Str) -> (Str, Str)
 
 consumeValue: a token or a quoted string; ("", v) when malformed.
 
-[Source: `std/mime.xo:363`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L363)
+[Source: `std/mime.xo:377`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L377)
 
 ### consume_media_param {#consume_media_param}
 
@@ -579,7 +581,7 @@ fn consume_media_param(v: Str) -> (Str, Str, Str)
 consumeMediaParam: (name, value, rest), or ("", "", v) when v does not
 start with a parameter.
 
-[Source: `std/mime.xo:415`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L415)
+[Source: `std/mime.xo:429`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L429)
 
 ### is_hex {#is_hex}
 
@@ -587,7 +589,7 @@ start with a parameter.
 fn is_hex(c: UInt8) -> Bool
 ```
 
-[Source: `std/mime.xo:438`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L438)
+[Source: `std/mime.xo:452`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L452)
 
 ### unhex {#unhex}
 
@@ -595,7 +597,7 @@ fn is_hex(c: UInt8) -> Bool
 fn unhex(c: UInt8) -> Int
 ```
 
-[Source: `std/mime.xo:440`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L440)
+[Source: `std/mime.xo:454`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L454)
 
 ### percent_hex_unescape {#percent_hex_unescape}
 
@@ -605,7 +607,17 @@ fn percent_hex_unescape(s: Str) -> Str?
 
 percentHexUnescape; None for a bad escape.
 
-[Source: `std/mime.xo:446`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L446)
+[Source: `std/mime.xo:460`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L460)
+
+### percent_hex_bytes {#percent_hex_bytes}
+
+```xo
+fn percent_hex_bytes(s: Str) -> Bytes?
+```
+
+percentHexUnescape's bytes; None for a bad escape.
+
+[Source: `std/mime.xo:470`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L470)
 
 ### decode_2231 {#decode_2231}
 
@@ -615,7 +627,17 @@ fn decode_2231(v: Str) -> Str?
 
 decode2231Enc: charset'language'value with utf-8 or us-ascii.
 
-[Source: `std/mime.xo:471`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L471)
+[Source: `std/mime.xo:490`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L490)
+
+### decode_2231_bytes {#decode_2231_bytes}
+
+```xo
+fn decode_2231_bytes(v: Str) -> Bytes?
+```
+
+decode2231Enc's bytes.
+
+[Source: `std/mime.xo:495`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L495)
 
 ### own {#own}
 
@@ -623,7 +645,7 @@ decode2231Enc: charset'language'value with utf-8 or us-ascii.
 fn own(s: Str, big: Bool) -> Str
 ```
 
-[Source: `std/mime.xo:487`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L487)
+[Source: `std/mime.xo:511`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L511)
 
 ### builtin_type {#builtin_type}
 
@@ -636,7 +658,7 @@ was several times slower than Go's map lookup; the ext row of
 std/evidence/mime/perf.md; generated from BUILTIN, which
 extensions_by_type still walks).
 
-[Source: `std/mime.xo:561`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L561)
+[Source: `std/mime.xo:585`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L585)
 
 ### sigs_of {#sigs_of}
 
@@ -646,7 +668,7 @@ fn sigs_of(d: Bytes) -> List[Sig]
 
 The signatures of SIG_DATA's records.
 
-[Source: `std/mime.xo:658`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L658)
+[Source: `std/mime.xo:682`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L682)
 
 ### is_ws {#is_ws}
 
@@ -654,7 +676,7 @@ The signatures of SIG_DATA's records.
 fn is_ws(b: UInt8) -> Bool
 ```
 
-[Source: `std/mime.xo:685`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L685)
+[Source: `std/mime.xo:709`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L709)
 
 ### has_prefix {#has_prefix}
 
@@ -665,7 +687,7 @@ fn has_prefix(data: Bytes, p: Bytes) -> Bool
 Whether data starts with p, compared in place (no slice: a view pays a
 range check, a count and a drop).
 
-[Source: `std/mime.xo:689`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L689)
+[Source: `std/mime.xo:713`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L713)
 
 ### sig_hit {#sig_hit}
 
@@ -677,7 +699,7 @@ Whether data matches s (sniff.go's match); its type is sig_type's, made
 only on a match (a Str result per signature released an empty Str ~40
 times a call).
 
-[Source: `std/mime.xo:704`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L704)
+[Source: `std/mime.xo:728`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L728)
 
 ### sig_type {#sig_type}
 
@@ -685,7 +707,7 @@ times a call).
 fn sig_type(s: Sig) -> Str
 ```
 
-[Source: `std/mime.xo:771`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L771)
+[Source: `std/mime.xo:795`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L795)
 
 ### encode_word {#encode_word}
 
@@ -699,7 +721,7 @@ at most 75 bytes, split between runes when charset is UTF-8 in any
 case, joined by a space. The bytes of s are written as they are, the
 charset only labels them.
 
-[Source: `std/mime.xo:795`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L795)
+[Source: `std/mime.xo:819`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L819)
 
 ### decode_word {#decode_word}
 
@@ -714,7 +736,7 @@ a Str holds UTF-8, decision 0259). Go's errors: `mime: invalid RFC 2047
 encoded-word`, base64's `illegal base64 data at input byte N`, `mime:
 invalid hex byte 0x..`, `mime: unhandled charset "x"`.
 
-[Source: `std/mime.xo:816`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L816)
+[Source: `std/mime.xo:840`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L840)
 
 ### word_parts {#word_parts}
 
@@ -724,7 +746,7 @@ fn word_parts(word: Str) -> (Str, Bytes) ! MimeErr
 
 An encoded word's charset (as written) and decoded bytes.
 
-[Source: `std/mime.xo:822`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L822)
+[Source: `std/mime.xo:846`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L846)
 
 ### decode_word_with {#decode_word_with}
 
@@ -736,7 +758,7 @@ decode_word with Go's WordDecoder.CharsetReader: a charset other than
 UTF-8, ISO-8859-1 and US-ASCII goes to reader, in lower case, with the
 word's bytes, and its text (or error) is the result.
 
-[Source: `std/mime.xo:842`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L842)
+[Source: `std/mime.xo:866`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L866)
 
 ### decode_header {#decode_header}
 
@@ -749,7 +771,7 @@ text between two encoded words that is only white space is dropped, a
 word that does not decode is kept as written; an unhandled charset is
 the error, as decode_word's.
 
-[Source: `std/mime.xo:854`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L854)
+[Source: `std/mime.xo:878`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L878)
 
 ### decode_header_with {#decode_header_with}
 
@@ -760,7 +782,7 @@ pub fn decode_header_with[fx: Effects](header: Str, reader: fn(Str, Bytes) -> St
 decode_header with Go's WordDecoder.CharsetReader (decode_word_with's
 reader for the other charsets).
 
-[Source: `std/mime.xo:860`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L860)
+[Source: `std/mime.xo:884`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L884)
 
 ### decode_header_by {#decode_header_by}
 
@@ -771,7 +793,7 @@ fn decode_header_by[fx: Effects](header: Str, other: fn(Str, Bytes) -> Str ! Mim
 DecodeHeader with other's text for a charset the three are not (given
 as the word wrote it).
 
-[Source: `std/mime.xo:866`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L866)
+[Source: `std/mime.xo:890`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L890)
 
 ### find_from {#find_from}
 
@@ -782,7 +804,7 @@ fn find_from(s: Str, sub: Str, from: Int) -> Int?
 The byte offset of the first sub in s at or after from (Go's
 strings.Index(s[from:], sub) + from), found without slicing s
 
-[Source: `std/mime.xo:930`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L930)
+[Source: `std/mime.xo:961`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L961)
 
 ### needs_encoding {#needs_encoding}
 
@@ -790,7 +812,7 @@ strings.Index(s[from:], sub) + from), found without slicing s
 fn needs_encoding(s: Str) -> Bool
 ```
 
-[Source: `std/mime.xo:955`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L955)
+[Source: `std/mime.xo:986`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L986)
 
 ### is_utf8_name {#is_utf8_name}
 
@@ -798,7 +820,7 @@ fn needs_encoding(s: Str) -> Bool
 fn is_utf8_name(charset: Str) -> Bool
 ```
 
-[Source: `std/mime.xo:964`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L964)
+[Source: `std/mime.xo:995`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L995)
 
 ### enc_letter {#enc_letter}
 
@@ -806,7 +828,7 @@ fn is_utf8_name(charset: Str) -> Bool
 fn enc_letter(e: WordEncoding) -> Str
 ```
 
-[Source: `std/mime.xo:966`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L966)
+[Source: `std/mime.xo:997`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L997)
 
 ### open_word {#open_word}
 
@@ -814,7 +836,7 @@ fn enc_letter(e: WordEncoding) -> Str
 fn open_word(var buf: StrBuilder, charset: Str, e: WordEncoding)
 ```
 
-[Source: `std/mime.xo:968`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L968)
+[Source: `std/mime.xo:999`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L999)
 
 ### split_word {#split_word}
 
@@ -822,7 +844,7 @@ fn open_word(var buf: StrBuilder, charset: Str, e: WordEncoding)
 fn split_word(var buf: StrBuilder, charset: Str, e: WordEncoding)
 ```
 
-[Source: `std/mime.xo:976`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L976)
+[Source: `std/mime.xo:1007`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1007)
 
 ### rune_len_at {#rune_len_at}
 
@@ -830,7 +852,7 @@ fn split_word(var buf: StrBuilder, charset: Str, e: WordEncoding)
 fn rune_len_at(b: Bytes, i: Int) -> Int
 ```
 
-[Source: `std/mime.xo:981`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L981)
+[Source: `std/mime.xo:1012`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1012)
 
 ### b_encode {#b_encode}
 
@@ -838,7 +860,7 @@ fn rune_len_at(b: Bytes, i: Int) -> Int
 fn b_encode(var buf: StrBuilder, charset: Str, e: WordEncoding, s: Bytes)
 ```
 
-[Source: `std/mime.xo:983`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L983)
+[Source: `std/mime.xo:1014`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1014)
 
 ### q_plain {#q_plain}
 
@@ -846,7 +868,7 @@ fn b_encode(var buf: StrBuilder, charset: Str, e: WordEncoding, s: Bytes)
 fn q_plain(c: UInt8) -> Bool
 ```
 
-[Source: `std/mime.xo:1006`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1006)
+[Source: `std/mime.xo:1037`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1037)
 
 ### q_encode {#q_encode}
 
@@ -854,7 +876,7 @@ fn q_plain(c: UInt8) -> Bool
 fn q_encode(var buf: StrBuilder, charset: Str, e: WordEncoding, s: Bytes)
 ```
 
-[Source: `std/mime.xo:1008`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1008)
+[Source: `std/mime.xo:1039`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1039)
 
 ### write_q {#write_q}
 
@@ -862,7 +884,7 @@ fn q_encode(var buf: StrBuilder, charset: Str, e: WordEncoding, s: Bytes)
 fn write_q(var buf: StrBuilder, s: Bytes)
 ```
 
-[Source: `std/mime.xo:1032`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1032)
+[Source: `std/mime.xo:1063`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1063)
 
 ### count_q {#count_q}
 
@@ -870,7 +892,7 @@ fn write_q(var buf: StrBuilder, s: Bytes)
 fn count_q(b: Bytes) -> Int
 ```
 
-[Source: `std/mime.xo:1049`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1049)
+[Source: `std/mime.xo:1080`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1080)
 
 ### word_content {#word_content}
 
@@ -878,7 +900,7 @@ fn count_q(b: Bytes) -> Int
 fn word_content(enc: UInt8, text: Str) -> Bytes ! MimeErr
 ```
 
-[Source: `std/mime.xo:1059`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1059)
+[Source: `std/mime.xo:1090`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1090)
 
 ### q_decode {#q_decode}
 
@@ -886,7 +908,7 @@ fn word_content(enc: UInt8, text: Str) -> Bytes ! MimeErr
 fn q_decode(s: Bytes) -> Bytes ! MimeErr
 ```
 
-[Source: `std/mime.xo:1072`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1072)
+[Source: `std/mime.xo:1103`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1103)
 
 ### from_hex {#from_hex}
 
@@ -894,7 +916,7 @@ fn q_decode(s: Bytes) -> Bytes ! MimeErr
 fn from_hex(b: UInt8) -> Int ! MimeErr
 ```
 
-[Source: `std/mime.xo:1097`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1097)
+[Source: `std/mime.xo:1128`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1128)
 
 ### hex_byte {#hex_byte}
 
@@ -904,7 +926,7 @@ fn hex_byte(b: UInt8) -> Str
 
 Go's %#02x of a byte: 0x and two hex digits.
 
-[Source: `std/mime.xo:1111`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1111)
+[Source: `std/mime.xo:1142`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1142)
 
 ### convert_charset {#convert_charset}
 
@@ -912,7 +934,7 @@ Go's %#02x of a byte: 0x and two hex digits.
 fn convert_charset(charset: Str, content: Bytes) -> Str ! MimeErr
 ```
 
-[Source: `std/mime.xo:1116`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1116)
+[Source: `std/mime.xo:1147`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1147)
 
 ### known_charset {#known_charset}
 
@@ -923,7 +945,7 @@ fn known_charset(charset: Str, content: Bytes) -> Str?
 content in UTF-8, ISO-8859-1 or US-ASCII as text; None for another
 charset.
 
-[Source: `std/mime.xo:1125`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1125)
+[Source: `std/mime.xo:1156`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1156)
 
 ### to_text {#to_text}
 
@@ -933,7 +955,7 @@ fn to_text(b: Bytes) -> Str
 
 content as UTF-8, a U+FFFD for each byte that is not.
 
-[Source: `std/mime.xo:1148`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1148)
+[Source: `std/mime.xo:1179`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1179)
 
 ### has_non_ws {#has_non_ws}
 
@@ -941,7 +963,7 @@ content as UTF-8, a U+FFFD for each byte that is not.
 fn has_non_ws(s: Str) -> Bool
 ```
 
-[Source: `std/mime.xo:1162`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1162)
+[Source: `std/mime.xo:1193`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1193)
 
 ### b64_val {#b64_val}
 
@@ -951,7 +973,7 @@ fn b64_val(c: UInt8) -> Int
 
 The value of a standard base64 symbol, -1 for another byte.
 
-[Source: `std/mime.xo:1172`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1172)
+[Source: `std/mime.xo:1203`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1203)
 
 ### b64_bad_at {#b64_bad_at}
 
@@ -963,7 +985,7 @@ Where Go's base64.StdEncoding.DecodeString reports a CorruptInputError
 in src, which Bytes.from_base64 refused (std/base64 decode_with's walk,
 padded, not strict; std/mime is compiled alone on the Go backend).
 
-[Source: `std/mime.xo:1184`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1184)
+[Source: `std/mime.xo:1215`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1215)
 
 ### qp_encode {#qp_encode}
 
@@ -978,7 +1000,7 @@ and a space or tab before a line break or at the end as `=20` or
 `=09`. With binary (Go's Writer.Binary) CR and LF are bytes like any
 other (`=0D`, `=0A`).
 
-[Source: `std/mime.xo:1238`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1238)
+[Source: `std/mime.xo:1269`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1269)
 
 ### qp_decode {#qp_decode}
 
@@ -996,7 +1018,7 @@ Go's errors: `quotedprintable: invalid unescaped byte 0x00 in body`,
 bytes after =: "\r"`, `unexpected EOF`, and `bufio: buffer full` for a
 line of 4096 bytes or more before its LF (the Reader's bufio buffer).
 
-[Source: `std/mime.xo:1274`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1274)
+[Source: `std/mime.xo:1305`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1305)
 
 ### qp_ws {#qp_ws}
 
@@ -1004,7 +1026,7 @@ line of 4096 bytes or more before its LF (the Reader's bufio buffer).
 fn qp_ws(b: UInt8) -> Bool
 ```
 
-[Source: `std/mime.xo:1362`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1362)
+[Source: `std/mime.xo:1393`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1393)
 
 ### qp_plain {#qp_plain}
 
@@ -1014,7 +1036,7 @@ fn qp_plain(b: UInt8) -> Bool
 
 Go's batched bytes: `!` to `~` but `=`.
 
-[Source: `std/mime.xo:1365`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1365)
+[Source: `std/mime.xo:1396`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1396)
 
 ### qp_upper_hex {#qp_upper_hex}
 
@@ -1024,7 +1046,7 @@ fn qp_upper_hex(d: Int) -> UInt8
 
 Go's upperhex digit of d (0 to 15).
 
-[Source: `std/mime.xo:1452`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1452)
+[Source: `std/mime.xo:1483`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1483)
 
 ### qp_hex {#qp_hex}
 
@@ -1032,7 +1054,7 @@ Go's upperhex digit of d (0 to 15).
 fn qp_hex(c: UInt8) -> Int
 ```
 
-[Source: `std/mime.xo:1454`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1454)
+[Source: `std/mime.xo:1485`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1485)
 
 ### qp_hex2 {#qp_hex2}
 
@@ -1040,7 +1062,7 @@ fn qp_hex(c: UInt8) -> Int
 fn qp_hex2(b: UInt8) -> Str
 ```
 
-[Source: `std/mime.xo:1466`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1466)
+[Source: `std/mime.xo:1497`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1497)
 
 ### qp_quote {#qp_quote}
 
@@ -1050,4 +1072,4 @@ fn qp_quote(b: Bytes) -> Str
 
 Go's %q of the bytes after a soft break's =: spaces, tabs, CR and LF.
 
-[Source: `std/mime.xo:1472`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1472)
+[Source: `std/mime.xo:1503`](https://github.com/xo-lang/xo/blob/main/std/mime.xo#L1503)

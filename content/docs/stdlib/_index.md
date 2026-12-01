@@ -44,7 +44,6 @@ The same reference, searchable and with each module's source, is at [pkg.xolang.
 | [`std/fnv`](fnv/) | The Fowler-Noll-Vo hashes FNV-1 and FNV-1a, 32, 64 and 128 bits (port of Go's hash/fnv). |
 | [`std/gguf`](gguf/) | The GGUF model file format (github.com/ggml-org/ggml, docs/gguf.md; versions 2 and 3, little endian): a header, typed metadata (the model's settings and its tokenizer), a table of tensors, then the tensors' bytes, aligned. |
 | [`std/gif`](gif/) | Go's image/gif over whole buffers: Decode, DecodeAll, DecodeConfig, Encode and EncodeAll, with Go's error texts, frames as std/image Paletted images (palette entries 0xRRGGBBAA, not premultiplied, as std/image's palettes are) and LZW from std/compress. |
-| [`std/go`](go/) | Values that cross the Go interop boundary. |
 | [`std/grpc`](grpc/) | gRPC over std/http's HTTP/2. |
 | [`std/grpchealth`](grpchealth/) | The gRPC health checking service, grpc.health.v1.Health: Check, List and Watch served on a grpc.Server with a status per service, and a client for the three. |
 | [`std/grpcreflect`](grpcreflect/) | gRPC server reflection, grpc.reflection.v1 and v1alpha ServerReflection (task #236, grpc.behavior.reflection): a server lists its services and serves the FileDescriptorProtos of the files it was given, so that grpcurl and grpc-go's reflection client can call it without the .proto files. |

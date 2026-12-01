@@ -42,8 +42,10 @@ very large scale; Xo is experimental (spec draft 0.10, no 1.0 yet).
 before a program runs (unhandled errors, nil, missing match cases, data
 races, undeclared side effects), when you want a dependency's
 capabilities limited and recorded, and when much of the code is written
-by AI agents that work from structured compiler feedback. Xo can still
-use any Go package through its Go backend.
+by AI agents that work from structured compiler feedback. Xo does not
+call Go packages (`use go` and the Go backend were removed in 0.56); it
+calls C libraries with `use c`, and its standard library follows
+Go's.
 
 ## What each is for
 
@@ -77,8 +79,7 @@ use any Go package through its Go backend.
 - **Xo** native builds (the default) use reference counting: a value is
   freed when its last reference goes, with no collector pauses. Value
   semantics leave no cycles to collect. HTTP handlers get request
-  scoped arenas by default. `--backend=go` uses Go's collector instead
-  ([FAQ](../faq/), [core 10](../spec/core/)).
+  scoped arenas by default ([FAQ](../faq/), [core 10](../spec/core/)).
 - Reference counting has a cost Go does not pay: counts go up and down
   as values move. `xo vet --cost` points at the loops where that, or a
   copy-on-write copy, is expensive.
@@ -147,9 +148,9 @@ These runs started at load 5.
   cross-compiling", across 43 valid pairs
   ([install docs](https://go.dev/doc/install/source)). Xo: `xo build
   --targets=all` builds linux/amd64, linux/arm64, darwin/amd64,
-  darwin/arm64, windows/amd64, and wasip1/wasm from any host with its own
-  backends, no C toolchain; windows/arm64 and every other Go target
-  through `--backend=go` ([core 11](../spec/core/)).
+  darwin/arm64, windows/amd64, windows/arm64, and wasip1/wasm from any
+  host with its own backends, no C toolchain, and 64-bit RISC-V Linux
+  with `--backend=llvm` ([core 11](../spec/core/)).
 - **Debug info.** Go writes compressed DWARF into the binary on every
   platform ([gdb docs](https://go.dev/doc/gdb)), which Delve reads; on
   macOS, Apple's own tools read none of it by default, and on Windows
@@ -163,8 +164,7 @@ These runs started at load 5.
   blocks, property tests, deterministic concurrency tests (`xo test
   --explore=N` runs N schedules), and contract fuzzing: `xo test` fuzzes
   every function with `requires`/`ensures` contracts, and a shrunk
-  failure becomes a permanent test ([core 9](../spec/core/)). Contract
-  fuzzing runs on the Go backend only today.
+  failure becomes a permanent test ([core 9](../spec/core/)).
 - **Formatting.** Both have one formatter (`gofmt`, `xo fmt`); `xo
   build --ci` fails on an unformatted file or a leftover `dbg(...)`.
 

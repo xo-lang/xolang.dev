@@ -89,7 +89,7 @@ generated: "scripts/sync-content.py from `xo doc std/mail`; edit the doc comment
 const UPPER_HEX: Str = "0123456789ABCDEF"
 ```
 
-[Source: `std/mail.xo:302`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L302)
+[Source: `std/mail.xo:304`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L304)
 
 ### ATEXT_LO {#ATEXT_LO}
 
@@ -100,7 +100,7 @@ const ATEXT_LO: Int = -6629389936724279296
 is_atext of the ASCII byte c other than '.': a bit of ATEXT_LO (0 to
 63) or ATEXT_HI (64 to 127).
 
-[Source: `std/mail.xo:320`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L320)
+[Source: `std/mail.xo:322`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L322)
 
 ### ATEXT_HI {#ATEXT_HI}
 
@@ -108,7 +108,7 @@ is_atext of the ASCII byte c other than '.': a bit of ATEXT_LO (0 to
 const ATEXT_HI: Int = 9223372035915251710
 ```
 
-[Source: `std/mail.xo:322`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L322)
+[Source: `std/mail.xo:324`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L324)
 
 ### MAX_CONTENT {#MAX_CONTENT}
 
@@ -116,7 +116,7 @@ const ATEXT_HI: Int = 9223372035915251710
 const MAX_CONTENT: Int = 63
 ```
 
-[Source: `std/mail.xo:457`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L457)
+[Source: `std/mail.xo:459`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L459)
 
 ### MONTHS {#MONTHS}
 
@@ -124,7 +124,7 @@ const MAX_CONTENT: Int = 63
 const MONTHS: List[Str] = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 ```
 
-[Source: `std/mail.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1079)
+[Source: `std/mail.xo:1081`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1081)
 
 ### DAYS {#DAYS}
 
@@ -132,7 +132,7 @@ const MONTHS: List[Str] = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug
 const DAYS: List[Str] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
 ```
 
-[Source: `std/mail.xo:1081`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1081)
+[Source: `std/mail.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1083)
 
 ### FALSE_TRUE {#FALSE_TRUE}
 
@@ -140,7 +140,7 @@ const DAYS: List[Str] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
 const FALSE_TRUE: List[Bool] = [false, true]
 ```
 
-[Source: `std/mail.xo:1328`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1328)
+[Source: `std/mail.xo:1330`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1330)
 
 ### TRUE_FALSE {#TRUE_FALSE}
 
@@ -148,7 +148,7 @@ const FALSE_TRUE: List[Bool] = [false, true]
 const TRUE_FALSE: List[Bool] = [true, false]
 ```
 
-[Source: `std/mail.xo:1330`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1330)
+[Source: `std/mail.xo:1332`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1332)
 
 ### ZONE_FORMS {#ZONE_FORMS}
 
@@ -156,7 +156,7 @@ const TRUE_FALSE: List[Bool] = [true, false]
 const ZONE_FORMS: List[Int] = [0, 1, 2]
 ```
 
-[Source: `std/mail.xo:1332`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1332)
+[Source: `std/mail.xo:1334`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1334)
 
 ### DATE_LAYOUT {#DATE_LAYOUT}
 
@@ -164,7 +164,7 @@ const ZONE_FORMS: List[Int] = [0, 1, 2]
 const DATE_LAYOUT: time.Layout = time.layout("{weekday:short}, {day} {month:short} {year} {hour}:{minute}:{second} +0000")
 ```
 
-[Source: `std/mail.xo:1417`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1417)
+[Source: `std/mail.xo:1419`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1419)
 
 ## Types
 
@@ -251,7 +251,7 @@ The result of decoding a word: its text, or an error, and whether the
 word was an encoded word whose charset is not supported (message.go's
 charsetReaderError).
 
-[Source: `std/mail.xo:390`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L390)
+[Source: `std/mail.xo:392`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L392)
 
 ### P {#P}
 
@@ -261,7 +261,7 @@ struct P {
 }
 ```
 
-[Source: `std/mail.xo:651`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L651)
+[Source: `std/mail.xo:653`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L653)
 
 #### P.empty {#P.empty}
 
@@ -269,7 +269,7 @@ struct P {
 fn (p: P) empty() -> Bool
 ```
 
-[Source: `std/mail.xo:655`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L655)
+[Source: `std/mail.xo:657`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L657)
 
 #### P.peek {#P.peek}
 
@@ -277,7 +277,7 @@ fn (p: P) empty() -> Bool
 fn (p: P) peek() -> UInt8
 ```
 
-[Source: `std/mail.xo:657`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L657)
+[Source: `std/mail.xo:659`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L659)
 
 #### P.consume {#P.consume}
 
@@ -285,7 +285,7 @@ fn (p: P) peek() -> UInt8
 fn (var p: P) consume(c: UInt8) -> Bool
 ```
 
-[Source: `std/mail.xo:659`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L659)
+[Source: `std/mail.xo:661`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L661)
 
 #### P.skip_space {#P.skip_space}
 
@@ -293,7 +293,7 @@ fn (var p: P) consume(c: UInt8) -> Bool
 fn (var p: P) skip_space()
 ```
 
-[Source: `std/mail.xo:667`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L667)
+[Source: `std/mail.xo:669`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L669)
 
 #### P.consume_comment {#P.consume_comment}
 
@@ -301,7 +301,7 @@ fn (var p: P) skip_space()
 fn (var p: P) consume_comment() -> (Str, Bool)
 ```
 
-[Source: `std/mail.xo:678`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L678)
+[Source: `std/mail.xo:680`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L680)
 
 #### P.skip_cfws {#P.skip_cfws}
 
@@ -309,7 +309,7 @@ fn (var p: P) consume_comment() -> (Str, Bool)
 fn (var p: P) skip_cfws() -> Bool
 ```
 
-[Source: `std/mail.xo:702`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L702)
+[Source: `std/mail.xo:704`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L704)
 
 #### P.consume_quoted_string {#P.consume_quoted_string}
 
@@ -321,7 +321,7 @@ Go's consumeQuotedString, the runs between escapes (and the
 replacement character of a byte that is not UTF-8) copied whole: the
 text itself when there is no escape.
 
-[Source: `std/mail.xo:717`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L717)
+[Source: `std/mail.xo:719`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L719)
 
 #### P.consume_atom {#P.consume_atom}
 
@@ -332,7 +332,7 @@ fn (var p: P) consume_atom(dot: Bool, permissive: Bool) -> Str ! MailErr
 Go's consumeAtom, an ASCII byte checked against a mask and the dots
 counted as they go by.
 
-[Source: `std/mail.xo:772`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L772)
+[Source: `std/mail.xo:774`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L774)
 
 #### P.consume_domain_literal {#P.consume_domain_literal}
 
@@ -340,7 +340,7 @@ counted as they go by.
 fn (var p: P) consume_domain_literal() -> Str ! MailErr
 ```
 
-[Source: `std/mail.xo:820`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L820)
+[Source: `std/mail.xo:822`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L822)
 
 #### P.consume_addr_spec {#P.consume_addr_spec}
 
@@ -350,7 +350,7 @@ fn (var p: P) consume_addr_spec() -> Str ! MailErr
 
 consumeAddrSpec; the parser is unchanged when it fails.
 
-[Source: `std/mail.xo:851`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L851)
+[Source: `std/mail.xo:853`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L853)
 
 #### P.addr_spec {#P.addr_spec}
 
@@ -358,7 +358,7 @@ consumeAddrSpec; the parser is unchanged when it fails.
 fn (var p: P) addr_spec() -> Str ! MailErr
 ```
 
-[Source: `std/mail.xo:862`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L862)
+[Source: `std/mail.xo:864`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L864)
 
 #### P.consume_phrase {#P.consume_phrase}
 
@@ -366,7 +366,7 @@ fn (var p: P) addr_spec() -> Str ! MailErr
 fn (var p: P) consume_phrase() -> Str ! MailErr
 ```
 
-[Source: `std/mail.xo:890`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L890)
+[Source: `std/mail.xo:892`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L892)
 
 #### P.consume_display_name_comment {#P.consume_display_name_comment}
 
@@ -374,7 +374,7 @@ fn (var p: P) consume_phrase() -> Str ! MailErr
 fn (var p: P) consume_display_name_comment() -> Str ! MailErr
 ```
 
-[Source: `std/mail.xo:957`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L957)
+[Source: `std/mail.xo:959`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L959)
 
 #### P.parse_address {#P.parse_address}
 
@@ -382,7 +382,7 @@ fn (var p: P) consume_display_name_comment() -> Str ! MailErr
 fn (var p: P) parse_address(handle_group: Bool) -> List[Address] ! MailErr
 ```
 
-[Source: `std/mail.xo:979`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L979)
+[Source: `std/mail.xo:981`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L981)
 
 #### P.consume_group_list {#P.consume_group_list}
 
@@ -390,7 +390,7 @@ fn (var p: P) parse_address(handle_group: Bool) -> List[Address] ! MailErr
 fn (var p: P) consume_group_list() -> List[Address] ! MailErr
 ```
 
-[Source: `std/mail.xo:1013`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1013)
+[Source: `std/mail.xo:1015`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1015)
 
 ## Functions
 
@@ -472,7 +472,7 @@ A message ready for smtp.send (decision 0290): From, To, Subject (RFC
 and a text/plain body, or multipart/alternative with an HTML part when
 html is given; bodies in quoted-printable, CRLF line endings.
 
-[Source: `std/mail.xo:274`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L274)
+[Source: `std/mail.xo:276`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L276)
 
 ### fail {#fail}
 
@@ -480,7 +480,7 @@ html is given; bodies in quoted-printable, CRLF line endings.
 fn fail(msg: Str) -> MailErr
 ```
 
-[Source: `std/mail.xo:300`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L300)
+[Source: `std/mail.xo:302`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L302)
 
 ### is_vchar {#is_vchar}
 
@@ -488,7 +488,7 @@ fn fail(msg: Str) -> MailErr
 fn is_vchar(r: Rune) -> Bool
 ```
 
-[Source: `std/mail.xo:304`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L304)
+[Source: `std/mail.xo:306`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L306)
 
 ### is_wsp {#is_wsp}
 
@@ -496,7 +496,7 @@ fn is_vchar(r: Rune) -> Bool
 fn is_wsp(r: Rune) -> Bool
 ```
 
-[Source: `std/mail.xo:306`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L306)
+[Source: `std/mail.xo:308`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L308)
 
 ### is_atext {#is_atext}
 
@@ -504,7 +504,7 @@ fn is_wsp(r: Rune) -> Bool
 fn is_atext(r: Rune, dot: Bool) -> Bool
 ```
 
-[Source: `std/mail.xo:308`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L308)
+[Source: `std/mail.xo:310`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L310)
 
 ### atext_ascii {#atext_ascii}
 
@@ -512,7 +512,7 @@ fn is_atext(r: Rune, dot: Bool) -> Bool
 fn atext_ascii(c: Int) -> Bool
 ```
 
-[Source: `std/mail.xo:324`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L324)
+[Source: `std/mail.xo:326`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L326)
 
 ### is_qtext {#is_qtext}
 
@@ -520,7 +520,7 @@ fn atext_ascii(c: Int) -> Bool
 fn is_qtext(r: Rune) -> Bool
 ```
 
-[Source: `std/mail.xo:328`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L328)
+[Source: `std/mail.xo:330`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L330)
 
 ### is_dtext {#is_dtext}
 
@@ -528,7 +528,7 @@ fn is_qtext(r: Rune) -> Bool
 fn is_dtext(r: Rune) -> Bool
 ```
 
-[Source: `std/mail.xo:330`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L330)
+[Source: `std/mail.xo:332`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L332)
 
 ### hex_of {#hex_of}
 
@@ -536,7 +536,7 @@ fn is_dtext(r: Rune) -> Bool
 fn hex_of(c: UInt8) -> Int
 ```
 
-[Source: `std/mail.xo:332`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L332)
+[Source: `std/mail.xo:334`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L334)
 
 ### hex_byte {#hex_byte}
 
@@ -546,7 +546,7 @@ fn hex_byte(c: UInt8) -> Str
 
 Go's %#02x of a byte: 0x and lower case hex, no padding.
 
-[Source: `std/mail.xo:340`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L340)
+[Source: `std/mail.xo:342`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L342)
 
 ### q_decode {#q_decode}
 
@@ -554,7 +554,7 @@ Go's %#02x of a byte: 0x and lower case hex, no padding.
 fn q_decode(s: Str) -> Bytes ! Str
 ```
 
-[Source: `std/mail.xo:349`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L349)
+[Source: `std/mail.xo:351`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L351)
 
 ### decode_word {#decode_word}
 
@@ -565,7 +565,7 @@ fn decode_word(word: Str) -> Decoded
 WordDecoder.Decode with net/mail's CharsetReader (every other charset
 is `charset not supported: "x"`).
 
-[Source: `std/mail.xo:398`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L398)
+[Source: `std/mail.xo:400`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L400)
 
 ### lossy {#lossy}
 
@@ -573,7 +573,7 @@ is `charset not supported: "x"`).
 fn lossy(b: Bytes) -> Str
 ```
 
-[Source: `std/mail.xo:443`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L443)
+[Source: `std/mail.xo:445`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L445)
 
 ### write_q {#write_q}
 
@@ -581,7 +581,7 @@ fn lossy(b: Bytes) -> Str
 fn write_q(var out: StrBuilder, s: Bytes)
 ```
 
-[Source: `std/mail.xo:459`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L459)
+[Source: `std/mail.xo:461`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L461)
 
 ### encode_word {#encode_word}
 
@@ -592,7 +592,7 @@ fn encode_word(q: Bool, s: Str) -> Str
 WordEncoder.Encode with charset utf-8: the text when it needs no
 encoding, else encoded words of at most 75 bytes, split between runes.
 
-[Source: `std/mail.xo:475`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L475)
+[Source: `std/mail.xo:477`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L477)
 
 ### ipv4_ok {#ipv4_ok}
 
@@ -600,7 +600,7 @@ encoding, else encoded words of at most 75 bytes, split between runes.
 fn ipv4_ok(s: Str) -> Bool
 ```
 
-[Source: `std/mail.xo:535`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L535)
+[Source: `std/mail.xo:537`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L537)
 
 ### ipv6_ok {#ipv6_ok}
 
@@ -608,7 +608,7 @@ fn ipv4_ok(s: Str) -> Bool
 fn ipv6_ok(s0: Str) -> Bool
 ```
 
-[Source: `std/mail.xo:565`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L565)
+[Source: `std/mail.xo:567`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L567)
 
 ### ip_ok {#ip_ok}
 
@@ -616,7 +616,7 @@ fn ipv6_ok(s0: Str) -> Bool
 fn ip_ok(s: Str) -> Bool
 ```
 
-[Source: `std/mail.xo:636`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L636)
+[Source: `std/mail.xo:638`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L638)
 
 ### quote_string {#quote_string}
 
@@ -624,7 +624,7 @@ fn ip_ok(s: Str) -> Bool
 fn quote_string(s: Str) -> Str
 ```
 
-[Source: `std/mail.xo:1041`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1041)
+[Source: `std/mail.xo:1043`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1043)
 
 ### plain_ascii {#plain_ascii}
 
@@ -634,7 +634,7 @@ fn plain_ascii(s: Str) -> Bool
 
 Every byte of s printable ASCII, a space or a tab.
 
-[Source: `std/mail.xo:1068`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1068)
+[Source: `std/mail.xo:1070`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1070)
 
 ### bytes_text {#bytes_text}
 
@@ -642,7 +642,7 @@ Every byte of s printable ASCII, a space or a tab.
 fn bytes_text(b: Bytes) -> Str
 ```
 
-[Source: `std/mail.xo:1077`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1077)
+[Source: `std/mail.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1079)
 
 ### digits {#digits}
 
@@ -653,7 +653,7 @@ fn digits(s: Bytes, at: Int, min: Int, max: Int) -> (Int, Int)
 The digits at the start of s: at most max, at least one (fixed: exactly
 max), as the number and their count; (0, 0) when there are none.
 
-[Source: `std/mail.xo:1085`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1085)
+[Source: `std/mail.xo:1087`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1087)
 
 ### lower3 {#lower3}
 
@@ -661,7 +661,7 @@ max), as the number and their count; (0, 0) when there are none.
 fn lower3(s: Bytes, at: Int) -> Str
 ```
 
-[Source: `std/mail.xo:1098`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1098)
+[Source: `std/mail.xo:1100`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1100)
 
 ### is_leap {#is_leap}
 
@@ -669,7 +669,7 @@ fn lower3(s: Bytes, at: Int) -> Str
 fn is_leap(y: Int) -> Bool
 ```
 
-[Source: `std/mail.xo:1110`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1110)
+[Source: `std/mail.xo:1112`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1112)
 
 ### month_days {#month_days}
 
@@ -677,7 +677,7 @@ fn is_leap(y: Int) -> Bool
 fn month_days(y: Int, m: Int) -> Int
 ```
 
-[Source: `std/mail.xo:1112`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1112)
+[Source: `std/mail.xo:1114`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1114)
 
 ### days_from_civil {#days_from_civil}
 
@@ -685,7 +685,7 @@ fn month_days(y: Int, m: Int) -> Int
 fn days_from_civil(year: Int, m: Int, d: Int) -> Int
 ```
 
-[Source: `std/mail.xo:1119`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1119)
+[Source: `std/mail.xo:1121`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1121)
 
 ### zone_name_len {#zone_name_len}
 
@@ -695,7 +695,7 @@ fn zone_name_len(s: Bytes, at: Int) -> Int
 
 time.parseTimeZone: the length of a zone name at s[at..], 0 for none.
 
-[Source: `std/mail.xo:1133`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1133)
+[Source: `std/mail.xo:1135`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1135)
 
 ### spaces {#spaces}
 
@@ -706,7 +706,7 @@ fn spaces(s: Bytes, at: Int) -> Int
 time.Parse's skip for a layout space: one or more spaces at s[at..],
 the offset after them, or -1.
 
-[Source: `std/mail.xo:1183`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1183)
+[Source: `std/mail.xo:1185`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1185)
 
 ### try_layout {#try_layout}
 
@@ -719,7 +719,7 @@ seconds, and the zone kind (0 numeric, 1 name, 2 "UT"); the instant
 in seconds and its nanoseconds, or None when the layout does not
 match.
 
-[Source: `std/mail.xo:1198`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1198)
+[Source: `std/mail.xo:1200`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1200)
 
 ### qp_encode {#qp_encode}
 
@@ -730,7 +730,7 @@ fn qp_encode(data: Bytes) -> Bytes
 mime/quotedprintable.Writer (Binary false) over data, closed: lines of
 at most 76 bytes, CRLF line endings, trailing spaces encoded.
 
-[Source: `std/mail.xo:1336`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1336)
+[Source: `std/mail.xo:1338`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1338)
 
 ### two {#two}
 
@@ -738,7 +738,7 @@ at most 76 bytes, CRLF line endings, trailing spaces encoded.
 fn two(n: Int) -> Str
 ```
 
-[Source: `std/mail.xo:1415`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1415)
+[Source: `std/mail.xo:1417`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1417)
 
 ### rfc1123z {#rfc1123z}
 
@@ -746,4 +746,4 @@ fn two(n: Int) -> Str
 fn rfc1123z(t: Time) -> Str
 ```
 
-[Source: `std/mail.xo:1419`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1419)
+[Source: `std/mail.xo:1421`](https://github.com/xo-lang/xo/blob/main/std/mail.xo#L1421)

@@ -414,14 +414,15 @@ fn upgrade[fx: Effects](req: http.Request, f: fn(WsConn) -> () uses fx, protocol
 The response that upgrades req to a WebSocket and runs f with it (the
 connection closes when f returns), as gorilla's Upgrader: GET,
 `Connection: upgrade`, `Upgrade: websocket`, `Sec-WebSocket-Version:
-13`, a key of 16 bytes, and an `Origin` whose host is the request's
-(or one of origins; `["*"]` allows any); else 400, 405, or 403 with
+13`, a key of 16 bytes, and an `Origin` whose host and port are the
+request's Host (or one of origins; `["*"]` allows any); else 400, 405,
+or 403 with
 the status text. The first of protocols the client offers is the
 subprotocol. compress (gorilla's EnableCompression) answers a client's
 permessage-deflate offer (RFC 7692) with no context takeover either
 way: each message is deflated alone.
 
-[Source: `std/websocket.xo:138`](https://github.com/xo-lang/xo/blob/main/std/websocket.xo#L138)
+[Source: `std/websocket.xo:139`](https://github.com/xo-lang/xo/blob/main/std/websocket.xo#L139)
 
 ### dial {#dial}
 
@@ -439,4 +440,4 @@ server keeps context (no server_no_context_takeover) is
 Handshake(101, "websocket: invalid compression negotiation"), one
 without client_no_context_takeover is taken (gorilla refuses it).
 
-[Source: `std/websocket.xo:149`](https://github.com/xo-lang/xo/blob/main/std/websocket.xo#L149)
+[Source: `std/websocket.xo:150`](https://github.com/xo-lang/xo/blob/main/std/websocket.xo#L150)

@@ -77,13 +77,13 @@ backend needs different tools on the machine.
 | arm64 (native, the default for arm64) | none, or `--backend=arm64` | darwin/arm64 and linux/arm64 | nothing: Xo's own assembler and linkers |
 | amd64 (native, the default for x86-64) | none, or `--backend=amd64` | linux/amd64, darwin/amd64 and windows/amd64 | nothing: Xo's own assembler and linkers |
 | LLVM | `--backend=llvm` | the host, and the targets clang can build for | clang |
-| Go | `--backend=go` | every target in `--targets`: linux, darwin, windows (amd64 and arm64), and wasip1/wasm | the `go` command, Go 1.24 or newer (or `XO_GO` naming it) |
 | WebAssembly (experimental) | `--backend=wasm` | WASI preview 1 | nothing else; the module runs under any WASI runtime |
 
 - Native builds manage memory by reference counting, with no tracing
   garbage collector; a construct a native build does not support yet is
   error `XO1201` at compile time (`xo check --no-gc` reports them
-  without building). The Go backend uses Go's garbage collector.
+  without building). The Go backend (`--backend=go`) was removed in
+  0.56 (decision 0746): the flag is a usage error naming the removal.
 - On a Mac, a native build links with Xo's own Mach-O linker and writes
   a `.dSYM` with the line tables beside the binary; `--ld=cc` uses the
   system linker instead.
@@ -109,9 +109,8 @@ backend needs different tools on the machine.
 - `use c` works only on the native backends. `use go` was removed in
   0.56 (decision 0746): a `use go` line is `XO1108`, whose note says
   what to do instead.
-- The flags only the Go backend has (`--hybrid`, deprecated, `xo test
-  --explore`, `xo run --seed` and `--record`) choose it when no backend is
-  given; `--holes` builds natively. `--race` keeps the native backend
+- `xo test --explore`, `xo run --seed` and `--record` build natively
+  (`--hybrid` was removed in 0.56). `--race` keeps the native backend
   where a prebuilt ThreadSanitizer runtime ships with the release
   (darwin/arm64, darwin/amd64, linux/arm64, linux/amd64, windows/amd64),
   so it needs no clang there, and chooses the LLVM backend elsewhere.
@@ -165,13 +164,13 @@ checks (decision 0638).
 
 Contract fuzzing runs on every backend (decision 0250); a contract whose
 generated native test does not check yet is skipped and counted per
-module (`MODULE: contract fuzzing needs --backend=go: N contracts not
-fuzzed`, the reason under `-v`).
+module (`MODULE: contract fuzzing skipped: N contracts not fuzzed (their
+generated tests do not check)`, the reason under `-v`).
 
 ### Profiles, traces, and tracebacks
 
-These are the native runtime's, so they work on the arm64 and LLVM
-backends (the default); a Go backend program uses Go's own tools.
+These are the native runtime's, so they work on the arm64, amd64 and
+LLVM backends.
 
 | What | How | Output |
 |---|---|---|
@@ -250,9 +249,9 @@ missing package or header on first use.
 | `xo lsp` | Language Server Protocol server over stdio, for editors; the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=xo-lang.xo) (also on [Open VSX](https://open-vsx.org/extension/xo-lang/xo)) runs it | configure your editor to run `xo lsp` |
 | `xo mcp` | Model Context Protocol server over stdio, for agents: check, query, edit, explain, fmt, test, build | configure your agent to run `xo mcp` |
 | `xo serve` | A resident checker on a Unix socket; `xo check` and `xo query` use it when it answers | `xo serve` |
-| `xo dump` | The task tree of a running program (Go backend builds) | `xo dump 4121` |
+| `xo dump` | The task tree of a running program | `xo dump 4121` |
 | `xo trace` | The JSON and summary of an execution trace | `xo trace t.raw` |
-| `xo replay` | Replay a run recorded with `xo run --record=trace.xotrace` (Go backend), or a crash bundle (`.xocrash`) | `xo replay trace.xotrace` |
+| `xo replay` | Replay a run recorded with `xo run --record=trace.xotrace`, or a crash bundle (`.xocrash`) | `xo replay trace.xotrace` |
 | `xo debug` | Run a native program under Xo's own debugger (macOS, Linux, Windows): breakpoints, stepping, `print`, `tasks`; `-p PID` attaches, `--batch -c CMD` scripts it, `--json` for agents, `--dap` for editors | `xo debug --batch -c 'b main.xo:12' -c r -c bt ./prog` |
 | `xo bench --ab` | Run two programs (or one under two settings) in interleaved rounds: per metric the medians, the ratio with a 95% interval, and a verdict (better, worse, within noise) | `xo bench --ab --rounds=9 ./old ./new` |
 | `xo clean -cache` | Remove the caches xo keeps under the user cache directory (`-n` shows what it would remove) | `xo clean -cache -n` |
@@ -264,7 +263,6 @@ missing package or header on first use.
 |---|---|
 | `XO_STD` | Where the standard library is, when `xo` is not in the toolchain layout |
 | `XO_SEED` | The `xo` that `go run ./scripts/xobuild` builds the next one with |
-| `XO_GO` | The `go` command the Go backend uses, when it is not `go` on the `PATH` |
 | `XO_ZONEINFO` | Another time zone database (a `zoneinfo.zip`) instead of the one in the standard library |
 | `XO_NOLIBC=0` | Link a Linux native program with the C library (the default for one with no `use c` is none) |
 | `XO_PROF` | `cpu`, `heap`, or `cpu,heap`: profile a native program (`XO_PROF_HZ`, `XO_PROF_OUT`) |

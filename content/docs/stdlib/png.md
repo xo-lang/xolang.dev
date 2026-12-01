@@ -92,6 +92,7 @@ generated: "scripts/sync-content.py from `xo doc std/png`; edit the doc comments
 - fn [`fl_code`](#fl_code)
 - fn [`go_clean_flush`](#go_clean_flush)
 - fn [`decode_image`](#decode_image)
+- fn [`stream_ran_out`](#stream_ran_out)
 - fn [`decode_rows`](#decode_rows)
 - fn [`dec_new`](#dec_new)
 - fn [`walk`](#walk)
@@ -402,7 +403,7 @@ const FL_ORDER: List[Int] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13,
 const HEADER: Bytes = b"\x89PNG\r\n\x1a\n"
 ```
 
-[Source: `std/png.xo:1433`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1433)
+[Source: `std/png.xo:1442`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1442)
 
 ## Types
 
@@ -932,13 +933,24 @@ read again for the rows before its error.
 
 [Source: `std/png.xo:1329`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1329)
 
+### stream_ran_out {#stream_ran_out}
+
+```xo
+fn stream_ran_out(zdata: Bytes, max: Int) -> Bool
+```
+
+Whether the zlib stream zdata runs out of data before its end (Go's
+inflater would ask for more), not ends or fails on its own.
+
+[Source: `std/png.xo:1380`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1380)
+
 ### decode_rows {#decode_rows}
 
 ```xo
 fn decode_rows(d: Dec, raw: Bytes) -> Image ! PngErr
 ```
 
-[Source: `std/png.xo:1378`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1378)
+[Source: `std/png.xo:1387`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1387)
 
 ### dec_new {#dec_new}
 
@@ -946,7 +958,7 @@ fn decode_rows(d: Dec, raw: Bytes) -> Image ! PngErr
 fn dec_new() -> Dec
 ```
 
-[Source: `std/png.xo:1425`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1425)
+[Source: `std/png.xo:1434`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1434)
 
 ### walk {#walk}
 
@@ -957,7 +969,7 @@ fn walk(data: Bytes, config_only: Bool, max_pixels: Int) -> (Dec, Image?) ! PngE
 The chunks (parseChunk): returns the decoder state and, when decoding,
 the image.
 
-[Source: `std/png.xo:1437`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1437)
+[Source: `std/png.xo:1446`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1446)
 
 ### put_u32 {#put_u32}
 
@@ -965,7 +977,7 @@ the image.
 fn put_u32(var b: BytesBuilder, v: Int)
 ```
 
-[Source: `std/png.xo:1599`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1599)
+[Source: `std/png.xo:1625`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1625)
 
 ### write_chunk {#write_chunk}
 
@@ -975,7 +987,7 @@ fn write_chunk(var out: BytesBuilder, name: Bytes, payload: Bytes)
 
 One chunk: length, type, data and the checksum of type and data.
 
-[Source: `std/png.xo:1602`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1602)
+[Source: `std/png.xo:1628`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1628)
 
 ### abs8 {#abs8}
 
@@ -983,7 +995,7 @@ One chunk: length, type, data and the checksum of type and data.
 fn abs8(d: Int) -> Int
 ```
 
-[Source: `std/png.xo:1609`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1609)
+[Source: `std/png.xo:1635`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1635)
 
 ### model_cb {#model_cb}
 
@@ -991,7 +1003,7 @@ fn abs8(d: Int) -> Int
 fn model_cb(img: Image, opaque: Bool) -> Int
 ```
 
-[Source: `std/png.xo:1611`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1611)
+[Source: `std/png.xo:1637`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1637)
 
 ### is_opaque {#is_opaque}
 
@@ -1001,7 +1013,7 @@ fn is_opaque(img: Image) -> Bool
 
 Whether every pixel is opaque (writer.go opaque).
 
-[Source: `std/png.xo:1635`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1635)
+[Source: `std/png.xo:1661`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1661)
 
 ### level_of {#level_of}
 
@@ -1009,7 +1021,7 @@ Whether every pixel is opaque (writer.go opaque).
 fn level_of(l: Compression) -> compress.Level
 ```
 
-[Source: `std/png.xo:1664`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1664)
+[Source: `std/png.xo:1690`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1690)
 
 ### choose_filter {#choose_filter}
 
@@ -1021,7 +1033,7 @@ Chooses the filter of the current row and leaves the filtered rows in
 c (five rows of n bytes, in c[t * n + i]); the row at 0 is the
 unfiltered one. Returns the filter (writer.go filter).
 
-[Source: `std/png.xo:1676`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1676)
+[Source: `std/png.xo:1702`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1702)
 
 ### fill_row {#fill_row}
 
@@ -1031,4 +1043,4 @@ fn fill_row(img: Image, cb: Int, y: Int, var c: List[UInt8], n: Int)
 
 Row y of the image as the bytes of its color type, into c[0..n).
 
-[Source: `std/png.xo:1765`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1765)
+[Source: `std/png.xo:1791`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1791)

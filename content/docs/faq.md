@@ -120,9 +120,8 @@ Closely. Xo keeps what makes Go productive: few keywords, one obvious way to
 write things, one formatter, fast builds, static binaries, a strong standard
 library, and a compatibility promise. By default Xo compiles to native code
 with its own runtime and scheduler (Xo's own compiler, assembler, and
-linkers on arm64 and x86-64, or LLVM with `--backend=llvm`). A Go backend (`--backend=go`) compiles
-through Go instead, with Go's garbage collector and cross compilation to
-every Go target, until it is retired (decision 0746). A program calls C
+linkers on arm64 and x86-64, or LLVM with `--backend=llvm`). The Go backend that compiled through Go
+was removed in 0.56 (decision 0746). A program calls C
 libraries with [`use c`](../tour/12-c-libraries/).
 
 The differences are where Go lets a bug compile: Xo has `Result` errors you
@@ -149,8 +148,7 @@ Not by default. Native builds, the default, manage memory by reference
 counting: values are freed when the last reference goes, with no
 collector pauses, and Xo's value semantics leave no cycles to collect.
 Request scoped arenas for HTTP handlers are on by default and invisible to
-programs. The Go backend (`--backend=go`) uses Go's tracing garbage
-collector.
+programs.
 
 ## What does "experimental" mean right now?
 

@@ -11,6 +11,7 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 
 - const [`KEYWORDS`](#KEYWORDS)
 - const [`MAP_KEYS`](#MAP_KEYS)
+- const [`XO_KEYWORDS`](#XO_KEYWORDS)
 - type [`ParseErr`](#ParseErr)
   - method [`ParseErr.display`](#ParseErr.display)
 - type [`Kind`](#Kind)
@@ -79,6 +80,7 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 - fn [`g_snake`](#g_snake)
 - fn [`g_service`](#g_service)
 - fn [`g_camel`](#g_camel)
+- fn [`g_tname`](#g_tname)
 - fn [`g_wkt`](#g_wkt)
 - fn [`g_scalar`](#g_scalar)
 - fn [`g_collect`](#g_collect)
@@ -89,6 +91,7 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 - fn [`g_unpacked`](#g_unpacked)
 - fn [`g_delimited`](#g_delimited)
 - fn [`g_is_msg`](#g_is_msg)
+- fn [`g_field_name`](#g_field_name)
 - fn [`g_message`](#g_message)
 - fn [`g_type`](#g_type)
 
@@ -118,6 +121,17 @@ const MAP_KEYS = ["int32", "int64", "uint32", "uint64", "sint32", "sint64", "fix
 The types a map's key may have (protoc's mapKeyType).
 
 [Source: `std/protoparse.xo:767`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L767)
+
+### XO_KEYWORDS {#XO_KEYWORDS}
+
+```xo
+const XO_KEYWORDS = ["as", "break", "const", "continue", "defer", "else", "ensures", "enum", "fn", "for", "if", "in", "interface", "invariant", "let", "match", "pub", "requires", "return", "select", "struct", "test", "type", "use", "uses", "var", "while"]
+```
+
+Xo's keywords (core 1.4): a .proto field or oneof with one of these
+names cannot keep it as an Xo field name.
+
+[Source: `std/protoparse.xo:1790`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1790)
 
 ## Types
 
@@ -393,7 +407,7 @@ struct GenPack {
 What gen needs to write a repeated field unpacked as protoc does: the file's syntax and the generated
 names of its enums.
 
-[Source: `std/protoparse.xo:1713`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1713)
+[Source: `std/protoparse.xo:1728`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1728)
 
 ## Functions
 
@@ -912,6 +926,19 @@ fn g_camel(s: Str) -> Str
 
 [Source: `std/protoparse.xo:1621`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1621)
 
+### g_tname {#g_tname}
+
+```xo
+fn g_tname(name: Str) -> Str
+```
+
+The Xo type name of the message or enum name: itself when it starts
+with a capital letter, else its parts in UpperCamel (`lower_case` is
+`LowerCase`, `type` is `Type`): an Xo type name is UpperCamel (XO0101)
+and never a keyword (task #883).
+
+[Source: `std/protoparse.xo:1634`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1634)
+
 ### g_wkt {#g_wkt}
 
 ```xo
@@ -921,7 +948,7 @@ fn g_wkt(typ: Str) -> Str?
 std/protowkt's type for a well-known type of google/protobuf (`google.protobuf.Timestamp`), None
 for any other name.
 
-[Source: `std/protoparse.xo:1632`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1632)
+[Source: `std/protoparse.xo:1647`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1647)
 
 ### g_scalar {#g_scalar}
 
@@ -931,7 +958,7 @@ fn g_scalar(t: Str) -> (Str, Str)?
 
 The Xo type name of a scalar proto type, with the field option it needs.
 
-[Source: `std/protoparse.xo:1643`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1643)
+[Source: `std/protoparse.xo:1658`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1658)
 
 ### g_collect {#g_collect}
 
@@ -941,7 +968,7 @@ fn g_collect(prefix_dot: Str, prefix_gen: Str, m: Message, out: List[(Str, Str)]
 
 Every type name declared in the file as (full dotted name inside the package, generated name).
 
-[Source: `std/protoparse.xo:1665`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1665)
+[Source: `std/protoparse.xo:1680`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1680)
 
 ### g_resolve {#g_resolve}
 
@@ -952,7 +979,7 @@ fn g_resolve(typ: Str, scope: Str, names: List[(Str, Str)]) -> Str?
 Resolves a type name used in the scope `scope` (the dotted name of the enclosing message)
 the way protoc does: the innermost scope that declares the first component wins.
 
-[Source: `std/protoparse.xo:1677`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1677)
+[Source: `std/protoparse.xo:1692`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1692)
 
 ### g_enum {#g_enum}
 
@@ -960,7 +987,7 @@ the way protoc does: the innermost scope that declares the first component wins.
 fn g_enum(e: Enum, gname: Str, out: List[Str]) -> List[Str]
 ```
 
-[Source: `std/protoparse.xo:1695`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1695)
+[Source: `std/protoparse.xo:1710`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1710)
 
 ### g_feature {#g_feature}
 
@@ -970,7 +997,7 @@ fn g_feature(opts: List[(Str, Bytes)], name: Str) -> Str?
 
 The value of the `features.NAME` option in opts, None when not set.
 
-[Source: `std/protoparse.xo:1725`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1725)
+[Source: `std/protoparse.xo:1740`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1740)
 
 ### g_enum_gens {#g_enum_gens}
 
@@ -980,7 +1007,7 @@ fn g_enum_gens(prefix_gen: Str, m: Message, out: List[Str]) -> List[Str]
 
 The generated names of the enums nested in m, appended to out.
 
-[Source: `std/protoparse.xo:1734`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1734)
+[Source: `std/protoparse.xo:1749`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1749)
 
 ### g_unpacked {#g_unpacked}
 
@@ -992,7 +1019,7 @@ True when a repeated field of type typ (generated as gtyp) goes on the wire unpa
 key: a number, Bool or enum in a proto2 file unless `[packed = true]`, or in proto3 with
 `[packed = false]` (protoc's encoding; `derive Proto` packs by default).
 
-[Source: `std/protoparse.xo:1745`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1745)
+[Source: `std/protoparse.xo:1760`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1760)
 
 ### g_delimited {#g_delimited}
 
@@ -1004,7 +1031,7 @@ Whether fl's message is written as a group: proto2's `group`, or editions'
 `features.message_encoding = DELIMITED` on the field or the file. A scalar,
 enum or map field ignores the feature, as protoc does.
 
-[Source: `std/protoparse.xo:1764`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1764)
+[Source: `std/protoparse.xo:1779`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1779)
 
 ### g_is_msg {#g_is_msg}
 
@@ -1014,7 +1041,22 @@ fn g_is_msg(fl: Field, gtyp: Str, pk: GenPack) -> Bool
 
 Whether field fl, generated as gtyp, holds a message (not a scalar or an enum).
 
-[Source: `std/protoparse.xo:1769`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1769)
+[Source: `std/protoparse.xo:1784`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1784)
+
+### g_field_name {#g_field_name}
+
+```xo
+fn g_field_name(name: Str, m: Message) -> (Str, Str)
+```
+
+The Xo field name of the message field (or oneof) name, and the tag's
+`,name=NAME` option when they differ: a name that is an Xo keyword
+takes a trailing underscore (`type` is `type_`, as protoc's C++
+generator does), more while another field of the message has that
+name, and derive Proto keeps the .proto name for the descriptor and
+protojson (task #883: the keyword went out as written, XO0160).
+
+[Source: `std/protoparse.xo:1798`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1798)
 
 ### g_message {#g_message}
 
@@ -1022,7 +1064,7 @@ Whether field fl, generated as gtyp, holds a message (not a scalar or an enum).
 fn g_message(m: Message, scope: Str, gprefix: Str, names: List[(Str, Str)], pk: GenPack, out: List[Str]) -> List[Str] ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1773`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1773)
+[Source: `std/protoparse.xo:1818`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1818)
 
 ### g_type {#g_type}
 
@@ -1030,4 +1072,4 @@ fn g_message(m: Message, scope: Str, gprefix: Str, names: List[(Str, Str)], pk: 
 fn g_type(typ: Str, scope: Str, names: List[(Str, Str)]) -> (Str, Str) ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1832`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1832)
+[Source: `std/protoparse.xo:1887`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1887)

@@ -44,7 +44,7 @@ warning `XO0912`) and became type errors in 0.34.0, with the migration in the
 changelog (`u.0` becomes `u.display()`, `uuid.Uuid(s)` becomes
 `uuid.parse(s)?`). The rule that case implies: at least one minor release
 between the announcement and the removal. Flags follow it too: `--hybrid`
-warns on every use before it goes.
+warned on every use from 2026-10-22 until its removal in 0.56.
 
 **Diagnostic codes never change meaning.** A code means what it meant when it
 was added. A new meaning gets a new code, and a code that is no longer

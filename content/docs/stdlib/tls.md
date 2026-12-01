@@ -840,7 +840,7 @@ A server's ECH key (Go's EncryptedClientHelloKey): an ECHConfig
 (its whole encoding, as in an ECHConfigList), the HPKE private key of
 its KEM, and whether the config is a retry config.
 
-[Source: `std/tls.xo:432`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L432)
+[Source: `std/tls.xo:433`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L433)
 
 ### TicketKey {#TicketKey}
 
@@ -851,7 +851,7 @@ struct TicketKey {}
 A session ticket key (Go's SetSessionTicketKeys key, decision 0644
 T4); a handle.
 
-[Source: `std/tls.xo:440`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L440)
+[Source: `std/tls.xo:441`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L441)
 
 ### ClientHelloInfo {#ClientHelloInfo}
 
@@ -875,7 +875,7 @@ What a client's ClientHello offers (Go's ClientHelloInfo; decision
 and point formats, signature schemes, ALPN protocols, versions and
 the extension types in order, with the connection's addresses.
 
-[Source: `std/tls.xo:451`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L451)
+[Source: `std/tls.xo:452`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L452)
 
 #### ClientHelloInfo.supports_certificate {#ClientHelloInfo.supports_certificate}
 
@@ -888,7 +888,7 @@ Ok when cert can serve this client (a common version, the server name,
 a signature scheme, and for TLS 1.2 an ECDHE curve and a suite for its
 key), else Go's reason.
 
-[Source: `std/tls.xo:468`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L468)
+[Source: `std/tls.xo:469`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L469)
 
 ### TlsServerConn {#TlsServerConn}
 
@@ -899,7 +899,7 @@ struct TlsServerConn {}
 The server side of a TLS connection (Go's tls.Server's Conn; decision
 0644): its reads and writes are `net.listen`. A handle.
 
-[Source: `std/tls.xo:472`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L472)
+[Source: `std/tls.xo:473`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L473)
 
 #### TlsServerConn.handshake {#TlsServerConn.handshake}
 
@@ -912,7 +912,7 @@ Err again on every later call when it failed; `Timeout` past the
 connection's deadline. With no certificate:
 `tls: no certificates configured`.
 
-[Source: `std/tls.xo:482`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L482)
+[Source: `std/tls.xo:483`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L483)
 
 #### TlsServerConn.err {#TlsServerConn.err}
 
@@ -924,7 +924,7 @@ The connection's first failure, typed, as TlsConn's err() (decision
 0644 T12): a client certificate that does not verify is
 CertificateVerification, a client that does not speak TLS RecordHeader.
 
-[Source: `std/tls.xo:486`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L486)
+[Source: `std/tls.xo:487`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L487)
 
 #### TlsServerConn.read {#TlsServerConn.read}
 
@@ -934,7 +934,7 @@ fn (t: TlsServerConn) read(max: Int) -> Bytes? ! NetErr uses net.listen
 
 At most max bytes after the handshake; None when the client closed.
 
-[Source: `std/tls.xo:488`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L488)
+[Source: `std/tls.xo:489`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L489)
 
 #### TlsServerConn.write {#TlsServerConn.write}
 
@@ -942,7 +942,7 @@ At most max bytes after the handshake; None when the client closed.
 fn (t: TlsServerConn) write(data: Bytes) -> () ! NetErr uses net.listen
 ```
 
-[Source: `std/tls.xo:489`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L489)
+[Source: `std/tls.xo:490`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L490)
 
 #### TlsServerConn.close {#TlsServerConn.close}
 
@@ -952,7 +952,7 @@ fn (t: TlsServerConn) close()
 
 Sends close_notify (after a handshake) and closes the connection.
 
-[Source: `std/tls.xo:491`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L491)
+[Source: `std/tls.xo:492`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L492)
 
 #### TlsServerConn.close_write {#TlsServerConn.close_write}
 
@@ -962,7 +962,7 @@ fn (t: TlsServerConn) close_write() -> () ! NetErr uses net.listen
 
 As TlsConn's close_write.
 
-[Source: `std/tls.xo:493`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L493)
+[Source: `std/tls.xo:494`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L494)
 
 #### TlsServerConn.set_deadline {#TlsServerConn.set_deadline}
 
@@ -970,7 +970,7 @@ As TlsConn's close_write.
 fn (t: TlsServerConn) set_deadline(clock: Clock, at: Time?) uses clock
 ```
 
-[Source: `std/tls.xo:494`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L494)
+[Source: `std/tls.xo:495`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L495)
 
 #### TlsServerConn.set_read_deadline {#TlsServerConn.set_read_deadline}
 
@@ -978,7 +978,7 @@ fn (t: TlsServerConn) set_deadline(clock: Clock, at: Time?) uses clock
 fn (t: TlsServerConn) set_read_deadline(clock: Clock, at: Time?) uses clock
 ```
 
-[Source: `std/tls.xo:495`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L495)
+[Source: `std/tls.xo:496`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L496)
 
 #### TlsServerConn.set_write_deadline {#TlsServerConn.set_write_deadline}
 
@@ -986,7 +986,7 @@ fn (t: TlsServerConn) set_read_deadline(clock: Clock, at: Time?) uses clock
 fn (t: TlsServerConn) set_write_deadline(clock: Clock, at: Time?) uses clock
 ```
 
-[Source: `std/tls.xo:496`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L496)
+[Source: `std/tls.xo:497`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L497)
 
 #### TlsServerConn.state {#TlsServerConn.state}
 
@@ -998,7 +998,7 @@ What the handshake negotiated; before it ran, handshake_complete is
 false and the rest empty. peer_certificates are the client's,
 verified_chains the chains that verified them.
 
-[Source: `std/tls.xo:500`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L500)
+[Source: `std/tls.xo:501`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L501)
 
 #### TlsServerConn.export_keying_material {#TlsServerConn.export_keying_material}
 
@@ -1008,7 +1008,7 @@ fn (t: TlsServerConn) export_keying_material(label: Str, context: Bytes?, length
 
 As TlsConn's (decision 0644 T9).
 
-[Source: `std/tls.xo:502`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L502)
+[Source: `std/tls.xo:503`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L503)
 
 #### TlsServerConn.local_addr {#TlsServerConn.local_addr}
 
@@ -1016,7 +1016,7 @@ As TlsConn's (decision 0644 T9).
 fn (t: TlsServerConn) local_addr() -> Str
 ```
 
-[Source: `std/tls.xo:503`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L503)
+[Source: `std/tls.xo:504`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L504)
 
 #### TlsServerConn.remote_addr {#TlsServerConn.remote_addr}
 
@@ -1024,7 +1024,7 @@ fn (t: TlsServerConn) local_addr() -> Str
 fn (t: TlsServerConn) remote_addr() -> Str
 ```
 
-[Source: `std/tls.xo:504`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L504)
+[Source: `std/tls.xo:505`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L505)
 
 #### TlsServerConn.net_conn {#TlsServerConn.net_conn}
 
@@ -1034,7 +1034,7 @@ fn (t: TlsServerConn) net_conn() -> ServerConn
 
 The connection under the TLS one (Go's Conn.NetConn).
 
-[Source: `std/tls.xo:506`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L506)
+[Source: `std/tls.xo:507`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L507)
 
 ### TlsListener {#TlsListener}
 
@@ -1045,7 +1045,7 @@ struct TlsListener {}
 A listener whose connections are TLS servers (Go's tls.Listen and
 NewListener). A handle.
 
-[Source: `std/tls.xo:510`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L510)
+[Source: `std/tls.xo:511`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L511)
 
 #### TlsListener.accept {#TlsListener.accept}
 
@@ -1056,7 +1056,7 @@ fn (l: TlsListener) accept() -> TlsServerConn ! NetErr uses net.listen
 The next connection, its handshake not yet run (Go's: so one slow
 client does not hold up the accept loop).
 
-[Source: `std/tls.xo:519`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L519)
+[Source: `std/tls.xo:520`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L520)
 
 #### TlsListener.addr {#TlsListener.addr}
 
@@ -1064,7 +1064,7 @@ client does not hold up the accept loop).
 fn (l: TlsListener) addr() -> Str
 ```
 
-[Source: `std/tls.xo:520`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L520)
+[Source: `std/tls.xo:521`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L521)
 
 #### TlsListener.close {#TlsListener.close}
 
@@ -1072,7 +1072,7 @@ fn (l: TlsListener) addr() -> Str
 fn (l: TlsListener) close()
 ```
 
-[Source: `std/tls.xo:521`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L521)
+[Source: `std/tls.xo:522`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L522)
 
 ### QuicEncryptionLevel {#QuicEncryptionLevel}
 
@@ -1087,7 +1087,7 @@ enum QuicEncryptionLevel {
 
 Go's QUICEncryptionLevel.
 
-[Source: `std/tls.xo:530`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L530)
+[Source: `std/tls.xo:531`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L531)
 
 #### QuicEncryptionLevel.display {#QuicEncryptionLevel.display}
 
@@ -1097,7 +1097,7 @@ fn (l: QuicEncryptionLevel) display() -> Str
 
 Go's String: "Initial", "Early", "Handshake", "Application".
 
-[Source: `std/tls.xo:538`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L538)
+[Source: `std/tls.xo:539`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L539)
 
 ### QuicEventKind {#QuicEventKind}
 
@@ -1119,7 +1119,7 @@ enum QuicEventKind {
 
 Go's QUICEventKind.
 
-[Source: `std/tls.xo:541`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L541)
+[Source: `std/tls.xo:542`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L542)
 
 ### QuicEvent {#QuicEvent}
 
@@ -1135,7 +1135,7 @@ struct QuicEvent {
 
 Go's QUICEvent: kind, and the fields that kind sets.
 
-[Source: `std/tls.xo:567`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L567)
+[Source: `std/tls.xo:568`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L568)
 
 ### QuicConn {#QuicConn}
 
@@ -1146,7 +1146,7 @@ struct QuicConn {}
 A QUIC connection's TLS side (Go's QUICConn); a handle. Its methods are
 not for concurrent use, as Go's.
 
-[Source: `std/tls.xo:577`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L577)
+[Source: `std/tls.xo:578`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L578)
 
 #### QuicConn.start {#QuicConn.start}
 
@@ -1160,7 +1160,7 @@ once`), or when min_version is below TLS 1.3 (`tls: Config MinVersion
 must be at least TLS 1.3`). Cancelling the task stops a handshake
 waiting in a hook.
 
-[Source: `std/tls.xo:592`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L592)
+[Source: `std/tls.xo:593`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L593)
 
 #### QuicConn.next_event {#QuicConn.next_event}
 
@@ -1170,7 +1170,7 @@ fn (q: QuicConn) next_event() -> QuicEvent
 
 The next event (Go's NextEvent); NoEvent when there is none.
 
-[Source: `std/tls.xo:595`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L595)
+[Source: `std/tls.xo:596`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L596)
 
 #### QuicConn.handle_data {#QuicConn.handle_data}
 
@@ -1182,7 +1182,7 @@ Handshake bytes the peer sent at level in CRYPTO frames, in order;
 any split (Go's HandleData). A handshake message too large, or data at
 a level that has no read secret yet, is an error.
 
-[Source: `std/tls.xo:600`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L600)
+[Source: `std/tls.xo:601`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L601)
 
 #### QuicConn.send_session_ticket {#QuicConn.send_session_ticket}
 
@@ -1194,7 +1194,7 @@ A server's session ticket, after HandshakeDone, once (Go's
 SendSessionTicket); early_data marks it as accepting 0-RTT data and
 extra is carried in it.
 
-[Source: `std/tls.xo:605`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L605)
+[Source: `std/tls.xo:606`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L606)
 
 #### QuicConn.set_transport_parameters {#QuicConn.set_transport_parameters}
 
@@ -1205,7 +1205,7 @@ fn (q: QuicConn) set_transport_parameters(params: Bytes)
 The transport parameters to send (Go's SetTransportParameters), before
 start or on TransportParametersRequired; empty is valid.
 
-[Source: `std/tls.xo:609`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L609)
+[Source: `std/tls.xo:610`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L610)
 
 #### QuicConn.state {#QuicConn.state}
 
@@ -1215,7 +1215,7 @@ fn (q: QuicConn) state() -> ConnState
 
 What the handshake negotiated (Go's ConnectionState).
 
-[Source: `std/tls.xo:612`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L612)
+[Source: `std/tls.xo:613`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L613)
 
 #### QuicConn.close {#QuicConn.close}
 
@@ -1225,7 +1225,7 @@ fn (q: QuicConn) close() -> () ! TlsErr
 
 Ends the connection (Go's Close); a handshake in progress stops.
 
-[Source: `std/tls.xo:615`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L615)
+[Source: `std/tls.xo:616`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L616)
 
 ## Functions
 
@@ -1436,7 +1436,7 @@ A ticket key of 32 bytes, from a secret source (rand, or a secret
 shared by servers that resume each other's sessions); any other
 length is an error.
 
-[Source: `std/tls.xo:445`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L445)
+[Source: `std/tls.xo:446`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L446)
 
 ### server {#server}
 
@@ -1448,7 +1448,7 @@ The TLS server on connection c, which belongs to the result from then
 on (Go's tls.Server): the handshake runs at the first handshake, read,
 write or close_write, under the connection's deadlines.
 
-[Source: `std/tls.xo:477`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L477)
+[Source: `std/tls.xo:478`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L478)
 
 ### listen {#listen}
 
@@ -1460,7 +1460,7 @@ Listens on addr (Go's tls.Listen). Err when config has no certificate
 (`tls: neither Certificates, GetCertificate, nor GetConfigForClient set
 in Config`) or the listen fails.
 
-[Source: `std/tls.xo:514`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L514)
+[Source: `std/tls.xo:515`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L515)
 
 ### new_listener {#new_listener}
 
@@ -1470,7 +1470,7 @@ fn new_listener(l: Listener, config: ServerConfig) -> TlsListener
 
 l's connections as TLS servers (Go's tls.NewListener).
 
-[Source: `std/tls.xo:516`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L516)
+[Source: `std/tls.xo:517`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L517)
 
 ### quic_client {#quic_client}
 
@@ -1482,7 +1482,7 @@ A client (Go's QUICClient). config's min_version must be
 VERSION_TLS13 (RFC 9001 4.2; start refuses less, as Go), and
 next_protos should be set: QUIC requires ALPN.
 
-[Source: `std/tls.xo:582`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L582)
+[Source: `std/tls.xo:583`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L583)
 
 ### quic_server {#quic_server}
 
@@ -1492,4 +1492,4 @@ fn quic_server(config: ServerConfig) -> QuicConn
 
 A server (Go's QUICServer).
 
-[Source: `std/tls.xo:585`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L585)
+[Source: `std/tls.xo:586`](https://github.com/xo-lang/xo/blob/main/std/tls.xo#L586)

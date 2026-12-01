@@ -585,7 +585,7 @@ fn (u: Url) joined(elems: List[Str]) -> (Url, EscapeErr?)
 
 joinPath: u with the elements joined and the error setPath gave.
 
-[Source: `std/url.xo:1289`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1289)
+[Source: `std/url.xo:1290`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1290)
 
 ## Functions
 
@@ -1024,7 +1024,7 @@ fn elem_kind(b: Bytes, at: Int, len: Int) -> Int
 The kind of the len bytes of b at at as a path element: 1 `.`, 2
 `..`, 0 a name (the empty one too).
 
-[Source: `std/url.xo:1261`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1261)
+[Source: `std/url.xo:1262`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1262)
 
 ### split_host_port {#split_host_port}
 
@@ -1035,7 +1035,7 @@ fn split_host_port(hp: Str) -> (Str, Str)
 host and port of `host:port`; a port that is not digits stays in the
 host, brackets come off an IPv6 host (splitHostPort).
 
-[Source: `std/url.xo:1273`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1273)
+[Source: `std/url.xo:1274`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1274)
 
 ### go_join {#go_join}
 
@@ -1046,7 +1046,7 @@ fn go_join(elems: List[Str]) -> Str
 path.Join of the elements: the non-empty ones joined with `/` and
 cleaned, "" when all are empty.
 
-[Source: `std/url.xo:1312`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1312)
+[Source: `std/url.xo:1313`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1313)
 
 ### clean_path {#clean_path}
 
@@ -1060,4 +1060,4 @@ dropped, "." for nothing. (std/path's clean is not callable from here:
 the Go backend builds std/url into its runtime, where std/path is a
 program package.)
 
-[Source: `std/url.xo:1330`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1330)
+[Source: `std/url.xo:1331`](https://github.com/xo-lang/xo/blob/main/std/url.xo#L1331)

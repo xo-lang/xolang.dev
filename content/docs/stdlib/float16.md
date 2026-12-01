@@ -49,7 +49,7 @@ pub fn bf16_value(b: UInt16) -> Float32
 
 A bfloat16's value (exact): its bits are the Float32's high half.
 
-[Source: `std/float16.xo:20`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L20)
+[Source: `std/float16.xo:32`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L32)
 
 ### half_value {#half_value}
 
@@ -59,7 +59,7 @@ pub fn half_value(b: UInt16) -> Float32
 
 A binary16's value (exact; a signalling NaN becomes quiet).
 
-[Source: `std/float16.xo:23`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L23)
+[Source: `std/float16.xo:35`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L35)
 
 ### half_values {#half_values}
 
@@ -69,7 +69,7 @@ pub fn half_values(bs: List[UInt16]) -> List[Float32]
 
 Each binary16 widened.
 
-[Source: `std/float16.xo:51`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L51)
+[Source: `std/float16.xo:63`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L63)
 
 ### bf16_values {#bf16_values}
 
@@ -79,7 +79,7 @@ pub fn bf16_values(bs: List[UInt16]) -> List[Float32]
 
 Each bfloat16 widened.
 
-[Source: `std/float16.xo:60`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L60)
+[Source: `std/float16.xo:72`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L72)
 
 ### half_list {#half_list}
 
@@ -89,7 +89,7 @@ pub fn half_list(xs: List[Float32]) -> List[UInt16]
 
 Each value narrowed to binary16.
 
-[Source: `std/float16.xo:69`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L69)
+[Source: `std/float16.xo:81`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L81)
 
 ### bf16_list {#bf16_list}
 
@@ -99,7 +99,7 @@ pub fn bf16_list(xs: List[Float32]) -> List[UInt16]
 
 Each value narrowed to bfloat16.
 
-[Source: `std/float16.xo:78`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L78)
+[Source: `std/float16.xo:90`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L90)
 
 ### narrow {#narrow}
 
@@ -107,4 +107,4 @@ Each value narrowed to bfloat16.
 fn narrow(x: Float, mbits: Int, bias: Int) -> Int
 ```
 
-[Source: `std/float16.xo:88`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L88)
+[Source: `std/float16.xo:100`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L100)

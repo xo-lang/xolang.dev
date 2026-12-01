@@ -57,7 +57,7 @@ prints the explanation below in a terminal.
 | [`XO0303`](xo0303/) | error | checker | refutable pattern where an irrefutable one is required (core 3.5), and an assignment's list target other than `[..]` (core 5.2, decision 0538) |
 | [`XO0304`](xo0304/) | error | checker | alternatives of an or pattern bind different names or types (core 3.5) |
 | [`XO0305`](xo0305/) | warning | checker | `_` arm hides variants of an enum declared in this module (core 3.5) |
-| [`XO0306`](xo0306/) | warning | checker | match on an open enum of another package has no `_` arm for the variants its owner may add (core 2.3; an error after 0.52, decision 0649) |
+| [`XO0306`](xo0306/) | error | checker | match on an open enum of another package has no `_` arm for the variants its owner may add (core 2.3; a warning from 0.52 to 0.55, decision 0649) |
 | [`XO0307`](xo0307/) | error | checker | `open` on an enum that is not `pub` (core 2.3, decision 0649) |
 | [`XO0308`](xo0308/) | warning | vet | with `xo vet --open-enums`: a `_` arm on an open enum of another package hides variants the match does not name (Swift's `@unknown default`; decision 0649) |
 | [`XO0401`](xo0401/) | error | checker | value of the wrong type; only three implicit conversions exist (core 2.10) |
@@ -97,6 +97,7 @@ prints the explanation below in a terminal.
 | [`XO0438`](xo0438/) | warning | checker | an argument of a `log.debug`, `log.info`, `log.warn` or `log.error` call (or a Logger's) performs an effect other than `log`; it runs only when the record is at or above the configured level (decision 0558, std.md 6) |
 | [`XO0440`](xo0440/) | error | checker | a field left out of a derive with `-` (decision 0622) has no default and its type no zero value (a struct, an enum, a function); add a default, or write `-,` for the key `-` (core 2.2) |
 | [`XO0441`](xo0441/) | error | checker | a `server` field (decision 0719) has no default: a client's copy of the value holds the default in its place |
+| [`XO0442`](xo0442/) | error | checker | a value converts to an interface with a generic method (one with type parameters of its own), or such a method is called through a value of it: the interface is a generic bound only (decision 0768) |
 | [`XO0439`](xo0439/) | error | checker | a type's `var` method where an interface's method of its name takes a plain `self`: the type does not implement the interface, since a call through it would lose the update; declare the interface method `var self` or make the method plain (core 2.4, decision 0613) |
 | [`XO0501`](xo0501/) | error | checker | var method called on a non var binding (core 3.4) |
 | [`XO0502`](xo0502/) | error | checker | assignment to an immutable binding, to a captured variable, or to an element of `Bytes` (core 5.2, 3.3) |
@@ -164,7 +165,7 @@ prints the explanation below in a terminal.
 | [`XO1106`](xo1106/) | error | checker | a value with no Go value passed to Go as `any`: `go.any(x)`'s argument or an element of a list literal for a `...any` parameter (decision 0412) (retired in 0.56 with `use go`, decision 0746) |
 | [`XO1107`](xo1107/) | warning | checker | a List, Map or Set given to a Go function as `any` (`go.any(xs)` for an `any` parameter, or an element of a `...any` list): Go receives a copy, so a change it makes is not seen; not for a function compiler/check/goreads.xo lists as only reading, nor with `// xo:allow XO1107 <reason>` (core 4.4, decision 0491) (retired in 0.56 with `use go`, decision 0746) |
 | [`XO1108`](xo1108/) | error | checker | `use go`, removed in 0.56 (decision 0746 stage 2): port the package to Xo, run it as a separate program or a service, or use a C library with `use c` (4.4) |
-| [`XO1201`](xo1201/) | error | no GC check, checker (`use c` with `--backend=go`) | construct, std API, or effect not available on the native backends (arm64, amd64, LLVM); planned or impossible |
+| [`XO1201`](xo1201/) | error | no GC check | construct, std API, or effect not available on the native backends (arm64, amd64, LLVM); planned or impossible |
 | [`XO1301`](xo1301/) | error | modules | malformed xo.mod require or deny line, xo.lock, or xo.work line, or a deny rule naming a package that does not exist (core 4.2, 4.3) |
 | [`XO1302`](xo1302/) | error | modules | module version cannot be fetched from git or a module proxy (XO_PROXY): repository, tag, or version missing, or its xo.mod declares another path |
 | [`XO1303`](xo1303/) | error | modules | module version is not in the module cache and the build is offline (XO_OFFLINE, --offline) |
@@ -194,8 +195,8 @@ prints the explanation below in a terminal.
 | [`XO1404`](xo1404/) | error | checker | recursion among real-time functions |
 | [`XO1405`](xo1405/) | error | checker | blocking operation (channel, Mutex, scope, select, task) or capability effect in a real-time function |
 | [`XO1501`](xo1501/) | error | build | `--stamp NAME=VALUE` names no `const NAME: Str = "..."` (a plain string literal) of the main module (decision 0165) |
-| [`XO1502`](xo1502/) | error | build | the go command the Go backend runs (`$XO_GO`, else `go` on PATH) is older than Go 1.24, the oldest Go that builds generated programs and the runtime (decision 0176) |
-| [`XO1503`](xo1503/) | error | build | the Go backend finds no go command: `$XO_GO` is not an executable file, or there is no `go` on PATH; the native backends need none (decision 0176) |
+| [`XO1502`](xo1502/) | error | build | the go command the Go backend runs (`$XO_GO`, else `go` on PATH) is older than Go 1.24, the oldest Go that builds generated programs and the runtime (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
+| [`XO1503`](xo1503/) | error | build | the Go backend finds no go command: `$XO_GO` is not an executable file, or there is no `go` on PATH; the native backends need none (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
 | [`XO1504`](xo1504/) | error | build | the program uses a std API the native runtime does not support on the build's target yet: reported by no build since stage 2 of decision 0197 (2026-10-12; stage 1 left out processes on Windows), and Windows builds default to the amd64 backend (decisions 0254, 0270); the message would name them, and the Go backend builds the program |
 | [`XO1505`](xo1505/) | error | build | the LLVM backend's clang (`$XO_CLANG`, else `clang`, or `--cc`) is an LLVM clang older than 16, whose LLVM lacks llvm.threadlocal.address; Apple's clang (numbered apart) is not checked (gotchas/llvm-thread-local-constant.md) |
 | [`XO1506`](xo1506/) | error | checker | `embed("...")` names no file, more than one for a `Str` or `Bytes` constant, a file that cannot be read, or more than an embed may hold (64 MiB each, 256 MiB a program; decision 0304) |
@@ -212,5 +213,13 @@ prints the explanation below in a terminal.
 | [`XO1517`](xo1517/) | error | build | a windows program's resource input that cannot be used: the `--versioninfo` JSON cannot be read or parsed, an `--icon` file cannot be read or is not an icon, a `--manifest` file cannot be read; the message carries goversioninfo's text (decision 0560) |
 | [`XO1518`](xo1518/) | error | checker | a function's `as c "name"` clause breaks a C export rule: a method, not `pub fn`, generic, a `var` parameter, a Bool or function type parameter, more than 8 integer parameter words, a Bytes, Str, Bool or function type result, a name that is not a C identifier or starts with `xo_` (decision 0574) |
 | [`XO1519`](xo1519/) | error | checker | `embed.build` breaks a rule: a target other than `wasip1/wasm`, a package outside the declaring module (or the declaring package itself), arguments that are not two plain string literals, a constant not typed `Bytes`, or an `embed.build` in a package that `embed.build` builds (decision 0663) |
+| [`XO1522`](xo1522/) | error | checker | a kernel made by name (a `@kernel_new` call in a struct literal of a `@kernel_source` struct) that none of the struct's embedded kernel sources declares (decision 0770) |
+| [`XO1523`](xo1523/) | error | checker | a `@kernel_call` call passes a number of buffers that is not the kernel's highest buffer slot plus one (more than it, when part of the list has an unknown length) (decision 0770) |
+| [`XO1524`](xo1524/) | error | checker | a `@kernel_call` call passes fewer parameter words than the kernel reads (decision 0770) |
+| [`XO1525`](xo1525/) | error | checker | a `@kernel_call` call whose kernel argument the checker cannot follow to the name it was made with, outside a `@kernel_unchecked` function (decision 0770) |
+| [`XO1529`](xo1529/) | error | checker | a parameter word made by a `@kernel_word: uint` (or `float`) function is passed where the kernel's source reads the word as a float's bits (or an integer) (decision 0770) |
+| [`XO1528`](xo1528/) | error | checker | a buffer whose field is tagged `@kernel_buf: const ...` is passed to a kernel slot the source declares without `const` (decision 0770) |
+| [`XO1527`](xo1527/) | error | checker | a kernel name that two of a struct's `@kernel_source` files declare with different buffers or parameter words (decision 0770) |
+| [`XO1526`](xo1526/) | error | checker | a buffer whose field is tagged `@kernel_buf: TYPE` is passed to a kernel slot of another element type (decision 0770 stage 2) |
 | [`XO1521`](xo1521/) | error | build | a Linux program linked with no C library (no `use c`, decision 0206), built with the LLVM backend and `$XO_CLANG`, whose link adds an object (a clang wrapper's) that calls a symbol such a link does not define; found before the compile by a probe link through that clang, and names the object and the symbol (`XO_NOLIBC=0` links the C library) |
 {.codes}

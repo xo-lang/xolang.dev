@@ -12,6 +12,7 @@ generated: "scripts/sync-content.py from `xo doc std/xmlcodec`; edit the doc com
 - const [`MAX_UNMARSHAL_DEPTH`](#MAX_UNMARSHAL_DEPTH)
 - type [`Piece`](#Piece)
 - type [`Writer`](#Writer)
+- type [`OpenEl`](#OpenEl)
 - type [`Event`](#Event)
 - fn [`open_path`](#open_path)
 - fn [`leaf`](#leaf)
@@ -28,6 +29,7 @@ generated: "scripts/sync-content.py from `xo doc std/xmlcodec`; edit the doc com
 - fn [`write_end`](#write_end)
 - fn [`written`](#written)
 - fn [`parse_root`](#parse_root)
+- fn [`blank_text`](#blank_text)
 - fn [`depth_check`](#depth_check)
 - fn [`attr_of`](#attr_of)
 - fn [`events`](#events)
@@ -61,7 +63,7 @@ const MAX_UNMARSHAL_DEPTH: Int = 10000
 Go's maxUnmarshalDepth (encoding/xml read.go): an element nested this
 deep under the one Unmarshal was given is refused.
 
-[Source: `std/xmlcodec.xo:173`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L173)
+[Source: `std/xmlcodec.xo:236`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L236)
 
 ## Types
 
@@ -104,6 +106,20 @@ stack), with no tree: `write_start` an element, then its fields'
 
 [Source: `std/xmlcodec.xo:94`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L94)
 
+### OpenEl {#OpenEl}
+
+```xo
+struct OpenEl {
+  name: xml.Name
+  attrs: List[xml.Attr]
+  children: List[xml.Node] = []
+}
+```
+
+An element parse_root has opened: its start and the children so far.
+
+[Source: `std/xmlcodec.xo:218`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L218)
+
 ### Event {#Event}
 
 ```xo
@@ -116,7 +132,7 @@ pub struct Event {
 An element of a field's path (an index of `paths`), found in document
 order.
 
-[Source: `std/xmlcodec.xo:197`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L197)
+[Source: `std/xmlcodec.xo:260`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L260)
 
 ## Functions
 
@@ -271,10 +287,23 @@ The text written.
 pub fn parse_root(text: Str) -> xml.Element ! xml.XmlErr
 ```
 
-The root element of text, as Go's Unmarshal finds it: a text with no
-element is `EOF`.
+The root element of text, as Go's Unmarshal finds it: text before it
+is skipped (Unmarshal reads tokens to the first start element), and
+a text with no element is `EOF`.
+After the root element it is xml.parse: text there, or a second root,
+is xml.parse's error.
 
-[Source: `std/xmlcodec.xo:164`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L164)
+[Source: `std/xmlcodec.xo:167`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L167)
+
+### blank_text {#blank_text}
+
+```xo
+fn blank_text(s: Str) -> Bool
+```
+
+Only space, tab, CR, and LF (xml.parse's blank text).
+
+[Source: `std/xmlcodec.xo:225`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L225)
 
 ### depth_check {#depth_check}
 
@@ -286,7 +315,7 @@ derive Xml's decoder at nesting depth d (the root element 0): past
 MAX_UNMARSHAL_DEPTH, Go's errUnmarshalDepth ("exceeded max depth");
 without it an element nested 8M deep overflowed the stack (#133).
 
-[Source: `std/xmlcodec.xo:178`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L178)
+[Source: `std/xmlcodec.xo:241`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L241)
 
 ### attr_of {#attr_of}
 
@@ -296,7 +325,7 @@ pub fn attr_of(e: xml.Element, name: Str) -> Str?
 
 The value of the attribute of that local name.
 
-[Source: `std/xmlcodec.xo:186`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L186)
+[Source: `std/xmlcodec.xo:249`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L249)
 
 ### events {#events}
 
@@ -307,7 +336,7 @@ pub fn events(e: xml.Element, paths: List[List[Str]]) -> List[Event]
 The elements below e whose path from e is one of `paths`, in document
 order, with the index of the path.
 
-[Source: `std/xmlcodec.xo:204`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L204)
+[Source: `std/xmlcodec.xo:267`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L267)
 
 ### direct_text {#direct_text}
 
@@ -317,7 +346,7 @@ pub fn direct_text(e: xml.Element) -> Str
 
 The character data directly inside e, in order (Go's chardata).
 
-[Source: `std/xmlcodec.xo:211`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L211)
+[Source: `std/xmlcodec.xo:274`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L274)
 
 ### float_text {#float_text}
 
@@ -328,7 +357,7 @@ pub fn float_text(f: Float) -> Str
 Go's FormatFloat(f, 'g', -1, 64): Xo's text of a Float without the
 ".0" an integral value gets.
 
-[Source: `std/xmlcodec.xo:224`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L224)
+[Source: `std/xmlcodec.xo:287`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L287)
 
 ### int_of {#int_of}
 
@@ -339,7 +368,7 @@ pub fn int_of(s: Str) -> Int ! xml.XmlErr
 Go's strconv.ParseInt of the text with spaces trimmed (0 when empty):
 `strconv.ParseInt: parsing "x": invalid syntax` or `value out of range`.
 
-[Source: `std/xmlcodec.xo:231`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L231)
+[Source: `std/xmlcodec.xo:294`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L294)
 
 ### float_of {#float_of}
 
@@ -351,7 +380,7 @@ Go's strconv.ParseFloat of the text with spaces trimmed (0 when
 empty): `strconv.ParseFloat: parsing "x": invalid syntax` or `value
 out of range`.
 
-[Source: `std/xmlcodec.xo:248`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L248)
+[Source: `std/xmlcodec.xo:311`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L311)
 
 ### bool_of {#bool_of}
 
@@ -361,7 +390,7 @@ pub fn bool_of(s: Str) -> Bool ! xml.XmlErr
 
 Go's strconv.ParseBool (false when empty).
 
-[Source: `std/xmlcodec.xo:263`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L263)
+[Source: `std/xmlcodec.xo:326`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L326)
 
 ### fail {#fail}
 
@@ -369,7 +398,7 @@ Go's strconv.ParseBool (false when empty).
 fn fail(msg: Str) -> xml.XmlErr
 ```
 
-[Source: `std/xmlcodec.xo:275`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L275)
+[Source: `std/xmlcodec.xo:338`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L338)
 
 ### nm {#nm}
 
@@ -377,7 +406,7 @@ fn fail(msg: Str) -> xml.XmlErr
 fn nm(local: Str) -> xml.Name
 ```
 
-[Source: `std/xmlcodec.xo:277`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L277)
+[Source: `std/xmlcodec.xo:340`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L340)
 
 ### close_top {#close_top}
 
@@ -387,7 +416,7 @@ fn close_top(var names: List[Str], var kids: List[List[xml.Node]])
 
 Closes the innermost open parent into the frame below it.
 
-[Source: `std/xmlcodec.xo:280`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L280)
+[Source: `std/xmlcodec.xo:343`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L343)
 
 ### indent_by {#indent_by}
 
@@ -397,7 +426,7 @@ fn indent_by(var w: Writer, delta: Int)
 
 xml's Printer.write_indent.
 
-[Source: `std/xmlcodec.xo:289`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L289)
+[Source: `std/xmlcodec.xo:352`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L352)
 
 ### tag_open {#tag_open}
 
@@ -405,7 +434,7 @@ xml's Printer.write_indent.
 fn tag_open(var w: Writer, name: Str, attrs: List[xml.Attr])
 ```
 
-[Source: `std/xmlcodec.xo:314`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L314)
+[Source: `std/xmlcodec.xo:377`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L377)
 
 ### tag_close {#tag_close}
 
@@ -413,7 +442,7 @@ fn tag_open(var w: Writer, name: Str, attrs: List[xml.Attr])
 fn tag_close(var w: Writer, name: Str)
 ```
 
-[Source: `std/xmlcodec.xo:331`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L331)
+[Source: `std/xmlcodec.xo:394`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L394)
 
 ### walk {#walk}
 
@@ -424,7 +453,7 @@ fn walk(el: xml.Element, prefix: List[Str], paths: List[List[Str]], var out: Lis
 The elements below el, in document order, whose path from the struct's
 element is one of paths (Go reads the document once, in order).
 
-[Source: `std/xmlcodec.xo:340`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L340)
+[Source: `std/xmlcodec.xo:403`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L403)
 
 ### digits_only {#digits_only}
 
@@ -432,7 +461,7 @@ element is one of paths (Go reads the document once, in order).
 fn digits_only(s: Str) -> Bool
 ```
 
-[Source: `std/xmlcodec.xo:362`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L362)
+[Source: `std/xmlcodec.xo:425`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L425)
 
 ### code_at {#code_at}
 
@@ -442,7 +471,7 @@ fn code_at(b: Bytes, i: Int) -> Int
 
 The byte of b at i as an Int, -1 past the end.
 
-[Source: `std/xmlcodec.xo:379`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L379)
+[Source: `std/xmlcodec.xo:442`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L442)
 
 ### lower_code_at {#lower_code_at}
 
@@ -452,7 +481,7 @@ fn lower_code_at(b: Bytes, i: Int) -> Int
 
 code_at lowercased when it is an ASCII letter (Go's lower).
 
-[Source: `std/xmlcodec.xo:388`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L388)
+[Source: `std/xmlcodec.xo:451`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L451)
 
 ### word_at_end {#word_at_end}
 
@@ -463,7 +492,7 @@ fn word_at_end(b: Bytes, i: Int, w: Bytes) -> Bool
 Whether the bytes of b from i are exactly the letters of w, case
 ignored, with nothing after them.
 
-[Source: `std/xmlcodec.xo:399`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L399)
+[Source: `std/xmlcodec.xo:462`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L462)
 
 ### underscore_ok {#underscore_ok}
 
@@ -474,7 +503,7 @@ fn underscore_ok(b: Bytes, n: Int) -> Bool
 strconv.underscoreOK on the first n bytes of b: every underscore
 between digits, and a 0x prefix counts as a digit.
 
-[Source: `std/xmlcodec.xo:415`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L415)
+[Source: `std/xmlcodec.xo:478`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L478)
 
 ### float_syntax {#float_syntax}
 
@@ -488,4 +517,4 @@ and its underscore rule. The value is not computed, so a text that
 overflows (which Float.parse answers None for, as it does a syntax
 error) is told from one that is malformed.
 
-[Source: `std/xmlcodec.xo:453`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L453)
+[Source: `std/xmlcodec.xo:516`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L516)

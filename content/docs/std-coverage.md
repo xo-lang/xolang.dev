@@ -916,7 +916,7 @@ All 176 packages of `go list std`, by status. A package that maps to a module na
 
 ### Covered (104)
 
-The module covers what a backend uses of the package, on the native backends and the Go backend.
+The module covers what a backend uses of the package, on every backend.
 
 | Go package | Xo |
 |---|---|

@@ -120,6 +120,7 @@ generated: "scripts/sync-content.py from `xo doc std/brotli`; edit the doc comme
 - fn [`start`](#start)
 - fn [`checkpoint`](#checkpoint)
 - fn [`restore`](#restore)
+- fn [`bits_at`](#bits_at)
 - fn [`save_undo`](#save_undo)
 - fn [`rebase`](#rebase)
 - fn [`zeros`](#zeros)
@@ -638,7 +639,7 @@ const ENC_DICT_WORDS: Bytes = b"\x00\x00\x00\x00\x08\x00\xea\x03\x88\x00\xf7\x03
 const READ_CHUNK: Int = 32768
 ```
 
-[Source: `std/brotli.xo:287`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L287)
+[Source: `std/brotli.xo:298`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L298)
 
 ### SUSPEND {#SUSPEND}
 
@@ -649,7 +650,7 @@ const SUSPEND: Str = "brotli: suspend"
 need_bytes' message when a Decompressor must wait for more input (it
 never reaches a caller)
 
-[Source: `std/brotli.xo:290`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L290)
+[Source: `std/brotli.xo:301`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L301)
 
 ### RING_SLACK {#RING_SLACK}
 
@@ -657,7 +658,7 @@ never reaches a caller)
 const RING_SLACK: Int = 42
 ```
 
-[Source: `std/brotli.xo:291`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L291)
+[Source: `std/brotli.xo:302`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L302)
 
 ### MASK32 {#MASK32}
 
@@ -665,7 +666,7 @@ const RING_SLACK: Int = 42
 const MASK32: Int = 4294967295
 ```
 
-[Source: `std/brotli.xo:292`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L292)
+[Source: `std/brotli.xo:303`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L303)
 
 ### MAX_ALLOWED_DISTANCE {#MAX_ALLOWED_DISTANCE}
 
@@ -673,7 +674,7 @@ const MASK32: Int = 4294967295
 const MAX_ALLOWED_DISTANCE: Int = 2147483644
 ```
 
-[Source: `std/brotli.xo:293`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L293)
+[Source: `std/brotli.xo:304`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L304)
 
 ### CODE_LENGTH_CODE_ORDER {#CODE_LENGTH_CODE_ORDER}
 
@@ -681,7 +682,7 @@ const MAX_ALLOWED_DISTANCE: Int = 2147483644
 const CODE_LENGTH_CODE_ORDER: List[Int] = [1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 ```
 
-[Source: `std/brotli.xo:294`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L294)
+[Source: `std/brotli.xo:305`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L305)
 
 ### CL_PREFIX_LEN {#CL_PREFIX_LEN}
 
@@ -689,7 +690,7 @@ const CODE_LENGTH_CODE_ORDER: List[Int] = [1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9,
 const CL_PREFIX_LEN: List[Int] = [2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2, 3, 2, 2, 2, 4]
 ```
 
-[Source: `std/brotli.xo:295`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L295)
+[Source: `std/brotli.xo:306`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L306)
 
 ### CL_PREFIX_VAL {#CL_PREFIX_VAL}
 
@@ -697,7 +698,7 @@ const CL_PREFIX_LEN: List[Int] = [2, 2, 2, 3, 2, 2, 2, 4, 2, 2, 2, 3, 2, 2, 2, 4
 const CL_PREFIX_VAL: List[Int] = [0, 4, 3, 2, 0, 4, 3, 1, 0, 4, 3, 2, 0, 4, 3, 5]
 ```
 
-[Source: `std/brotli.xo:296`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L296)
+[Source: `std/brotli.xo:307`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L307)
 
 ### BLOCK_LEN_OFFSET {#BLOCK_LEN_OFFSET}
 
@@ -705,7 +706,7 @@ const CL_PREFIX_VAL: List[Int] = [0, 4, 3, 2, 0, 4, 3, 1, 0, 4, 3, 2, 0, 4, 3, 5
 const BLOCK_LEN_OFFSET: List[Int] = [1, 5, 9, 13, 17, 25, 33, 41, 49, 65, 81, 97, 113, 145, 177, 209, 241, 305, 369, 497, 753, 1265, 2289, 4337, 8433, 16625]
 ```
 
-[Source: `std/brotli.xo:297`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L297)
+[Source: `std/brotli.xo:308`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L308)
 
 ### BLOCK_LEN_NBITS {#BLOCK_LEN_NBITS}
 
@@ -713,7 +714,7 @@ const BLOCK_LEN_OFFSET: List[Int] = [1, 5, 9, 13, 17, 25, 33, 41, 49, 65, 81, 97
 const BLOCK_LEN_NBITS: List[Int] = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 7, 8, 9, 10, 11, 12, 13, 24]
 ```
 
-[Source: `std/brotli.xo:298`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L298)
+[Source: `std/brotli.xo:309`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L309)
 
 ### CL_BASE {#CL_BASE}
 
@@ -721,7 +722,7 @@ const BLOCK_LEN_NBITS: List[Int] = [2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5,
 const CL_BASE: Int = 0
 ```
 
-[Source: `std/brotli.xo:303`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L303)
+[Source: `std/brotli.xo:314`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L314)
 
 ### CMAP_BASE {#CMAP_BASE}
 
@@ -729,7 +730,7 @@ const CL_BASE: Int = 0
 const CMAP_BASE: Int = 32
 ```
 
-[Source: `std/brotli.xo:304`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L304)
+[Source: `std/brotli.xo:315`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L315)
 
 ### TYPE_BASE {#TYPE_BASE}
 
@@ -737,7 +738,7 @@ const CMAP_BASE: Int = 32
 const TYPE_BASE: Int = 678
 ```
 
-[Source: `std/brotli.xo:305`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L305)
+[Source: `std/brotli.xo:316`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L316)
 
 ### TYPE_SIZE {#TYPE_SIZE}
 
@@ -745,7 +746,7 @@ const TYPE_BASE: Int = 678
 const TYPE_SIZE: Int = 632
 ```
 
-[Source: `std/brotli.xo:306`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L306)
+[Source: `std/brotli.xo:317`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L317)
 
 ### LEN_BASE {#LEN_BASE}
 
@@ -753,7 +754,7 @@ const TYPE_SIZE: Int = 632
 const LEN_BASE: Int = 2574
 ```
 
-[Source: `std/brotli.xo:307`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L307)
+[Source: `std/brotli.xo:318`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L318)
 
 ### LEN_SIZE {#LEN_SIZE}
 
@@ -761,7 +762,7 @@ const LEN_BASE: Int = 2574
 const LEN_SIZE: Int = 396
 ```
 
-[Source: `std/brotli.xo:308`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L308)
+[Source: `std/brotli.xo:319`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L319)
 
 ### HUFF_GROUPS {#HUFF_GROUPS}
 
@@ -769,7 +770,7 @@ const LEN_SIZE: Int = 396
 const HUFF_GROUPS: Int = 3762
 ```
 
-[Source: `std/brotli.xo:309`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L309)
+[Source: `std/brotli.xo:320`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L320)
 
 ### ENC_MAX_DISTANCE {#ENC_MAX_DISTANCE}
 
@@ -777,7 +778,7 @@ const HUFF_GROUPS: Int = 3762
 const ENC_MAX_DISTANCE: Int = 262128
 ```
 
-[Source: `std/brotli.xo:1449`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1449)
+[Source: `std/brotli.xo:1460`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1460)
 
 ### ENC_WINDOW_GAP {#ENC_WINDOW_GAP}
 
@@ -785,7 +786,7 @@ const ENC_MAX_DISTANCE: Int = 262128
 const ENC_WINDOW_GAP: Int = 16
 ```
 
-[Source: `std/brotli.xo:1450`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1450)
+[Source: `std/brotli.xo:1461`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1461)
 
 ### ENC_HASH_MUL32 {#ENC_HASH_MUL32}
 
@@ -793,7 +794,7 @@ const ENC_WINDOW_GAP: Int = 16
 const ENC_HASH_MUL32: Int = 506832829
 ```
 
-[Source: `std/brotli.xo:1451`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1451)
+[Source: `std/brotli.xo:1462`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1462)
 
 ### ENC_FIRST_BLOCK {#ENC_FIRST_BLOCK}
 
@@ -801,7 +802,7 @@ const ENC_HASH_MUL32: Int = 506832829
 const ENC_FIRST_BLOCK: Int = 98304
 ```
 
-[Source: `std/brotli.xo:1452`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1452)
+[Source: `std/brotli.xo:1463`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1463)
 
 ### ENC_MERGE_BLOCK {#ENC_MERGE_BLOCK}
 
@@ -809,7 +810,7 @@ const ENC_FIRST_BLOCK: Int = 98304
 const ENC_MERGE_BLOCK: Int = 65536
 ```
 
-[Source: `std/brotli.xo:1453`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1453)
+[Source: `std/brotli.xo:1464`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1464)
 
 ### ENC_STORAGE_ORDER {#ENC_STORAGE_ORDER}
 
@@ -817,7 +818,7 @@ const ENC_MERGE_BLOCK: Int = 65536
 const ENC_STORAGE_ORDER: List[Int] = [1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 ```
 
-[Source: `std/brotli.xo:1454`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1454)
+[Source: `std/brotli.xo:1465`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1465)
 
 ### ENC_HBL_SYMBOLS {#ENC_HBL_SYMBOLS}
 
@@ -825,7 +826,7 @@ const ENC_STORAGE_ORDER: List[Int] = [1, 2, 3, 4, 0, 5, 17, 6, 16, 7, 8, 9, 10, 
 const ENC_HBL_SYMBOLS: List[Int] = [0, 7, 3, 2, 1, 15]
 ```
 
-[Source: `std/brotli.xo:1455`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1455)
+[Source: `std/brotli.xo:1466`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1466)
 
 ### ENC_HBL_LENGTHS {#ENC_HBL_LENGTHS}
 
@@ -833,7 +834,7 @@ const ENC_HBL_SYMBOLS: List[Int] = [0, 7, 3, 2, 1, 15]
 const ENC_HBL_LENGTHS: List[Int] = [2, 4, 3, 2, 2, 4]
 ```
 
-[Source: `std/brotli.xo:1456`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1456)
+[Source: `std/brotli.xo:1467`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1467)
 
 ### ENC_REVERSE_LUT {#ENC_REVERSE_LUT}
 
@@ -841,7 +842,7 @@ const ENC_HBL_LENGTHS: List[Int] = [2, 4, 3, 2, 2, 4]
 const ENC_REVERSE_LUT: List[Int] = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15]
 ```
 
-[Source: `std/brotli.xo:1457`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1457)
+[Source: `std/brotli.xo:1468`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1468)
 
 ### ENC_Q0_CMD_DEPTH {#ENC_Q0_CMD_DEPTH}
 
@@ -849,7 +850,7 @@ const ENC_REVERSE_LUT: List[Int] = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 1
 const ENC_Q0_CMD_DEPTH: List[Int] = [0, 4, 4, 5, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 0, 0, 0, 4, 4, 4, 4, 4, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 10, 10, 10, 10, 10, 10, 0, 4, 4, 5, 5, 5, 6, 6, 7, 8, 8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 7, 7, 7, 8, 10, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 0, 0, 0, 0]
 ```
 
-[Source: `std/brotli.xo:2841`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2841)
+[Source: `std/brotli.xo:2852`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2852)
 
 ### ENC_Q0_CMD_BITS {#ENC_Q0_CMD_BITS}
 
@@ -857,7 +858,7 @@ const ENC_Q0_CMD_DEPTH: List[Int] = [0, 4, 4, 5, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8
 const ENC_Q0_CMD_BITS: List[Int] = [0, 0, 8, 9, 3, 35, 7, 71, 39, 103, 23, 47, 175, 111, 239, 31, 0, 0, 0, 4, 12, 2, 10, 6, 13, 29, 11, 43, 27, 59, 87, 55, 15, 79, 319, 831, 191, 703, 447, 959, 0, 14, 1, 25, 5, 21, 19, 51, 119, 159, 95, 223, 479, 991, 63, 575, 127, 639, 383, 895, 255, 767, 511, 1023, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 59, 7, 39, 23, 55, 30, 1, 17, 9, 25, 5, 0, 8, 4, 12, 2, 10, 6, 21, 13, 29, 3, 19, 11, 15, 47, 31, 95, 63, 127, 255, 767, 2815, 1791, 3839, 511, 2559, 1535, 3583, 1023, 3071, 2047, 4095, 0, 0, 0, 0]
 ```
 
-[Source: `std/brotli.xo:2842`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2842)
+[Source: `std/brotli.xo:2853`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2853)
 
 ### ENC_Q0_CMD_CODE {#ENC_Q0_CMD_CODE}
 
@@ -865,7 +866,7 @@ const ENC_Q0_CMD_BITS: List[Int] = [0, 0, 8, 9, 3, 35, 7, 71, 39, 103, 23, 47, 1
 const ENC_Q0_CMD_CODE: List[Int] = [0xff, 0x77, 0xd5, 0xbf, 0xe7, 0xde, 0xea, 0x9e, 0x51, 0x5d, 0xde, 0xc6, 0x70, 0x57, 0xbc, 0x58, 0x58, 0x58, 0xd8, 0xd8, 0x58, 0xd5, 0xcb, 0x8c, 0xea, 0xe0, 0xc3, 0x87, 0x1f, 0x83, 0xc1, 0x60, 0x1c, 0x67, 0xb2, 0xaa, 0x06, 0x83, 0xc1, 0x60, 0x30, 0x18, 0xcc, 0xa1, 0xce, 0x88, 0x54, 0x94, 0x46, 0xe1, 0xb0, 0xd0, 0x4e, 0xb2, 0xf7, 0x04, 0x00]
 ```
 
-[Source: `std/brotli.xo:2843`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2843)
+[Source: `std/brotli.xo:2854`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2854)
 
 ### OP_PROCESS {#OP_PROCESS}
 
@@ -873,7 +874,7 @@ const ENC_Q0_CMD_CODE: List[Int] = [0xff, 0x77, 0xd5, 0xbf, 0xe7, 0xde, 0xea, 0x
 const OP_PROCESS: Int = 0
 ```
 
-[Source: `std/brotli.xo:2916`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2916)
+[Source: `std/brotli.xo:2927`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2927)
 
 ### OP_FLUSH {#OP_FLUSH}
 
@@ -881,7 +882,7 @@ const OP_PROCESS: Int = 0
 const OP_FLUSH: Int = 1
 ```
 
-[Source: `std/brotli.xo:2917`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2917)
+[Source: `std/brotli.xo:2928`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2928)
 
 ### OP_FINISH {#OP_FINISH}
 
@@ -889,7 +890,7 @@ const OP_FLUSH: Int = 1
 const OP_FINISH: Int = 2
 ```
 
-[Source: `std/brotli.xo:2918`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2918)
+[Source: `std/brotli.xo:2929`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2929)
 
 ### ST_PROCESSING {#ST_PROCESSING}
 
@@ -897,7 +898,7 @@ const OP_FINISH: Int = 2
 const ST_PROCESSING: Int = 0
 ```
 
-[Source: `std/brotli.xo:2919`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2919)
+[Source: `std/brotli.xo:2930`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2930)
 
 ### ST_FLUSH_REQUESTED {#ST_FLUSH_REQUESTED}
 
@@ -905,7 +906,7 @@ const ST_PROCESSING: Int = 0
 const ST_FLUSH_REQUESTED: Int = 1
 ```
 
-[Source: `std/brotli.xo:2920`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2920)
+[Source: `std/brotli.xo:2931`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2931)
 
 ### ST_FINISHED {#ST_FINISHED}
 
@@ -913,7 +914,7 @@ const ST_FLUSH_REQUESTED: Int = 1
 const ST_FINISHED: Int = 2
 ```
 
-[Source: `std/brotli.xo:2921`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2921)
+[Source: `std/brotli.xo:2932`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2932)
 
 ### ENC_TWO_PASS_BLOCK {#ENC_TWO_PASS_BLOCK}
 
@@ -921,7 +922,7 @@ const ST_FINISHED: Int = 2
 const ENC_TWO_PASS_BLOCK: Int = 131072
 ```
 
-[Source: `std/brotli.xo:3036`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3036)
+[Source: `std/brotli.xo:3047`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3047)
 
 ### ENC_NUM_EXTRA_BITS {#ENC_NUM_EXTRA_BITS}
 
@@ -929,7 +930,7 @@ const ENC_TWO_PASS_BLOCK: Int = 131072
 const ENC_NUM_EXTRA_BITS: List[Int] = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 12, 14, 24, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24]
 ```
 
-[Source: `std/brotli.xo:3037`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3037)
+[Source: `std/brotli.xo:3048`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3048)
 
 ### ENC_INSERT_OFFSET {#ENC_INSERT_OFFSET}
 
@@ -937,7 +938,7 @@ const ENC_NUM_EXTRA_BITS: List[Int] = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
 const ENC_INSERT_OFFSET: List[Int] = [0, 1, 2, 3, 4, 5, 6, 8, 10, 14, 18, 26, 34, 50, 66, 98, 130, 194, 322, 578, 1090, 2114, 6210, 22594]
 ```
 
-[Source: `std/brotli.xo:3038`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3038)
+[Source: `std/brotli.xo:3049`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3049)
 
 ### ENC_HASH_MUL64 {#ENC_HASH_MUL64}
 
@@ -945,7 +946,7 @@ const ENC_INSERT_OFFSET: List[Int] = [0, 1, 2, 3, 4, 5, 6, 8, 10, 14, 18, 26, 34
 const ENC_HASH_MUL64: Int = 0x1E35A7BD1E35A7BD
 ```
 
-[Source: `std/brotli.xo:3420`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3420)
+[Source: `std/brotli.xo:3431`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3431)
 
 ### ENC_CUTOFF_TRANSFORMS {#ENC_CUTOFF_TRANSFORMS}
 
@@ -953,7 +954,7 @@ const ENC_HASH_MUL64: Int = 0x1E35A7BD1E35A7BD
 const ENC_CUTOFF_TRANSFORMS: Int = 0x071B520ADA2D3200
 ```
 
-[Source: `std/brotli.xo:3421`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3421)
+[Source: `std/brotli.xo:3432`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3432)
 
 ### ENC_INS_BASE {#ENC_INS_BASE}
 
@@ -961,7 +962,7 @@ const ENC_CUTOFF_TRANSFORMS: Int = 0x071B520ADA2D3200
 const ENC_INS_BASE: List[Int] = [0, 1, 2, 3, 4, 5, 6, 8, 10, 14, 18, 26, 34, 50, 66, 98, 130, 194, 322, 578, 1090, 2114, 6210, 22594]
 ```
 
-[Source: `std/brotli.xo:3422`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3422)
+[Source: `std/brotli.xo:3433`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3433)
 
 ### ENC_INS_EXTRA {#ENC_INS_EXTRA}
 
@@ -969,7 +970,7 @@ const ENC_INS_BASE: List[Int] = [0, 1, 2, 3, 4, 5, 6, 8, 10, 14, 18, 26, 34, 50,
 const ENC_INS_EXTRA: List[Int] = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 12, 14, 24]
 ```
 
-[Source: `std/brotli.xo:3423`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3423)
+[Source: `std/brotli.xo:3434`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3434)
 
 ### ENC_COPY_BASE {#ENC_COPY_BASE}
 
@@ -977,7 +978,7 @@ const ENC_INS_EXTRA: List[Int] = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5
 const ENC_COPY_BASE: List[Int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 18, 22, 30, 38, 54, 70, 102, 134, 198, 326, 582, 1094, 2118]
 ```
 
-[Source: `std/brotli.xo:3424`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3424)
+[Source: `std/brotli.xo:3435`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3435)
 
 ### ENC_COPY_EXTRA {#ENC_COPY_EXTRA}
 
@@ -985,7 +986,7 @@ const ENC_COPY_BASE: List[Int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 18, 22, 30
 const ENC_COPY_EXTRA: List[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 10, 24]
 ```
 
-[Source: `std/brotli.xo:3425`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3425)
+[Source: `std/brotli.xo:3436`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3436)
 
 ### Z_INF {#Z_INF}
 
@@ -993,7 +994,7 @@ const ENC_COPY_EXTRA: List[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 
 const Z_INF: Float32 = Float32(1.7e38)
 ```
 
-[Source: `std/brotli.xo:4888`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4888)
+[Source: `std/brotli.xo:4899`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4899)
 
 ### Z_DC_INDEX {#Z_DC_INDEX}
 
@@ -1001,7 +1002,7 @@ const Z_INF: Float32 = Float32(1.7e38)
 const Z_DC_INDEX: List[Int] = [0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
 ```
 
-[Source: `std/brotli.xo:4889`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4889)
+[Source: `std/brotli.xo:4900`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4900)
 
 ### Z_DC_OFFSET {#Z_DC_OFFSET}
 
@@ -1009,7 +1010,7 @@ const Z_DC_INDEX: List[Int] = [0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
 const Z_DC_OFFSET: List[Int] = [0, 0, 0, 0, -1, 1, -2, 2, -3, 3, -1, 1, -2, 2, -3, 3]
 ```
 
-[Source: `std/brotli.xo:4890`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4890)
+[Source: `std/brotli.xo:4901`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4901)
 
 ### Z_DC_INDEX_BITS {#Z_DC_INDEX_BITS}
 
@@ -1020,7 +1021,7 @@ const Z_DC_INDEX_BITS: Int = 1431306468
 Z_DC_INDEX packed 2 bits per entry and Z_DC_OFFSET + 3 packed 3 bits
 per entry (entry j at bit 2j and 3j), for update_nodes' j loop.
 
-[Source: `std/brotli.xo:4894`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4894)
+[Source: `std/brotli.xo:4905`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4905)
 
 ### Z_DC_OFFSET_BITS {#Z_DC_OFFSET_BITS}
 
@@ -1028,7 +1029,7 @@ per entry (entry j at bit 2j and 3j), for update_nodes' j loop.
 const Z_DC_OFFSET_BITS: Int = 213961054496475
 ```
 
-[Source: `std/brotli.xo:4895`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4895)
+[Source: `std/brotli.xo:4906`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4906)
 
 ### ENC_CTX_CONTINUATION {#ENC_CTX_CONTINUATION}
 
@@ -1036,7 +1037,7 @@ const Z_DC_OFFSET_BITS: Int = 213961054496475
 const ENC_CTX_CONTINUATION: List[Int] = [1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ```
 
-[Source: `std/brotli.xo:7716`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7716)
+[Source: `std/brotli.xo:7727`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7727)
 
 ### ENC_CTX_SIMPLE_UTF8 {#ENC_CTX_SIMPLE_UTF8}
 
@@ -1044,7 +1045,7 @@ const ENC_CTX_CONTINUATION: List[Int] = [1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
 const ENC_CTX_SIMPLE_UTF8: List[Int] = [0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ```
 
-[Source: `std/brotli.xo:7717`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7717)
+[Source: `std/brotli.xo:7728`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7728)
 
 ### ENC_CTX_COMPLEX_UTF8 {#ENC_CTX_COMPLEX_UTF8}
 
@@ -1052,7 +1053,7 @@ const ENC_CTX_SIMPLE_UTF8: List[Int] = [0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 const ENC_CTX_COMPLEX_UTF8: List[Int] = [11, 11, 12, 12, 0, 0, 0, 0, 1, 1, 9, 9, 2, 2, 2, 2, 1, 1, 1, 1, 8, 3, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 8, 4, 4, 4, 8, 7, 4, 4, 8, 0, 0, 0, 3, 3, 3, 3, 5, 5, 10, 5, 5, 5, 10, 5, 6, 6, 6, 6, 6, 6, 6, 6]
 ```
 
-[Source: `std/brotli.xo:7718`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7718)
+[Source: `std/brotli.xo:7729`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7729)
 
 ## Types
 
@@ -1186,7 +1187,7 @@ struct Dec {
 }
 ```
 
-[Source: `std/brotli.xo:311`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L311)
+[Source: `std/brotli.xo:322`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L322)
 
 ### BitBuf {#BitBuf}
 
@@ -1201,7 +1202,7 @@ Bits written least significant first into b from bit ix
 (write_bits.go). Each write stores eight bytes, as Go's PutUint64 does:
 the byte at ix keeps its low bits, the seven after it are overwritten.
 
-[Source: `std/brotli.xo:1462`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1462)
+[Source: `std/brotli.xo:1473`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1473)
 
 ### FastEnc {#FastEnc}
 
@@ -1215,7 +1216,7 @@ struct FastEnc {
 
 The fast encoder's state that lives across blocks (Writer).
 
-[Source: `std/brotli.xo:2581`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2581)
+[Source: `std/brotli.xo:2592`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2592)
 
 ### Compressor {#Compressor}
 
@@ -1238,7 +1239,7 @@ is byte identical to the Writer's for the same Write, Flush and Close
 calls; one write and finish give `encode`'s bytes.
 @move_only
 
-[Source: `std/brotli.xo:2932`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2932)
+[Source: `std/brotli.xo:2943`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2943)
 
 #### Compressor.write {#Compressor.write}
 
@@ -1248,7 +1249,7 @@ pub fn (var s: Compressor) write(data: Bytes) -> Bytes
 
 Compresses data; returns the compressed bytes ready so far.
 
-[Source: `std/brotli.xo:2954`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2954)
+[Source: `std/brotli.xo:2965`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2965)
 
 #### Compressor.flush {#Compressor.flush}
 
@@ -1259,7 +1260,7 @@ pub fn (var s: Compressor) flush() -> Bytes
 Compresses everything written so far and pads to a byte boundary with
 an empty meta-block; returns the compressed bytes.
 
-[Source: `std/brotli.xo:2961`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2961)
+[Source: `std/brotli.xo:2972`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2972)
 
 #### Compressor.finish {#Compressor.finish}
 
@@ -1270,7 +1271,7 @@ pub fn (var s: Compressor) finish() -> Bytes
 Compresses the rest and ends the stream; returns the last bytes.
 @moves
 
-[Source: `std/brotli.xo:2968`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2968)
+[Source: `std/brotli.xo:2979`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2979)
 
 ### Cmd {#Cmd}
 
@@ -1287,7 +1288,7 @@ struct Cmd {
 A command (command.go): copy holds the copy length in its low 25 bits
 and the length code's delta above them.
 
-[Source: `std/brotli.xo:3429`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3429)
+[Source: `std/brotli.xo:3440`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3440)
 
 ### Sr {#Sr}
 
@@ -1302,7 +1303,7 @@ struct Sr {
 
 hasherSearchResult.
 
-[Source: `std/brotli.xo:3438`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3438)
+[Source: `std/brotli.xo:3449`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3449)
 
 ### Rb {#Rb}
 
@@ -1320,7 +1321,7 @@ struct Rb {
 
 ringBuffer: buf is Go's buffer_ (data_ from 2), cur_size + 7 bytes.
 
-[Source: `std/brotli.xo:3446`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3446)
+[Source: `std/brotli.xo:3457`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3457)
 
 ### Enc {#Enc}
 
@@ -1384,7 +1385,7 @@ struct Enc {
 
 The Writer's state for qualities 2 and up.
 
-[Source: `std/brotli.xo:3457`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3457)
+[Source: `std/brotli.xo:3468`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3468)
 
 ### Zm {#Zm}
 
@@ -1399,7 +1400,7 @@ struct Zm {
 }
 ```
 
-[Source: `std/brotli.xo:4860`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4860)
+[Source: `std/brotli.xo:4871`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4871)
 
 ### Zn {#Zn}
 
@@ -1417,7 +1418,7 @@ The zopfli nodes. Node i's fields share two words of w, as Go's
 above, w[2i + 1] the short code and insert length in its low 32 bits
 and the distance shortcut above.
 
-[Source: `std/brotli.xo:4874`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4874)
+[Source: `std/brotli.xo:4885`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4885)
 
 ### Zq {#Zq}
 
@@ -1431,7 +1432,7 @@ struct Zq {
 }
 ```
 
-[Source: `std/brotli.xo:4880`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4880)
+[Source: `std/brotli.xo:4891`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4891)
 
 ### Hs {#Hs}
 
@@ -1444,7 +1445,7 @@ struct Hs {
 }
 ```
 
-[Source: `std/brotli.xo:5470`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5470)
+[Source: `std/brotli.xo:5481`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5481)
 
 ### Pq {#Pq}
 
@@ -1458,7 +1459,7 @@ struct Pq {
 }
 ```
 
-[Source: `std/brotli.xo:5634`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5634)
+[Source: `std/brotli.xo:5645`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5645)
 
 ### Bsplit {#Bsplit}
 
@@ -1471,7 +1472,7 @@ struct Bsplit {
 }
 ```
 
-[Source: `std/brotli.xo:5859`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5859)
+[Source: `std/brotli.xo:5870`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5870)
 
 ### Splitter {#Splitter}
 
@@ -1499,7 +1500,7 @@ struct Splitter {
 }
 ```
 
-[Source: `std/brotli.xo:7268`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7268)
+[Source: `std/brotli.xo:7279`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7279)
 
 ### BlockEnc {#BlockEnc}
 
@@ -1526,7 +1527,7 @@ struct BlockEnc {
 
 blockEncoder with its blockSplitCode.
 
-[Source: `std/brotli.xo:7588`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7588)
+[Source: `std/brotli.xo:7599`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7599)
 
 ## Functions
 
@@ -1570,7 +1571,7 @@ fn commit(var z: Decompressor, var done: BytesBuilder)
 
 Moves a finished meta-block's output from d.out to done.
 
-[Source: `std/brotli.xo:178`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L178)
+[Source: `std/brotli.xo:184`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L184)
 
 ### fail {#fail}
 
@@ -1578,7 +1579,7 @@ Moves a finished meta-block's output from d.out to done.
 fn fail(var z: Decompressor, e: BrotliErr) -> Bytes ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:186`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L186)
+[Source: `std/brotli.xo:192`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L192)
 
 ### start {#start}
 
@@ -1586,7 +1587,7 @@ fn fail(var z: Decompressor, e: BrotliErr) -> Bytes ! BrotliErr
 fn start(var d: Dec) -> Bool ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:191`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L191)
+[Source: `std/brotli.xo:197`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L197)
 
 ### checkpoint {#checkpoint}
 
@@ -1598,7 +1599,7 @@ d without its large lists, which a retry rebuilds (the meta-block's
 trees and maps), restores (the ring, from the undo region) or keeps
 (the input, the output).
 
-[Source: `std/brotli.xo:200`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L200)
+[Source: `std/brotli.xo:206`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L206)
 
 ### restore {#restore}
 
@@ -1609,7 +1610,17 @@ fn restore(var d: Dec, snap: Dec)
 Back to snap after a SUSPEND: the ring bytes the meta-block wrote put
 back, its output dropped, and the bits read again from snap's bitpos.
 
-[Source: `std/brotli.xo:219`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L219)
+[Source: `std/brotli.xo:225`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L225)
+
+### bits_at {#bits_at}
+
+```xo
+fn bits_at(var d: Dec)
+```
+
+The accumulator loaded again from bitpos, any bit within a byte.
+
+[Source: `std/brotli.xo:249`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L249)
 
 ### save_undo {#save_undo}
 
@@ -1621,7 +1632,7 @@ The ring bytes this meta-block may write (its length past pos, the
 copies' slack, the wrap's copy to the front), saved when more input
 may follow: all of the ring once it would wrap.
 
-[Source: `std/brotli.xo:253`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L253)
+[Source: `std/brotli.xo:264`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L264)
 
 ### rebase {#rebase}
 
@@ -1632,7 +1643,7 @@ fn rebase(var d: Dec)
 Drops the input before the meta-block's start, in whole pieces of
 READ_CHUNK so need_bytes' pieces stay where decode has them.
 
-[Source: `std/brotli.xo:269`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L269)
+[Source: `std/brotli.xo:280`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L280)
 
 ### zeros {#zeros}
 
@@ -1640,7 +1651,7 @@ READ_CHUNK so need_bytes' pieces stay where decode has them.
 fn zeros(n: Int) -> List[Int]
 ```
 
-[Source: `std/brotli.xo:370`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L370)
+[Source: `std/brotli.xo:381`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L381)
 
 ### brotli_err {#brotli_err}
 
@@ -1648,7 +1659,7 @@ fn zeros(n: Int) -> List[Int]
 fn brotli_err(code: Str) -> BrotliErr
 ```
 
-[Source: `std/brotli.xo:372`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L372)
+[Source: `std/brotli.xo:383`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L383)
 
 ### dec_init {#dec_init}
 
@@ -1656,7 +1667,7 @@ fn brotli_err(code: Str) -> BrotliErr
 fn dec_init(var d: Dec)
 ```
 
-[Source: `std/brotli.xo:376`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L376)
+[Source: `std/brotli.xo:387`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L387)
 
 ### peek_bits {#peek_bits}
 
@@ -1666,7 +1677,7 @@ fn peek_bits(var d: Dec, n: Int) -> Int
 
 The next n bits (at most 48) without taking them, zeros past the end.
 
-[Source: `std/brotli.xo:392`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L392)
+[Source: `std/brotli.xo:403`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L403)
 
 ### fill_bits {#fill_bits}
 
@@ -1677,7 +1688,7 @@ fn fill_bits(var d: Dec)
 Loads whole bytes until more than 48 bits wait (Go's fillBitWindow,
 out of line so peek_bits stays small enough to inline).
 
-[Source: `std/brotli.xo:401`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L401)
+[Source: `std/brotli.xo:412`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L412)
 
 ### reload_bits {#reload_bits}
 
@@ -1687,7 +1698,7 @@ fn reload_bits(var d: Dec)
 
 After bitpos moved by whole bytes: the accumulator starts again there.
 
-[Source: `std/brotli.xo:413`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L413)
+[Source: `std/brotli.xo:424`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L424)
 
 ### need_bytes {#need_bytes}
 
@@ -1701,7 +1712,7 @@ writes the ring buffer out on the way, which fails while a command has
 run past the meta-block (BLOCK_LENGTH_1); past the end of the input it
 is unexpected EOF.
 
-[Source: `std/brotli.xo:424`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L424)
+[Source: `std/brotli.xo:435`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L435)
 
 ### drop_bits {#drop_bits}
 
@@ -1711,7 +1722,7 @@ fn drop_bits(var d: Dec, n: Int) -> () ! BrotliErr
 
 Takes n bits that peek_bits has loaded.
 
-[Source: `std/brotli.xo:445`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L445)
+[Source: `std/brotli.xo:456`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L456)
 
 ### drop_bits_more {#drop_bits_more}
 
@@ -1722,7 +1733,7 @@ fn drop_bits_more(var d: Dec, n: Int) -> () ! BrotliErr
 drop_bits past the bytes made available so far, out of line so
 drop_bits stays small enough to inline.
 
-[Source: `std/brotli.xo:457`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L457)
+[Source: `std/brotli.xo:468`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L468)
 
 ### read_bits {#read_bits}
 
@@ -1730,7 +1741,7 @@ drop_bits stays small enough to inline.
 fn read_bits(var d: Dec, n: Int) -> Int ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:465`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L465)
+[Source: `std/brotli.xo:476`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L476)
 
 ### read_symbol {#read_symbol}
 
@@ -1741,7 +1752,7 @@ fn read_symbol(var d: Dec, base: Int) -> Int ! BrotliErr
 The symbol of the table at base (decodeSymbol): the first level by the
 low 8 bits, a second level table for longer codes.
 
-[Source: `std/brotli.xo:476`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L476)
+[Source: `std/brotli.xo:487`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L487)
 
 ### replicate_value {#replicate_value}
 
@@ -1749,7 +1760,7 @@ low 8 bits, a second level table for longer codes.
 fn replicate_value(var d: Dec, at: Int, step: Int, end0: Int, code: Int)
 ```
 
-[Source: `std/brotli.xo:493`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L493)
+[Source: `std/brotli.xo:504`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L504)
 
 ### next_table_bit_size {#next_table_bit_size}
 
@@ -1757,7 +1768,7 @@ fn replicate_value(var d: Dec, at: Int, step: Int, end0: Int, code: Int)
 fn next_table_bit_size(d: Dec, len0: Int, root_bits: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:504`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L504)
+[Source: `std/brotli.xo:515`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L515)
 
 ### build_code_lengths_table {#build_code_lengths_table}
 
@@ -1767,7 +1778,7 @@ fn build_code_lengths_table(var d: Dec)
 
 buildCodeLengthsHuffmanTable: the 5 bit table of the code length code.
 
-[Source: `std/brotli.xo:519`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L519)
+[Source: `std/brotli.xo:530`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L530)
 
 ### build_huffman_table {#build_huffman_table}
 
@@ -1778,7 +1789,7 @@ fn build_huffman_table(var d: Dec, base: Int) -> Int
 buildHuffmanTable with 8 root bits: the table at base from the symbol
 lists and the code length histogram; returns its size.
 
-[Source: `std/brotli.xo:563`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L563)
+[Source: `std/brotli.xo:574`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L574)
 
 ### build_simple_table {#build_simple_table}
 
@@ -1788,7 +1799,7 @@ fn build_simple_table(var d: Dec, base: Int, num_symbols: Int) -> Int
 
 buildSimpleHuffmanTable: 1 to 4 symbols (sym_lists[0..4]), 256 entries.
 
-[Source: `std/brotli.xo:633`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L633)
+[Source: `std/brotli.xo:644`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L644)
 
 ### bit_length {#bit_length}
 
@@ -1796,7 +1807,7 @@ buildSimpleHuffmanTable: 1 to 4 symbols (sym_lists[0..4]), 256 entries.
 fn bit_length(x0: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:702`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L702)
+[Source: `std/brotli.xo:713`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L713)
 
 ### read_huffman_code {#read_huffman_code}
 
@@ -1807,7 +1818,7 @@ fn read_huffman_code(var d: Dec, alphabet_size0: Int, max_symbol: Int, base: Int
 readHuffmanCode: a prefix code over alphabet_size symbols (those from
 max_symbol on invalid) into the table at base; returns its size.
 
-[Source: `std/brotli.xo:714`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L714)
+[Source: `std/brotli.xo:725`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L725)
 
 ### read_tree {#read_tree}
 
@@ -1817,7 +1828,7 @@ fn read_tree(var d: Dec, alphabet_size: Int, max_symbol: Int) -> Int ! BrotliErr
 
 readHuffmanCode into a new table after huff_top; returns its start.
 
-[Source: `std/brotli.xo:837`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L837)
+[Source: `std/brotli.xo:848`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L848)
 
 ### read_tree_group {#read_tree_group}
 
@@ -1825,7 +1836,7 @@ readHuffmanCode into a new table after huff_top; returns its start.
 fn read_tree_group(var d: Dec, alphabet_size: Int, max_symbol: Int, n: Int) -> List[Int] ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:848`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L848)
+[Source: `std/brotli.xo:859`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L859)
 
 ### read_block_length {#read_block_length}
 
@@ -1833,7 +1844,7 @@ fn read_tree_group(var d: Dec, alphabet_size: Int, max_symbol: Int, n: Int) -> L
 fn read_block_length(var d: Dec, base: Int) -> Int ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:856`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L856)
+[Source: `std/brotli.xo:867`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L867)
 
 ### read_var_len_uint8 {#read_var_len_uint8}
 
@@ -1843,7 +1854,7 @@ fn read_var_len_uint8(var d: Dec) -> Int ! BrotliErr
 
 decodeVarLenUint8: 0 to 255 in 1 to 11 bits.
 
-[Source: `std/brotli.xo:862`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L862)
+[Source: `std/brotli.xo:873`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L873)
 
 ### read_context_map {#read_context_map}
 
@@ -1853,7 +1864,7 @@ fn read_context_map(var d: Dec, size: Int) -> (Int, List[Int]) ! BrotliErr
 
 decodeContextMap: the number of trees and the map.
 
-[Source: `std/brotli.xo:874`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L874)
+[Source: `std/brotli.xo:885`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L885)
 
 ### calculate_ring_buffer_size {#calculate_ring_buffer_size}
 
@@ -1861,7 +1872,7 @@ decodeContextMap: the number of trees and the map.
 fn calculate_ring_buffer_size(var d: Dec)
 ```
 
-[Source: `std/brotli.xo:932`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L932)
+[Source: `std/brotli.xo:943`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L943)
 
 ### ensure_ring_buffer {#ensure_ring_buffer}
 
@@ -1869,7 +1880,7 @@ fn calculate_ring_buffer_size(var d: Dec)
 fn ensure_ring_buffer(var d: Dec)
 ```
 
-[Source: `std/brotli.xo:949`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L949)
+[Source: `std/brotli.xo:960`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L960)
 
 ### write_ring_buffer {#write_ring_buffer}
 
@@ -1880,7 +1891,7 @@ fn write_ring_buffer(var d: Dec) -> () ! BrotliErr
 Writes out what the ring buffer holds past the last write; wraps it
 once it is full sized and full.
 
-[Source: `std/brotli.xo:967`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L967)
+[Source: `std/brotli.xo:978`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L978)
 
 ### ring_full {#ring_full}
 
@@ -1890,7 +1901,7 @@ fn ring_full(var d: Dec) -> () ! BrotliErr
 
 The ring buffer is full (stateCommandInnerWrite, PostWrite1 and 2).
 
-[Source: `std/brotli.xo:989`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L989)
+[Source: `std/brotli.xo:1000`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1000)
 
 ### decode_window_bits {#decode_window_bits}
 
@@ -1898,7 +1909,7 @@ The ring buffer is full (stateCommandInnerWrite, PostWrite1 and 2).
 fn decode_window_bits(var d: Dec) -> () ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:1004`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1004)
+[Source: `std/brotli.xo:1015`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1015)
 
 ### decode_meta_block_length {#decode_meta_block_length}
 
@@ -1906,7 +1917,7 @@ fn decode_window_bits(var d: Dec) -> () ! BrotliErr
 fn decode_meta_block_length(var d: Dec) -> () ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:1022`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1022)
+[Source: `std/brotli.xo:1033`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1033)
 
 ### jump_to_byte_boundary {#jump_to_byte_boundary}
 
@@ -1916,7 +1927,7 @@ fn jump_to_byte_boundary(var d: Dec) -> Bool ! BrotliErr
 
 bitReaderJumpToByteBoundary: whether the bits to the byte's end are 0.
 
-[Source: `std/brotli.xo:1065`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1065)
+[Source: `std/brotli.xo:1076`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1076)
 
 ### copy_uncompressed {#copy_uncompressed}
 
@@ -1924,7 +1935,7 @@ bitReaderJumpToByteBoundary: whether the bits to the byte's end are 0.
 fn copy_uncompressed(var d: Dec) -> () ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:1070`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1070)
+[Source: `std/brotli.xo:1081`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1081)
 
 ### decode_stream {#decode_stream}
 
@@ -1932,7 +1943,7 @@ fn copy_uncompressed(var d: Dec) -> () ! BrotliErr
 fn decode_stream(var d: Dec) -> () ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:1097`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1097)
+[Source: `std/brotli.xo:1108`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1108)
 
 ### meta_block {#meta_block}
 
@@ -1942,7 +1953,7 @@ fn meta_block(var d: Dec) -> Bool ! BrotliErr
 
 One meta-block; true for the last.
 
-[Source: `std/brotli.xo:1105`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1105)
+[Source: `std/brotli.xo:1116`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1116)
 
 ### end_stream {#end_stream}
 
@@ -1952,7 +1963,7 @@ fn end_stream(var d: Dec) -> () ! BrotliErr
 
 After the last meta-block: the ring buffer's rest, and no input after.
 
-[Source: `std/brotli.xo:1150`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1150)
+[Source: `std/brotli.xo:1161`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1161)
 
 ### read_meta_block_header {#read_meta_block_header}
 
@@ -1963,7 +1974,7 @@ fn read_meta_block_header(var d: Dec) -> () ! BrotliErr
 The block types, the distance parameters, the context modes and maps,
 and the three tree groups.
 
-[Source: `std/brotli.xo:1161`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1161)
+[Source: `std/brotli.xo:1172`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1172)
 
 ### block_switch {#block_switch}
 
@@ -1973,7 +1984,7 @@ fn block_switch(var d: Dec, k: Int) -> () ! BrotliErr
 
 decodeBlockTypeAndLength for tree type k (literal, command, distance).
 
-[Source: `std/brotli.xo:1191`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1191)
+[Source: `std/brotli.xo:1202`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1202)
 
 ### take_distance_from_ring_buffer {#take_distance_from_ring_buffer}
 
@@ -1983,7 +1994,7 @@ fn take_distance_from_ring_buffer(var d: Dec)
 
 takeDistanceFromRingBuffer: distance codes 0 to 15.
 
-[Source: `std/brotli.xo:1220`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1220)
+[Source: `std/brotli.xo:1231`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1231)
 
 ### read_distance {#read_distance}
 
@@ -1991,7 +2002,7 @@ takeDistanceFromRingBuffer: distance codes 0 to 15.
 fn read_distance(var d: Dec) -> () ! BrotliErr
 ```
 
-[Source: `std/brotli.xo:1241`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1241)
+[Source: `std/brotli.xo:1252`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1252)
 
 ### to_upper_case {#to_upper_case}
 
@@ -1999,7 +2010,7 @@ fn read_distance(var d: Dec) -> () ! BrotliErr
 fn to_upper_case(var d: Dec, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:1263`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1263)
+[Source: `std/brotli.xo:1274`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1274)
 
 ### transform_word {#transform_word}
 
@@ -2011,7 +2022,7 @@ transformDictionaryWord into the ring buffer at pos; returns its length.
 RFC 7932's transforms have no shift types (those are for custom
 dictionaries, whose params Go's built in table leaves nil).
 
-[Source: `std/brotli.xo:1282`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1282)
+[Source: `std/brotli.xo:1293`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1293)
 
 ### process_commands {#process_commands}
 
@@ -2022,7 +2033,7 @@ fn process_commands(var d: Dec) -> () ! BrotliErr
 processCommandsInternal: insert and copy commands until the meta-block
 ends.
 
-[Source: `std/brotli.xo:1324`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1324)
+[Source: `std/brotli.xo:1335`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1335)
 
 ### write_bits {#write_bits}
 
@@ -2030,7 +2041,7 @@ ends.
 fn write_bits(var w: BitBuf, n: Int, bits: Int)
 ```
 
-[Source: `std/brotli.xo:1467`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1467)
+[Source: `std/brotli.xo:1478`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1478)
 
 ### zero_bytes {#zero_bytes}
 
@@ -2038,7 +2049,7 @@ fn write_bits(var w: BitBuf, n: Int, bits: Int)
 fn zero_bytes(n: Int) -> List[UInt8]
 ```
 
-[Source: `std/brotli.xo:1478`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1478)
+[Source: `std/brotli.xo:1489`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1489)
 
 ### zero_builder {#zero_builder}
 
@@ -2048,7 +2059,7 @@ fn zero_builder(n: Int) -> BytesBuilder
 
 A BitBuf's n zero bytes.
 
-[Source: `std/brotli.xo:1481`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1481)
+[Source: `std/brotli.xo:1492`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1492)
 
 ### ld64 {#ld64}
 
@@ -2058,7 +2069,7 @@ fn ld64(b: Bytes, i: Int) -> Int
 
 The 8 and 4 byte little endian words of b at i.
 
-[Source: `std/brotli.xo:1484`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1484)
+[Source: `std/brotli.xo:1495`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1495)
 
 ### ld32 {#ld32}
 
@@ -2066,7 +2077,7 @@ The 8 and 4 byte little endian words of b at i.
 fn ld32(b: Bytes, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:1486`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1486)
+[Source: `std/brotli.xo:1497`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1497)
 
 ### log2_floor {#log2_floor}
 
@@ -2076,7 +2087,7 @@ fn log2_floor(n: Int) -> Int
 
 bits.Len(n) - 1.
 
-[Source: `std/brotli.xo:1491`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1491)
+[Source: `std/brotli.xo:1502`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1502)
 
 ### fast_log2 {#fast_log2}
 
@@ -2086,7 +2097,7 @@ fn fast_log2(v: Int) -> Float
 
 fastLog2: the float32 table below 256, else log2.
 
-[Source: `std/brotli.xo:1494`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1494)
+[Source: `std/brotli.xo:1505`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1505)
 
 ### create_huffman_tree {#create_huffman_tree}
 
@@ -2097,7 +2108,7 @@ fn create_huffman_tree(data: List[Int], at: Int, length: Int, tree_limit: Int, v
 The depths of an optimal code for data[0..length] limited to
 tree_limit (createHuffmanTree), into depth from 0.
 
-[Source: `std/brotli.xo:1505`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1505)
+[Source: `std/brotli.xo:1516`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1516)
 
 ### set_depth {#set_depth}
 
@@ -2105,7 +2116,7 @@ tree_limit (createHuffmanTree), into depth from 0.
 fn set_depth(p0: Int, tl: List[Int], tr: List[Int], var depth: List[Int], dat: Int, max_depth: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:1580`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1580)
+[Source: `std/brotli.xo:1591`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1591)
 
 ### reverse_bits {#reverse_bits}
 
@@ -2113,7 +2124,7 @@ fn set_depth(p0: Int, tl: List[Int], tr: List[Int], var depth: List[Int], dat: I
 fn reverse_bits(num_bits: Int, bits0: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:1607`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1607)
+[Source: `std/brotli.xo:1618`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1618)
 
 ### depths_to_symbols {#depths_to_symbols}
 
@@ -2123,7 +2134,7 @@ fn depths_to_symbols(depth: List[Int], dat: Int, len: Int, var bits: List[Int], 
 
 convertBitDepthsToSymbols over depth[dat..dat + len] into bits[bat..].
 
-[Source: `std/brotli.xo:1621`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1621)
+[Source: `std/brotli.xo:1632`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1632)
 
 ### cnt_less {#cnt_less}
 
@@ -2131,7 +2142,7 @@ convertBitDepthsToSymbols over depth[dat..dat + len] into bits[bat..].
 fn cnt_less(x: Int, y: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:1646`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1646)
+[Source: `std/brotli.xo:1657`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1657)
 
 ### go_sort_by_count {#go_sort_by_count}
 
@@ -2139,7 +2150,7 @@ fn cnt_less(x: Int, y: Int) -> Bool
 fn go_sort_by_count(var d: List[Int])
 ```
 
-[Source: `std/brotli.xo:1648`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1648)
+[Source: `std/brotli.xo:1659`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1659)
 
 ### gs_swap {#gs_swap}
 
@@ -2147,7 +2158,7 @@ fn go_sort_by_count(var d: List[Int])
 fn gs_swap(var d: List[Int], i: Int, j: Int)
 ```
 
-[Source: `std/brotli.xo:1653`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1653)
+[Source: `std/brotli.xo:1664`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1664)
 
 ### gs_insertion {#gs_insertion}
 
@@ -2155,7 +2166,7 @@ fn gs_swap(var d: List[Int], i: Int, j: Int)
 fn gs_insertion(var d: List[Int], a: Int, b: Int)
 ```
 
-[Source: `std/brotli.xo:1659`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1659)
+[Source: `std/brotli.xo:1670`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1670)
 
 ### gs_sift_down {#gs_sift_down}
 
@@ -2163,7 +2174,7 @@ fn gs_insertion(var d: List[Int], a: Int, b: Int)
 fn gs_sift_down(var d: List[Int], lo: Int, hi: Int, first: Int)
 ```
 
-[Source: `std/brotli.xo:1671`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1671)
+[Source: `std/brotli.xo:1682`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1682)
 
 ### gs_heap {#gs_heap}
 
@@ -2171,7 +2182,7 @@ fn gs_sift_down(var d: List[Int], lo: Int, hi: Int, first: Int)
 fn gs_heap(var d: List[Int], a: Int, b: Int)
 ```
 
-[Source: `std/brotli.xo:1689`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1689)
+[Source: `std/brotli.xo:1700`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1700)
 
 ### gs_pdq {#gs_pdq}
 
@@ -2179,7 +2190,7 @@ fn gs_heap(var d: List[Int], a: Int, b: Int)
 fn gs_pdq(var d: List[Int], a0: Int, b0: Int, limit0: Int)
 ```
 
-[Source: `std/brotli.xo:1705`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1705)
+[Source: `std/brotli.xo:1716`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1716)
 
 ### gs_partition {#gs_partition}
 
@@ -2187,7 +2198,7 @@ fn gs_pdq(var d: List[Int], a0: Int, b0: Int, limit0: Int)
 fn gs_partition(var d: List[Int], a: Int, b: Int, pivot: Int) -> (Int, Bool)
 ```
 
-[Source: `std/brotli.xo:1765`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1765)
+[Source: `std/brotli.xo:1776`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1776)
 
 ### gs_partition_equal {#gs_partition_equal}
 
@@ -2195,7 +2206,7 @@ fn gs_partition(var d: List[Int], a: Int, b: Int, pivot: Int) -> (Int, Bool)
 fn gs_partition_equal(var d: List[Int], a: Int, b: Int, pivot: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:1801`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1801)
+[Source: `std/brotli.xo:1812`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1812)
 
 ### gs_partial_insertion {#gs_partial_insertion}
 
@@ -2203,7 +2214,7 @@ fn gs_partition_equal(var d: List[Int], a: Int, b: Int, pivot: Int) -> Int
 fn gs_partial_insertion(var d: List[Int], a: Int, b: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:1823`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1823)
+[Source: `std/brotli.xo:1834`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1834)
 
 ### gs_break_patterns {#gs_break_patterns}
 
@@ -2213,7 +2224,7 @@ fn gs_break_patterns(var d: List[Int], a: Int, b: Int)
 
 breakPatternsCmpFunc: Go's xorshift seeded with the length.
 
-[Source: `std/brotli.xo:1861`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1861)
+[Source: `std/brotli.xo:1872`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1872)
 
 ### gs_choose_pivot {#gs_choose_pivot}
 
@@ -2221,7 +2232,7 @@ breakPatternsCmpFunc: Go's xorshift seeded with the length.
 fn gs_choose_pivot(d: List[Int], a: Int, b: Int) -> (Int, Int)
 ```
 
-[Source: `std/brotli.xo:1881`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1881)
+[Source: `std/brotli.xo:1892`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1892)
 
 ### gs_median {#gs_median}
 
@@ -2229,7 +2240,7 @@ fn gs_choose_pivot(d: List[Int], a: Int, b: Int) -> (Int, Int)
 fn gs_median(d: List[Int], a0: Int, b0: Int, c0: Int, swaps0: Int) -> (Int, Int)
 ```
 
-[Source: `std/brotli.xo:1910`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1910)
+[Source: `std/brotli.xo:1921`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1921)
 
 ### choose_bit_depths {#choose_bit_depths}
 
@@ -2240,7 +2251,7 @@ fn choose_bit_depths(histogram: List[Int], n: Int, var depth: List[Int], max_bit
 chooseBitDepths (brotli_bit_stream.go): depths for histogram[0..n] by
 the ratio of each count to the code space, max_bits at most.
 
-[Source: `std/brotli.xo:1938`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1938)
+[Source: `std/brotli.xo:1949`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L1949)
 
 ### build_store_huffman_fast {#build_store_huffman_fast}
 
@@ -2251,7 +2262,7 @@ fn build_store_huffman_fast(histogram: List[Int], histogram_total: Int, max_bits
 buildAndStoreHuffmanTreeFast: a code for histogram (its total given)
 into depth and bits, written to w.
 
-[Source: `std/brotli.xo:2005`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2005)
+[Source: `std/brotli.xo:2016`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2016)
 
 ### rev_range {#rev_range}
 
@@ -2259,7 +2270,7 @@ into depth and bits, written to w.
 fn rev_range(var v: List[Int], start0: Int, end0: Int)
 ```
 
-[Source: `std/brotli.xo:2085`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2085)
+[Source: `std/brotli.xo:2096`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2096)
 
 ### tree_reps {#tree_reps}
 
@@ -2267,7 +2278,7 @@ fn rev_range(var v: List[Int], start0: Int, end0: Int)
 fn tree_reps(previous: Int, value: Int, reps0: Int, var tree: List[Int], var extra: List[Int])
 ```
 
-[Source: `std/brotli.xo:2097`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2097)
+[Source: `std/brotli.xo:2108`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2108)
 
 ### tree_reps_zeros {#tree_reps_zeros}
 
@@ -2275,7 +2286,7 @@ fn tree_reps(previous: Int, value: Int, reps0: Int, var tree: List[Int], var ext
 fn tree_reps_zeros(reps0: Int, var tree: List[Int], var extra: List[Int])
 ```
 
-[Source: `std/brotli.xo:2131`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2131)
+[Source: `std/brotli.xo:2142`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2142)
 
 ### write_huffman_tree {#write_huffman_tree}
 
@@ -2285,7 +2296,7 @@ fn write_huffman_tree(depth: List[Int], dat: Int, length: Int, var tree: List[In
 
 writeHuffmanTree: depth[dat..dat + length] as code length codes.
 
-[Source: `std/brotli.xo:2161`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2161)
+[Source: `std/brotli.xo:2172`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2172)
 
 ### store_huffman_tree {#store_huffman_tree}
 
@@ -2295,7 +2306,7 @@ fn store_huffman_tree(depth: List[Int], dat: Int, num: Int, var w: BitBuf)
 
 storeHuffmanTree: the code depth[dat..dat + num] written to w.
 
-[Source: `std/brotli.xo:2222`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2222)
+[Source: `std/brotli.xo:2233`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2233)
 
 ### literal_prefix_code {#literal_prefix_code}
 
@@ -2307,7 +2318,7 @@ buildAndStoreLiteralPrefixCode: the literal code from a histogram of
 input[at..at + n] (sampled past 32 KiB); the estimated millibytes a
 literal.
 
-[Source: `std/brotli.xo:2288`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2288)
+[Source: `std/brotli.xo:2299`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2299)
 
 ### command_prefix_code1 {#command_prefix_code1}
 
@@ -2318,7 +2329,7 @@ fn command_prefix_code1(histogram: List[Int], var depth: List[Int], var bits: Li
 buildAndStoreCommandPrefixCode1: the command and distance codes from
 histogram (128 counts) into depth and bits, written to w.
 
-[Source: `std/brotli.xo:2329`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2329)
+[Source: `std/brotli.xo:2340`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2340)
 
 ### emit_sym {#emit_sym}
 
@@ -2326,7 +2337,7 @@ histogram (128 counts) into depth and bits, written to w.
 fn emit_sym(var w: BitBuf, depth: List[Int], bits: List[Int], var histo: List[Int], code: Int)
 ```
 
-[Source: `std/brotli.xo:2382`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2382)
+[Source: `std/brotli.xo:2393`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2393)
 
 ### emit_insert_len1 {#emit_insert_len1}
 
@@ -2334,7 +2345,7 @@ fn emit_sym(var w: BitBuf, depth: List[Int], bits: List[Int], var histo: List[In
 fn emit_insert_len1(n: Int, depth: List[Int], bits: List[Int], var histo: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2387`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2387)
+[Source: `std/brotli.xo:2398`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2398)
 
 ### emit_long_insert_len {#emit_long_insert_len}
 
@@ -2342,7 +2353,7 @@ fn emit_insert_len1(n: Int, depth: List[Int], bits: List[Int], var histo: List[I
 fn emit_long_insert_len(n: Int, depth: List[Int], bits: List[Int], var histo: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2407`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2407)
+[Source: `std/brotli.xo:2418`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2418)
 
 ### emit_copy_len1 {#emit_copy_len1}
 
@@ -2350,7 +2361,7 @@ fn emit_long_insert_len(n: Int, depth: List[Int], bits: List[Int], var histo: Li
 fn emit_copy_len1(n: Int, depth: List[Int], bits: List[Int], var histo: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2417`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2417)
+[Source: `std/brotli.xo:2428`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2428)
 
 ### emit_copy_len_last_distance1 {#emit_copy_len_last_distance1}
 
@@ -2358,7 +2369,7 @@ fn emit_copy_len1(n: Int, depth: List[Int], bits: List[Int], var histo: List[Int
 fn emit_copy_len_last_distance1(n: Int, depth: List[Int], bits: List[Int], var histo: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2437`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2437)
+[Source: `std/brotli.xo:2448`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2448)
 
 ### emit_distance1 {#emit_distance1}
 
@@ -2366,7 +2377,7 @@ fn emit_copy_len_last_distance1(n: Int, depth: List[Int], bits: List[Int], var h
 fn emit_distance1(distance: Int, depth: List[Int], bits: List[Int], var histo: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2464`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2464)
+[Source: `std/brotli.xo:2475`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2475)
 
 ### emit_literals {#emit_literals}
 
@@ -2374,7 +2385,7 @@ fn emit_distance1(distance: Int, depth: List[Int], bits: List[Int], var histo: L
 fn emit_literals(input: Bytes, at: Int, n: Int, depth: List[Int], bits: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2473`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2473)
+[Source: `std/brotli.xo:2484`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2484)
 
 ### store_meta_block_header1 {#store_meta_block_header1}
 
@@ -2382,7 +2393,7 @@ fn emit_literals(input: Bytes, at: Int, n: Int, depth: List[Int], bits: List[Int
 fn store_meta_block_header1(len: Int, uncompressed: Bool, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2480`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2480)
+[Source: `std/brotli.xo:2491`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2491)
 
 ### update_bits {#update_bits}
 
@@ -2392,7 +2403,7 @@ fn update_bits(n0: Int, bits0: Int, pos0: Int, var b: BytesBuilder)
 
 updateBits: n bits of bits over the stream at bit pos.
 
-[Source: `std/brotli.xo:2494`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2494)
+[Source: `std/brotli.xo:2505`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2505)
 
 ### rewind_bit_position {#rewind_bit_position}
 
@@ -2400,7 +2411,7 @@ updateBits: n bits of bits over the stream at bit pos.
 fn rewind_bit_position(new_ix: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2513`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2513)
+[Source: `std/brotli.xo:2524`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2524)
 
 ### should_merge_block {#should_merge_block}
 
@@ -2408,7 +2419,7 @@ fn rewind_bit_position(new_ix: Int, var w: BitBuf)
 fn should_merge_block(data: Bytes, at: Int, len: Int, depth: List[Int]) -> Bool
 ```
 
-[Source: `std/brotli.xo:2519`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2519)
+[Source: `std/brotli.xo:2530`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2530)
 
 ### emit_uncompressed_meta_block1 {#emit_uncompressed_meta_block1}
 
@@ -2416,7 +2427,7 @@ fn should_merge_block(data: Bytes, at: Int, len: Int, depth: List[Int]) -> Bool
 fn emit_uncompressed_meta_block1(input: Bytes, begin: Int, end: Int, ix_start: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:2537`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2537)
+[Source: `std/brotli.xo:2548`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2548)
 
 ### emit_uncompressed_here {#emit_uncompressed_here}
 
@@ -2426,7 +2437,7 @@ fn emit_uncompressed_here(input: Bytes, begin: Int, end: Int, var w: BitBuf)
 
 emitUncompressedMetaBlock at the current bit position.
 
-[Source: `std/brotli.xo:2543`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2543)
+[Source: `std/brotli.xo:2554`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2554)
 
 ### hash5 {#hash5}
 
@@ -2434,7 +2445,7 @@ emitUncompressedMetaBlock at the current bit position.
 fn hash5(input: Bytes, at: Int, shift: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:2552`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2552)
+[Source: `std/brotli.xo:2563`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2563)
 
 ### hash_at5 {#hash_at5}
 
@@ -2442,7 +2453,7 @@ fn hash5(input: Bytes, at: Int, shift: Int) -> Int
 fn hash_at5(v: Int, offset: Int, shift: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:2556`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2556)
+[Source: `std/brotli.xo:2567`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2567)
 
 ### is_match5 {#is_match5}
 
@@ -2450,7 +2461,7 @@ fn hash_at5(v: Int, offset: Int, shift: Int) -> Int
 fn is_match5(input: Bytes, a: Int, b: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:2560`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2560)
+[Source: `std/brotli.xo:2571`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2571)
 
 ### match_len {#match_len}
 
@@ -2460,7 +2471,7 @@ fn match_len(input: Bytes, a: Int, b: Int, limit: Int) -> Int
 
 findMatchLengthWithLimit: equal bytes at a and b, limit at most.
 
-[Source: `std/brotli.xo:2565`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2565)
+[Source: `std/brotli.xo:2576`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2576)
 
 ### after_match {#after_match}
 
@@ -2471,7 +2482,7 @@ fn after_match(input: Bytes, ip: Int, base_ip: Int, shift: Int, var table: List[
 The table updates after a match (the block repeated twice in Go): the
 next candidate, as a position.
 
-[Source: `std/brotli.xo:2589`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2589)
+[Source: `std/brotli.xo:2600`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2600)
 
 ### compress_fragment_fast_impl {#compress_fragment_fast_impl}
 
@@ -2482,7 +2493,7 @@ fn compress_fragment_fast_impl(input: Bytes, at: Int, input_size0: Int, is_last:
 compressFragmentFastImpl: input[at..at + input_size] as meta-blocks of
 at most 1 MiB (base_ip is at; the table holds offsets from it).
 
-[Source: `std/brotli.xo:2602`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2602)
+[Source: `std/brotli.xo:2613`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2613)
 
 ### compress_fragment_fast {#compress_fragment_fast}
 
@@ -2493,7 +2504,7 @@ fn compress_fragment_fast(input: Bytes, at: Int, input_size: Int, is_last: Bool,
 compressFragmentFast: one block, then an uncompressed meta-block in
 its place when it came out larger, and the ISLAST bits when last.
 
-[Source: `std/brotli.xo:2793`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2793)
+[Source: `std/brotli.xo:2804`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2804)
 
 ### hash_table_size {#hash_table_size}
 
@@ -2504,7 +2515,7 @@ fn hash_table_size(quality: Int, input_size: Int) -> Int
 getHashTable's size: a power of two from 256 up to the quality's
 limit, no larger than the input needs (odd shifts only at quality 0).
 
-[Source: `std/brotli.xo:2815`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2815)
+[Source: `std/brotli.xo:2826`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2826)
 
 ### window_bits {#window_bits}
 
@@ -2514,7 +2525,7 @@ fn window_bits(lgwin: Int) -> (Int, Int)
 
 encodeWindowBits: the stream header's bits and their count.
 
-[Source: `std/brotli.xo:2828`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2828)
+[Source: `std/brotli.xo:2839`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2839)
 
 ### fast_new {#fast_new}
 
@@ -2526,7 +2537,7 @@ The Writer of qualities 0 and 1 over all of data: Write (every whole
 block of 1 \<\< lgwin bytes as it comes), then Close (an empty last
 block), as andybalholm's NewWriterOptions, Write and Close.
 
-[Source: `std/brotli.xo:2848`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2848)
+[Source: `std/brotli.xo:2859`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2859)
 
 ### stream_fast {#stream_fast}
 
@@ -2537,7 +2548,7 @@ fn stream_fast(var s: Compressor, data: Bytes, op: Int)
 encoderCompressStreamFast (qualities 0 and 1): each block of up to
 1 \<\< lgwin input bytes is compressed at once from the input itself.
 
-[Source: `std/brotli.xo:2858`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2858)
+[Source: `std/brotli.xo:2869`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2869)
 
 ### compressor {#compressor}
 
@@ -2550,7 +2561,7 @@ An encoder at quality 0 to 11 and a window of 10 to 24 bits (0 picks
 quality 6, NewWriterLevel a quality). An out of range quality or
 window is a fault.
 
-[Source: `std/brotli.xo:2943`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2943)
+[Source: `std/brotli.xo:2954`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2954)
 
 ### stream {#stream}
 
@@ -2558,7 +2569,7 @@ window is a fault.
 fn stream(var s: Compressor, data: Bytes, op: Int)
 ```
 
-[Source: `std/brotli.xo:2973`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2973)
+[Source: `std/brotli.xo:2984`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2984)
 
 ### drain {#drain}
 
@@ -2566,7 +2577,7 @@ fn stream(var s: Compressor, data: Bytes, op: Int)
 fn drain(var s: Compressor) -> Bytes
 ```
 
-[Source: `std/brotli.xo:2984`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2984)
+[Source: `std/brotli.xo:2995`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2995)
 
 ### inject_padding {#inject_padding}
 
@@ -2577,7 +2588,7 @@ fn inject_padding(var s: Compressor)
 injectBytePaddingBlock: an empty metadata meta-block (is_last 0,
 nibbles 11, reserved 0, 00) after the pending bits, to a byte boundary.
 
-[Source: `std/brotli.xo:2992`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L2992)
+[Source: `std/brotli.xo:3003`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3003)
 
 ### check_flush_complete {#check_flush_complete}
 
@@ -2585,7 +2596,7 @@ nibbles 11, reserved 0, 00) after the pending bits, to a byte boundary.
 fn check_flush_complete(var s: Compressor)
 ```
 
-[Source: `std/brotli.xo:3010`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3010)
+[Source: `std/brotli.xo:3021`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3021)
 
 ### encode {#encode}
 
@@ -2598,7 +2609,7 @@ data as a Brotli stream (RFC 7932) at quality 0 to 11 and a window of
 Writer with those WriterOptions and one Close (decision 0666). An out
 of range quality or window is a fault.
 
-[Source: `std/brotli.xo:3020`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3020)
+[Source: `std/brotli.xo:3031`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3031)
 
 ### hash_n {#hash_n}
 
@@ -2606,7 +2617,7 @@ of range quality or window is a fault.
 fn hash_n(input: Bytes, at: Int, shift: Int, length: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3040`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3040)
+[Source: `std/brotli.xo:3051`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3051)
 
 ### hash_at_n {#hash_at_n}
 
@@ -2614,7 +2625,7 @@ fn hash_n(input: Bytes, at: Int, shift: Int, length: Int) -> Int
 fn hash_at_n(v: Int, offset: Int, shift: Int, length: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3044`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3044)
+[Source: `std/brotli.xo:3055`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3055)
 
 ### is_match_n {#is_match_n}
 
@@ -2622,7 +2633,7 @@ fn hash_at_n(v: Int, offset: Int, shift: Int, length: Int) -> Int
 fn is_match_n(input: Bytes, a: Int, b: Int, length: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:3048`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3048)
+[Source: `std/brotli.xo:3059`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3059)
 
 ### cmd_insert_len {#cmd_insert_len}
 
@@ -2630,7 +2641,7 @@ fn is_match_n(input: Bytes, a: Int, b: Int, length: Int) -> Bool
 fn cmd_insert_len(n: Int, var cmds: List[Int])
 ```
 
-[Source: `std/brotli.xo:3058`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3058)
+[Source: `std/brotli.xo:3069`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3069)
 
 ### cmd_copy_len {#cmd_copy_len}
 
@@ -2638,7 +2649,7 @@ fn cmd_insert_len(n: Int, var cmds: List[Int])
 fn cmd_copy_len(n: Int, var cmds: List[Int])
 ```
 
-[Source: `std/brotli.xo:3079`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3079)
+[Source: `std/brotli.xo:3090`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3090)
 
 ### cmd_copy_len_last {#cmd_copy_len_last}
 
@@ -2646,7 +2657,7 @@ fn cmd_copy_len(n: Int, var cmds: List[Int])
 fn cmd_copy_len_last(n: Int, var cmds: List[Int])
 ```
 
-[Source: `std/brotli.xo:3096`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3096)
+[Source: `std/brotli.xo:3107`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3107)
 
 ### cmd_distance {#cmd_distance}
 
@@ -2654,7 +2665,7 @@ fn cmd_copy_len_last(n: Int, var cmds: List[Int])
 fn cmd_distance(distance: Int, var cmds: List[Int])
 ```
 
-[Source: `std/brotli.xo:3119`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3119)
+[Source: `std/brotli.xo:3130`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3130)
 
 ### after_match_n {#after_match_n}
 
@@ -2666,7 +2677,7 @@ The table updates after a match; first is Go's first copy of the
 block, which hashes offset 0 again where the second hashes offset 2
 (min_match 4). The next candidate, as a position.
 
-[Source: `std/brotli.xo:3130`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3130)
+[Source: `std/brotli.xo:3141`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3141)
 
 ### create_commands {#create_commands}
 
@@ -2677,7 +2688,7 @@ fn create_commands(input: Bytes, start: Int, block_size: Int, input_size: Int, b
 createCommands over input[start..start + block_size] (input_size bytes
 left from start; table offsets from base_ip).
 
-[Source: `std/brotli.xo:3155`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3155)
+[Source: `std/brotli.xo:3166`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3166)
 
 ### command_prefix_code2 {#command_prefix_code2}
 
@@ -2687,7 +2698,7 @@ fn command_prefix_code2(histogram: List[Int], var depth: List[Int], var bits: Li
 
 buildAndStoreCommandPrefixCode (the two-pass command order).
 
-[Source: `std/brotli.xo:3252`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3252)
+[Source: `std/brotli.xo:3263`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3263)
 
 ### store_commands {#store_commands}
 
@@ -2695,7 +2706,7 @@ buildAndStoreCommandPrefixCode (the two-pass command order).
 fn store_commands(lits: List[UInt8], cmds: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:3304`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3304)
+[Source: `std/brotli.xo:3315`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3315)
 
 ### bits_entropy {#bits_entropy}
 
@@ -2705,7 +2716,7 @@ fn bits_entropy(histo: List[Int]) -> Float
 
 bitsEntropy over histo[0..256].
 
-[Source: `std/brotli.xo:3351`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3351)
+[Source: `std/brotli.xo:3362`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3362)
 
 ### should_compress {#should_compress}
 
@@ -2713,7 +2724,7 @@ bitsEntropy over histo[0..256].
 fn should_compress(input: Bytes, at: Int, size: Int, num_literals: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:3367`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3367)
+[Source: `std/brotli.xo:3378`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3378)
 
 ### compress_fragment_two_pass {#compress_fragment_two_pass}
 
@@ -2723,7 +2734,7 @@ fn compress_fragment_two_pass(input: Bytes, at: Int, input_size0: Int, is_last: 
 
 compressFragmentTwoPass.
 
-[Source: `std/brotli.xo:3385`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3385)
+[Source: `std/brotli.xo:3396`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3396)
 
 ### min_i {#min_i}
 
@@ -2731,7 +2742,7 @@ compressFragmentTwoPass.
 fn min_i(a: Int, b: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3516`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3516)
+[Source: `std/brotli.xo:3527`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3527)
 
 ### max_i {#max_i}
 
@@ -2739,7 +2750,7 @@ fn min_i(a: Int, b: Int) -> Int
 fn max_i(a: Int, b: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3517`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3517)
+[Source: `std/brotli.xo:3528`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3528)
 
 ### ldl64 {#ldl64}
 
@@ -2753,7 +2764,7 @@ task #271: four and eight checked byte reads for every hashed position
 were 23% of quality 6's time on linux/arm64, where Go's
 binary.LittleEndian reads are one load).
 
-[Source: `std/brotli.xo:3524`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3524)
+[Source: `std/brotli.xo:3535`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3535)
 
 ### ldl32 {#ldl32}
 
@@ -2761,7 +2772,7 @@ binary.LittleEndian reads are one load).
 fn ldl32(b: List[UInt8], i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3526`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3526)
+[Source: `std/brotli.xo:3537`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3537)
 
 ### rb_match {#rb_match}
 
@@ -2771,7 +2782,7 @@ fn rb_match(b: List[UInt8], a: Int, c: Int, limit: Int) -> Int
 
 findMatchLengthWithLimit over the ring buffer.
 
-[Source: `std/brotli.xo:3529`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3529)
+[Source: `std/brotli.xo:3540`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3540)
 
 ### rb_init_buffer {#rb_init_buffer}
 
@@ -2779,7 +2790,7 @@ findMatchLengthWithLimit over the ring buffer.
 fn rb_init_buffer(var rb: Rb, buflen: Int)
 ```
 
-[Source: `std/brotli.xo:3558`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3558)
+[Source: `std/brotli.xo:3569`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3569)
 
 ### rb_write {#rb_write}
 
@@ -2787,7 +2798,7 @@ fn rb_init_buffer(var rb: Rb, buflen: Int)
 fn rb_write(var rb: Rb, data: Bytes, from: Int, n: Int)
 ```
 
-[Source: `std/brotli.xo:3570`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3570)
+[Source: `std/brotli.xo:3581`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3581)
 
 ### ins_code {#ins_code}
 
@@ -2795,7 +2806,7 @@ fn rb_write(var rb: Rb, data: Bytes, from: Int, n: Int)
 fn ins_code(n: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3609`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3609)
+[Source: `std/brotli.xo:3620`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3620)
 
 ### copy_code {#copy_code}
 
@@ -2803,7 +2814,7 @@ fn ins_code(n: Int) -> Int
 fn copy_code(n: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3629`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3629)
+[Source: `std/brotli.xo:3640`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3640)
 
 ### length_code {#length_code}
 
@@ -2811,7 +2822,7 @@ fn copy_code(n: Int) -> Int
 fn length_code(ins: Int, copy: Int, use_last: Bool) -> Int
 ```
 
-[Source: `std/brotli.xo:3643`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3643)
+[Source: `std/brotli.xo:3654`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3654)
 
 ### prefix_encode_distance {#prefix_encode_distance}
 
@@ -2821,7 +2832,7 @@ fn prefix_encode_distance(dcode: Int, ndirect: Int, npostfix: Int) -> (Int, Int)
 
 prefixEncodeCopyDistance: (code, extra bits).
 
-[Source: `std/brotli.xo:3655`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3655)
+[Source: `std/brotli.xo:3666`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3666)
 
 ### make_cmd {#make_cmd}
 
@@ -2829,7 +2840,7 @@ prefixEncodeCopyDistance: (code, extra bits).
 fn make_cmd(var e: Enc, ins: Int, copylen: Int, delta: Int, dcode: Int) -> Cmd
 ```
 
-[Source: `std/brotli.xo:3669`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3669)
+[Source: `std/brotli.xo:3680`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3680)
 
 ### insert_cmd {#insert_cmd}
 
@@ -2837,7 +2848,7 @@ fn make_cmd(var e: Enc, ins: Int, copylen: Int, delta: Int, dcode: Int) -> Cmd
 fn insert_cmd(ins: Int) -> Cmd
 ```
 
-[Source: `std/brotli.xo:3675`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3675)
+[Source: `std/brotli.xo:3686`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3686)
 
 ### cmd_copylen {#cmd_copylen}
 
@@ -2845,7 +2856,7 @@ fn insert_cmd(ins: Int) -> Cmd
 fn cmd_copylen(c: Cmd) -> Int
 ```
 
-[Source: `std/brotli.xo:3679`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3679)
+[Source: `std/brotli.xo:3690`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3690)
 
 ### cmd_copy_len_code {#cmd_copy_len_code}
 
@@ -2853,7 +2864,7 @@ fn cmd_copylen(c: Cmd) -> Int
 fn cmd_copy_len_code(c: Cmd) -> Int
 ```
 
-[Source: `std/brotli.xo:3681`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3681)
+[Source: `std/brotli.xo:3692`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3692)
 
 ### restore_distance_code {#restore_distance_code}
 
@@ -2861,7 +2872,7 @@ fn cmd_copy_len_code(c: Cmd) -> Int
 fn restore_distance_code(c: Cmd, ndirect: Int, npostfix: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3690`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3690)
+[Source: `std/brotli.xo:3701`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3701)
 
 ### bref_score {#bref_score}
 
@@ -2869,7 +2880,7 @@ fn restore_distance_code(c: Cmd, ndirect: Int, npostfix: Int) -> Int
 fn bref_score(len: Int, backward: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3704`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3704)
+[Source: `std/brotli.xo:3715`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3715)
 
 ### hash_quickly {#hash_quickly}
 
@@ -2877,7 +2888,7 @@ fn bref_score(len: Int, backward: Int) -> Int
 fn hash_quickly(var e: Enc, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3706`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3706)
+[Source: `std/brotli.xo:3717`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3717)
 
 ### store_quickly {#store_quickly}
 
@@ -2885,7 +2896,7 @@ fn hash_quickly(var e: Enc, i: Int) -> Int
 fn store_quickly(var e: Enc, ix: Int)
 ```
 
-[Source: `std/brotli.xo:3710`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3710)
+[Source: `std/brotli.xo:3721`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3721)
 
 ### hasher_store {#hasher_store}
 
@@ -2893,7 +2904,7 @@ fn store_quickly(var e: Enc, ix: Int)
 fn hasher_store(var e: Enc, ix: Int)
 ```
 
-[Source: `std/brotli.xo:3715`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3715)
+[Source: `std/brotli.xo:3726`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3726)
 
 ### hasher_store_range {#hasher_store_range}
 
@@ -2901,7 +2912,7 @@ fn hasher_store(var e: Enc, ix: Int)
 fn hasher_store_range(var e: Enc, from: Int, to: Int)
 ```
 
-[Source: `std/brotli.xo:3727`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3727)
+[Source: `std/brotli.xo:3738`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3738)
 
 ### store_range_h5 {#store_range_h5}
 
@@ -2918,7 +2929,7 @@ for sharing and stored it back: about 90 instructions a position
 against 15 in Go's StoreRange (task #271, callgrind of bench/perf/
 brotli enc6: 30.6% of its instructions).
 
-[Source: `std/brotli.xo:3755`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3755)
+[Source: `std/brotli.xo:3766`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3766)
 
 ### dict_hash_at {#dict_hash_at}
 
@@ -2926,7 +2937,7 @@ brotli enc6: 30.6% of its instructions).
 fn dict_hash_at(key: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3774`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3774)
+[Source: `std/brotli.xo:3785`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3785)
 
 ### test_dict_item {#test_dict_item}
 
@@ -2934,7 +2945,7 @@ fn dict_hash_at(key: Int) -> Int
 fn test_dict_item(var e: Enc, item: Int, cur_m: Int, max_length: Int, max_backward: Int, max_distance: Int, var sr: Sr) -> Bool
 ```
 
-[Source: `std/brotli.xo:3776`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3776)
+[Source: `std/brotli.xo:3787`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3787)
 
 ### search_dict {#search_dict}
 
@@ -2944,7 +2955,7 @@ fn search_dict(var e: Enc, cur_m: Int, max_length: Int, max_backward: Int, max_d
 
 searchInStaticDictionary: one probe when shallow, else two.
 
-[Source: `std/brotli.xo:3808`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3808)
+[Source: `std/brotli.xo:3819`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3819)
 
 ### find_longest_quickly {#find_longest_quickly}
 
@@ -2952,7 +2963,7 @@ searchInStaticDictionary: one probe when shallow, else two.
 fn find_longest_quickly(var e: Enc, cur_ix: Int, max_length: Int, max_backward: Int, gap: Int, max_distance: Int, var sr: Sr)
 ```
 
-[Source: `std/brotli.xo:3825`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3825)
+[Source: `std/brotli.xo:3836`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3836)
 
 ### find_longest {#find_longest}
 
@@ -2960,7 +2971,7 @@ fn find_longest_quickly(var e: Enc, cur_ix: Int, max_length: Int, max_backward: 
 fn find_longest(var e: Enc, cur_ix: Int, max_length: Int, max_backward: Int, gap: Int, max_distance: Int, var sr: Sr)
 ```
 
-[Source: `std/brotli.xo:3909`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3909)
+[Source: `std/brotli.xo:3920`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3920)
 
 ### prepare_distance_cache {#prepare_distance_cache}
 
@@ -2970,7 +2981,7 @@ fn prepare_distance_cache(var e: Enc)
 
 prepareDistanceCache: the last two distances' neighbours.
 
-[Source: `std/brotli.xo:3920`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3920)
+[Source: `std/brotli.xo:3931`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3931)
 
 ### last_distance_penalty {#last_distance_penalty}
 
@@ -2978,7 +2989,7 @@ prepareDistanceCache: the last two distances' neighbours.
 fn last_distance_penalty(i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3942`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3942)
+[Source: `std/brotli.xo:3953`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3953)
 
 ### dict_bucket {#dict_bucket}
 
@@ -2986,7 +2997,7 @@ fn last_distance_penalty(i: Int) -> Int
 fn dict_bucket(var e: Enc, at: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3947`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3947)
+[Source: `std/brotli.xo:3958`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3958)
 
 ### add_match {#add_match}
 
@@ -2994,7 +3005,7 @@ fn dict_bucket(var e: Enc, at: Int) -> Int
 fn add_match(distance: Int, len: Int, len_code: Int, var matches: List[Int])
 ```
 
-[Source: `std/brotli.xo:3952`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3952)
+[Source: `std/brotli.xo:3963`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3963)
 
 ### dict_match_length {#dict_match_length}
 
@@ -3002,7 +3013,7 @@ fn add_match(distance: Int, len: Int, len_code: Int, var matches: List[Int])
 fn dict_match_length(var e: Enc, at: Int, id: Int, l: Int, maxlen: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:3959`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3959)
+[Source: `std/brotli.xo:3970`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3970)
 
 ### dict_is_match {#dict_is_match}
 
@@ -3012,7 +3023,7 @@ fn dict_is_match(var e: Enc, l: Int, t: Int, id: Int, at: Int, max_length: Int) 
 
 isMatch: the word (length l, transform t) matches at at.
 
-[Source: `std/brotli.xo:3971`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3971)
+[Source: `std/brotli.xo:3982`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L3982)
 
 ### find_all_dict_matches {#find_all_dict_matches}
 
@@ -3020,7 +3031,7 @@ isMatch: the word (length l, transform t) matches at at.
 fn find_all_dict_matches(var e: Enc, p: Int, min_length: Int, max_length: Int, var matches: List[Int]) -> Bool
 ```
 
-[Source: `std/brotli.xo:4004`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4004)
+[Source: `std/brotli.xo:4015`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4015)
 
 ### parse_as_utf8 {#parse_as_utf8}
 
@@ -3030,7 +3041,7 @@ fn parse_as_utf8(b: List[UInt8], at: Int, size: Int) -> (Int, Int)
 
 parseAsUTF8 at b[at..]: (symbol, bytes read).
 
-[Source: `std/brotli.xo:4550`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4550)
+[Source: `std/brotli.xo:4561`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4561)
 
 ### is_mostly_utf8 {#is_mostly_utf8}
 
@@ -3038,7 +3049,7 @@ parseAsUTF8 at b[at..]: (symbol, bytes read).
 fn is_mostly_utf8(b: List[UInt8], pos: Int, mask: Int, length: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:4576`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4576)
+[Source: `std/brotli.xo:4587`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4587)
 
 ### utf8_position {#utf8_position}
 
@@ -3046,7 +3057,7 @@ fn is_mostly_utf8(b: List[UInt8], pos: Int, mask: Int, length: Int) -> Bool
 fn utf8_position(last: Int, c: Int, clamp: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4591`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4591)
+[Source: `std/brotli.xo:4602`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4602)
 
 ### lit_cost_f32 {#lit_cost_f32}
 
@@ -3054,7 +3065,7 @@ fn utf8_position(last: Int, c: Int, clamp: Int) -> Int
 fn lit_cost_f32(c: Float) -> Float32
 ```
 
-[Source: `std/brotli.xo:4604`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4604)
+[Source: `std/brotli.xo:4615`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4615)
 
 ### estimate_bit_costs_utf8 {#estimate_bit_costs_utf8}
 
@@ -3062,7 +3073,7 @@ fn lit_cost_f32(c: Float) -> Float32
 fn estimate_bit_costs_utf8(b: List[UInt8], pos: Int, len: Int, mask: Int, var cost: List[Float32], off: Int)
 ```
 
-[Source: `std/brotli.xo:4606`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4606)
+[Source: `std/brotli.xo:4617`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4617)
 
 ### estimate_bit_costs {#estimate_bit_costs}
 
@@ -3070,7 +3081,7 @@ fn estimate_bit_costs_utf8(b: List[UInt8], pos: Int, len: Int, mask: Int, var co
 fn estimate_bit_costs(b: List[UInt8], pos: Int, len: Int, mask: Int, var cost: List[Float32], off: Int)
 ```
 
-[Source: `std/brotli.xo:4670`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4670)
+[Source: `std/brotli.xo:4681`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4681)
 
 ### h10_hash {#h10_hash}
 
@@ -3078,7 +3089,7 @@ fn estimate_bit_costs(b: List[UInt8], pos: Int, len: Int, mask: Int, var cost: L
 fn h10_hash(b: List[UInt8], at: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4707`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4707)
+[Source: `std/brotli.xo:4718`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4718)
 
 ### match_len_of {#match_len_of}
 
@@ -3086,7 +3097,7 @@ fn h10_hash(b: List[UInt8], at: Int) -> Int
 fn match_len_of(m: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4709`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4709)
+[Source: `std/brotli.xo:4720`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4720)
 
 ### match_dist_of {#match_dist_of}
 
@@ -3094,7 +3105,7 @@ fn match_len_of(m: Int) -> Int
 fn match_dist_of(m: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4711`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4711)
+[Source: `std/brotli.xo:4722`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4722)
 
 ### match_len_code_of {#match_len_code_of}
 
@@ -3102,7 +3113,7 @@ fn match_dist_of(m: Int) -> Int
 fn match_len_code_of(m: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4713`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4713)
+[Source: `std/brotli.xo:4724`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4724)
 
 ### h10_store_and_find {#h10_store_and_find}
 
@@ -3113,7 +3124,7 @@ fn h10_store_and_find(var e: Enc, cur_ix: Int, max_length: Int, max_backward: In
 storeAndFindMatchesH10: appends the matches longer than best_len to
 out when collect, and returns the new best_len.
 
-[Source: `std/brotli.xo:4720`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4720)
+[Source: `std/brotli.xo:4731`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4731)
 
 ### h10_store {#h10_store}
 
@@ -3121,7 +3132,7 @@ out when collect, and returns the new best_len.
 fn h10_store(var e: Enc, ix: Int)
 ```
 
-[Source: `std/brotli.xo:4780`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4780)
+[Source: `std/brotli.xo:4791`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4791)
 
 ### h10_store_range {#h10_store_range}
 
@@ -3129,7 +3140,7 @@ fn h10_store(var e: Enc, ix: Int)
 fn h10_store_range(var e: Enc, ix_start: Int, ix_end: Int)
 ```
 
-[Source: `std/brotli.xo:4785`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4785)
+[Source: `std/brotli.xo:4796`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4796)
 
 ### h10_find_all {#h10_find_all}
 
@@ -3140,7 +3151,7 @@ fn h10_find_all(var e: Enc, cur_ix: Int, max_length: Int, max_backward: Int, var
 findAllMatchesH10: appends the matches at cur_ix to out, shortest
 first, and returns their count.
 
-[Source: `std/brotli.xo:4805`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4805)
+[Source: `std/brotli.xo:4816`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4816)
 
 ### zero_f32 {#zero_f32}
 
@@ -3148,7 +3159,7 @@ first, and returns their count.
 fn zero_f32(n: Int) -> List[Float32]
 ```
 
-[Source: `std/brotli.xo:4897`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4897)
+[Source: `std/brotli.xo:4908`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4908)
 
 ### zm_new {#zm_new}
 
@@ -3156,7 +3167,7 @@ fn zero_f32(n: Int) -> List[Float32]
 fn zm_new(var e: Enc, num_bytes: Int) -> Zm
 ```
 
-[Source: `std/brotli.xo:4905`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4905)
+[Source: `std/brotli.xo:4916`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4916)
 
 ### zn_new {#zn_new}
 
@@ -3164,7 +3175,7 @@ fn zm_new(var e: Enc, num_bytes: Int) -> Zm
 fn zn_new(n: Int) -> Zn
 ```
 
-[Source: `std/brotli.xo:4909`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4909)
+[Source: `std/brotli.xo:4920`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4920)
 
 ### zn_reset {#zn_reset}
 
@@ -3172,7 +3183,7 @@ fn zn_new(n: Int) -> Zn
 fn zn_reset(var z: Zn)
 ```
 
-[Source: `std/brotli.xo:4917`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4917)
+[Source: `std/brotli.xo:4928`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4928)
 
 ### zn_len {#zn_len}
 
@@ -3180,7 +3191,7 @@ fn zn_reset(var z: Zn)
 fn zn_len(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4926`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4926)
+[Source: `std/brotli.xo:4937`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4937)
 
 ### zn_dist {#zn_dist}
 
@@ -3188,7 +3199,7 @@ fn zn_len(z: Zn, i: Int) -> Int
 fn zn_dist(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4928`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4928)
+[Source: `std/brotli.xo:4939`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4939)
 
 ### zn_dil {#zn_dil}
 
@@ -3196,7 +3207,7 @@ fn zn_dist(z: Zn, i: Int) -> Int
 fn zn_dil(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4930`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4930)
+[Source: `std/brotli.xo:4941`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4941)
 
 ### zn_short {#zn_short}
 
@@ -3204,7 +3215,7 @@ fn zn_dil(z: Zn, i: Int) -> Int
 fn zn_short(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4932`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4932)
+[Source: `std/brotli.xo:4943`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4943)
 
 ### zn_set_short {#zn_set_short}
 
@@ -3212,7 +3223,7 @@ fn zn_short(z: Zn, i: Int) -> Int
 fn zn_set_short(var z: Zn, i: Int, s: Int)
 ```
 
-[Source: `std/brotli.xo:4934`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4934)
+[Source: `std/brotli.xo:4945`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4945)
 
 ### zn_copy_len {#zn_copy_len}
 
@@ -3220,7 +3231,7 @@ fn zn_set_short(var z: Zn, i: Int, s: Int)
 fn zn_copy_len(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4936`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4936)
+[Source: `std/brotli.xo:4947`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4947)
 
 ### zn_len_code {#zn_len_code}
 
@@ -3228,7 +3239,7 @@ fn zn_copy_len(z: Zn, i: Int) -> Int
 fn zn_len_code(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4938`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4938)
+[Source: `std/brotli.xo:4949`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4949)
 
 ### zn_dist_code {#zn_dist_code}
 
@@ -3236,7 +3247,7 @@ fn zn_len_code(z: Zn, i: Int) -> Int
 fn zn_dist_code(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4940`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4940)
+[Source: `std/brotli.xo:4951`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4951)
 
 ### zn_cmd_len {#zn_cmd_len}
 
@@ -3244,7 +3255,7 @@ fn zn_dist_code(z: Zn, i: Int) -> Int
 fn zn_cmd_len(z: Zn, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:4945`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4945)
+[Source: `std/brotli.xo:4956`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4956)
 
 ### set_cost {#set_cost}
 
@@ -3252,7 +3263,7 @@ fn zn_cmd_len(z: Zn, i: Int) -> Int
 fn set_cost(h: List[Int], n: Int, literal: Bool, var cost: List[Float32])
 ```
 
-[Source: `std/brotli.xo:4947`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4947)
+[Source: `std/brotli.xo:4958`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4958)
 
 ### zm_from_commands {#zm_from_commands}
 
@@ -3260,7 +3271,7 @@ fn set_cost(h: List[Int], n: Int, literal: Bool, var cost: List[Float32])
 fn zm_from_commands(var m: Zm, var e: Enc, position: Int, from_cmd: Int, last_insert_len: Int)
 ```
 
-[Source: `std/brotli.xo:4975`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4975)
+[Source: `std/brotli.xo:4986`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L4986)
 
 ### zm_from_literal_costs {#zm_from_literal_costs}
 
@@ -3268,7 +3279,7 @@ fn zm_from_commands(var m: Zm, var e: Enc, position: Int, from_cmd: Int, last_in
 fn zm_from_literal_costs(var m: Zm, var e: Enc, position: Int)
 ```
 
-[Source: `std/brotli.xo:5012`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5012)
+[Source: `std/brotli.xo:5023`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5023)
 
 ### zm_lit {#zm_lit}
 
@@ -3276,7 +3287,7 @@ fn zm_from_literal_costs(var m: Zm, var e: Enc, position: Int)
 fn zm_lit(m: Zm, from: Int, to: Int) -> Float32
 ```
 
-[Source: `std/brotli.xo:5030`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5030)
+[Source: `std/brotli.xo:5041`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5041)
 
 ### zn_update {#zn_update}
 
@@ -3284,7 +3295,7 @@ fn zm_lit(m: Zm, from: Int, to: Int) -> Float32
 fn zn_update(var z: Zn, pos: Int, start_pos: Int, len: Int, len_code: Int, dist: Int, short_code: Int, cost: Float32)
 ```
 
-[Source: `std/brotli.xo:5032`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5032)
+[Source: `std/brotli.xo:5043`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5043)
 
 ### zq_new {#zq_new}
 
@@ -3292,7 +3303,7 @@ fn zn_update(var z: Zn, pos: Int, start_pos: Int, len: Int, len_code: Int, dist:
 fn zq_new() -> Zq
 ```
 
-[Source: `std/brotli.xo:5039`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5039)
+[Source: `std/brotli.xo:5050`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5050)
 
 ### zq_size {#zq_size}
 
@@ -3300,7 +3311,7 @@ fn zq_new() -> Zq
 fn zq_size(q: Zq) -> Int
 ```
 
-[Source: `std/brotli.xo:5043`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5043)
+[Source: `std/brotli.xo:5054`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5054)
 
 ### zq_swap {#zq_swap}
 
@@ -3308,7 +3319,7 @@ fn zq_size(q: Zq) -> Int
 fn zq_swap(var q: Zq, a: Int, b: Int)
 ```
 
-[Source: `std/brotli.xo:5045`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5045)
+[Source: `std/brotli.xo:5056`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5056)
 
 ### zq_push {#zq_push}
 
@@ -3320,7 +3331,7 @@ startPosQueuePush with computeDistanceCache: the node's distance cache
 goes straight into the queue's slot (Go keeps it in a [4]int; a List
 per node cost an allocation at every position).
 
-[Source: `std/brotli.xo:5065`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5065)
+[Source: `std/brotli.xo:5076`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5076)
 
 ### zq_at {#zq_at}
 
@@ -3328,7 +3339,7 @@ per node cost an allocation at every position).
 fn zq_at(q: Zq, k: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:5081`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5081)
+[Source: `std/brotli.xo:5092`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5092)
 
 ### min_copy_length {#min_copy_length}
 
@@ -3336,7 +3347,7 @@ fn zq_at(q: Zq, k: Int) -> Int
 fn min_copy_length(start_cost: Float32, z: Zn, num_bytes: Int, pos: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:5083`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5083)
+[Source: `std/brotli.xo:5094`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5094)
 
 ### distance_shortcut {#distance_shortcut}
 
@@ -3344,7 +3355,7 @@ fn min_copy_length(start_cost: Float32, z: Zn, num_bytes: Int, pos: Int) -> Int
 fn distance_shortcut(block_start: Int, pos: Int, max_backward_limit: Int, z: Zn) -> Int
 ```
 
-[Source: `std/brotli.xo:5099`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5099)
+[Source: `std/brotli.xo:5110`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5110)
 
 ### zn_distance_cache_into {#zn_distance_cache_into}
 
@@ -3352,7 +3363,7 @@ fn distance_shortcut(block_start: Int, pos: Int, max_backward_limit: Int, z: Zn)
 fn zn_distance_cache_into(pos: Int, start_dc: List[Int], z: Zn, var out: List[Int], at: Int)
 ```
 
-[Source: `std/brotli.xo:5112`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5112)
+[Source: `std/brotli.xo:5123`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5123)
 
 ### evaluate_node {#evaluate_node}
 
@@ -3360,7 +3371,7 @@ fn zn_distance_cache_into(pos: Int, start_dc: List[Int], z: Zn, var out: List[In
 fn evaluate_node(block_start: Int, pos: Int, max_backward_limit: Int, start_dc: List[Int], m: Zm, var q: Zq, var z: Zn)
 ```
 
-[Source: `std/brotli.xo:5130`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5130)
+[Source: `std/brotli.xo:5141`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5141)
 
 ### combine_length_codes {#combine_length_codes}
 
@@ -3368,7 +3379,7 @@ fn evaluate_node(block_start: Int, pos: Int, max_backward_limit: Int, start_dc: 
 fn combine_length_codes(ic: Int, cc: Int, use_last: Bool) -> Int
 ```
 
-[Source: `std/brotli.xo:5138`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5138)
+[Source: `std/brotli.xo:5149`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5149)
 
 ### update_nodes {#update_nodes}
 
@@ -3378,7 +3389,7 @@ fn update_nodes(var e: Enc, num_bytes: Int, block_start: Int, pos: Int, max_back
 
 updateNodes: returns the longest copy length that improved a node.
 
-[Source: `std/brotli.xo:5148`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5148)
+[Source: `std/brotli.xo:5159`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5159)
 
 ### shortest_path_from_nodes {#shortest_path_from_nodes}
 
@@ -3386,7 +3397,7 @@ updateNodes: returns the longest copy length that improved a node.
 fn shortest_path_from_nodes(num_bytes: Int, var z: Zn) -> Int
 ```
 
-[Source: `std/brotli.xo:5270`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5270)
+[Source: `std/brotli.xo:5281`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5281)
 
 ### zopfli_create_commands {#zopfli_create_commands}
 
@@ -3394,7 +3405,7 @@ fn shortest_path_from_nodes(num_bytes: Int, var z: Zn) -> Int
 fn zopfli_create_commands(var e: Enc, num_bytes: Int, block_start: Int, z: Zn)
 ```
 
-[Source: `std/brotli.xo:5286`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5286)
+[Source: `std/brotli.xo:5297`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5297)
 
 ### start_dist_cache {#start_dist_cache}
 
@@ -3402,7 +3413,7 @@ fn zopfli_create_commands(var e: Enc, num_bytes: Int, block_start: Int, z: Zn)
 fn start_dist_cache(var e: Enc) -> List[Int]
 ```
 
-[Source: `std/brotli.xo:5320`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5320)
+[Source: `std/brotli.xo:5331`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5331)
 
 ### create_zopfli_refs {#create_zopfli_refs}
 
@@ -3412,7 +3423,7 @@ fn create_zopfli_refs(var e: Enc, num_bytes: Int, position: Int)
 
 createZopfliBackwardReferences (quality 10).
 
-[Source: `std/brotli.xo:5323`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5323)
+[Source: `std/brotli.xo:5334`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5334)
 
 ### zopfli_iterate {#zopfli_iterate}
 
@@ -3420,7 +3431,7 @@ createZopfliBackwardReferences (quality 10).
 fn zopfli_iterate(var e: Enc, num_bytes: Int, position: Int, start_dc: List[Int], m: Zm, num_matches: List[Int], ms: List[Int], var z: Zn)
 ```
 
-[Source: `std/brotli.xo:5368`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5368)
+[Source: `std/brotli.xo:5379`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5379)
 
 ### create_hq_zopfli_refs {#create_hq_zopfli_refs}
 
@@ -3431,7 +3442,7 @@ fn create_hq_zopfli_refs(var e: Enc, num_bytes: Int, position: Int)
 createHqZopfliBackwardReferences (quality 11): two passes, the second
 costed from the first pass's commands.
 
-[Source: `std/brotli.xo:5403`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5403)
+[Source: `std/brotli.xo:5414`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5414)
 
 ### hs_new {#hs_new}
 
@@ -3439,7 +3450,7 @@ costed from the first pass's commands.
 fn hs_new(n: Int, hsize: Int) -> Hs
 ```
 
-[Source: `std/brotli.xo:5477`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5477)
+[Source: `std/brotli.xo:5488`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5488)
 
 ### hs_clear {#hs_clear}
 
@@ -3447,7 +3458,7 @@ fn hs_new(n: Int, hsize: Int) -> Hs
 fn hs_clear(var s: Hs, i: Int)
 ```
 
-[Source: `std/brotli.xo:5485`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5485)
+[Source: `std/brotli.xo:5496`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5496)
 
 ### hs_add {#hs_add}
 
@@ -3455,7 +3466,7 @@ fn hs_clear(var s: Hs, i: Int)
 fn hs_add(var s: Hs, i: Int, sym: Int)
 ```
 
-[Source: `std/brotli.xo:5493`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5493)
+[Source: `std/brotli.xo:5504`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5504)
 
 ### hs_merge {#hs_merge}
 
@@ -3465,7 +3476,7 @@ fn hs_merge(var s: Hs, a: Int, b: Int)
 
 histogramAddHistogram within one set: a += b.
 
-[Source: `std/brotli.xo:5499`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5499)
+[Source: `std/brotli.xo:5510`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5510)
 
 ### hs_add_from {#hs_add_from}
 
@@ -3475,7 +3486,7 @@ fn hs_add_from(var d: Hs, di: Int, s: Hs, si: Int)
 
 d[di] += s[si] across sets.
 
-[Source: `std/brotli.xo:5507`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5507)
+[Source: `std/brotli.xo:5518`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5518)
 
 ### hs_set {#hs_set}
 
@@ -3485,7 +3496,7 @@ fn hs_set(var d: Hs, di: Int, s: Hs, si: Int)
 
 d[di] = s[si], cost included.
 
-[Source: `std/brotli.xo:5515`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5515)
+[Source: `std/brotli.xo:5526`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5526)
 
 ### population_cost {#population_cost}
 
@@ -3495,7 +3506,7 @@ fn population_cost(h: List[Int], at: Int, n: Int, total: Int) -> Float
 
 populationCost of h[at..at + n] with total count total.
 
-[Source: `std/brotli.xo:5524`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5524)
+[Source: `std/brotli.xo:5535`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5535)
 
 ### hs_population_cost {#hs_population_cost}
 
@@ -3503,7 +3514,7 @@ populationCost of h[at..at + n] with total count total.
 fn hs_population_cost(s: Hs, i: Int) -> Float
 ```
 
-[Source: `std/brotli.xo:5614`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5614)
+[Source: `std/brotli.xo:5625`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5625)
 
 ### sum_population_cost {#sum_population_cost}
 
@@ -3513,7 +3524,7 @@ fn sum_population_cost(s: Hs, a: Int, t: Hs, b: Int) -> Float
 
 populationCost of s[a] + t[b] (histogramBitCostDistance's sum).
 
-[Source: `std/brotli.xo:5617`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5617)
+[Source: `std/brotli.xo:5628`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5628)
 
 ### bit_cost_distance {#bit_cost_distance}
 
@@ -3521,7 +3532,7 @@ populationCost of s[a] + t[b] (histogramBitCostDistance's sum).
 fn bit_cost_distance(s: Hs, a: Int, t: Hs, b: Int) -> Float
 ```
 
-[Source: `std/brotli.xo:5625`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5625)
+[Source: `std/brotli.xo:5636`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5636)
 
 ### pq_new {#pq_new}
 
@@ -3529,7 +3540,7 @@ fn bit_cost_distance(s: Hs, a: Int, t: Hs, b: Int) -> Float
 fn pq_new(cap: Int) -> Pq
 ```
 
-[Source: `std/brotli.xo:5642`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5642)
+[Source: `std/brotli.xo:5653`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5653)
 
 ### pair_less {#pair_less}
 
@@ -3537,7 +3548,7 @@ fn pq_new(cap: Int) -> Pq
 fn pair_less(d1: Float, a1: Int, b1: Int, d2: Float, a2: Int, b2: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:5652`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5652)
+[Source: `std/brotli.xo:5663`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5663)
 
 ### pq_put {#pq_put}
 
@@ -3545,7 +3556,7 @@ fn pair_less(d1: Float, a1: Int, b1: Int, d2: Float, a2: Int, b2: Int) -> Bool
 fn pq_put(var q: Pq, at: Int, i1: Int, i2: Int, combo: Float, diff: Float)
 ```
 
-[Source: `std/brotli.xo:5659`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5659)
+[Source: `std/brotli.xo:5670`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5670)
 
 ### cluster_cost_diff {#cluster_cost_diff}
 
@@ -3553,7 +3564,7 @@ fn pq_put(var q: Pq, at: Int, i1: Int, i2: Int, combo: Float, diff: Float)
 fn cluster_cost_diff(a: Int, b: Int) -> Float
 ```
 
-[Source: `std/brotli.xo:5666`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5666)
+[Source: `std/brotli.xo:5677`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5677)
 
 ### compare_and_push {#compare_and_push}
 
@@ -3561,7 +3572,7 @@ fn cluster_cost_diff(a: Int, b: Int) -> Float
 fn compare_and_push(out: Hs, cluster_size: List[Int], idx1_in: Int, idx2_in: Int, max_num_pairs: Int, var q: Pq)
 ```
 
-[Source: `std/brotli.xo:5671`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5671)
+[Source: `std/brotli.xo:5682`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5682)
 
 ### histogram_combine {#histogram_combine}
 
@@ -3572,7 +3583,7 @@ fn histogram_combine(var out: Hs, var cluster_size: List[Int], var symbols: List
 histogramCombine over symbols[so..so + symbols_size] and
 clusters[co..co + num_clusters]: the number of clusters left.
 
-[Source: `std/brotli.xo:5717`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5717)
+[Source: `std/brotli.xo:5728`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5728)
 
 ### cluster_histograms {#cluster_histograms}
 
@@ -3583,7 +3594,7 @@ fn cluster_histograms(inp: Hs, in_size: Int, max_histograms: Int) -> (Hs, Int, L
 clusterHistograms: (clustered histograms, their count, symbol of each
 input histogram).
 
-[Source: `std/brotli.xo:5783`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5783)
+[Source: `std/brotli.xo:5794`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5794)
 
 ### my_rand {#my_rand}
 
@@ -3591,7 +3602,7 @@ input histogram).
 fn my_rand(seed: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:5855`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5855)
+[Source: `std/brotli.xo:5866`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5866)
 
 ### bit_cost {#bit_cost}
 
@@ -3599,7 +3610,7 @@ fn my_rand(seed: Int) -> Int
 fn bit_cost(count: Int) -> Float
 ```
 
-[Source: `std/brotli.xo:5857`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5857)
+[Source: `std/brotli.xo:5868`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5868)
 
 ### find_blocks {#find_blocks}
 
@@ -3607,7 +3618,7 @@ fn bit_cost(count: Int) -> Float
 fn find_blocks(data: List[Int], length: Int, switch_cost0: Float, nh: Int, hs: Hs, var block_id: List[Int]) -> Int
 ```
 
-[Source: `std/brotli.xo:5866`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5866)
+[Source: `std/brotli.xo:5877`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5877)
 
 ### remap_block_ids {#remap_block_ids}
 
@@ -3615,7 +3626,7 @@ fn find_blocks(data: List[Int], length: Int, switch_cost0: Float, nh: Int, hs: H
 fn remap_block_ids(var block_ids: List[Int], length: Int, nh: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:5936`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5936)
+[Source: `std/brotli.xo:5947`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5947)
 
 ### cluster_blocks {#cluster_blocks}
 
@@ -3623,7 +3634,7 @@ fn remap_block_ids(var block_ids: List[Int], length: Int, nh: Int) -> Int
 fn cluster_blocks(data: List[Int], length: Int, num_blocks: Int, block_ids: List[Int], hsize: Int) -> Bsplit
 ```
 
-[Source: `std/brotli.xo:5954`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5954)
+[Source: `std/brotli.xo:5965`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L5965)
 
 ### split_byte_vector {#split_byte_vector}
 
@@ -3631,7 +3642,7 @@ fn cluster_blocks(data: List[Int], length: Int, num_blocks: Int, block_ids: List
 fn split_byte_vector(data: List[Int], hsize: Int, per_histogram: Int, max_histograms: Int, stride: Int, switch_cost: Float, quality: Int) -> Bsplit
 ```
 
-[Source: `std/brotli.xo:6058`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6058)
+[Source: `std/brotli.xo:6069`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6069)
 
 ### dist_alphabet_size {#dist_alphabet_size}
 
@@ -3639,7 +3650,7 @@ fn split_byte_vector(data: List[Int], hsize: Int, per_histogram: Int, max_histog
 fn dist_alphabet_size(npostfix: Int, ndirect: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:6120`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6120)
+[Source: `std/brotli.xo:6131`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6131)
 
 ### dist_max_for {#dist_max_for}
 
@@ -3647,7 +3658,7 @@ fn dist_alphabet_size(npostfix: Int, ndirect: Int) -> Int
 fn dist_max_for(npostfix: Int, ndirect: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:6122`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6122)
+[Source: `std/brotli.xo:6133`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6133)
 
 ### distance_cost {#distance_cost}
 
@@ -3657,7 +3668,7 @@ fn distance_cost(cmds: List[Cmd], o_np: Int, o_nd: Int, n_np: Int, n_nd: Int) ->
 
 computeDistanceCost: the cost, or -1 when a distance does not fit.
 
-[Source: `std/brotli.xo:6125`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6125)
+[Source: `std/brotli.xo:6136`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6136)
 
 ### cmd_distance_context {#cmd_distance_context}
 
@@ -3665,7 +3676,7 @@ computeDistanceCost: the cost, or -1 when a distance does not fit.
 fn cmd_distance_context(c: Cmd) -> Int
 ```
 
-[Source: `std/brotli.xo:6148`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6148)
+[Source: `std/brotli.xo:6159`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6159)
 
 ### hs_as_splitter {#hs_as_splitter}
 
@@ -3673,7 +3684,7 @@ fn cmd_distance_context(c: Cmd) -> Int
 fn hs_as_splitter(s: Hs, n: Int, b: Bsplit) -> Splitter
 ```
 
-[Source: `std/brotli.xo:6154`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6154)
+[Source: `std/brotli.xo:6165`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6165)
 
 ### ctx_at {#ctx_at}
 
@@ -3681,7 +3692,7 @@ fn hs_as_splitter(s: Hs, n: Int, b: Bsplit) -> Splitter
 fn ctx_at(lut: Int, p1: Int, p2: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:6160`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6160)
+[Source: `std/brotli.xo:6171`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6171)
 
 ### store_symbol_ctxb {#store_symbol_ctxb}
 
@@ -3689,7 +3700,7 @@ fn ctx_at(lut: Int, p1: Int, p2: Int) -> Int
 fn store_symbol_ctxb(var be: BlockEnc, sym: Int, context: Int, map: List[Int], bits: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6162`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6162)
+[Source: `std/brotli.xo:6173`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6173)
 
 ### store_meta_block_hq {#store_meta_block_hq}
 
@@ -3699,7 +3710,7 @@ fn store_meta_block_hq(var e: Enc, start: Int, length: Int, is_last: Bool, var w
 
 buildMetaBlock, optimizeHistograms and storeMetaBlock.
 
-[Source: `std/brotli.xo:6177`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6177)
+[Source: `std/brotli.xo:6188`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6188)
 
 ### hash_h5 {#hash_h5}
 
@@ -3707,7 +3718,7 @@ buildMetaBlock, optimizeHistograms and storeMetaBlock.
 fn hash_h5(var e: Enc, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:6370`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6370)
+[Source: `std/brotli.xo:6381`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6381)
 
 ### store_h5 {#store_h5}
 
@@ -3715,7 +3726,7 @@ fn hash_h5(var e: Enc, i: Int) -> Int
 fn store_h5(var e: Enc, ix: Int)
 ```
 
-[Source: `std/brotli.xo:6377`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6377)
+[Source: `std/brotli.xo:6388`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6388)
 
 ### find_longest_h5 {#find_longest_h5}
 
@@ -3723,7 +3734,7 @@ fn store_h5(var e: Enc, ix: Int)
 fn find_longest_h5(var e: Enc, cur_ix: Int, max_length: Int, max_backward: Int, gap: Int, max_distance: Int, var sr: Sr)
 ```
 
-[Source: `std/brotli.xo:6389`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6389)
+[Source: `std/brotli.xo:6400`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6400)
 
 ### hash_forgetful {#hash_forgetful}
 
@@ -3731,7 +3742,7 @@ fn find_longest_h5(var e: Enc, cur_ix: Int, max_length: Int, max_backward: Int, 
 fn hash_forgetful(var e: Enc, i: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:6464`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6464)
+[Source: `std/brotli.xo:6475`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6475)
 
 ### store_forgetful {#store_forgetful}
 
@@ -3739,7 +3750,7 @@ fn hash_forgetful(var e: Enc, i: Int) -> Int
 fn store_forgetful(var e: Enc, ix: Int)
 ```
 
-[Source: `std/brotli.xo:6466`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6466)
+[Source: `std/brotli.xo:6477`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6477)
 
 ### find_longest_forgetful {#find_longest_forgetful}
 
@@ -3747,7 +3758,7 @@ fn store_forgetful(var e: Enc, ix: Int)
 fn find_longest_forgetful(var e: Enc, cur_ix: Int, max_length: Int, max_backward: Int, gap: Int, max_distance: Int, var sr: Sr)
 ```
 
-[Source: `std/brotli.xo:6485`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6485)
+[Source: `std/brotli.xo:6496`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6496)
 
 ### hasher_setup {#hasher_setup}
 
@@ -3755,7 +3766,7 @@ fn find_longest_forgetful(var e: Enc, cur_ix: Int, max_length: Int, max_backward
 fn hasher_setup(var e: Enc, position: Int, input_size: Int, is_last: Bool)
 ```
 
-[Source: `std/brotli.xo:6563`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6563)
+[Source: `std/brotli.xo:6574`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6574)
 
 ### compute_distance_code {#compute_distance_code}
 
@@ -3763,7 +3774,7 @@ fn hasher_setup(var e: Enc, position: Int, input_size: Int, is_last: Bool)
 fn compute_distance_code(distance: Int, max_distance: Int, dc: List[Int]) -> Int
 ```
 
-[Source: `std/brotli.xo:6673`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6673)
+[Source: `std/brotli.xo:6684`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6684)
 
 ### new_sr {#new_sr}
 
@@ -3771,7 +3782,7 @@ fn compute_distance_code(distance: Int, max_distance: Int, dc: List[Int]) -> Int
 fn new_sr(score: Int) -> Sr
 ```
 
-[Source: `std/brotli.xo:6700`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6700)
+[Source: `std/brotli.xo:6711`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6711)
 
 ### create_backward_references {#create_backward_references}
 
@@ -3779,7 +3790,7 @@ fn new_sr(score: Int) -> Sr
 fn create_backward_references(var e: Enc, num_bytes: Int, position0: Int)
 ```
 
-[Source: `std/brotli.xo:6702`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6702)
+[Source: `std/brotli.xo:6713`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6713)
 
 ### store_mlen {#store_mlen}
 
@@ -3787,7 +3798,7 @@ fn create_backward_references(var e: Enc, num_bytes: Int, position0: Int)
 fn store_mlen(len: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6790`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6790)
+[Source: `std/brotli.xo:6801`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6801)
 
 ### store_compressed_header {#store_compressed_header}
 
@@ -3795,7 +3806,7 @@ fn store_mlen(len: Int, var w: BitBuf)
 fn store_compressed_header(is_final: Bool, len: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6797`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6797)
+[Source: `std/brotli.xo:6808`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6808)
 
 ### jump_to_byte {#jump_to_byte}
 
@@ -3803,7 +3814,7 @@ fn store_compressed_header(is_final: Bool, len: Int, var w: BitBuf)
 fn jump_to_byte(var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6808`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6808)
+[Source: `std/brotli.xo:6819`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6819)
 
 ### store_uncompressed_mb {#store_uncompressed_mb}
 
@@ -3811,7 +3822,7 @@ fn jump_to_byte(var w: BitBuf)
 fn store_uncompressed_mb(is_final: Bool, buf: List[UInt8], position: Int, mask: Int, len0: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6813`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6813)
+[Source: `std/brotli.xo:6824`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6824)
 
 ### store_cmd_extra {#store_cmd_extra}
 
@@ -3819,7 +3830,7 @@ fn store_uncompressed_mb(is_final: Bool, buf: List[UInt8], position: Int, mask: 
 fn store_cmd_extra(c: Cmd, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6843`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6843)
+[Source: `std/brotli.xo:6854`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6854)
 
 ### store_data_huffman {#store_data_huffman}
 
@@ -3827,7 +3838,7 @@ fn store_cmd_extra(c: Cmd, var w: BitBuf)
 fn store_data_huffman(buf: List[UInt8], start: Int, mask: Int, cmds: List[Cmd], lit_d: List[Int], lit_b: List[Int], cmd_d: List[Int], cmd_b: List[Int], dist_d: List[Int], dist_b: List[Int], var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6852`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6852)
+[Source: `std/brotli.xo:6863`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6863)
 
 ### zero_ints {#zero_ints}
 
@@ -3835,7 +3846,7 @@ fn store_data_huffman(buf: List[UInt8], start: Int, mask: Int, cmds: List[Cmd], 
 fn zero_ints(n: Int) -> List[Int]
 ```
 
-[Source: `std/brotli.xo:6871`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6871)
+[Source: `std/brotli.xo:6882`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6882)
 
 ### build_histograms {#build_histograms}
 
@@ -3845,7 +3856,7 @@ fn build_histograms(buf: List[UInt8], start: Int, mask: Int, cmds: List[Cmd], va
 
 buildHistograms: literal, command and distance counts and totals.
 
-[Source: `std/brotli.xo:6874`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6874)
+[Source: `std/brotli.xo:6885`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6885)
 
 ### store_simple_huffman {#store_simple_huffman}
 
@@ -3853,7 +3864,7 @@ buildHistograms: literal, command and distance counts and totals.
 fn store_simple_huffman(depth: List[Int], var symbols: List[Int], n: Int, max_bits: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6896`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6896)
+[Source: `std/brotli.xo:6907`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6907)
 
 ### build_store_huffman {#build_store_huffman}
 
@@ -3863,7 +3874,7 @@ fn build_store_huffman(histogram: List[Int], length: Int, alphabet_size: Int, va
 
 buildAndStoreHuffmanTree.
 
-[Source: `std/brotli.xo:6917`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6917)
+[Source: `std/brotli.xo:6928`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6928)
 
 ### store_meta_block_trivial {#store_meta_block_trivial}
 
@@ -3871,7 +3882,7 @@ buildAndStoreHuffmanTree.
 fn store_meta_block_trivial(var e: Enc, start: Int, length: Int, is_last: Bool, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6955`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6955)
+[Source: `std/brotli.xo:6966`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6966)
 
 ### store_meta_block_fast {#store_meta_block_fast}
 
@@ -3879,7 +3890,7 @@ fn store_meta_block_trivial(var e: Enc, start: Int, length: Int, is_last: Bool, 
 fn store_meta_block_fast(var e: Enc, start: Int, length: Int, is_last: Bool, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:6977`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6977)
+[Source: `std/brotli.xo:6988`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L6988)
 
 ### should_compress_mb {#should_compress_mb}
 
@@ -3889,7 +3900,7 @@ fn should_compress_mb(var e: Enc, bytes: Int) -> Bool
 
 shouldCompress_encode.
 
-[Source: `std/brotli.xo:7022`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7022)
+[Source: `std/brotli.xo:7033`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7033)
 
 ### write_meta_block {#write_meta_block}
 
@@ -3899,7 +3910,7 @@ fn write_meta_block(var e: Enc, bytes: Int, is_last: Bool, var w: BitBuf)
 
 writeMetaBlockInternal into w (taken out of e by the caller).
 
-[Source: `std/brotli.xo:7042`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7042)
+[Source: `std/brotli.xo:7053`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7053)
 
 ### extend_last_command {#extend_last_command}
 
@@ -3907,7 +3918,7 @@ writeMetaBlockInternal into w (taken out of e by the caller).
 fn extend_last_command(var e: Enc, bytes0: Int, wpos0: Int) -> (Int, Int)
 ```
 
-[Source: `std/brotli.xo:7076`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7076)
+[Source: `std/brotli.xo:7087`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7087)
 
 ### encode_data {#encode_data}
 
@@ -3917,7 +3928,7 @@ fn encode_data(var e: Enc, is_last: Bool, force_flush: Bool) -> Bool
 
 encodeData for qualities 2 and up.
 
-[Source: `std/brotli.xo:7102`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7102)
+[Source: `std/brotli.xo:7113`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7113)
 
 ### copy_input {#copy_input}
 
@@ -3925,7 +3936,7 @@ encodeData for qualities 2 and up.
 fn copy_input(var e: Enc, data: Bytes, from: Int, n: Int)
 ```
 
-[Source: `std/brotli.xo:7178`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7178)
+[Source: `std/brotli.xo:7189`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7189)
 
 ### stream_slow {#stream_slow}
 
@@ -3936,7 +3947,7 @@ fn stream_slow(var s: Compressor, data: Bytes, op: Int)
 encoderCompressStream (qualities 2 to 11): input fills the ring buffer a
 block at a time; a full block, a flush or the finish encodes it.
 
-[Source: `std/brotli.xo:7190`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7190)
+[Source: `std/brotli.xo:7201`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7201)
 
 ### enc_new {#enc_new}
 
@@ -3948,7 +3959,7 @@ The encoder state of quality and window (ensureInitialized): window 0
 is 22, the rest clamped to 10 to 24; the stream header's window bits
 are the first output bits (at least 18 for qualities 0 and 1).
 
-[Source: `std/brotli.xo:7234`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7234)
+[Source: `std/brotli.xo:7245`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7245)
 
 ### split_new {#split_new}
 
@@ -3958,7 +3969,7 @@ fn split_new(alphabet: Int, hsize: Int, min_block: Int, threshold: Float, num_sy
 
 blockSplitter* (nc 1) and contextBlockSplitter (nc contexts).
 
-[Source: `std/brotli.xo:7291`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7291)
+[Source: `std/brotli.xo:7302`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7302)
 
 ### bits_entropy_at {#bits_entropy_at}
 
@@ -3968,7 +3979,7 @@ fn bits_entropy_at(h: List[Int], at: Int, n: Int) -> Float
 
 bitsEntropy of h[at..at + n].
 
-[Source: `std/brotli.xo:7305`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7305)
+[Source: `std/brotli.xo:7316`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7316)
 
 ### split_clear {#split_clear}
 
@@ -3976,7 +3987,7 @@ bitsEntropy of h[at..at + n].
 fn split_clear(var s: Splitter, ix: Int)
 ```
 
-[Source: `std/brotli.xo:7322`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7322)
+[Source: `std/brotli.xo:7333`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7333)
 
 ### split_combined {#split_combined}
 
@@ -3984,7 +3995,7 @@ fn split_clear(var s: Splitter, ix: Int)
 fn split_combined(s: Splitter, a: Int, b: Int) -> List[Int]
 ```
 
-[Source: `std/brotli.xo:7328`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7328)
+[Source: `std/brotli.xo:7339`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7339)
 
 ### split_set {#split_set}
 
@@ -3992,7 +4003,7 @@ fn split_combined(s: Splitter, a: Int, b: Int) -> List[Int]
 fn split_set(var s: Splitter, ix: Int, c: List[Int])
 ```
 
-[Source: `std/brotli.xo:7336`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7336)
+[Source: `std/brotli.xo:7347`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7347)
 
 ### split_finish {#split_finish}
 
@@ -4000,7 +4011,7 @@ fn split_set(var s: Splitter, ix: Int, c: List[Int])
 fn split_finish(var s: Splitter, is_final: Bool)
 ```
 
-[Source: `std/brotli.xo:7342`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7342)
+[Source: `std/brotli.xo:7353`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7353)
 
 ### split_add {#split_add}
 
@@ -4008,7 +4019,7 @@ fn split_finish(var s: Splitter, is_final: Bool)
 fn split_add(var s: Splitter, sym: Int, ctx: Int)
 ```
 
-[Source: `std/brotli.xo:7446`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7446)
+[Source: `std/brotli.xo:7457`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7457)
 
 ### optimize_rle {#optimize_rle}
 
@@ -4018,7 +4029,7 @@ fn optimize_rle(length0: Int, var h: List[Int], at: Int)
 
 optimizeHuffmanCountsForRLE over h[at..at + length0].
 
-[Source: `std/brotli.xo:7455`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7455)
+[Source: `std/brotli.xo:7466`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7466)
 
 ### optimize_histograms {#optimize_histograms}
 
@@ -4026,7 +4037,7 @@ optimizeHuffmanCountsForRLE over h[at..at + length0].
 fn optimize_histograms(var s: Splitter, n: Int)
 ```
 
-[Source: `std/brotli.xo:7560`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7560)
+[Source: `std/brotli.xo:7571`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7571)
 
 ### block_len_prefix {#block_len_prefix}
 
@@ -4034,7 +4045,7 @@ fn optimize_histograms(var s: Splitter, n: Int)
 fn block_len_prefix(len: Int) -> Int
 ```
 
-[Source: `std/brotli.xo:7568`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7568)
+[Source: `std/brotli.xo:7579`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7579)
 
 ### store_var_len_u8 {#store_var_len_u8}
 
@@ -4042,7 +4053,7 @@ fn block_len_prefix(len: Int) -> Int
 fn store_var_len_u8(n: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:7576`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7576)
+[Source: `std/brotli.xo:7587`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7587)
 
 ### block_enc_new {#block_enc_new}
 
@@ -4050,7 +4061,7 @@ fn store_var_len_u8(n: Int, var w: BitBuf)
 fn block_enc_new(hlen: Int, s: Splitter) -> BlockEnc
 ```
 
-[Source: `std/brotli.xo:7607`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7607)
+[Source: `std/brotli.xo:7618`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7618)
 
 ### next_type_code {#next_type_code}
 
@@ -4060,7 +4071,7 @@ fn next_type_code(last: Int, second: Int, t: Int) -> (Int, Int, Int)
 
 nextBlockTypeCode over (last, second last): the code and the new pair.
 
-[Source: `std/brotli.xo:7615`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7615)
+[Source: `std/brotli.xo:7626`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7626)
 
 ### store_block_switch {#store_block_switch}
 
@@ -4068,7 +4079,7 @@ nextBlockTypeCode over (last, second last): the code and the new pair.
 fn store_block_switch(var be: BlockEnc, block_len: Int, block_type: Int, is_first: Bool, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:7620`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7620)
+[Source: `std/brotli.xo:7631`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7631)
 
 ### build_store_block_split_code {#build_store_block_split_code}
 
@@ -4076,7 +4087,7 @@ fn store_block_switch(var be: BlockEnc, block_len: Int, block_type: Int, is_firs
 fn build_store_block_split_code(var be: BlockEnc, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:7632`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7632)
+[Source: `std/brotli.xo:7643`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7643)
 
 ### store_trivial_context_map {#store_trivial_context_map}
 
@@ -4084,7 +4095,7 @@ fn build_store_block_split_code(var be: BlockEnc, var w: BitBuf)
 fn store_trivial_context_map(num_types: Int, context_bits: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:7654`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7654)
+[Source: `std/brotli.xo:7665`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7665)
 
 ### build_entropy_codes {#build_entropy_codes}
 
@@ -4094,7 +4105,7 @@ fn build_entropy_codes(var be: BlockEnc, s: Splitter, alphabet: Int, var w: BitB
 
 buildAndStoreEntropyCodes: one code per histogram of s.
 
-[Source: `std/brotli.xo:7682`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7682)
+[Source: `std/brotli.xo:7693`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7693)
 
 ### store_symbol {#store_symbol}
 
@@ -4102,7 +4113,7 @@ buildAndStoreEntropyCodes: one code per histogram of s.
 fn store_symbol(var be: BlockEnc, sym: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:7702`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7702)
+[Source: `std/brotli.xo:7713`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7713)
 
 ### utf8_context {#utf8_context}
 
@@ -4112,7 +4123,7 @@ fn utf8_context(p1: Int, p2: Int) -> Int
 
 getContext in UTF8 mode.
 
-[Source: `std/brotli.xo:7721`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7721)
+[Source: `std/brotli.xo:7732`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7732)
 
 ### shannon_entropy {#shannon_entropy}
 
@@ -4122,7 +4133,7 @@ fn shannon_entropy(h: List[Int], at: Int, n: Int) -> Float
 
 shannonEntropy of h[at..at + n].
 
-[Source: `std/brotli.xo:7724`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7724)
+[Source: `std/brotli.xo:7735`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7735)
 
 ### choose_context_map {#choose_context_map}
 
@@ -4130,7 +4141,7 @@ shannonEntropy of h[at..at + n].
 fn choose_context_map(quality: Int, h: List[Int]) -> (Int, List[Int])
 ```
 
-[Source: `std/brotli.xo:7738`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7738)
+[Source: `std/brotli.xo:7749`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7749)
 
 ### complex_context_map {#complex_context_map}
 
@@ -4138,7 +4149,7 @@ fn choose_context_map(quality: Int, h: List[Int]) -> (Int, List[Int])
 fn complex_context_map(var e: Enc, start0: Int, length: Int) -> Bool
 ```
 
-[Source: `std/brotli.xo:7768`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7768)
+[Source: `std/brotli.xo:7779`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7779)
 
 ### decide_context_modeling {#decide_context_modeling}
 
@@ -4149,7 +4160,7 @@ fn decide_context_modeling(var e: Enc, start0: Int, length: Int) -> (Int, List[I
 decideOverLiteralContextModeling: the number of literal contexts and
 their static map.
 
-[Source: `std/brotli.xo:7805`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7805)
+[Source: `std/brotli.xo:7816`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7816)
 
 ### move_to_front_transform {#move_to_front_transform}
 
@@ -4157,7 +4168,7 @@ their static map.
 fn move_to_front_transform(v: List[Int]) -> List[Int]
 ```
 
-[Source: `std/brotli.xo:7829`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7829)
+[Source: `std/brotli.xo:7840`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7840)
 
 ### run_length_code_zeros {#run_length_code_zeros}
 
@@ -4167,7 +4178,7 @@ fn run_length_code_zeros(var v: List[Int], max_prefix_in: Int) -> (Int, Int)
 
 runLengthCodeZeros in place: the symbol count and max prefix.
 
-[Source: `std/brotli.xo:7862`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7862)
+[Source: `std/brotli.xo:7873`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7873)
 
 ### encode_context_map {#encode_context_map}
 
@@ -4175,7 +4186,7 @@ runLengthCodeZeros in place: the symbol count and max prefix.
 fn encode_context_map(map: List[Int], num_clusters: Int, var w: BitBuf)
 ```
 
-[Source: `std/brotli.xo:7910`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7910)
+[Source: `std/brotli.xo:7921`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7921)
 
 ### store_symbol_ctx {#store_symbol_ctx}
 
@@ -4185,7 +4196,7 @@ fn store_symbol_ctx(var be: BlockEnc, sym: Int, context: Int, map: List[Int], va
 
 storeSymbolWithContext (literals, 6 context bits).
 
-[Source: `std/brotli.xo:7939`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7939)
+[Source: `std/brotli.xo:7950`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7950)
 
 ### store_meta_block_split {#store_meta_block_split}
 
@@ -4196,7 +4207,7 @@ fn store_meta_block_split(var e: Enc, start: Int, length: Int, is_last: Bool, va
 buildMetaBlockGreedy (static literal contexts at quality 5 and up),
 then optimizeHistograms and storeMetaBlock.
 
-[Source: `std/brotli.xo:7955`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7955)
+[Source: `std/brotli.xo:7966`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L7966)
 
 ### responses {#responses}
 
@@ -4213,7 +4224,7 @@ serves `br` to clients that take it and gzip to the rest: the later
 wrap is the inner one, so it encodes first, and gzip_responses then
 sees Content-Encoding set and leaves the body.
 
-[Source: `std/brotli.xo:8066`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L8066)
+[Source: `std/brotli.xo:8077`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L8077)
 
 ### body_coder {#body_coder}
 
@@ -4223,4 +4234,4 @@ fn body_coder(quality: Int) -> http.BodyCoder
 
 A Compressor as http's BodyCoder.
 
-[Source: `std/brotli.xo:8071`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L8071)
+[Source: `std/brotli.xo:8082`](https://github.com/xo-lang/xo/blob/main/std/brotli.xo#L8082)

@@ -401,7 +401,7 @@ pub fn (a: HardwareAddr) display() -> Str
 Go's HardwareAddr.String: the bytes as lower case hex pairs joined by
 colons, "" for no bytes.
 
-[Source: `std/netip.xo:1113`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1113)
+[Source: `std/netip.xo:1128`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1128)
 
 ## Functions
 
@@ -758,10 +758,11 @@ pub fn parse_mac(s: Str) -> HardwareAddr ! ParseErr
 
 Go's net.ParseMAC: an IEEE 802 MAC-48, EUI-48, EUI-64 or 20 byte
 InfiniBand address as `00:00:5e:00:53:01`, `00-00-5e-00-53-01` or
-`0000.5e00.5301` (either case). The error is Go's AddrError text:
-`address 01:23: invalid MAC address`.
+`0000.5e00.5301` (either case), or with no separator (`00005e005301`,
+new in Go 1.26). The error is Go's AddrError text: `address 01:23:
+invalid MAC address`.
 
-[Source: `std/netip.xo:1049`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1049)
+[Source: `std/netip.xo:1050`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1050)
 
 ### mac_xtoi2 {#mac_xtoi2}
 
@@ -772,4 +773,4 @@ fn mac_xtoi2(b: Bytes, x: Int, e: Int) -> Int
 Go's xtoi2: the two hex digits of b at x as a byte, -1 when either is
 not a hex digit or the byte after them (when there is one) is not e.
 
-[Source: `std/netip.xo:1099`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1099)
+[Source: `std/netip.xo:1114`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1114)

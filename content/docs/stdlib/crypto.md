@@ -203,7 +203,7 @@ const MLKEM_SHARED_KEY_SIZE: Int = 32
 
 The size of an ML-KEM shared key (mlkem.SharedKeySize).
 
-[Source: `std/crypto.xo:596`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L596)
+[Source: `std/crypto.xo:598`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L598)
 
 ### MLKEM_SEED_SIZE {#MLKEM_SEED_SIZE}
 
@@ -213,7 +213,7 @@ const MLKEM_SEED_SIZE: Int = 64
 
 The size of a decapsulation key's seed (mlkem.SeedSize).
 
-[Source: `std/crypto.xo:598`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L598)
+[Source: `std/crypto.xo:600`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L600)
 
 ## Types
 
@@ -734,7 +734,7 @@ ecdsa.PublicKey.Bytes, which ecdsa_public_key reads), an Ed25519 key's
 32 bytes; Err for an RSA key, which has none (marshal_public_key gives
 its DER).
 
-[Source: `std/crypto.xo:410`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L410)
+[Source: `std/crypto.xo:412`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L412)
 
 #### PublicKey.rsa_parts {#PublicKey.rsa_parts}
 
@@ -745,7 +745,7 @@ fn (k: PublicKey) rsa_parts() -> RsaParts ! KeyErr
 The key's RSA numbers (Go's rsa.PublicKey N, E and Size); Err for a key
 that is not RSA.
 
-[Source: `std/crypto.xo:433`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L433)
+[Source: `std/crypto.xo:435`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L435)
 
 #### PublicKey.ecdh {#PublicKey.ecdh}
 
@@ -757,7 +757,7 @@ The key as an ECDH key of its curve (Go's ecdsa.PublicKey.ECDH): P-256,
 P-384 and P-521; Err `ecdsa: unsupported curve by crypto/ecdh` for
 P-224 and for keys that are not ECDSA.
 
-[Source: `std/crypto.xo:453`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L453)
+[Source: `std/crypto.xo:455`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L455)
 
 ### PrivateKey {#PrivateKey}
 
@@ -796,7 +796,7 @@ The key's raw encoding: an ECDSA key's scalar d as long as the order
 Ed25519 key's 32 byte seed (Go's Seed, which ed25519_sign takes); Err
 for an RSA key.
 
-[Source: `std/crypto.xo:415`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L415)
+[Source: `std/crypto.xo:417`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L417)
 
 #### PrivateKey.rsa_parts {#PrivateKey.rsa_parts}
 
@@ -807,7 +807,7 @@ fn (k: PrivateKey) rsa_parts() -> RsaParts ! KeyErr
 The key's RSA numbers (Go's rsa.PrivateKey D, Primes and Precomputed);
 Err for a key that is not RSA.
 
-[Source: `std/crypto.xo:436`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L436)
+[Source: `std/crypto.xo:438`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L438)
 
 #### PrivateKey.ecdh {#PrivateKey.ecdh}
 
@@ -817,7 +817,7 @@ fn (k: PrivateKey) ecdh() -> EcdhPrivateKey ! KeyErr
 
 Go's ecdsa.PrivateKey.ECDH, as PublicKey.ecdh.
 
-[Source: `std/crypto.xo:455`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L455)
+[Source: `std/crypto.xo:457`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L457)
 
 ### RsaParts {#RsaParts}
 
@@ -840,7 +840,7 @@ size in bytes (Go's PublicKey.Size), and for a private key d, the
 primes p and q, and the CRT values dp, dq and qinv (Go's
 PrecomputedValues); a public key's are empty.
 
-[Source: `std/crypto.xo:421`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L421)
+[Source: `std/crypto.xo:423`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L423)
 
 ### EcdhCurve {#EcdhCurve}
 
@@ -855,7 +855,7 @@ enum EcdhCurve {
 
 crypto/ecdh's curves.
 
-[Source: `std/crypto.xo:541`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L541)
+[Source: `std/crypto.xo:543`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L543)
 
 ### EcdhPrivateKey {#EcdhPrivateKey}
 
@@ -865,7 +865,7 @@ struct EcdhPrivateKey {}
 
 An ECDH private key: Debug text `<ecdhprivatekey>`, never key material.
 
-[Source: `std/crypto.xo:549`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L549)
+[Source: `std/crypto.xo:551`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L551)
 
 #### EcdhPrivateKey.curve {#EcdhPrivateKey.curve}
 
@@ -873,7 +873,7 @@ An ECDH private key: Debug text `<ecdhprivatekey>`, never key material.
 fn (k: EcdhPrivateKey) curve() -> EcdhCurve
 ```
 
-[Source: `std/crypto.xo:568`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L568)
+[Source: `std/crypto.xo:570`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L570)
 
 #### EcdhPrivateKey.bytes {#EcdhPrivateKey.bytes}
 
@@ -883,7 +883,7 @@ fn (k: EcdhPrivateKey) bytes() -> Bytes
 
 The key's encoding (PrivateKey.Bytes), which ecdh_private_key reads.
 
-[Source: `std/crypto.xo:570`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L570)
+[Source: `std/crypto.xo:572`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L572)
 
 #### EcdhPrivateKey.public_key {#EcdhPrivateKey.public_key}
 
@@ -891,7 +891,7 @@ The key's encoding (PrivateKey.Bytes), which ecdh_private_key reads.
 fn (k: EcdhPrivateKey) public_key() -> EcdhPublicKey
 ```
 
-[Source: `std/crypto.xo:571`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L571)
+[Source: `std/crypto.xo:573`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L573)
 
 #### EcdhPrivateKey.ecdh {#EcdhPrivateKey.ecdh}
 
@@ -903,7 +903,7 @@ The shared secret (PrivateKey.ECDH): X25519's 32 bytes, or a NIST
 curve's x coordinate; KeyErr for keys of different curves or an
 X25519 result of zero (a low order point), with Go's texts.
 
-[Source: `std/crypto.xo:575`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L575)
+[Source: `std/crypto.xo:577`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L577)
 
 ### EcdhPublicKey {#EcdhPublicKey}
 
@@ -913,7 +913,7 @@ struct EcdhPublicKey {}
 
 An ECDH public key: ==.
 
-[Source: `std/crypto.xo:552`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L552)
+[Source: `std/crypto.xo:554`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L554)
 
 #### EcdhPublicKey.curve {#EcdhPublicKey.curve}
 
@@ -921,7 +921,7 @@ An ECDH public key: ==.
 fn (k: EcdhPublicKey) curve() -> EcdhCurve
 ```
 
-[Source: `std/crypto.xo:576`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L576)
+[Source: `std/crypto.xo:578`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L578)
 
 #### EcdhPublicKey.bytes {#EcdhPublicKey.bytes}
 
@@ -931,7 +931,7 @@ fn (k: EcdhPublicKey) bytes() -> Bytes
 
 The key's encoding (PublicKey.Bytes), which ecdh_public_key reads.
 
-[Source: `std/crypto.xo:578`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L578)
+[Source: `std/crypto.xo:580`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L580)
 
 ### MlkemParams {#MlkemParams}
 
@@ -944,7 +944,7 @@ enum MlkemParams {
 
 crypto/mlkem's parameter sets (FIPS 203).
 
-[Source: `std/crypto.xo:583`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L583)
+[Source: `std/crypto.xo:585`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L585)
 
 #### MlkemParams.encapsulation_key_size {#MlkemParams.encapsulation_key_size}
 
@@ -954,7 +954,7 @@ fn (p: MlkemParams) encapsulation_key_size() -> Int
 
 The size of an encapsulation key: 1184, or 1568 for ML-KEM-1024.
 
-[Source: `std/crypto.xo:601`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L601)
+[Source: `std/crypto.xo:603`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L603)
 
 #### MlkemParams.ciphertext_size {#MlkemParams.ciphertext_size}
 
@@ -964,7 +964,7 @@ fn (p: MlkemParams) ciphertext_size() -> Int
 
 The size of a ciphertext: 1088, or 1568 for ML-KEM-1024.
 
-[Source: `std/crypto.xo:603`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L603)
+[Source: `std/crypto.xo:605`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L605)
 
 ### MlkemDecapsulationKey {#MlkemDecapsulationKey}
 
@@ -975,7 +975,7 @@ struct MlkemDecapsulationKey {}
 An ML-KEM decapsulation key: Debug text `<mlkemdecapsulationkey>`,
 never key material.
 
-[Source: `std/crypto.xo:590`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L590)
+[Source: `std/crypto.xo:592`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L592)
 
 #### MlkemDecapsulationKey.params {#MlkemDecapsulationKey.params}
 
@@ -983,7 +983,7 @@ never key material.
 fn (k: MlkemDecapsulationKey) params() -> MlkemParams
 ```
 
-[Source: `std/crypto.xo:616`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L616)
+[Source: `std/crypto.xo:618`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L618)
 
 #### MlkemDecapsulationKey.bytes {#MlkemDecapsulationKey.bytes}
 
@@ -993,7 +993,7 @@ fn (k: MlkemDecapsulationKey) bytes() -> Bytes
 
 The 64 byte seed (d || z), which mlkem_decapsulation_key reads.
 
-[Source: `std/crypto.xo:618`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L618)
+[Source: `std/crypto.xo:620`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L620)
 
 #### MlkemDecapsulationKey.encapsulation_key {#MlkemDecapsulationKey.encapsulation_key}
 
@@ -1001,7 +1001,7 @@ The 64 byte seed (d || z), which mlkem_decapsulation_key reads.
 fn (k: MlkemDecapsulationKey) encapsulation_key() -> MlkemEncapsulationKey
 ```
 
-[Source: `std/crypto.xo:619`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L619)
+[Source: `std/crypto.xo:621`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L621)
 
 #### MlkemDecapsulationKey.decapsulate {#MlkemDecapsulationKey.decapsulate}
 
@@ -1014,7 +1014,7 @@ for another length. Any ciphertext of the right length gives a key:
 one that was not made for this key gives a pseudorandom key (FIPS
 203's implicit rejection).
 
-[Source: `std/crypto.xo:624`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L624)
+[Source: `std/crypto.xo:626`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L626)
 
 ### MlkemEncapsulationKey {#MlkemEncapsulationKey}
 
@@ -1024,7 +1024,7 @@ struct MlkemEncapsulationKey {}
 
 An ML-KEM encapsulation key: ==.
 
-[Source: `std/crypto.xo:593`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L593)
+[Source: `std/crypto.xo:595`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L595)
 
 #### MlkemEncapsulationKey.params {#MlkemEncapsulationKey.params}
 
@@ -1032,7 +1032,7 @@ An ML-KEM encapsulation key: ==.
 fn (k: MlkemEncapsulationKey) params() -> MlkemParams
 ```
 
-[Source: `std/crypto.xo:625`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L625)
+[Source: `std/crypto.xo:627`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L627)
 
 #### MlkemEncapsulationKey.bytes {#MlkemEncapsulationKey.bytes}
 
@@ -1042,7 +1042,7 @@ fn (k: MlkemEncapsulationKey) bytes() -> Bytes
 
 The key's encoding, which mlkem_encapsulation_key reads.
 
-[Source: `std/crypto.xo:627`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L627)
+[Source: `std/crypto.xo:629`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L629)
 
 #### MlkemEncapsulationKey.encapsulate {#MlkemEncapsulationKey.encapsulate}
 
@@ -1053,7 +1053,7 @@ fn (k: MlkemEncapsulationKey) encapsulate(r: Rand) -> (Bytes, Bytes)
 (shared key, ciphertext) for a 32 byte message read from r (Go's
 mlkemtest.Encapsulate768 with that message).
 
-[Source: `std/crypto.xo:630`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L630)
+[Source: `std/crypto.xo:632`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L632)
 
 ### AesBlock {#AesBlock}
 
@@ -1064,7 +1064,7 @@ struct AesBlock {}
 An AES key schedule (Go's aes.NewCipher Block): Debug text `<aesblock>`.
 CBC and CTR are not authenticated: new designs use an Aead.
 
-[Source: `std/crypto.xo:635`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L635)
+[Source: `std/crypto.xo:637`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L637)
 
 #### AesBlock.encrypt_block {#AesBlock.encrypt_block}
 
@@ -1075,7 +1075,7 @@ fn (b: AesBlock) encrypt_block(src: Bytes) -> Bytes
 One 16 byte block encrypted (Block.Encrypt); another length faults
 with `crypto/aes: input not full block`.
 
-[Source: `std/crypto.xo:642`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L642)
+[Source: `std/crypto.xo:644`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L644)
 
 #### AesBlock.decrypt_block {#AesBlock.decrypt_block}
 
@@ -1085,7 +1085,7 @@ fn (b: AesBlock) decrypt_block(src: Bytes) -> Bytes
 
 One 16 byte block decrypted (Block.Decrypt).
 
-[Source: `std/crypto.xo:644`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L644)
+[Source: `std/crypto.xo:646`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L646)
 
 #### AesBlock.block_size {#AesBlock.block_size}
 
@@ -1095,7 +1095,7 @@ fn (b: AesBlock) block_size() -> Int
 
 16 (Block.BlockSize).
 
-[Source: `std/crypto.xo:646`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L646)
+[Source: `std/crypto.xo:648`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L648)
 
 ### Block {#Block}
 
@@ -1111,7 +1111,7 @@ A block cipher (Go's cipher.Block): AesBlock, or a caller's type with
 these methods, for cbc_encrypter, cbc_decrypter and block_ctr. Each
 method takes and gives one block of block_size() bytes.
 
-[Source: `std/crypto.xo:651`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L651)
+[Source: `std/crypto.xo:653`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L653)
 
 ### KeyStream {#KeyStream}
 
@@ -1124,7 +1124,7 @@ interface KeyStream {
 A keystream (Go's cipher.Stream): Ctr and BlockCtr. xor gives data
 xored with the stream's next data.len() bytes.
 
-[Source: `std/crypto.xo:659`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L659)
+[Source: `std/crypto.xo:661`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L661)
 
 ### CbcMode {#CbcMode}
 
@@ -1137,7 +1137,7 @@ NewCBCDecrypter): crypt_blocks chains from where the last call ended. A
 value: a copy goes on from the same place on its own. Debug text
 `<cbcmode>`.
 
-[Source: `std/crypto.xo:667`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L667)
+[Source: `std/crypto.xo:669`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L669)
 
 #### CbcMode.block_size {#CbcMode.block_size}
 
@@ -1147,7 +1147,7 @@ fn (m: CbcMode) block_size() -> Int
 
 The block's size (BlockMode.BlockSize).
 
-[Source: `std/crypto.xo:676`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L676)
+[Source: `std/crypto.xo:678`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L678)
 
 #### CbcMode.crypt_blocks {#CbcMode.crypt_blocks}
 
@@ -1158,7 +1158,7 @@ fn (var m: CbcMode) crypt_blocks(src: Bytes) -> Bytes
 src encrypted or decrypted, whole blocks (CryptBlocks; else a fault:
 `crypto/cipher: input not full blocks`); the next call chains on.
 
-[Source: `std/crypto.xo:679`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L679)
+[Source: `std/crypto.xo:681`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L681)
 
 ### BlockCtr {#BlockCtr}
 
@@ -1170,7 +1170,7 @@ CTR over any Block (Go's NewCTR with a Block other than AES's): the
 counter is the IV as a block_size() byte big endian number, wrapping.
 A value, as Ctr. Debug text `<blockctr>`.
 
-[Source: `std/crypto.xo:684`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L684)
+[Source: `std/crypto.xo:686`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L686)
 
 #### BlockCtr.xor {#BlockCtr.xor}
 
@@ -1180,7 +1180,7 @@ fn (var c: BlockCtr) xor(data: Bytes) -> Bytes
 
 data xored with the keystream's next data.len() bytes (XORKeyStream).
 
-[Source: `std/crypto.xo:690`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L690)
+[Source: `std/crypto.xo:692`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L692)
 
 ### Ctr {#Ctr}
 
@@ -1191,7 +1191,7 @@ struct Ctr {}
 A CTR keystream (NewCTR): the counter is the IV as a 128 bit big
 endian number, wrapping at 2^128. Debug text `<ctr>`.
 
-[Source: `std/crypto.xo:701`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L701)
+[Source: `std/crypto.xo:703`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L703)
 
 #### Ctr.xor {#Ctr.xor}
 
@@ -1202,7 +1202,7 @@ fn (var c: Ctr) xor(data: Bytes) -> Bytes
 data xored with the next len(data) bytes of the keystream
 (XORKeyStream); the next call continues where this one ended.
 
-[Source: `std/crypto.xo:708`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L708)
+[Source: `std/crypto.xo:710`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L710)
 
 ## Functions
 
@@ -1731,12 +1731,14 @@ fn ecdsa_private_key(alg: KeyAlg, d: Bytes) -> PrivateKey ! KeyErr
 
 An ECDSA key from its private scalar d, big endian and as long as the
 curve's order (32 bytes for EcdsaP256; 66 for EcdsaP521), as Go's
-ecdsa.ParseRawPrivateKey: 0 and d at or above the order are KeyErr
-(`ecdsa: invalid public key encoding`, Go's text), a wrong length is
+ecdsa.ParseRawPrivateKey: a multiple of the order (0, n, and for
+P-521 up to 127 n) is KeyErr `ecdsa: invalid public key encoding`, any
+other d above the order `input overflows the modulus` (Go's texts), a
+wrong length is
 `invalid scalar length`, and any other alg is KeyErr. `public_key()` of
 the result is the public point (AWS SigV4a derives its key this way).
 
-[Source: `std/crypto.xo:398`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L398)
+[Source: `std/crypto.xo:400`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L400)
 
 ### ecdsa_public_key {#ecdsa_public_key}
 
@@ -1751,7 +1753,7 @@ An ECDSA public key from its uncompressed point 0x04 || X || Y (SEC 1
 point not on curve` (each curve's), and `ecdsa: curve not supported by
 ParseUncompressedPublicKey` for an alg that is not ECDSA.
 
-[Source: `std/crypto.xo:405`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L405)
+[Source: `std/crypto.xo:407`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L407)
 
 ### rsa_public_key {#rsa_public_key}
 
@@ -1765,7 +1767,7 @@ zero n and `crypto/rsa: public exponent too small or negative` for e
 below 1. Other checks (size, an even modulus or exponent) come where
 the key is used, as Go's.
 
-[Source: `std/crypto.xo:442`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L442)
+[Source: `std/crypto.xo:444`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L444)
 
 ### rsa_private_key {#rsa_private_key}
 
@@ -1780,7 +1782,7 @@ the key checked, with Go's errors (`crypto/rsa: missing primes`,
 primes only: `crypto/rsa: multi-prime keys are not supported`, as
 parse_private_key.
 
-[Source: `std/crypto.xo:449`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L449)
+[Source: `std/crypto.xo:451`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L451)
 
 ### pem_decode {#pem_decode}
 
@@ -1791,7 +1793,7 @@ fn pem_decode(text: Str) -> List[PemBlock]
 Every PEM block in text, in order (pem.Decode repeated on the rest);
 text outside blocks and malformed blocks are skipped.
 
-[Source: `std/crypto.xo:459`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L459)
+[Source: `std/crypto.xo:461`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L461)
 
 ### pem_encode {#pem_encode}
 
@@ -1801,7 +1803,7 @@ fn pem_encode(b: PemBlock) -> Str ! KeyErr
 
 pem.EncodeToMemory: KeyErr for a header key holding a colon.
 
-[Source: `std/crypto.xo:461`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L461)
+[Source: `std/crypto.xo:463`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L463)
 
 ### verify {#verify}
 
@@ -1813,7 +1815,7 @@ RSA PKCS #1 v1.5 or ECDSA (ASN.1 DER) over msg hashed with h, or
 Ed25519 over msg itself; false for a key, hash, or signature that does
 not fit.
 
-[Source: `std/crypto.xo:466`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L466)
+[Source: `std/crypto.xo:468`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L468)
 
 ### verify_pss {#verify_pss}
 
@@ -1823,7 +1825,7 @@ fn verify_pss(k: PublicKey, h: Hash, msg: Bytes, sig: Bytes) -> Bool
 
 RSA PSS, any salt length (PSSSaltLengthAuto).
 
-[Source: `std/crypto.xo:468`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L468)
+[Source: `std/crypto.xo:470`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L470)
 
 ### verify_raw_ecdsa {#verify_raw_ecdsa}
 
@@ -1833,7 +1835,7 @@ fn verify_raw_ecdsa(k: PublicKey, h: Hash, msg: Bytes, sig: Bytes) -> Bool
 
 ECDSA with the fixed size r || s of JWS (RFC 7518 3.4).
 
-[Source: `std/crypto.xo:470`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L470)
+[Source: `std/crypto.xo:472`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L472)
 
 ### sign {#sign}
 
@@ -1843,7 +1845,7 @@ fn sign(r: Rand, k: PrivateKey, h: Hash, msg: Bytes) -> Bytes ! KeyErr uses rand
 
 RSA PKCS #1 v1.5, ECDSA (ASN.1 DER, a hedged nonce from r), or Ed25519.
 
-[Source: `std/crypto.xo:472`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L472)
+[Source: `std/crypto.xo:474`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L474)
 
 ### sign_pss {#sign_pss}
 
@@ -1854,7 +1856,7 @@ fn sign_pss(r: Rand, k: PrivateKey, h: Hash, msg: Bytes) -> Bytes ! KeyErr uses 
 RSA PSS with a salt as long as the hash, from r. Every hash but legacy
 Keccak (no crypto.Hash for Go's SignPSS).
 
-[Source: `std/crypto.xo:475`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L475)
+[Source: `std/crypto.xo:477`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L477)
 
 ### encrypt_oaep {#encrypt_oaep}
 
@@ -1871,7 +1873,7 @@ EncryptOAEPWithOptions with OAEPOptions.MGFHash). Every hash, as Go's
 EncryptOAEP takes a hash.Hash; legacy Keccak only as its own MGF1
 hash (OAEPOptions.MGFHash is a crypto.Hash).
 
-[Source: `std/crypto.xo:484`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L484)
+[Source: `std/crypto.xo:486`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L486)
 
 ### decrypt_oaep {#decrypt_oaep}
 
@@ -1885,7 +1887,7 @@ is the one KeyErr `crypto/rsa: decryption error`, so a caller cannot
 tell causes apart.
 mgf_hash as encrypt_oaep's (Go's PrivateKey.Decrypt with OAEPOptions).
 
-[Source: `std/crypto.xo:490`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L490)
+[Source: `std/crypto.xo:492`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L492)
 
 ### encrypt_pkcs1v15 {#encrypt_pkcs1v15}
 
@@ -1899,7 +1901,7 @@ encrypt_oaep. As Go's crypto/rsa says, PKCS #1 v1.5 encryption is
 dangerous: a decrypter that reveals whether padding was valid is open to
 Bleichenbacher's attack. Padding is nonzero bytes from r.
 
-[Source: `std/crypto.xo:496`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L496)
+[Source: `std/crypto.xo:498`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L498)
 
 ### decrypt_pkcs1v15 {#decrypt_pkcs1v15}
 
@@ -1913,7 +1915,7 @@ Constant-time padding checks and the one KeyErr `crypto/rsa: decryption
 error`, but the scheme stays unsafe wherever an attacker can learn
 whether a ciphertext decrypted.
 
-[Source: `std/crypto.xo:502`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L502)
+[Source: `std/crypto.xo:504`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L504)
 
 ### sign_raw_ecdsa {#sign_raw_ecdsa}
 
@@ -1923,7 +1925,7 @@ fn sign_raw_ecdsa(r: Rand, k: PrivateKey, h: Hash, msg: Bytes) -> Bytes ! KeyErr
 
 ECDSA as the fixed size r || s of JWS.
 
-[Source: `std/crypto.xo:504`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L504)
+[Source: `std/crypto.xo:506`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L506)
 
 ### sign_pss_digest {#sign_pss_digest}
 
@@ -1942,7 +1944,7 @@ salt length`, `crypto/rsa: input must be hashed with given hash`,
 `crypto/rsa: message too long for RSA key size`, and for a key that is
 not RSA.
 
-[Source: `std/crypto.xo:515`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L515)
+[Source: `std/crypto.xo:517`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L517)
 
 ### verify_pss_digest {#verify_pss_digest}
 
@@ -1955,7 +1957,7 @@ Go's VerifyPSS with PSSOptions: salt_len 0 takes any salt
 that many bytes; false for a key that is not RSA or a digest of the
 wrong length.
 
-[Source: `std/crypto.xo:520`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L520)
+[Source: `std/crypto.xo:522`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L522)
 
 ### sign_pkcs1v15_digest {#sign_pkcs1v15_digest}
 
@@ -1969,7 +1971,7 @@ message`) and goes in h's DigestInfo; with None, the bytes are signed
 as they are (Go's crypto.Hash(0): a TLS 1.1 MD5+SHA1 or a caller's own
 DigestInfo).
 
-[Source: `std/crypto.xo:526`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L526)
+[Source: `std/crypto.xo:528`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L528)
 
 ### verify_pkcs1v15_digest {#verify_pkcs1v15_digest}
 
@@ -1979,7 +1981,7 @@ fn verify_pkcs1v15_digest(k: PublicKey, h: Hash?, digest: Bytes, sig: Bytes) -> 
 
 Go's VerifyPKCS1v15 over a digest, h as sign_pkcs1v15_digest's.
 
-[Source: `std/crypto.xo:528`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L528)
+[Source: `std/crypto.xo:530`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L530)
 
 ### ecdsa_sign_digest {#ecdsa_sign_digest}
 
@@ -1987,7 +1989,7 @@ Go's VerifyPKCS1v15 over a digest, h as sign_pkcs1v15_digest's.
 fn ecdsa_sign_digest(r: Rand, k: PrivateKey, digest: Bytes) -> Bytes ! KeyErr uses rand
 ```
 
-[Source: `std/crypto.xo:529`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L529)
+[Source: `std/crypto.xo:531`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L531)
 
 ### ecdsa_verify_digest {#ecdsa_verify_digest}
 
@@ -1998,7 +2000,7 @@ fn ecdsa_verify_digest(k: PublicKey, digest: Bytes, sig: Bytes) -> Bool
 Go's ecdsa.VerifyASN1: whether sig (ASN.1 DER) signs digest under k;
 false for a key that is not ECDSA.
 
-[Source: `std/crypto.xo:532`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L532)
+[Source: `std/crypto.xo:534`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L534)
 
 ### generate_key {#generate_key}
 
@@ -2010,7 +2012,7 @@ A new key from r (Go's GenerateKey): an ECDSA or Ed25519 key, or an RSA
 key of `bits` (1024 to 8192, exponent 65537; other algorithms ignore
 it). The same r gives the same key on every backend.
 
-[Source: `std/crypto.xo:536`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L536)
+[Source: `std/crypto.xo:538`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L538)
 
 ### ecdh_generate_key {#ecdh_generate_key}
 
@@ -2022,7 +2024,7 @@ A new key from r (Curve.GenerateKey): X25519 reads 32 bytes; a NIST
 curve samples its scalar as generate_key's ECDSA path, so the same r
 gives the same key on every backend.
 
-[Source: `std/crypto.xo:557`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L557)
+[Source: `std/crypto.xo:559`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L559)
 
 ### ecdh_private_key {#ecdh_private_key}
 
@@ -2034,7 +2036,7 @@ Curve.NewPrivateKey: X25519's 32 bytes, or a NIST scalar (big endian,
 the order's length) in [1, n); Go's texts (`crypto/ecdh: invalid
 private key size`, X25519; `crypto/ecdh: invalid private key`).
 
-[Source: `std/crypto.xo:561`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L561)
+[Source: `std/crypto.xo:563`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L563)
 
 ### ecdh_public_key {#ecdh_public_key}
 
@@ -2048,7 +2050,7 @@ X25519 length, the identity, a compressed point), then nistec's
 (`invalid P256 point encoding`, `invalid P256 element encoding`, `invalid P384Element encoding`,
 `P256 point not on curve`).
 
-[Source: `std/crypto.xo:567`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L567)
+[Source: `std/crypto.xo:569`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L569)
 
 ### mlkem_generate_key {#mlkem_generate_key}
 
@@ -2060,7 +2062,7 @@ A new decapsulation key (GenerateKey768, GenerateKey1024): reads its
 64 byte seed (d, then z) from r, so one seeded r gives one key on every
 backend.
 
-[Source: `std/crypto.xo:608`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L608)
+[Source: `std/crypto.xo:610`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L610)
 
 ### mlkem_decapsulation_key {#mlkem_decapsulation_key}
 
@@ -2071,7 +2073,7 @@ fn mlkem_decapsulation_key(p: MlkemParams, seed: Bytes) -> MlkemDecapsulationKey
 The decapsulation key of a 64 byte seed (NewDecapsulationKey768);
 Go's text `mlkem: invalid seed length`.
 
-[Source: `std/crypto.xo:611`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L611)
+[Source: `std/crypto.xo:613`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L613)
 
 ### mlkem_encapsulation_key {#mlkem_encapsulation_key}
 
@@ -2083,7 +2085,7 @@ An encapsulation key from its encoding (NewEncapsulationKey768);
 Go's texts: `mlkem: invalid encapsulation key length`, `mlkem: invalid
 polynomial encoding` (a coefficient not below q).
 
-[Source: `std/crypto.xo:615`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L615)
+[Source: `std/crypto.xo:617`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L617)
 
 ### aes_block {#aes_block}
 
@@ -2094,7 +2096,7 @@ fn aes_block(key: Bytes) -> AesBlock ! KeyErr
 The schedule of a 16, 24 or 32 byte key; else KeyErr `crypto/aes:
 invalid key size N`.
 
-[Source: `std/crypto.xo:639`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L639)
+[Source: `std/crypto.xo:641`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L641)
 
 ### cbc_encrypter {#cbc_encrypter}
 
@@ -2105,7 +2107,7 @@ fn cbc_encrypter(b: Block, iv: Bytes) -> CbcMode
 CBC encryption under b from iv (b.block_size() bytes, else a fault:
 `cipher.NewCBCEncrypter: IV length must equal block size`).
 
-[Source: `std/crypto.xo:671`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L671)
+[Source: `std/crypto.xo:673`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L673)
 
 ### cbc_decrypter {#cbc_decrypter}
 
@@ -2116,7 +2118,7 @@ fn cbc_decrypter(b: Block, iv: Bytes) -> CbcMode
 CBC decryption under b from iv (faults as cbc_encrypter, with
 `cipher.NewCBCDecrypter: ...`).
 
-[Source: `std/crypto.xo:674`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L674)
+[Source: `std/crypto.xo:676`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L676)
 
 ### block_ctr {#block_ctr}
 
@@ -2127,7 +2129,7 @@ fn block_ctr(b: Block, iv: Bytes) -> BlockCtr
 A keystream under b from iv (b.block_size() bytes, else a fault:
 `cipher.NewCTR: IV length must equal block size`).
 
-[Source: `std/crypto.xo:688`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L688)
+[Source: `std/crypto.xo:690`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L690)
 
 ### cbc_encrypt {#cbc_encrypt}
 
@@ -2139,7 +2141,7 @@ CBC encryption (NewCBCEncrypter, CryptBlocks) of whole blocks, no
 padding; faults: `cipher.NewCBCEncrypter: IV length must equal block
 size`, `crypto/cipher: input not full blocks`.
 
-[Source: `std/crypto.xo:694`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L694)
+[Source: `std/crypto.xo:696`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L696)
 
 ### cbc_decrypt {#cbc_decrypt}
 
@@ -2150,7 +2152,7 @@ fn cbc_decrypt(b: AesBlock, iv: Bytes, ciphertext: Bytes) -> Bytes
 CBC decryption (NewCBCDecrypter, CryptBlocks); faults as cbc_encrypt
 with `cipher.NewCBCDecrypter: ...`.
 
-[Source: `std/crypto.xo:697`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L697)
+[Source: `std/crypto.xo:699`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L699)
 
 ### ctr {#ctr}
 
@@ -2161,4 +2163,4 @@ fn ctr(b: AesBlock, iv: Bytes) -> Ctr
 A keystream from iv (16 bytes, else a fault: `cipher.NewCTR: IV
 length must equal block size`).
 
-[Source: `std/crypto.xo:705`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L705)
+[Source: `std/crypto.xo:707`](https://github.com/xo-lang/xo/blob/main/std/crypto.xo#L707)

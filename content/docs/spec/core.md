@@ -26,6 +26,7 @@ programs for any OS with fast, structured, unambiguous feedback.
 - `Float16` and `BFloat16` (decision 0755): 16 bit float storage types, section 2.1. No arithmetic; explicit conversions to and from `Float32` and `Float`.
 - `View[T]`, `NumBuf[T]` and the `Packed` bound (decision 0754): typed windows and buffers of numbers, section 2.1 and spec/std.md 2.2a. A `(const T *, n)` pair in `use c` binds as a `View[T]` (section 4.5).
 - Every target is little endian, and a `View` reads elements in that order (decision 0754).
+- `XO0306` is an error (decision 0649; a warning from 0.52 to 0.55): outside its package a `match` on an open enum needs a `_` or binding arm, section 2.3.
 
 ## Changes in 0.55
 
@@ -999,8 +1000,8 @@ pub enum LoadErr {
   (std as a whole, else the xo.mod root that holds the module) matches on E
   are checked as on any enum. Outside it, a `match` whose arms name every
   variant still needs an arm for the ones not yet written, a `_` or a
-  binding, at E's position in the subject (`Some(_)` for an `E?`): warning
-  `XO0306` in 0.52, an error from the release after. Adding a variant to an
+  binding, at E's position in the subject (`Some(_)` for an `E?`): error
+  `XO0306` (a warning from 0.52 to 0.55, an error since 0.56). Adding a variant to an
   open enum is therefore not a breaking change (13). Most std error enums
   are open (std.md marks them).
 
@@ -1156,6 +1157,24 @@ pub interface Store {
   well, the call writes the updated value back into the interface value,
   and copies of the interface value are unaffected, as for any value
   (5.1), also through a value converted from another interface.
+- An interface method may declare type parameters of its own (decision
+  0768). Such an interface is a generic bound only, never a value, as a
+  Rust trait with a generic method is not object safe: a call through a
+  bound instantiates the type's method for each use, and a conversion to
+  the interface (a call argument, a return, a `let`, a list element) or a
+  call of a method through a value of it is `XO0442`. A type implements
+  such a method with a method that declares the same type parameters.
+  The prelude's `Rand` keeps its generic `shuffle` as a value (decision
+  0307). To pass implementations as values, put the type parameter on
+  the interface (`interface Shuffler[T]`) and implement it with
+  non-generic methods.
+  ```
+  interface Shuffler {
+    fn shuffle[T](self, xs: List[T]) -> List[T]
+  }
+  fn run[S: Shuffler](s: S) -> Int { s.shuffle([1, 2]).len() }  // ok
+  fn bad(s: Shuffler) -> Int { s.shuffle([1, 2]).len() }        // XO0442
+  ```
 
 ### 2.5 Optionals
 
@@ -1383,18 +1402,23 @@ pub struct User { ... } derive Display, Ord, Json, OpenApi
   (`protobuf.message_name` and `descriptor`, decision 0683; without it the
   module path and the type name, where a module without an xo.mod takes its
   directory's name, the same from any working directory). Every field carries its number as a `proto` tag, `name proto "N": T`, with
-  the options `zigzag` (sint32, sint64), `fixed` (fixed and sfixed types) and
+  the options `zigzag` (sint32, sint64), `fixed` (fixed and sfixed types; on a
+  Map field the two name the value's encoding, and `keyzigzag` and `keyfixed`
+  the key's, task #869), `name=NAME` (the field's, or after `oneof` the
+  oneof's, name in the message when the Xo field has another: the
+  descriptor's name, task #883) and
   `unpacked` (a List of numbers, Bools or enums written one key per element,
   proto2's default `repeated` form) and `group` (a message field, alone, in
   an Option or in a List, written as a proto2 group or an editions
   `DELIMITED` message: a START_GROUP tag, the fields, an END_GROUP tag of the
   same number, no length; its descriptor kind stays `Message`) after a comma. A field of type Int, Int32, UInt32, UInt64, Float, Float32,
-  Bool, Str, Bytes, an Int valued enum, or a struct that derives Proto (of
+  Bool, Str, Bytes, an Int valued enum (an int32 enum: the reader keeps a
+  varint's low 32 bits, as protobuf-go), or a struct that derives Proto (of
   any file of the package, or `m.T` of an imported module: its generated
   functions are m's, so a struct of another package is `pub`) maps to the
   scalar or message of that name; an Option is a
   field with explicit presence, a List is repeated (numbers and Bool packed
-  unless `unpacked`; the reader accepts both forms), and a Map keyed by Int, Str or Bool is a
+  unless `unpacked`; the reader accepts both forms), and a Map keyed by Int, Int32, UInt32, UInt64, Str or Bool is a
   map field. An enum with one payload field per variant (`Circle as "2"(r: Int)`)
   is a oneof, held in a field tagged `proto "oneof"` of type `Enum?`. One
   `Bytes` field tagged `proto "unknown"` keeps the fields the reader did not
@@ -2335,7 +2359,12 @@ fn main(os: Os) {
   parameter; a struct of exactly a const byte pointer then an integer
   (`struct buf { const void *p; int64_t n; }`) returned by value is a
   `Bytes` result (the n bytes at p copied, NUL bytes kept; a NULL p is
-  empty), since a `const char *` result stops at its first NUL; a struct
+  empty), since a `const char *` result stops at its first NUL; the same
+  struct with a non-const pointer (`struct win { void *p; int64_t n; }`)
+  returned by value is a `MutBytes` result (spec/std.md 2.2a, decision
+  0771): a window over the C side's n bytes at p, not copied, alive for
+  as long as the library keeps that memory (a NULL p or a negative n is
+  an empty window); a struct
   of such scalars passed or returned by value is an Xo struct with the
   same fields, copied; a pointer to a struct the header
   declares but does not define is an opaque handle type (a result is
@@ -2351,8 +2380,8 @@ fn main(os: Os) {
   decision 0086 does for a dependency. That claim counts only in the
   module's own code: in a required module the consuming module's `vouch`
   line decides the binding's effects (4.2, decision 0156).
-- `use c` is impossible on the Go backend: `xo check`, `build`, `run`, and
-  `test` with `--backend=go` report `XO1201` on the line. The native
+- `use c` builds on every backend (the Go backend, which reported
+  `XO1201` on the line, went in decision 0746 stage 4). The native
   default needs no flag (`--no-gc` is accepted and changes nothing
   there).
 - A C crash is not recoverable: it ends the process (8).
@@ -2391,6 +2420,91 @@ or by the std module's per-backend implementation file.
     (`XO0605`; decision 0440).
   - `@static T.name` on a constant: it is the type constant `T.name`
     (`Int.max`), not a name of its module (decision 0587).
+- **Kernel markers** (decision 0770). Five markers are read in any
+  module's doc comments. They tell the checker where a program makes
+  and runs GPU kernels whose source it embeds, so each call is checked
+  against the kernel's own parameter list:
+  - `@kernel_source: A, B` on a struct: the `embed` constants (`Str`,
+    a `.metal` file each) its kernels come from.
+  - `@kernel_new` on a function: its last argument is a kernel's name.
+    In a struct literal of a `@kernel_source` struct, a field set by
+    such a call with a literal name holds that kernel, and a field set
+    by a list literal of such calls holds each at its index. A name
+    none of the struct's sources declares is `XO1522`; a name two of
+    them declare with different buffers or parameter words is `XO1527`
+    (the first file listed would be the one checked against).
+  - `@kernel_call: K BUFS PS` on a function: the names of its
+    parameters that are the kernel, the list of buffers and the list of
+    parameter words (`PS` may be left out). At a call, when the kernel
+    argument is a kernel field, a kernel list's element at a constant
+    index, or an `if` between two of them, the buffer list is counted
+    against the kernel's slots (`XO1523`: the buffers bind slots 0, 1,
+    ... in order, so the count is the kernel's highest slot plus one)
+    and the parameter list against the words the kernel reads
+    (`XO1524`, for too few; words the kernel does not read say
+    nothing). A list is counted when it is a list literal or a `+` of
+    counted lists; a piece of unknown length makes the count a lower
+    bound. A kernel whose source indexes its parameter buffer by a
+    variable has no word count and is not checked on that point, unless
+    the source declares it: a comment line `// xo:params N` among the
+    comment lines directly above the kernel (above its `template` line)
+    is its word count.
+    The kernel argument may also be a local bound once by `let` to any
+    of those forms or to a `@kernel_new` call with a literal name (the
+    one kernel source of the module that declares the name); a `var` is
+    not followed.
+  - A function that passes its own parameter as the kernel of a
+    `@kernel_call` call is a *wrapper*: each call of it that passes a
+    known kernel is checked against the lists the wrapper's inner call
+    passes (its own literals, or the wrapper's parameters it hands on,
+    counted at the wrapper's call), with the same two codes at the
+    wrapper's call.
+  - `@kernel_unchecked` on a function: a call in it whose kernel the
+    checker cannot follow is let through. Elsewhere such a call is
+    `XO1525`, except when the kernel argument is a local or a parameter
+    of the calling function, or a local list or a list indexed by one:
+    those the checker does not follow are let through without a check.
+    A call is judged once every checked body has been read, so it may
+    stand above the struct literal that names its kernel; in a module
+    whose bodies are checked as a build reaches them (a dependency, or a
+    module the check cache skipped) a kernel no checked literal names is
+    not reported, and that module's own check reports it.
+  - `@kernel_buf: TYPE` on a struct field holding a buffer handle (or
+    a list of them): the element type of its memory, in the kernel
+    source's own names (`float`, `half`, `uint`, `ushort`, `uchar`,
+    ...), or `any` for a buffer different kernels bind as different
+    types. At a `@kernel_call` call, each element of the buffer list
+    whose position is known (a list literal, or a `+` of lists up to
+    the first piece of unknown length) and that is such a field, an
+    element of such a list field, or a `let` local bound to one, is
+    compared with the kernel slot's `device [const] T *`: a different
+    scalar type is `XO1526`. A field with no tag, `any`, any other
+    value, and a slot whose type is not a scalar the source writes out
+    are not compared. The tags are followed one function deep: a
+    function that puts its own parameters in the buffer list of a kernel
+    call (or hands a list parameter on as that list) has the tagged
+    arguments of each of its calls compared at those slots, whether the
+    kernel is one it names or one it is passed. A kernel list's element at an index that is not a
+    constant is checked too when the struct literal makes every element
+    by name and all of them have one signature. `@kernel_buf: const TYPE` (or `const` alone, for
+    `const any`) also says that no kernel writes the buffer: such an
+    element at a slot the source declares without `const` (`device T
+    *`) is `XO1528`.
+  - `@kernel_word: float` or `@kernel_word: uint` on a function: the
+    parameter word it returns is a float's bits, or an integer. At a
+    `@kernel_call` call, each element of the parameter list whose
+    position is known and that is a call of such a function is compared
+    with how the kernel's source reads that word: `as_type<float>(p[i])`
+    is a float's bits, any other read an integer. The other kind is
+    `XO1529`. A word read both ways or not at all, an untagged
+    expression, and a tagged call of the literal 0 are not compared.
+  A kernel is read from Metal Shading Language source: `kernel void
+  NAME(...)`, an explicit template instantiation with a `host_name`,
+  and a function-like macro whose first parameter names the kernel it
+  defines. A one parameter macro that stands for buffer parameters in a
+  parameter list (`POOL(0)`, its text `device const uint *c0
+  [[buffer(n0)]], ... [[buffer(n0 + 1)]]`) is expanded where it is
+  used, so its slots are read.
 - Generated binding files are rewritten by `xo bind --c` and are never
   edited.
 
@@ -2666,9 +2780,9 @@ no pauses. Values cannot form cycles, since Xo has no mutable references; a
 cycle can form only through a shared handle (a `Mutex`, an `Atomic`, or a
 std handle such as a WebSocket connection) that stores a closure capturing
 the handle itself, and such a cycle is never freed, so the owner drops what
-it stored when nothing can call it again (conventions.md 6.1). The Go
-backend (`--backend=go`) uses Go's tracing garbage collector, plus request
-scoped arenas (decision 0066; on by default, off with `--no-arenas`). An arena is memory owned by one HTTP request served by
+it stored when nothing can call it again (conventions.md 6.1). Request
+scoped arenas (decision 0066; on by default, off with `--no-arenas`) hold
+an HTTP request's memory. An arena is memory owned by one HTTP request served by
 `http.server` (std.md 4.4) and reused by a later request once the handler has
 returned and the response is written. The compiler and the runtime place in it
 only memory that provably cannot outlive the request: the request's header,
@@ -3164,7 +3278,7 @@ be pinned with `test "x" seed 8812`.
 
 `xo test --explore=N` reruns each concurrent test that passed under N further
 seeds and reports the first failing seed. `xo run --seed=N` (or `XO_SEED=N` for
-a binary the Go backend built, or a native one built with `--seed`) uses
+a native binary built with `--seed`) uses
 the same scheduler with the real clock; interleavings
 are then reproducible as long as timer and I/O timing does not decide them.
 
@@ -3182,11 +3296,10 @@ built without `--seed` ignores `XO_SEED`. Native `xo test` uses the
 deterministic scheduler when given `--seed=N` or `--explore=N`, or when a test
 pins its seed (`test "x" seed N`): each test runs with its own seed, else
 `--seed`'s, else 1, and `--explore=N` runs a test without its own seed under
-seeds 1 to N until one fails, reporting how to reproduce and pin it. The
-seeds that expose a race differ from the Go backend's (its generator and
-scheduling points differ). Other native tests still run on the thread pool
+seeds 1 to N until one fails, reporting how to reproduce and pin it. Other native tests still run on the thread pool
 until decision 0350's stage 3; `xo run --record` records natively on
-linux and darwin, and with the Go backend elsewhere (11.3).
+linux and darwin (11.3; the Go backend that recorded elsewhere went in
+decision 0746 stage 4).
 The rest of core 7 means the same on every backend.
 
 The pool's size (decision 0638), as Go's GOMAXPROCS: a native program
@@ -3384,14 +3497,14 @@ marked `requires(debug)` or `ensures(debug)`.
   and every fault check stays. The other settings change what a build
   records or which diagnostic tools it carries, never what a program
   computes. `--opt` applies to the LLVM backend; with arm64 or amd64 it
-  is a usage error, and the Go backend ignores it with a note.
+  is a usage error.
   `--debug-info=split` (decision 0355) writes the debug information
   beside the program instead of in it: PROG.dSYM on darwin (matched by
   the Mach-O UUID), PROG.debug on linux (Xo's ELF linker: a GNU build id
   in both files and a `.gnu_debuglink` in the program); tracebacks,
   `xo dev symbolize`, debuggers and symbolizers find it there. It is an
   error on linux with a cc or clang link (`use c`, `--ld=cc`, the LLVM
-  backend), on wasip1, and with the Go backend. A release build fails while an xo.work workspace
+  backend) and on wasip1. A release build fails while an xo.work workspace
   overrides a required module (`XO1308`, 4.2); no flag overrides that.
 - Every other build is a debug build: `xo build` without `--release`,
   `xo run`, `xo test` (whose contract fuzzing checks the debug clauses
@@ -3522,8 +3635,9 @@ test "retries after 503" {
   reproduces the failure. Shrunk property test failures are reported with
   their seed and input.
 - A property test's corpus (decision 0764): each file of
-  `testdata/fuzz/NAME/` in its module (NAME the test's name with every run
-  of characters other than `[a-z0-9]` written `_`) is replayed as one case,
+  `testdata/fuzz/NAME/` in its module (NAME the test's name with its
+  capital letters lower case and every run of characters other than
+  `[a-z0-9]` written `_`) is replayed as one case,
   in name order, before the generated cases, on every backend. A file is a
   first line `xo fuzz v1`, then the case's choices (decimal uint64s
   separated by commas, spaces or newlines); `want` lines are stored
@@ -3571,7 +3685,7 @@ test "retries after 503" {
 | `xo build [--targets=all\|os/arch,...] [--no-gc] [--tzdata=embedded\|system] [--ci] [--release] [--debug-contracts\|--dbg\|--error-args\|--profile-support\|--trace-support=on\|off] [--debug-info=on\|off\|split] [--opt=O0..O3] [--stamp NAME=VALUE]...` | Build static binaries; `--stamp` (repeatable, also `xo run`) sets a `const NAME: Str = "..."` of the main module to VALUE for this build, else `XO1501`, and is recorded in the build information so `xo replay` rebuilds the same program (decision 0165); `--no-gc` on a native backend without a garbage collector (below); `--tzdata=system` reads time zones from the host instead of embedding the ones the program uses (std.md 13); `--ci` fails before building on an unformatted file (10.5) or a `dbg` left in code (11.4); `--release` is the release preset (8, decision 0354): `requires(debug)` and `ensures(debug)` compiled out, `dbg` off, no debug information, the native runtime's profiler and execution trace recorder left out, `--opt=O2`; each of those settings has its own flag, in any build, that wins over the preset; `--error-args=off` drops parameter values from error frames (11.1); `-s` leaves debug information and local symbols out of a native binary. Builds are debug builds otherwise, and `xo run` and `xo test` always are |
 | `xo run [DIR]` | Build and run for the host the program in exactly DIR (default `.`), never one below it (decision 0345); `--profile=cpu\|heap\|cpu,heap` (XO_PROF, decision 0238) and `--trace=FILE` (XO_TRACE, decision 0240) on a native backend; `--check=free,guard,leak\|all` the memory checks (5.5, decision 0638); `--watch [--grace=D]` rebuilds after a source change and restarts the program only when the built binary changed (its builds record no source digests in the build information, so an edit that changes no code, such as a comment that moves no line, leaves it running; `xo version -m` of such a binary shows `-` for each source; a restart sends SIGTERM, up to `--grace`, default 5s, then SIGKILL; decision 0267). The signals that end `xo run` are sent on to the program, so it does not outlive `xo run`: SIGHUP as SIGHUP, SIGTERM as SIGTERM, and SIGINT as SIGTERM when standard input is not a terminal; on a terminal, Ctrl-C reaches the program through the process group (SIGALRM and SIGKILL still end `xo run` alone) |
 | `xo trace FILE [--json OUT] [--text]` | The execution trace a native program wrote under XO_TRACE as Chrome trace event JSON (Perfetto) and a summary (decision 0240) |
-| `xo check [--backend=go] [--support[=false]] [--support-all] [--fix]` | Parse and type check all targets, no codegen, by the rules of the backend a build uses: the native backends' by default (`use c` is valid), the Go backend's with `--backend=go`; when the check finds no error, the native backends' support check (XO1201) follows by default, lowering every function of the named directories' modules, a library's too, so a `use go` program fails it as a native build would (decision 0523); a walk (`DIR/...`) runs it only with `--support` (then on every walked module), `--support=false` skips it, `--support-all` runs it on every module of the workspace; `--fix` first applies the machine fixes (below) |
+| `xo check [--support[=false]] [--support-all] [--fix]` | Parse and type check all targets, no codegen, by the rules of the native backends (`use c` is valid); when the check finds no error, the native backends' support check (XO1201) follows by default, lowering every function of the named directories' modules, a library's too (decision 0523); a walk (`DIR/...`) runs it only with `--support` (then on every walked module), `--support=false` skips it, `--support-all` runs it on every module of the workspace; `--fix` first applies the machine fixes (below) |
 | `xo test [--seed=N] [--explore=N] [--cases=N] [--fuzz[=PATTERN]] [--fuzztime=D] [--ref] [--timeout=D] [--real] [--watch]` | Tests, contract fuzzing, property tests (`--cases` per property test and fuzzed function, default 100; `--timeout` the real time each test may take, default 60s, 0 for none, 9.2); deterministic scheduling. `--fuzz` runs only the property tests whose name matches PATTERN (all without one), each for `--fuzztime` (default 1m) or `--cases` cases, and saves each one's first failure, shrunk, to `testdata/fuzz/NAME/` beside the module, which plain `xo test` replays (decision 0764); `--ref` also checks the tests' `testing.Gen.expect` answers with their Go reference programs and stores Go's answers in the saved file (std 8.5); a `--fuzz` run is never cached, and the test result cache keys on the corpus files. `--watch` reruns, after each change, only the tests the change reaches (decision 0267). Doc comment examples are [P2] (1.2) |
 | `xo dump <pid>` | Task tree of a running program (11.4) |
 | `xo mcp` | Model Context Protocol server over stdio: `check` (with an optional `fix`), `query`, `edit`, `explain`, `fmt`, `test`, `build` tools returning compact JSON |
@@ -3663,9 +3777,9 @@ diagnostic with an exact fix never costs a run (decision 0096). The MCP
 
 **Backends.** `xo build`, `run`, and `test` compile natively by default
 (decision 0248): the arm64 backend on arm64 hosts, the LLVM backend (which
-needs clang) otherwise. `--backend=go` compiles through the Go toolchain. The flag only the Go backend
-has (`xo run --record`) chooses it when no backend is
-given; `xo run --seed`, `xo test --seed` and `xo test --explore` build
+needs clang) otherwise. The Go backend (`--backend=go`, decision 0167) was
+removed in Xo 0.56 (decision 0746 stage 4): `--backend=go` is a usage
+error naming the removal. `xo run --seed`, `xo test --seed` and `xo test --explore` build
 natively for the deterministic scheduler (7.4, decision 0350). `--race` keeps the
 native backend where a ThreadSanitizer runtime ships for the target
 (darwin/arm64, darwin/amd64, linux/arm64, linux/amd64, windows/amd64)
@@ -3678,8 +3792,9 @@ detector leaves cgo's C: a race inside it is not reported (decision 0715). Contr
 (decision 0250): the same targets, cases, and seeds, the same tests named
 `contract fuzz: MODULE.F` (which `--run` matches like any test name), and
 the same regression tests; a target whose generated native test does not
-check is skipped and counted per module (`MODULE: contract fuzzing needs
---backend=go: N contracts not fuzzed`, the reason under `-v`). `xo dump`
+check is skipped and counted per module (`MODULE: contract fuzzing
+skipped: N contracts not fuzzed (their generated tests do not check)`,
+the reason under `-v`). `xo dump`
 (11.4) works on every backend (decision 0251).
 `xo test --backend=wasm` builds the tests as a WASI preview 1 module and
 runs each in its own process under the runner `XO_TEST_EXEC` names (a
@@ -3696,16 +3811,15 @@ says the same explicitly. `xo build --no-gc` (also `xo run`,
 reference counted instead of collected: arm64 on darwin/arm64 and
 linux/arm64 hosts, LLVM otherwise; `--backend=llvm`, `--backend=arm64`, or
 `--backend=amd64` (Xo's own x86_64 backend for linux/amd64, decision 0254)
-picks one, and `--backend=go` with `--no-gc` is a usage error. After type
+picks one. After type
 checking and before any code generation, a check reports every construct,
 std API, or effect the native backends do not support as error `XO1201` at
-its site, naming the feature and saying whether support is *planned* (build
-with `--backend=go` until then) or *impossible*. A program the check accepts builds; the check is
+its site, naming the feature and saying whether support is *planned* or *impossible*. A program the check accepts builds; the check is
 derived from the native code generator itself, so the two cannot disagree.
 `xo check` runs the same check without building, by default (decision
 0523; every function and test block of the named modules, a library's too). Native builds have their own
 deterministic scheduler for `--seed` and `--explore` (7.4, decision 0350);
-recording (`--record`) is native by default on linux and darwin, and the Go backend's elsewhere and with `--backend=go` (decision 0350 stage 5; 11.3 lists the effects). `xo test --no-gc` builds a
+recording (`--record`) is native on linux and darwin (decision 0350 stage 5; 11.3 lists the effects). `xo test --no-gc` builds a
 native test binary and runs each test in a process of its own against the
 fakes of 9.2 (virtual clock, seeded `Rand`, fake environment, streams, and
 network, MemFs, FakeProc, `os.tasks`) with the same report as the Go
@@ -3957,7 +4071,7 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO0303` | error | checker | refutable pattern where an irrefutable one is required (core 3.5), and an assignment's list target other than `[..]` (core 5.2, decision 0538) |
 | `XO0304` | error | checker | alternatives of an or pattern bind different names or types (core 3.5) |
 | `XO0305` | warning | checker | `_` arm hides variants of an enum declared in this module (core 3.5) |
-| `XO0306` | warning | checker | match on an open enum of another package has no `_` arm for the variants its owner may add (core 2.3; an error after 0.52, decision 0649) |
+| `XO0306` | error | checker | match on an open enum of another package has no `_` arm for the variants its owner may add (core 2.3; a warning from 0.52 to 0.55, decision 0649) |
 | `XO0307` | error | checker | `open` on an enum that is not `pub` (core 2.3, decision 0649) |
 | `XO0308` | warning | vet | with `xo vet --open-enums`: a `_` arm on an open enum of another package hides variants the match does not name (Swift's `@unknown default`; decision 0649) |
 | `XO0401` | error | checker | value of the wrong type; only three implicit conversions exist (core 2.10) |
@@ -3997,6 +4111,7 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO0438` | warning | checker | an argument of a `log.debug`, `log.info`, `log.warn` or `log.error` call (or a Logger's) performs an effect other than `log`; it runs only when the record is at or above the configured level (decision 0558, std.md 6) |
 | `XO0440` | error | checker | a field left out of a derive with `-` (decision 0622) has no default and its type no zero value (a struct, an enum, a function); add a default, or write `-,` for the key `-` (core 2.2) |
 | `XO0441` | error | checker | a `server` field (decision 0719) has no default: a client's copy of the value holds the default in its place |
+| `XO0442` | error | checker | a value converts to an interface with a generic method (one with type parameters of its own), or such a method is called through a value of it: the interface is a generic bound only (decision 0768) |
 | `XO0439` | error | checker | a type's `var` method where an interface's method of its name takes a plain `self`: the type does not implement the interface, since a call through it would lose the update; declare the interface method `var self` or make the method plain (core 2.4, decision 0613) |
 | `XO0501` | error | checker | var method called on a non var binding (core 3.4) |
 | `XO0502` | error | checker | assignment to an immutable binding, to a captured variable, or to an element of `Bytes` (core 5.2, 3.3) |
@@ -4064,7 +4179,7 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO1106` | error | checker | a value with no Go value passed to Go as `any`: `go.any(x)`'s argument or an element of a list literal for a `...any` parameter (decision 0412) (retired in 0.56 with `use go`, decision 0746) |
 | `XO1107` | warning | checker | a List, Map or Set given to a Go function as `any` (`go.any(xs)` for an `any` parameter, or an element of a `...any` list): Go receives a copy, so a change it makes is not seen; not for a function compiler/check/goreads.xo lists as only reading, nor with `// xo:allow XO1107 <reason>` (core 4.4, decision 0491) (retired in 0.56 with `use go`, decision 0746) |
 | `XO1108` | error | checker | `use go`, removed in 0.56 (decision 0746 stage 2): port the package to Xo, run it as a separate program or a service, or use a C library with `use c` (4.4) |
-| `XO1201` | error | no GC check, checker (`use c` with `--backend=go`) | construct, std API, or effect not available on the native backends (arm64, amd64, LLVM); planned or impossible |
+| `XO1201` | error | no GC check | construct, std API, or effect not available on the native backends (arm64, amd64, LLVM); planned or impossible |
 | `XO1301` | error | modules | malformed xo.mod require or deny line, xo.lock, or xo.work line, or a deny rule naming a package that does not exist (core 4.2, 4.3) |
 | `XO1302` | error | modules | module version cannot be fetched from git or a module proxy (XO_PROXY): repository, tag, or version missing, or its xo.mod declares another path |
 | `XO1303` | error | modules | module version is not in the module cache and the build is offline (XO_OFFLINE, --offline) |
@@ -4094,8 +4209,8 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO1404` | error | checker | recursion among real-time functions |
 | `XO1405` | error | checker | blocking operation (channel, Mutex, scope, select, task) or capability effect in a real-time function |
 | `XO1501` | error | build | `--stamp NAME=VALUE` names no `const NAME: Str = "..."` (a plain string literal) of the main module (decision 0165) |
-| `XO1502` | error | build | the go command the Go backend runs (`$XO_GO`, else `go` on PATH) is older than Go 1.24, the oldest Go that builds generated programs and the runtime (decision 0176) |
-| `XO1503` | error | build | the Go backend finds no go command: `$XO_GO` is not an executable file, or there is no `go` on PATH; the native backends need none (decision 0176) |
+| `XO1502` | error | build | the go command the Go backend runs (`$XO_GO`, else `go` on PATH) is older than Go 1.24, the oldest Go that builds generated programs and the runtime (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
+| `XO1503` | error | build | the Go backend finds no go command: `$XO_GO` is not an executable file, or there is no `go` on PATH; the native backends need none (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
 | `XO1504` | error | build | the program uses a std API the native runtime does not support on the build's target yet: reported by no build since stage 2 of decision 0197 (2026-10-12; stage 1 left out processes on Windows), and Windows builds default to the amd64 backend (decisions 0254, 0270); the message would name them, and the Go backend builds the program |
 | `XO1505` | error | build | the LLVM backend's clang (`$XO_CLANG`, else `clang`, or `--cc`) is an LLVM clang older than 16, whose LLVM lacks llvm.threadlocal.address; Apple's clang (numbered apart) is not checked (gotchas/llvm-thread-local-constant.md) |
 | `XO1506` | error | checker | `embed("...")` names no file, more than one for a `Str` or `Bytes` constant, a file that cannot be read, or more than an embed may hold (64 MiB each, 256 MiB a program; decision 0304) |
@@ -4112,6 +4227,14 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO1517` | error | build | a windows program's resource input that cannot be used: the `--versioninfo` JSON cannot be read or parsed, an `--icon` file cannot be read or is not an icon, a `--manifest` file cannot be read; the message carries goversioninfo's text (decision 0560) |
 | `XO1518` | error | checker | a function's `as c "name"` clause breaks a C export rule: a method, not `pub fn`, generic, a `var` parameter, a Bool or function type parameter, more than 8 integer parameter words, a Bytes, Str, Bool or function type result, a name that is not a C identifier or starts with `xo_` (decision 0574) |
 | `XO1519` | error | checker | `embed.build` breaks a rule: a target other than `wasip1/wasm`, a package outside the declaring module (or the declaring package itself), arguments that are not two plain string literals, a constant not typed `Bytes`, or an `embed.build` in a package that `embed.build` builds (decision 0663) |
+| `XO1522` | error | checker | a kernel made by name (a `@kernel_new` call in a struct literal of a `@kernel_source` struct) that none of the struct's embedded kernel sources declares (decision 0770) |
+| `XO1523` | error | checker | a `@kernel_call` call passes a number of buffers that is not the kernel's highest buffer slot plus one (more than it, when part of the list has an unknown length) (decision 0770) |
+| `XO1524` | error | checker | a `@kernel_call` call passes fewer parameter words than the kernel reads (decision 0770) |
+| `XO1525` | error | checker | a `@kernel_call` call whose kernel argument the checker cannot follow to the name it was made with, outside a `@kernel_unchecked` function (decision 0770) |
+| `XO1529` | error | checker | a parameter word made by a `@kernel_word: uint` (or `float`) function is passed where the kernel's source reads the word as a float's bits (or an integer) (decision 0770) |
+| `XO1528` | error | checker | a buffer whose field is tagged `@kernel_buf: const ...` is passed to a kernel slot the source declares without `const` (decision 0770) |
+| `XO1527` | error | checker | a kernel name that two of a struct's `@kernel_source` files declare with different buffers or parameter words (decision 0770) |
+| `XO1526` | error | checker | a buffer whose field is tagged `@kernel_buf: TYPE` is passed to a kernel slot of another element type (decision 0770 stage 2) |
 | `XO1521` | error | build | a Linux program linked with no C library (no `use c`, decision 0206), built with the LLVM backend and `$XO_CLANG`, whose link adds an object (a clang wrapper's) that calls a symbol such a link does not define; found before the compile by a probe link through that clang, and names the object and the symbol (`XO_NOLIBC=0` links the C library) |
 
 `XO1001` is reserved: no `std/sys/<os>` module exists yet (14), so it is
@@ -4176,13 +4299,22 @@ error or fault with frames, the task tree, build id, source hashes, target, and
 **[P2]** the effect trace for the failing request, and prints its path on
 standard error (`crash bundle: PATH`). Bundles go to `$XO_CRASH_DIR`, else
 `<user cache>/xo/crash`, which keeps the newest 100 (owner, 2026-10-22)
-and which `xo clean -cache` does not empty. Native builds on Linux and
+and which `xo clean -cache` does not empty; `XO_CRASH_DIR=off` writes no
+bundle and prints no line. A trace over 1 MiB is left out of the bundle
+with a `trace_omitted` note (replay the recording's own file). Native builds on Linux and
 macOS **[in progress, task #738]** write the bundle for a fault reaching
 `main` and an error from `main`: the same file name, place and stderr
 line, and the keys `args`, `kind`, `error` and `frames` or `fault`,
-`code`, `location`, `detail` and `stack`, `target` and `time`; the task
-tree, the build record, the effect trace and an isolated server fault's
-bundle are not written there yet, nor any bundle on Windows or WASI.
+`code`, `location`, `detail` and `stack`, `target` and `time`, and for
+a recorded run (11.3, `XO_RECORD`) `trace`: the trace's lines up to the
+crash, redacted, and its end, so `xo replay FILE.xocrash` (or
+`XO_REPLAY=FILE.xocrash`) replays to the same crash and ends with `xo
+replay: reproduced the crash: fault: CODE: TEXT at FILE:LINE:COL, exit
+status 70 (K effects)` (`error: TEXT, exit status 1` for an error), or
+diverges with status 3; a bundle with no trace is refused with status 3.
+A `--ring` binary's bundle carries its effect rings (11.3). The task
+tree, an isolated server fault's bundle and any bundle on Windows or WASI
+are not written there yet.
 
 ### 11.3 Record and replay [P2]
 
@@ -4297,11 +4429,10 @@ call and its result, plus scheduler decisions.
   files and of xo.mod; `xo replay` names the files changed, added or
   removed since. A trace holds what the program saw of the machine it ran
   on (its interfaces and addresses, host name, paths, a command's
-  output): treat it as that machine's data. With no backend given a recording
-  is native on linux and darwin and the Go backend's elsewhere
-  (decision 0350 stage 5); a native program's crash bundle holds no
-  effect trace yet (11.2): `--backend=go --record` records with the Go
-  backend.
+  output): treat it as that machine's data. A recording is native on linux and
+  darwin (decision 0350 stage 5); a native recording's crash bundle holds
+  its effect trace (11.2). A trace a Go backend build recorded no longer
+  replays (decision 0746 stage 4).
 - Calls into C (`use c`, 4.5) are recorded at the boundary in a native
   recording (decision 0093): a call whose arguments and results are boundary values
   (integers, Bools, floats, text, bytes, a struct of those as the
@@ -4309,8 +4440,21 @@ call and its result, plus scheduler decisions.
   hash>)`, and one that passes or returns a C handle runs again (it is
   not written to the trace). Each binding's doc comment already says which applies
   (`/// Replay: by value` or `/// Replay: a C handle crosses`).
-- In production, a per request ring buffer (`XO_RING=N` requests) is kept and
-  attached to crash bundles.
+- In production, effect rings: a binary built with `xo build --ring`
+  (native backends, linux and darwin; not with `--seed`) and run with
+  `XO_RING=N` keeps the trace lines of the last N effects of main and its
+  tasks, and of each accepted connection with its tasks (one ring each),
+  in memory, and a crash bundle carries main's ring and the failing
+  task's, header `"mode":"ring"`, Secret values redacted. A binary built
+  without `--ring` keeps none: with `XO_RING` set it prints `xo: XO_RING
+  is set but this program was not built with xo build --ring; no effects
+  are kept` and runs on; a value that is not a positive number is named
+  and the program runs without a ring. Such a bundle replays (`xo replay
+  FILE.xocrash`, a `--seed` build with `XO_REPLAY`) only when it holds
+  every effect of the run: one whose ring dropped its first effects
+  (`"dropped"` in the header) or whose effect numbers skip those another
+  connection's ring kept is refused with status 3 and the reason. To
+  replay any run, record it whole (`xo run --record`).
 - `xo replay trace.xotrace` (or a `.xocrash`) re executes the program offline
   with identical effect results and interleavings.
 - **[later]** `xo debug --replay trace.xotrace` steps backward (11.5's `xo debug` runs forward only).
@@ -4338,8 +4482,10 @@ call and its result, plus scheduler decisions.
   signals, and I/O do not. In test worlds the report is immediate; real runs
   report after 200 ms with no progress. Native builds (decision 0068), which
   have no timers, I/O, or signals, report at once when every task is blocked
-  and none is queued, with the fault's first line only (no location or list
-  of blocked tasks yet).
+  and none is queued, with a report of who waits: the wait cycle through
+  `await`, scope ends and mutex holders (`held by task 3 since main.xo:8`),
+  else every blocked task, at the first one's location; channels and
+  mutexes are not named by the place that made them (task #842).
 - `dbg(expr)` prints the expression source and its `Debug` value, returns the
   value, and is rejected by `xo build --ci` (decision 0265). It prints one
   line on standard error, `[file.xo:LINE:COL] expr = value`, on every
