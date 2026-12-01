@@ -35,6 +35,8 @@ How a mark is read here: *Features* from the rows of the coverage table that nam
 
 Today: overall 95 Proven, 3 Solid, 2 Early of 100 (prelude and 99 modules). Per axis, features 95/5/0, testing 100/0/0, performance 98/0/2 (Proven/Solid/Early). All 100 have the committed `--race`, load stress, long fuzz and security review evidence that Proven testing needs.
 
+The release check (decision 0760) also asks that the evidence was recorded on the module's current code. At 0.56.0 it passes for 12 of the 100; 0.56.0 ships the other 88 as experimental while their evidence is rerun (see the [0.56 release notes](/releases/0.56/)).
+
 ### Per module
 
 Marks only. Each module has its three marks (F features, T testing, P performance) and the short figures behind them; times are multiples of Go's time, so lower is faster and 0.47x is better than Go. The prose behind each mark (which rows are partial, the timings, what is missing, the evidence link) is under [Module notes](#module-notes); each module name links to its note.

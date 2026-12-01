@@ -8,7 +8,7 @@
 version = "0.56.0"
 tag = "v0.56.0"
 minor = "0.56"
-date = "2026-11-30"
+date = "2026-12-01"
 # a phrase after the version, or empty
 note = ""
 release_url = "https://github.com/xo-lang/xo/releases/tag/v0.56.0"
