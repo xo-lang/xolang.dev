@@ -6,11 +6,11 @@ weight: 7
 toc: true
 ---
 
-As of Xo 0.55.0 (development, main 9599fc7d0 of 2026-11-21); Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
+As of Xo 0.55.0 (development, main ae909e119b of 2026-11-30); Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
 
 ## Summary
 
-Go has **176** public standard library packages. Xo has **95** `std` modules besides the prelude (the builtin types and capabilities every program sees).
+Go has **176** public standard library packages. Xo has **99** `std` modules besides the prelude (the builtin types and capabilities every program sees).
 
 | Status | Go packages |
 |---|---|
@@ -28,12 +28,12 @@ Each `std` module gets three marks, one per axis, and an overall level that is t
 | Axis | {{< level "Early" >}} | {{< level "Solid" >}} | {{< level "Proven" >}} |
 |---|---|---|---|
 | Features, against Go's package or the domain | core uses | common uses, gaps listed | near full parity, or beyond Go |
-| Testing | own tests | Go's tests ported or a Go differential; parsers fuzzed | also `--race` and load stress clean, long fuzz runs, security reviewed where it applies (crypto, tls, http, x509) |
+| Testing | own tests | Go's tests ported or a Go differential; parsers fuzzed | also `--race` and load stress clean, long fuzz runs, security reviewed where it applies (crypto, tls, http, x509); since decision 0769, also interop with the real peer library, time and memory at n and 10n, and whole-program security invariants where the spec states one (modules Proven before it backfill these by the 0.57 tag) |
 | Performance | not measured, or measured and above 2x Go | measured against Go, within 2x | at or better than Go on its benchmark |
 
 How a mark is read here: *Features* from the rows of the coverage table that name the module (all done and no open function level gap of their Go packages in the audit, `scripts/stdaudit/map.txt`, is Proven; any partial row or open gap is Solid; a module no Go package maps to is Proven when its feature audit, `std/evidence/MODULE/features.md`, lists every feature with a test and none open, and Solid otherwise, decision 0691). *Testing* from the committed corpus of Go's tests under `internal/stdtest/testdata/corpus`, Go differential tests, and fuzz tests for modules that parse untrusted input. *Performance* from a committed result file with a Go twin; an internal helper module (htmlent, uniclass, protowire) takes the lowest performance mark among the modules that use it. A mark with no committed evidence is Early, so a missing result is the gap to close, not a hidden number. The dates are those of the result files, which can be older than this page; a re-run can only move a mark if the file is replaced. Proven testing evidence (`std/evidence/MODULE`) counts while the module's source hash matches the one it ran at, or for 90 days and one minor release: the hash covers the module's own files (`std/MODULE.xo`, `std/native/MODULE.xo`, `std/native/MODULE_native.xo` and the module specific `std/native/llrt` files they reach), the same files of every std module it uses, and `std/internal.xo`, but not the shared runtime (the allocator, scheduler, I/O and OS layer and the prelude), which its own tests, the fixed point and the full tier cover (decision 0616 section 3).
 
-Today: overall 96 Proven, 0 Solid, 0 Early of 96 (prelude and 95 modules). Per axis, features 96/0/0, testing 96/0/0, performance 96/0/0 (Proven/Solid/Early). No module has the committed `--race`, load stress, long fuzz and security review evidence that Proven testing needs yet.
+Today: overall 95 Proven, 3 Solid, 2 Early of 100 (prelude and 99 modules). Per axis, features 95/5/0, testing 100/0/0, performance 98/0/2 (Proven/Solid/Early). All 100 have the committed `--race`, load stress, long fuzz and security review evidence that Proven testing needs.
 
 ### Per module
 
@@ -69,9 +69,10 @@ Marks only. Each module has its three marks (F features, T testing, P performanc
 | [`std/deque`](#mod-deque) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/deque" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/bench/results/std-twin-rows2-2026-11-03.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.13 to 0.17x" >}} |
 | [`std/dns`](#mod-dns) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/dns" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/bench/results/dns-netpoll-2026-11-03.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.928x" >}} |
 | [`std/embed`](#mod-embed) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/embed" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/embed/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.594x" >}} |
+| [`std/float16`](#mod-float16) | {{< level "Solid" "" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/float16" "T" "Testing" >}} {{< level "Early" "" "P" "Performance" >}} {{< covdesc "Features own domain · Testing race, stress, fuzz 1M, review · Performance no row" >}} |
 | [`std/fnv`](#mod-fnv) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/fnv" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/fnv/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M, review · Performance 0.942x" >}} |
+| [`std/gguf`](#mod-gguf) | {{< level "Solid" "" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gguf" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gguf/perf.md" "P" "Performance" >}} {{< covdesc "Features own domain · Testing race, stress, fuzz 1M, review · Performance 0.759x" >}} |
 | [`std/gif`](#mod-gif) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gif" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gif/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.909x" >}} |
-| [`std/go`](#mod-go) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/go" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/go/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 1.018x" >}} |
 | [`std/grpc`](#mod-grpc) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpc" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpc/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.932x" >}} |
 | [`std/grpchealth`](#mod-grpchealth) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth/features.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth/perf.md" "P" "Performance" >}} {{< covdesc "Features  · Testing race, stress, fuzz 1M · Performance 0.93x" >}} |
 | [`std/grpcreflect`](#mod-grpcreflect) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect/features.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect/perf.md" "P" "Performance" >}} {{< covdesc "Features  · Testing race, stress, fuzz 1M · Performance 0.531x" >}} |
@@ -108,10 +109,13 @@ Marks only. Each module has its three marks (F features, T testing, P performanc
 | [`std/prototext`](#mod-prototext) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prototext" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prototext/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 1.048x" >}} |
 | [`std/protowire`](#mod-protowire) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowire" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protodesc/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance see notes" >}} |
 | [`std/protowkt`](#mod-protowkt) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowkt" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowkt/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.509x" >}} |
+| [`std/pty`](#mod-pty) | {{< level "Solid" "https://github.com/xo-lang/xo/blob/main/std/evidence/pty/features.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/pty" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/pty/perf.md" "P" "Performance" >}} {{< covdesc "Features  · Testing race, stress, fuzz 1M · Performance 1.046x" >}} |
 | [`std/publicsuffix`](#mod-publicsuffix) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/publicsuffix" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/publicsuffix/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.77x" >}} |
 | [`std/random`](#mod-random) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/random" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/random/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.913x" >}} |
 | [`std/rate`](#mod-rate) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/rate" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/rate/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.569x" >}} |
 | [`std/regexp`](#mod-regexp) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/regexp" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/regexp/perf.md" "P" "Performance" >}} {{< covdesc "Features 2/2 · Testing race, stress, fuzz 1M · Performance 0.998x" >}} |
+| [`std/region`](#mod-region) | {{< level "Solid" "" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/region" "T" "Testing" >}} {{< level "Early" "" "P" "Performance" >}} {{< covdesc "Features own domain · Testing race, stress, fuzz 1M, review · Performance no row" >}} |
+| [`std/safetensors`](#mod-safetensors) | {{< level "Solid" "" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/safetensors" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/safetensors/perf.md" "P" "Performance" >}} {{< covdesc "Features own domain · Testing race, stress, fuzz 1M, review · Performance 0.996x" >}} |
 | [`std/smtp`](#mod-smtp) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/smtp" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/smtp/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.668x" >}} |
 | [`std/sql`](#mod-sql) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sql" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sql/perf.md" "P" "Performance" >}} {{< covdesc "Features 4/4 · Testing race, stress, fuzz 1M · Performance 0.82x" >}} |
 | [`std/sqlite`](#mod-sqlite) | {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" "F" "Features" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sqlite" "T" "Testing" >}} {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sqlite/perf.md" "P" "Performance" >}} {{< covdesc "Features 1/1 · Testing race, stress, fuzz 1M · Performance 0.869x" >}} |
@@ -147,7 +151,7 @@ One entry per module: the three marks with their evidence, in words, and when th
 Overall {{< level "Proven" >}}. Added go-compiler-final (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 18 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prelude" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestPreludeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 16m5s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prelude" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestPreludeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 16m5s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prelude/perf.md" >}}: worst case 1.019 of Go's wall over 107 cases of 13 twin directories (2026-11-19).
 
 #### `std/adler32` {#mod-adler32}
@@ -155,7 +159,7 @@ Overall {{< level "Proven" >}}. Added go-compiler-final (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/adler32" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestAdler32Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 14m19s, 0 mismatches; Go test tables: 32 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/adler32" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): std/adler32_test.xo 1000000 cases per backend, 2 backends (arm64,llvm), 10m34s, 0 mismatches; Go test tables: 32 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/adler32/perf.md" >}}: worst case 0.969 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/amqp` {#mod-amqp}
@@ -163,7 +167,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.41.0 (2026-11-05).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/amqp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestAmqpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 25m17s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/amqp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestAmqpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 25m17s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/amqp/perf.md" >}}: worst case 0.728 of Go's wall over 3 cases of 1 twin directories (2026-11-18).
 
 #### `std/amqptest` {#mod-amqptest}
@@ -171,7 +175,7 @@ Overall {{< level "Proven" >}}. Added v0.41.0 (2026-11-05).
 Overall {{< level "Proven" >}}. Added v0.41.0 (2026-11-05).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/amqptest" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestAmqptestFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 4h57m53s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/amqptest" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestAmqptestFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 4h57m53s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/amqptest/perf.md" >}}: worst case 1.020 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/archive` {#mod-archive}
@@ -179,7 +183,7 @@ Overall {{< level "Proven" >}}. Added v0.41.0 (2026-11-05).
 Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/archive" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestArchiveFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h14m37s in 2 shards, 0 mismatches; Go test tables: 65 cases from 2 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/archive" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestArchiveFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h14m37s in 2 shards, 0 mismatches; Go test tables: 65 cases from 2 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/archive/perf.md" >}}: worst case 0.958 of Go's wall over 8 cases of 1 twin directories (2026-11-17).
 
 #### `std/asn1` {#mod-asn1}
@@ -187,7 +191,7 @@ Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/asn1" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestAsn1Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m7s, 0 mismatches; Go test tables: 117 cases from 10 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/asn1" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestAsn1Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m7s, 0 mismatches; Go test tables: 117 cases from 10 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/asn1/perf.md" >}}: worst case 0.431 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/backoff` {#mod-backoff}
@@ -195,7 +199,7 @@ Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/backoff" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestBackoffFuzz 695000 cases per backend, 2 backends (arm64,llvm), 8h2m53s in 3 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/backoff" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestBackoffFuzz 695000 cases per backend, 2 backends (arm64,llvm), 8h2m53s in 3 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/backoff/perf.md" >}}: worst case 0.533 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/base32` {#mod-base32}
@@ -203,7 +207,7 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/base32" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBase32Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 25m50s, 0 mismatches; Go test tables: 53 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/base32" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBase32Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 25m50s, 0 mismatches; Go test tables: 53 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/base32/perf.md" >}}: worst case 0.934 of Go's wall over 3 cases of 1 twin directories (2026-11-14).
 
 #### `std/base64` {#mod-base64}
@@ -211,7 +215,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/base64" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBase64Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 27m23s, 0 mismatches; Go test tables: 57 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/base64" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBase64Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 27m23s, 0 mismatches; Go test tables: 57 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/base64/perf.md" >}}: worst case 0.865 of Go's wall over 3 cases of 1 twin directories (2026-11-14).
 
 #### `std/bcrypt` {#mod-bcrypt}
@@ -219,7 +223,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/bcrypt" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBcryptFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h13m51s in 3 shards, 0 mismatches; Go test tables: 5 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/bcrypt" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBcryptFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h13m51s in 3 shards, 0 mismatches; Go test tables: 5 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/bcrypt/perf.md" >}}: worst case 1.000 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/big` {#mod-big}
@@ -227,7 +231,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/big" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBigFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m12s, 0 mismatches; Go test tables: 677 cases from 27 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/big" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBigFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m12s, 0 mismatches; Go test tables: 677 cases from 27 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/big/perf.md" >}}: worst case 1.013 of Go's wall over 21 cases of 3 twin directories (2026-11-18).
 
 #### `std/binary` {#mod-binary}
@@ -235,7 +239,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/binary" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBinaryFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 10m30s, 0 mismatches; Go test tables: 21 cases from 2 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/binary" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBinaryFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 10m30s, 0 mismatches; Go test tables: 21 cases from 2 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/binary/perf.md" >}}: worst case 0.881 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/brotli` {#mod-brotli}
@@ -243,7 +247,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.53.0 (2026-11-15).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/brotli" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestBrotliFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 37m29s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/brotli" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestBrotliFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 37m29s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/brotli/perf.md" >}}: worst case 1.024 of Go's wall over 7 cases of 1 twin directories (2026-11-20).
 
 #### `std/bufio` {#mod-bufio}
@@ -251,7 +255,7 @@ Overall {{< level "Proven" >}}. Added v0.53.0 (2026-11-15).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/bufio" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBufioFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 18m45s, 0 mismatches; Go test tables: 68 cases from 8 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/bufio" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestBufioFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 18m45s, 0 mismatches; Go test tables: 68 cases from 8 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/bufio/perf.md" >}}: worst case 0.670 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/cbor` {#mod-cbor}
@@ -259,7 +263,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.37.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cbor" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCborFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h15m13s, 0 mismatches; Go test tables: 289 cases from 8 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cbor" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCborFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h15m13s, 0 mismatches; Go test tables: 289 cases from 8 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cbor/perf.md" >}}: worst case 0.955 of Go's wall over 6 cases of 1 twin directories (2026-11-16).
 
 #### `std/charset` {#mod-charset}
@@ -267,7 +271,7 @@ Overall {{< level "Proven" >}}. Added v0.37.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/charset" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCharsetFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m15s, 0 mismatches; Go test tables: 14 cases from 4 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/charset" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCharsetFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m15s, 0 mismatches; Go test tables: 14 cases from 4 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/charset/perf.md" >}}: worst case 0.921 of Go's wall over 5 cases of 1 twin directories (2026-11-17).
 
 #### `std/cli` {#mod-cli}
@@ -275,7 +279,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cli" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCliFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 12m26s, 0 mismatches; Go test tables: 5 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cli" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCliFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 12m26s, 0 mismatches; Go test tables: 5 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cli/perf.md" >}}: worst case 0.924 of Go's wall over 2 cases of 1 twin directories (2026-11-15).
 
 #### `std/compress` {#mod-compress}
@@ -283,7 +287,7 @@ Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/compress" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestCompressFuzz 1000000 cases per backend; TestLzwFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h36m38s, 0 mismatches; Go test tables: 61 cases from 5 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/compress" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestCompressFuzz 1000000 cases per backend; TestLzwFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h36m38s, 0 mismatches; Go test tables: 61 cases from 5 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/compress/perf.md" >}}: worst case 0.953 of Go's wall over 6 cases of 1 twin directories (2026-11-14).
 
 #### `std/cookiejar` {#mod-cookiejar}
@@ -291,7 +295,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cookiejar" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCookiejarFuzz 960000 cases per backend, 2 backends (arm64,llvm), 8h2m33s in 16 shards, 0 mismatches; Go test tables: 73 cases from 6 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cookiejar" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCookiejarFuzz 585000 cases per backend, 2 backends (amd64,llvm), 8h1m42s in 22 shards, 0 mismatches; Go test tables: 73 cases from 6 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cookiejar/perf.md" >}}: worst case 0.887 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/crc32` {#mod-crc32}
@@ -299,7 +303,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crc32" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCrc32Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m21s, 0 mismatches; Go test tables: 31 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crc32" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCrc32Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m21s, 0 mismatches; Go test tables: 31 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crc32/perf.md" >}}: worst case 0.978 of Go's wall over 6 cases of 1 twin directories (2026-11-15).
 
 #### `std/crc64` {#mod-crc64}
@@ -307,7 +311,7 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crc64" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCrc64Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 14m32s, 0 mismatches; Go test tables: 32 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crc64" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCrc64Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 14m32s, 0 mismatches; Go test tables: 32 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crc64/perf.md" >}}: worst case 1.019 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/cron` {#mod-cron}
@@ -315,7 +319,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cron" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCronFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m16s, 0 mismatches; Go test tables: 96 cases from 4 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cron" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestCronFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m16s, 0 mismatches; Go test tables: 96 cases from 4 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/cron/perf.md" >}}: worst case 0.216 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/crypto` {#mod-crypto}
@@ -323,7 +327,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 18 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crypto" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestRsaFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h31m45s, 0 mismatches; Go test tables: 249 cases from 8 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crypto" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestRsaFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h31m45s, 0 mismatches; Go test tables: 249 cases from 8 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/crypto/perf.md" >}}: worst case 1.006 of Go's wall over 41 cases of 8 twin directories (2026-11-20).
 
 #### `std/csv` {#mod-csv}
@@ -331,7 +335,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/csv" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestCsvFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h0m55s, 0 mismatches; Go test tables: 64 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/csv" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestCsvFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h0m55s, 0 mismatches; Go test tables: 64 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/csv/perf.md" >}}: worst case 0.882 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/debug` {#mod-debug}
@@ -339,7 +343,7 @@ Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 Overall {{< level "Proven" >}}. Added v0.25.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/debug" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestDebugFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h20m32s in 4 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/debug" >}}: Proven evidence (race, stress, fuzz; decision 0616): std/debug_test.xo 20000 cases per backend, 2 backends (arm64,llvm), 37m46s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/debug/perf.md" >}}: worst case 0.896 of Go's wall over 4 cases of 1 twin directories (2026-11-18).
 
 #### `std/deque` {#mod-deque}
@@ -347,7 +351,7 @@ Overall {{< level "Proven" >}}. Added v0.25.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.36.0 (2026-10-30).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/deque" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestDequeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 17m50s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/deque" >}}: Proven evidence (race, stress, fuzz; decision 0616): std/deque_test.xo 1000000 cases per backend, 2 backends (arm64,llvm), 2m32s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/bench/results/std-twin-rows2-2026-11-03.md" >}}: queue and both-ends workloads 0.13 to 0.17 of Go's wall (2026-11-03).
 
 #### `std/dns` {#mod-dns}
@@ -355,7 +359,7 @@ Overall {{< level "Proven" >}}. Added v0.36.0 (2026-10-30).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/dns" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestDnsFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 30m19s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/dns" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestDnsFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 30m19s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/bench/results/dns-netpoll-2026-11-03.md" >}}: mx 0.928 of Go's wall (2026-11-03).
 
 #### `std/embed` {#mod-embed}
@@ -363,39 +367,47 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/embed" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestEmbedFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 17m14s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/embed" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestEmbedFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 17m14s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/embed/perf.md" >}}: worst case 0.594 of Go's wall over 4 cases of 1 twin directories (2026-11-17).
+
+#### `std/float16` {#mod-float16}
+
+Overall {{< level "Early" >}}. Added unreleased (2026-11-23).
+
+- Features {{< level "Solid" >}}: no Go package maps to it; no feature audit yet (decision 0691).
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/float16" >}}: Proven evidence (race, stress, fuzz, review; decision 0616): TestFloat16Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m30s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
+- Performance {{< level "Early" >}}: no committed row against Go.
 
 #### `std/fnv` {#mod-fnv}
 
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/fnv" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestFnvFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 35m35s, 0 mismatches; Go test tables: 24 cases from 6 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/fnv" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestFnvFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 35m35s, 0 mismatches; Go test tables: 24 cases from 6 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/fnv/perf.md" >}}: worst case 0.942 of Go's wall over 7 cases of 1 twin directories (2026-11-14).
+
+#### `std/gguf` {#mod-gguf}
+
+Overall {{< level "Solid" >}}. Added unreleased (2026-11-23).
+
+- Features {{< level "Solid" >}}: no Go package maps to it; no feature audit yet (decision 0691).
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gguf" >}}: Proven evidence (race, stress, fuzz, review; decision 0616): TestGgufFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 15m53s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
+- Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gguf/perf.md" >}}: worst case 0.759 of Go's wall over 3 cases of 1 twin directories (2026-11-24).
 
 #### `std/gif` {#mod-gif}
 
 Overall {{< level "Proven" >}}. Added v0.46.0 (2026-11-09).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gif" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestGifFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 21m29s, 0 mismatches; Go test tables: 3 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gif" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestGifFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 21m29s, 0 mismatches; Go test tables: 3 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/gif/perf.md" >}}: worst case 0.909 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
-
-#### `std/go` {#mod-go}
-
-Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
-
-- Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/go" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGoFuzz 1000000 cases per backend, 1 backends (go), 14m37s, 0 mismatches.
-- Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/go/perf.md" >}}: worst case 1.018 of Go's wall over 8 cases of 1 twin directories (2026-11-20).
 
 #### `std/grpc` {#mod-grpc}
 
 Overall {{< level "Proven" >}}. Added v0.43.0 (2026-11-06).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap (10 not planned by category, decision 0655 rule 8).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpc" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGrpcFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 4h12m53s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpc" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGrpcFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 4h14m41s in 11 shards, 0 mismatches.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpc/perf.md" >}}: worst case 0.932 of Go's wall over 3 cases of 1 twin directories (2026-11-18).
 
 #### `std/grpchealth` {#mod-grpchealth}
@@ -403,7 +415,7 @@ Overall {{< level "Proven" >}}. Added v0.43.0 (2026-11-06).
 Overall {{< level "Proven" >}}. Added v0.54.0 (2026-11-17).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth/features.md" >}}: feature audit: all 10 features tested, none open (decision 0691).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGrpcHealthFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 31m23s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGrpcHealthFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 31m23s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpchealth/perf.md" >}}: worst case 0.930 of Go's wall over 3 cases of 1 twin directories (2026-11-19).
 
 #### `std/grpcreflect` {#mod-grpcreflect}
@@ -411,7 +423,7 @@ Overall {{< level "Proven" >}}. Added v0.54.0 (2026-11-17).
 Overall {{< level "Proven" >}}. Added v0.54.0 (2026-11-17).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect/features.md" >}}: feature audit: all 12 features tested, none open (decision 0691).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGrpcReflectFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 23m25s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestGrpcReflectFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 23m25s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/grpcreflect/perf.md" >}}: worst case 0.531 of Go's wall over 3 cases of 1 twin directories (2026-11-18).
 
 #### `std/heap` {#mod-heap}
@@ -419,7 +431,7 @@ Overall {{< level "Proven" >}}. Added v0.54.0 (2026-11-17).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/heap" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestHeapFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 18m14s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/heap" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestHeapFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 18m14s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/heap/perf.md" >}}: worst case 0.942 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/hpke` {#mod-hpke}
@@ -427,7 +439,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.52.0 (2026-11-15).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/hpke" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestHpkeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h7m12s in 3 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/hpke" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestHpkeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h7m12s in 3 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/hpke/perf.md" >}}: worst case 0.817 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/html` {#mod-html}
@@ -435,7 +447,7 @@ Overall {{< level "Proven" >}}. Added v0.52.0 (2026-11-15).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/html" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestHtmlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 26m49s, 0 mismatches; Go test tables: 11 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/html" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestHtmlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 26m49s, 0 mismatches; Go test tables: 11 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/html/perf.md" >}}: worst case 0.957 of Go's wall over 6 cases of 2 twin directories (2026-11-14).
 
 #### `std/htmlent` {#mod-htmlent}
@@ -443,7 +455,7 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmlent" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestHtmlentFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 10m6s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmlent" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestHtmlentFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 10m6s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/html/perf.md" >}}: the lowest of its users' marks (html, htmltok).
 
 #### `std/htmlparse` {#mod-htmlparse}
@@ -451,7 +463,7 @@ Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 Overall {{< level "Proven" >}}. Added v0.45.0 (2026-11-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmlparse" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestHtmlparseFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 15m26s, 0 mismatches; Go test tables: 251 cases from 4 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmlparse" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestHtmlparseFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 15m26s, 0 mismatches; Go test tables: 251 cases from 4 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmlparse/perf.md" >}}: worst case 0.936 of Go's wall over 5 cases of 1 twin directories (2026-11-16).
 
 #### `std/htmltok` {#mod-htmltok}
@@ -459,7 +471,7 @@ Overall {{< level "Proven" >}}. Added v0.45.0 (2026-11-08).
 Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmltok" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestHtmltokFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 17m40s, 0 mismatches; Go test tables: 248 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmltok" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestHtmltokFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 17m40s, 0 mismatches; Go test tables: 248 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/htmltok/perf.md" >}}: worst case 0.714 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/http` {#mod-http}
@@ -467,7 +479,7 @@ Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 7 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/http" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestHttpHeadFuzz 1000000 cases per backend; TestHttpResponseFuzz 1000000 cases per backend; TestHttpUrlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 7h31m21s, 0 mismatches; Go test tables: 244 cases from 5 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/http" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestHttpHeadFuzz 930000 cases per backend; TestHttpResponseFuzz 930000 cases per backend; TestHttpUrlFuzz 930000 cases per backend, 2 backends (amd64,llvm), 8h1m49s in 21 shards, 0 mismatches; Go test tables: 244 cases from 5 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/http/perf.md" >}}: worst case 0.943 of Go's wall over 8 workload and backend figures (2026-11-13).
 
 #### `std/httpproxy` {#mod-httpproxy}
@@ -475,7 +487,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.51.0 (2026-11-12).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/httpproxy" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestHttpproxyFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 36m37s, 0 mismatches; Go test tables: 79 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/httpproxy" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestHttpproxyFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 1h54m12s in 5 shards, 0 mismatches; Go test tables: 79 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/httpproxy/perf.md" >}}: worst case 0.926 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/idna` {#mod-idna}
@@ -483,7 +495,7 @@ Overall {{< level "Proven" >}}. Added v0.51.0 (2026-11-12).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/idna" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestIdnaFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h24m28s in 3 shards, 0 mismatches; Go test tables: 608 cases from 32 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/idna" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestIdnaFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h24m28s in 3 shards, 0 mismatches; Go test tables: 608 cases from 32 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/idna/perf.md" >}}: worst case 1.047 of Go's wall over 8 cases of 1 twin directories (2026-11-15).
 
 #### `std/image` {#mod-image}
@@ -491,7 +503,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.46.0 (2026-11-09).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 4 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/image" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestImageFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m2s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/image" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestImageFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m2s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/image/perf.md" >}}: worst case 0.960 of Go's wall over 5 cases of 1 twin directories (2026-11-19).
 
 #### `std/jpeg` {#mod-jpeg}
@@ -499,7 +511,7 @@ Overall {{< level "Proven" >}}. Added v0.46.0 (2026-11-09).
 Overall {{< level "Proven" >}}. Added v0.37.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jpeg" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestJpegFuzz 1000000 cases per backend; TestJpegEncFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h10m13s, 0 mismatches; Go test tables: 26 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jpeg" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestJpegFuzz 1000000 cases per backend; TestJpegEncFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h10m13s, 0 mismatches; Go test tables: 26 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jpeg/perf.md" >}}: worst case 1.013 of Go's wall over 5 cases of 1 twin directories (2026-11-15).
 
 #### `std/json` {#mod-json}
@@ -507,7 +519,7 @@ Overall {{< level "Proven" >}}. Added v0.37.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/json" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestJsonFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h16m41s, 0 mismatches; Go test tables: 123 cases from 9 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/json" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestJsonFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h16m41s, 0 mismatches; Go test tables: 123 cases from 9 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/json/perf.md" >}}: worst case 0.980 of Go's wall over 25 cases of 8 twin directories (2026-11-13).
 
 #### `std/jsonrpc` {#mod-jsonrpc}
@@ -515,7 +527,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.49.1 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jsonrpc" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestJsonrpcFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m48s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jsonrpc" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestJsonrpcFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m48s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jsonrpc/perf.md" >}}: worst case 0.478 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/jwt` {#mod-jwt}
@@ -523,7 +535,7 @@ Overall {{< level "Proven" >}}. Added v0.49.1 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jwt" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestJwtFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 41m51s in 2 shards, 0 mismatches; Go test tables: 18 cases from 5 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jwt" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestJwtFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 41m51s in 2 shards, 0 mismatches; Go test tables: 18 cases from 5 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/jwt/perf.md" >}}: worst case 0.935 of Go's wall over 6 cases of 1 twin directories (2026-11-15).
 
 #### `std/log` {#mod-log}
@@ -531,7 +543,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/log" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestLogFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 40m16s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/log" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestLogFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 40m16s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/log/perf.md" >}}: worst case 0.982 of Go's wall over 4 cases of 1 twin directories (2026-11-19).
 
 #### `std/mail` {#mod-mail}
@@ -539,7 +551,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/mail" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestMailFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h20m0s in 3 shards, 0 mismatches; Go test tables: 131 cases from 6 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/mail" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestMailFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h20m0s in 3 shards, 0 mismatches; Go test tables: 131 cases from 6 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/mail/perf.md" >}}: worst case 1.032 of Go's wall over 6 cases of 1 twin directories (2026-11-15).
 
 #### `std/metrics` {#mod-metrics}
@@ -547,7 +559,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.25.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/metrics" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestMetricsFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h53m24s in 6 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/metrics" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestMetricsFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h53m24s in 6 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/metrics/perf.md" >}}: worst case 0.984 of Go's wall over 6 cases of 1 twin directories (2026-11-19).
 
 #### `std/migrate` {#mod-migrate}
@@ -555,7 +567,7 @@ Overall {{< level "Proven" >}}. Added v0.25.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.52.0 (2026-11-15).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap (8 not planned by category, decision 0655 rule 8).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/migrate" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestMigrateFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 16m14s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/migrate" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestMigrateFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 16m14s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/migrate/perf.md" >}}: worst case 0.564 of Go's wall over 2 cases of 1 twin directories (2026-11-18).
 
 #### `std/mime` {#mod-mime}
@@ -563,7 +575,7 @@ Overall {{< level "Proven" >}}. Added v0.52.0 (2026-11-15).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/mime" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestMimeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h5m26s, 0 mismatches; Go test tables: 54 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/mime" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestMimeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h5m26s, 0 mismatches; Go test tables: 54 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/mime/perf.md" >}}: worst case 0.959 of Go's wall over 7 cases of 1 twin directories (2026-11-17).
 
 #### `std/multipart` {#mod-multipart}
@@ -571,7 +583,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/multipart" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestMultipartFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 34m17s, 0 mismatches; Go test tables: 17 cases from 2 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/multipart" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestMultipartFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 34m17s, 0 mismatches; Go test tables: 17 cases from 2 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/multipart/perf.md" >}}: worst case 0.489 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/netip` {#mod-netip}
@@ -579,7 +591,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/netip" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestNetipFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m54s, 0 mismatches; Go test tables: 135 cases from 11 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/netip" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestNetipFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m54s, 0 mismatches; Go test tables: 135 cases from 11 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/netip/perf.md" >}}: worst case 0.960 of Go's wall over 7 cases of 1 twin directories (2026-11-19).
 
 #### `std/norm` {#mod-norm}
@@ -587,7 +599,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/norm" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestNormFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 27m34s, 0 mismatches; Go test tables: 308 cases from 28 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/norm" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestNormFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 27m34s, 0 mismatches; Go test tables: 308 cases from 28 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/norm/perf.md" >}}: worst case 0.942 of Go's wall over 5 cases of 1 twin directories (2026-11-15).
 
 #### `std/otlp` {#mod-otlp}
@@ -595,7 +607,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-06).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/otlp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestOtlpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 28m42s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/otlp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestOtlpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 28m42s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/otlp/perf.md" >}}: worst case 0.463 of Go's wall over 3 cases of 1 twin directories (2026-11-19).
 
 #### `std/otp` {#mod-otp}
@@ -603,7 +615,7 @@ Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-06).
 Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/otp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestOtpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 51m44s in 2 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/otp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestOtpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 51m44s in 2 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/otp/perf.md" >}}: worst case 0.989 of Go's wall over 4 cases of 1 twin directories (2026-11-16).
 
 #### `std/path` {#mod-path}
@@ -611,7 +623,7 @@ Overall {{< level "Proven" >}}. Added v0.38.0 (2026-11-03).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/path" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestPathFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m30s, 0 mismatches; Go test tables: 170 cases from 8 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/path" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestPathFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m30s, 0 mismatches; Go test tables: 170 cases from 8 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/path/perf.md" >}}: worst case 0.970 of Go's wall over 4 cases of 1 twin directories (2026-11-18).
 
 #### `std/png` {#mod-png}
@@ -619,7 +631,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.37.0 (2026-11-03).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/png" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestPngFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h46m18s, 0 mismatches; Go test tables: 44 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/png" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestPngFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h46m18s, 0 mismatches; Go test tables: 44 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/png/perf.md" >}}: worst case 1.024 of Go's wall over 3 cases of 1 twin directories (2026-11-14).
 
 #### `std/protobuf` {#mod-protobuf}
@@ -635,7 +647,7 @@ Overall {{< level "Proven" >}}. Added v0.42.0 (2026-11-06).
 Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protodesc" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtodescFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 22m16s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protodesc" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtodescFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 22m16s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protodesc/perf.md" >}}: worst case 0.959 of Go's wall over 3 cases of 1 twin directories (2026-11-16).
 
 #### `std/protojson` {#mod-protojson}
@@ -643,7 +655,7 @@ Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protojson" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtojsonFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 51m35s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protojson" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtojsonFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 51m35s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protojson/perf.md" >}}: worst case 0.934 of Go's wall over 3 cases of 1 twin directories (2026-11-18).
 
 #### `std/protoparse` {#mod-protoparse}
@@ -651,7 +663,7 @@ Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 Overall {{< level "Proven" >}}. Added v0.42.0 (2026-11-06).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap (2 not planned by category, decision 0655 rule 8).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protoparse" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtoparseFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m42s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protoparse" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtoparseFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m42s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protoparse/perf.md" >}}: worst case 0.094 of Go's wall over 2 cases of 1 twin directories (2026-11-16).
 
 #### `std/prototext` {#mod-prototext}
@@ -659,7 +671,7 @@ Overall {{< level "Proven" >}}. Added v0.42.0 (2026-11-06).
 Overall {{< level "Proven" >}}. Added v0.53.0 (2026-11-16).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prototext" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestPrototextFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 25m12s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prototext" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestPrototextFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 25m12s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/prototext/perf.md" >}}: worst case 1.048 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/protowire` {#mod-protowire}
@@ -667,7 +679,7 @@ Overall {{< level "Proven" >}}. Added v0.53.0 (2026-11-16).
 Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowire" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtowireFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 12m41s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowire" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtowireFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 12m41s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protodesc/perf.md" >}}: the lowest of its users' marks (protodesc, protojson, protowkt).
 
 #### `std/protowkt` {#mod-protowkt}
@@ -675,15 +687,23 @@ Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.44.0 (2026-11-07).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowkt" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtowktFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m13s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowkt" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestProtowktFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m13s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/protowkt/perf.md" >}}: worst case 0.509 of Go's wall over 3 cases of 1 twin directories (2026-11-16).
+
+#### `std/pty` {#mod-pty}
+
+Overall {{< level "Solid" >}}. Added unreleased (2026-11-22).
+
+- Features {{< level "Solid" "https://github.com/xo-lang/xo/blob/main/std/evidence/pty/features.md" >}}: feature audit: 18 of 21 features tested, 3 done without a test (close from another task ends a waiting read (creack TestReadClose) (no file std/rt/pty_late_test.go), output written before the first read survives the child's exit (FreeBSD revoke) (no file std/rt/pty_late_test.go), Windows: a ConPTY on both backends (empty slave path, size as set, set_raw a no-op) (no file std/rt/pty_windows_test.go)).
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/pty" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestPtyFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 14m6s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
+- Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/pty/perf.md" >}}: worst case 1.046 of Go's wall over 6 cases of 1 twin directories (2026-11-23).
 
 #### `std/publicsuffix` {#mod-publicsuffix}
 
 Overall {{< level "Proven" >}}. Added v0.51.0 (2026-11-12).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/publicsuffix" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestPublicsuffixFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 9m35s, 0 mismatches; Go test tables: 139 cases from 2 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/publicsuffix" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestPublicsuffixFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 9m35s, 0 mismatches; Go test tables: 139 cases from 2 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/publicsuffix/perf.md" >}}: worst case 0.770 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/random` {#mod-random}
@@ -691,7 +711,7 @@ Overall {{< level "Proven" >}}. Added v0.51.0 (2026-11-12).
 Overall {{< level "Proven" >}}. Added v0.49.1 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/random" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestRandomFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 22m15s, 0 mismatches; Go test tables: 372 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/random" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestRandomFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 22m15s, 0 mismatches; Go test tables: 372 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/random/perf.md" >}}: worst case 0.913 of Go's wall over 6 cases of 1 twin directories (2026-11-20).
 
 #### `std/rate` {#mod-rate}
@@ -699,7 +719,7 @@ Overall {{< level "Proven" >}}. Added v0.49.1 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/rate" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestRateFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m20s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/rate" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestRateFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m20s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/rate/perf.md" >}}: worst case 0.569 of Go's wall over 2 cases of 1 twin directories (2026-11-15).
 
 #### `std/regexp` {#mod-regexp}
@@ -707,15 +727,31 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/regexp" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestRegexpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 35m16s, 0 mismatches; Go test tables: 203 cases from 6 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/regexp" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestRegexpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 35m16s, 0 mismatches; Go test tables: 203 cases from 6 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/regexp/perf.md" >}}: worst case 0.998 of Go's wall over 6 cases of 1 twin directories (2026-11-17).
+
+#### `std/region` {#mod-region}
+
+Overall {{< level "Early" >}}. Added unreleased (2026-11-23).
+
+- Features {{< level "Solid" >}}: no Go package maps to it; no feature audit yet (decision 0691).
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/region" >}}: Proven evidence (race, stress, fuzz, review; decision 0616): TestRegionFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 21m50s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
+- Performance {{< level "Early" >}}: no committed row against Go.
+
+#### `std/safetensors` {#mod-safetensors}
+
+Overall {{< level "Solid" >}}. Added unreleased (2026-11-23).
+
+- Features {{< level "Solid" >}}: no Go package maps to it; no feature audit yet (decision 0691).
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/safetensors" >}}: Proven evidence (race, stress, fuzz, review; decision 0616): TestSafetensorsFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 14m37s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
+- Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/safetensors/perf.md" >}}: worst case 0.996 of Go's wall over 3 cases of 1 twin directories (2026-11-24).
 
 #### `std/smtp` {#mod-smtp}
 
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/smtp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestSmtpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h13m29s in 3 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/smtp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestSmtpFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 3h55m43s in 10 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/smtp/perf.md" >}}: worst case 0.668 of Go's wall over 2 cases of 1 twin directories (2026-11-15).
 
 #### `std/sql` {#mod-sql}
@@ -723,7 +759,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 4 mapped Go rows done, no open stdaudit gap (207 not planned by category, decision 0655 rule 8).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sql" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestMysqlFuzz 1000000 cases per backend; TestPgFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 5h56m12s in 7 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sql" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestMysqlFuzz 1000000 cases per backend; TestPgFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 5h56m12s in 7 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sql/perf.md" >}}: worst case 0.820 of Go's wall over 2 cases of 1 twin directories (2026-11-15).
 
 #### `std/sqlite` {#mod-sqlite}
@@ -731,7 +767,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.42.0 (2026-11-06).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap (31 not planned by category, decision 0655 rule 8).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sqlite" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestSqliteFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h30m45s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sqlite" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestSqliteFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 4h40m4s in 13 shards, 0 mismatches.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sqlite/perf.md" >}}: worst case 0.869 of Go's wall over 4 cases of 1 twin directories (2026-11-16).
 
 #### `std/sse` {#mod-sse}
@@ -739,7 +775,7 @@ Overall {{< level "Proven" >}}. Added v0.42.0 (2026-11-06).
 Overall {{< level "Proven" >}}. Added v0.49.1 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sse" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestSseFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 21m16s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sse" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestSseFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 1h23m49s in 4 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/sse/perf.md" >}}: worst case 1.025 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/tabwriter` {#mod-tabwriter}
@@ -747,7 +783,7 @@ Overall {{< level "Proven" >}}. Added v0.49.1 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/tabwriter" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTabwriterFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 27m26s, 0 mismatches; Go test tables: 45 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/tabwriter" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTabwriterFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 27m26s, 0 mismatches; Go test tables: 45 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/tabwriter/perf.md" >}}: worst case 0.873 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
 
 #### `std/task` {#mod-task}
@@ -755,7 +791,7 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/task" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestTaskFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h52m58s in 5 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/task" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestTaskFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h52m58s in 5 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/task/perf.md" >}}: worst case 0.557 of Go's wall over 4 cases of 1 twin directories (2026-11-20).
 
 #### `std/template` {#mod-template}
@@ -763,7 +799,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/template" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTemplateFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 15m19s, 0 mismatches; Go test tables: 600 cases from 4 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/template" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTemplateFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 15m19s, 0 mismatches; Go test tables: 600 cases from 4 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/template/perf.md" >}}: worst case 0.607 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/term` {#mod-term}
@@ -771,7 +807,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/term" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestTermFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m7s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/term" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestTermFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m7s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/term/perf.md" >}}: worst case 1.033 of Go's wall over 7 cases of 2 twin directories (2026-11-17).
 
 #### `std/testing` {#mod-testing}
@@ -779,7 +815,7 @@ Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/testing" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestFakenetFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h7m29s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/testing" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestFakenetFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h7m29s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/testing/perf.md" >}}: worst case 0.129 of Go's wall over 1 cases of 1 twin directories (2026-11-19).
 
 #### `std/textproto` {#mod-textproto}
@@ -787,7 +823,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/textproto" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTextprotoFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 23m47s, 0 mismatches; Go test tables: 18 cases from 2 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/textproto" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTextprotoFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 23m47s, 0 mismatches; Go test tables: 18 cases from 2 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/textproto/perf.md" >}}: worst case 1.040 of Go's wall over 4 cases of 1 twin directories (2026-11-17).
 
 #### `std/time` {#mod-time}
@@ -795,7 +831,7 @@ Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/time" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestTimeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 16m1s, 0 mismatches; Go test tables: 19 cases from 1 table.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/time" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestTimeFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 16m1s, 0 mismatches; Go test tables: 19 cases from 1 table; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/time/perf.md" >}}: worst case 0.952 of Go's wall over 10 cases of 2 twin directories (2026-11-14).
 
 #### `std/timego` {#mod-timego}
@@ -803,7 +839,7 @@ Overall {{< level "Proven" >}}. Added v0.7.0 (2026-10-08).
 Overall {{< level "Proven" >}}. Added v0.43.0 (2026-11-06).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/timego" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTimegoFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 9m8s, 0 mismatches; Go test tables: 192 cases from 8 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/timego" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTimegoFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 9m8s, 0 mismatches; Go test tables: 192 cases from 8 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/timego/perf.md" >}}: worst case 0.966 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/tls` {#mod-tls}
@@ -811,7 +847,7 @@ Overall {{< level "Proven" >}}. Added v0.43.0 (2026-11-06).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/tls" >}}: Proven evidence (race, stress, fuzz, review; decision 0616): TestTlsFuzz 1000000 cases per backend; TestPemFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h59m42s in 5 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/tls" >}}: Proven evidence (race, stress, fuzz, review; decision 0616): TestTlsFuzz 1000000 cases per backend; TestPemFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h59m42s in 5 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/tls/perf.md" >}}: worst case 0.761 of Go's wall over 2 cases of 1 twin directories (2026-11-19).
 
 #### `std/toml` {#mod-toml}
@@ -819,7 +855,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/toml" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTomlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 58m36s in 2 shards, 0 mismatches; Go test tables: 316 cases from 15 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/toml" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestTomlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 58m36s in 2 shards, 0 mismatches; Go test tables: 316 cases from 15 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/toml/perf.md" >}}: worst case 0.952 of Go's wall over 3 cases of 1 twin directories (2026-11-18).
 
 #### `std/trace` {#mod-trace}
@@ -827,7 +863,7 @@ Overall {{< level "Proven" >}}. Added v0.11.0 (2026-10-11).
 Overall {{< level "Proven" >}}. Added v0.25.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/trace" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestTraceFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 24m55s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/trace" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestTraceFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 24m55s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/trace/perf.md" >}}: worst case 0.967 of Go's wall over 4 cases of 1 twin directories (2026-11-18).
 
 #### `std/udp` {#mod-udp}
@@ -835,7 +871,7 @@ Overall {{< level "Proven" >}}. Added v0.25.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/udp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestUdpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 30m39s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/udp" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestUdpFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 30m39s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/udp/perf.md" >}}: worst case 0.977 of Go's wall over 2 cases of 1 twin directories (2026-11-15).
 
 #### `std/ui` {#mod-ui}
@@ -843,7 +879,7 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.52.0 (2026-11-15).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/ui/features.md" >}}: feature audit: all 85 features tested, none open (decision 0691).
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/ui" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestUiFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h0m37s in 4 shards, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/ui" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestUiFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 3h0m37s in 4 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling, invariants.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/ui/perf.md" >}}: worst case 0.576 of Go's wall over 3 cases of 1 twin directories (2026-11-19).
 
 #### `std/uniclass` {#mod-uniclass}
@@ -851,7 +887,7 @@ Overall {{< level "Proven" >}}. Added v0.52.0 (2026-11-15).
 Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/uniclass" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestUniclassFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m32s, 0 mismatches; Go test tables: 74 cases from 2 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/uniclass" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestUniclassFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 11m32s, 0 mismatches; Go test tables: 74 cases from 2 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/regexp/perf.md" >}}: the lowest of its users' marks (regexp).
 
 #### `std/url` {#mod-url}
@@ -859,7 +895,7 @@ Overall {{< level "Proven" >}}. Added v0.49.0 (2026-11-11).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/url" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestUrlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 46m12s, 0 mismatches; Go test tables: 307 cases from 10 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/url" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestUrlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 46m12s, 0 mismatches; Go test tables: 307 cases from 10 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/url/perf.md" >}}: worst case 1.002 of Go's wall over 5 cases of 1 twin directories (2026-11-14).
 
 #### `std/uuid` {#mod-uuid}
@@ -867,7 +903,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/uuid" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestUuidFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 22m52s, 0 mismatches; Go test tables: 105 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/uuid" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestUuidFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 22m52s, 0 mismatches; Go test tables: 105 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/uuid/perf.md" >}}: worst case 0.954 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 #### `std/websocket` {#mod-websocket}
@@ -875,7 +911,7 @@ Overall {{< level "Proven" >}}. Added v0.23.0 (2026-10-20).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/websocket" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestWsFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 2h56m45s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/websocket" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestWsFuzz 1000000 cases per backend, 2 backends (amd64,llvm), 4h31m59s in 12 shards, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/websocket/perf.md" >}}: worst case 0.925 of Go's wall over 4 cases of 1 twin directories (2026-11-18).
 
 #### `std/x509` {#mod-x509}
@@ -883,7 +919,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 2 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/x509" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestX509Fuzz 1000000 cases per backend, 2 backends (arm64,llvm), 13m54s, 0 mismatches; Go test tables: 37 cases from 3 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/x509" >}}: Proven evidence (race, stress, fuzz, review, gotests; decision 0616): TestX509Fuzz 1000000 cases per backend, 2 backends (amd64,llvm), 25m53s in 2 shards, 0 mismatches; Go test tables: 37 cases from 3 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/x509/perf.md" >}}: worst case 0.940 of Go's wall over 7 cases of 1 twin directories (2026-11-13).
 
 #### `std/xml` {#mod-xml}
@@ -891,7 +927,7 @@ Overall {{< level "Proven" >}}. Added v0.35.0 (2026-10-29).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/xml" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestXmlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h33m21s in 2 shards, 0 mismatches; Go test tables: 150 cases from 16 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/xml" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestXmlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 1h33m21s in 2 shards, 0 mismatches; Go test tables: 150 cases from 16 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/xml/perf.md" >}}: worst case 0.741 of Go's wall over 5 cases of 1 twin directories (2026-11-16).
 
 #### `std/xmlcodec` {#mod-xmlcodec}
@@ -899,7 +935,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/xmlcodec" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestXmlcodecFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 44m31s, 0 mismatches.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/xmlcodec" >}}: Proven evidence (race, stress, fuzz; decision 0616): TestXmlcodecFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 44m31s, 0 mismatches; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/xmlcodec/perf.md" >}}: worst case 0.588 of Go's wall over 3 cases of 1 twin directories (2026-11-15).
 
 #### `std/yaml` {#mod-yaml}
@@ -907,7 +943,7 @@ Overall {{< level "Proven" >}}. Added v0.24.0 (2026-10-21).
 Overall {{< level "Proven" >}}. Added v0.40.0 (2026-11-05).
 
 - Features {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md" >}}: all 1 mapped Go rows done, no open stdaudit gap.
-- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/yaml" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestYamlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m8s, 0 mismatches; Go test tables: 532 cases from 7 tables.
+- Testing {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/yaml" >}}: Proven evidence (race, stress, fuzz, gotests; decision 0616): TestYamlFuzz 1000000 cases per backend, 2 backends (arm64,llvm), 20m8s, 0 mismatches; Go test tables: 532 cases from 7 tables; decision 0769 backfill by the 0.57 tag: interop, scaling.
 - Performance {{< level "Proven" "https://github.com/xo-lang/xo/blob/main/std/evidence/yaml/perf.md" >}}: worst case 1.001 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
 
 ## Go packages
