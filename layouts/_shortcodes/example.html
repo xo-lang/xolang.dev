@@ -9,7 +9,10 @@
 ```xo
 {{ readFile (printf "%s/main.xo" $dir) | strings.TrimRight "\n" | safeHTML }}
 ```
-{{ if $tour }}
+{{- $native := false -}}
+{{- range os.ReadDir $dir }}{{ if strings.HasSuffix .Name ".c" }}{{ $native = true }}{{ end }}{{ end -}}
+{{- /* an example with C files (use c) builds only natively: no playground link (play.html leaves it out too) */ -}}
+{{ if and $tour (not $native) }}
 [Run it in the playground](/play/#example=tour/{{ $name }})
 {.play-link}
 {{ end }}

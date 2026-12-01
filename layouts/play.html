@@ -13,7 +13,10 @@
 {{- $examples := slice }}
 {{- range $dir := slice "tour" "mistakes" }}
   {{- range os.ReadDir (printf "examples/%s" $dir) }}
-    {{- if .IsDir }}
+    {{- $native := false }}
+    {{- if .IsDir }}{{ range os.ReadDir (printf "examples/%s/%s" $dir .Name) }}{{ if strings.HasSuffix .Name ".c" }}{{ $native = true }}{{ end }}{{ end }}{{ end }}
+    {{- /* an example with C files (use c) builds only natively: not in the playground */ -}}
+    {{- if and .IsDir (not $native) }}
       {{- $examples = $examples | append (dict "group" $dir "name" .Name "source" (readFile (printf "examples/%s/%s/main.xo" $dir .Name))) }}
     {{- end }}
   {{- end }}

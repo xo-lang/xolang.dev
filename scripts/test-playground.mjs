@@ -151,7 +151,8 @@ function examples(group) {
   const dir = join(SITE, "examples", group);
   return readdirSync(dir).filter((d) => statSync(join(dir, d)).isDirectory()).map((name) => {
     const read = (f) => existsSync(join(dir, name, f)) ? readFileSync(join(dir, name, f), "utf8") : null;
-    return { name, source: read("main.xo"), output: read("output.txt"), check: read("check.txt") };
+    const native = readdirSync(join(dir, name)).some((f) => f.endsWith(".c"));
+    return { name, source: read("main.xo"), output: read("output.txt"), check: read("check.txt"), native };
   });
 }
 
@@ -287,6 +288,13 @@ async function main() {
     // are printed); a server cannot run here, and `use go` is refused
     const times = [];
     for (const x of examples("tour")) {
+      if (x.native) {
+        // C files (use c): native only, so not in the example menu and no playground link on its page
+        const listed = await b.eval(`[...document.querySelectorAll('#play-example option')].some((o) => o.textContent === ${JSON.stringify(x.name)})`);
+        if (!listed) pass("tour/" + x.name + " not offered (C files, native only)");
+        else fail("tour/" + x.name, "listed in the playground's examples though it needs C files");
+        continue;
+      }
       await b.eval(`t.set(${JSON.stringify(x.source)}); true`);
       const t0 = Date.now();
       const r = await b.eval(`t.press('play-run')`);
