@@ -98,13 +98,13 @@ def md_text(s):
 
 def xo_binary():
     """$XO, else the repo's bin/xo, which `go run ./scripts/xobuild` builds
-    (the Go compiler in cmd/xo was deleted, decision 0215)."""
+    (the Go compiler in cmd/xo was deleted, decision 0215). xobuild runs
+    every time: it rebuilds only when the sources changed, and a bin/xo
+    left from an older commit of the checkout would explain the old text."""
     if os.environ.get("XO"):
         return os.environ["XO"], None
-    out = os.path.join(REPO, "bin", "xo")
-    if not os.path.exists(out):
-        subprocess.run(["go", "run", "./scripts/xobuild"], cwd=REPO, check=True)
-    return out, None
+    subprocess.run(["go", "run", "./scripts/xobuild"], cwd=REPO, check=True)
+    return os.path.join(REPO, "bin", "xo"), None
 
 
 def escape_prose(md):
