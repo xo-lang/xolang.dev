@@ -8,7 +8,7 @@ draft: true
 aliases: ["/security/"]
 ---
 
-<!-- Xo Lang 2, 2026-11-15, decision 0647: vuln.xolang.org is live (2026-11-15); `xo vuln` ships in 0.52.0. draft: true until the owner's go. -->
+<!-- Xo Lang 2, 2026-11-15, decision 0647: vuln.xolang.org is live (2026-11-15); `xo vuln` ships since 0.52.0. Facts checked against xo main 2026-12-01 (cmdhelp vuln_text, compiler/cli/modules/vuln.xo). draft: true until the owner's go. -->
 
 ## Report a vulnerability
 
@@ -26,7 +26,7 @@ sooner for a critical issue.
 ## How fixes are released
 
 Security fixes go to the current release only, shipped as a point
-release (0.52.1 for 0.52.0); older releases get no backports, so the
+release (0.56.1 for 0.56.0); older releases get no backports, so the
 fix for an older version is to upgrade. Every fix is a `Security` line in the
 [CHANGELOG](https://github.com/xo-lang/xo/blob/main/CHANGELOG.md),
 naming the std module or tool and the versions it affects, and gets an
@@ -49,7 +49,7 @@ the same layout as Go's vuln.go.dev:
 An entry for `std` is versioned by the Xo release (std ships with the
 toolchain) and names the std modules it affects, so a program that does
 not import them is not affected. An entry can also be limited to some
-backends (native, LLVM, Go, wasm) or platforms. The reports the database
+backends (native, LLVM, wasm) or platforms. The reports the database
 is built from are in [xo-lang/vulndb](https://github.com/xo-lang/vulndb);
 aliases name the CVE or Go advisory a fix follows.
 
