@@ -4,7 +4,7 @@ linkTitle: "Security"
 description: "How to report a vulnerability in Xo, how fixes are released, and how to check a program against the vulnerability database with xo vuln."
 weight: 17
 toc: true
-draft: true
+draft: false
 aliases: ["/security/"]
 ---
 
