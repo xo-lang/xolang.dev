@@ -1,6 +1,6 @@
 ---
 title: "The test floor: why selecting fewer tests did not make our gates faster"
-date: 2026-11-20T09:00:00-05:00
+date: 2026-12-03T10:00:00-05:00
 description: "Every push to Xo runs a gate. Over two days the LLVM step of that gate averaged 45 minutes, even for a change that selected no test programs at all. How we found the fixed floor, the two costs hiding under it, what we changed, and the daily check that keeps it from coming back."
 ---
 
@@ -81,8 +81,8 @@ internal/arm64 TestDebugInfoSameCode @debuginfo @arm64be @driver
 A gate skips a listed test when the change touches none of its areas
 (`go test -skip`). A test that is not listed always runs, a test whose own
 test file changed always runs, and a change to the build driver runs
-everything. The 8-hourly full tier runs every test, so a skipped test
-still runs within hours on main. A repository test checks the file:
+everything. The full test runs on main run every test, so a skipped test
+still runs within hours. A repository test checks the file:
 every named test must exist, so a rename cannot silently unscope a test.
 
 **Hidden subtest time.** After the first two fixes the arm64 step was
@@ -176,9 +176,22 @@ whose inputs a change touches.
 IR inputs alone reuses its base's manifest, filtered to the change's scope,
 instead of building the base's compiler and IR (commit 9d1b071c7), and a
 gate that does build one shares it with the host's other gates (4b53bd23b).
-A selection keyed by each golden's LLVM binary is in testing behind a
-flag (decision 0657, stage 2; bb8021698). We have not measured these
-end to end yet; the figures above are the last we have.
+A selection keyed by each golden's LLVM binary was accepted off by
+default, to be turned on per host only after a measured net gate-time
+win ([decision 0657](https://github.com/xo-lang/xo/blob/main/knowledgebase/decisions/0657-artifact-keyed-golden-selection.md)).
+
+The larger change came from the other side. On 2026-11-15 the owner moved
+the package suites out of the per-push gate. A push that changes what the
+compiler is built from now gates on a build of the compiler by itself and
+by the release seed, plus the one or two tests that prove the change; a
+push that changes only std modules gates on those modules' own tests.
+The llvm, arm64 and cmd steps run in a gate only when a push needs them,
+and the full suites run on main every 12 hours on the offload hosts. A
+failure there is fixed forward by the commit's owner
+([test-policy.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/test-policy.md)).
+The selection described here still decides which goldens those steps
+build. We have not measured the new gates end to end for a results file;
+the figures above are the last we have.
 
 Figures are
 from [bench/results/gate-time-2026-11-14.md](https://github.com/xo-lang/xo/blob/main/bench/results/gate-time-2026-11-14.md),

@@ -104,6 +104,7 @@ generated: "scripts/sync-content.py from `xo doc std/amqp`; edit the doc comment
 - fn [`need`](#need)
 - fn [`get_be`](#get_be)
 - fn [`get_signed`](#get_signed)
+- fn [`composite_fields`](#composite_fields)
 - fn [`get_value`](#get_value)
 - fn [`hex2`](#hex2)
 - fn [`get_body`](#get_body)
@@ -254,7 +255,7 @@ const MAX_COMPOUND_COUNT = 65536
 go-amqp's maxCompoundCount (internal/encoding/decode.go): the most
 elements a decoded list, map or array may declare.
 
-[Source: `std/amqp.xo:1685`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1685)
+[Source: `std/amqp.xo:1714`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1714)
 
 ## Types
 
@@ -1534,6 +1535,18 @@ A signed value of n bytes.
 
 [Source: `std/amqp.xo:1549`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1549)
 
+### composite_fields {#composite_fields}
+
+```xo
+fn composite_fields(c: Int) -> Int
+```
+
+The number of fields of a composite type whose descriptor code is c
+and that a value may carry (error, the delivery states, the lifetime
+policies), -1 for any other code.
+
+[Source: `std/amqp.xo:1561`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1561)
+
 ### get_value {#get_value}
 
 ```xo
@@ -1542,7 +1555,7 @@ fn get_value(b: Bytes, pos: Int, depth: Int) -> (Value, Int) ! AmqpErr
 
 The value at pos and the position after it.
 
-[Source: `std/amqp.xo:1559`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1559)
+[Source: `std/amqp.xo:1575`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1575)
 
 ### hex2 {#hex2}
 
@@ -1550,7 +1563,7 @@ The value at pos and the position after it.
 fn hex2(c: Int) -> Str
 ```
 
-[Source: `std/amqp.xo:1687`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1687)
+[Source: `std/amqp.xo:1716`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1716)
 
 ### get_body {#get_body}
 
@@ -1560,7 +1573,7 @@ fn get_body(b: Bytes, ec: Int, q: Int, end: Int, depth: Int) -> (Value, Int) ! A
 
 An element of an array with constructor ec at q (ending by end).
 
-[Source: `std/amqp.xo:1693`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1693)
+[Source: `std/amqp.xo:1722`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1722)
 
 ### fixed_width {#fixed_width}
 
@@ -1570,7 +1583,7 @@ fn fixed_width(c: Int) -> Int
 
 The body width of a fixed width constructor, or -1.
 
-[Source: `std/amqp.xo:1741`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1741)
+[Source: `std/amqp.xo:1770`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1770)
 
 ### fixed_value {#fixed_value}
 
@@ -1578,7 +1591,7 @@ The body width of a fixed width constructor, or -1.
 fn fixed_value(b: Bytes, c: Int, p: Int) -> Value
 ```
 
-[Source: `std/amqp.xo:1750`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1750)
+[Source: `std/amqp.xo:1779`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1779)
 
 ### vnull {#vnull}
 
@@ -1586,7 +1599,7 @@ fn fixed_value(b: Bytes, c: Int, p: Int) -> Value
 fn vnull() -> Value
 ```
 
-[Source: `std/amqp.xo:1774`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1774)
+[Source: `std/amqp.xo:1803`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1803)
 
 ### vstr {#vstr}
 
@@ -1594,7 +1607,7 @@ fn vnull() -> Value
 fn vstr(s: Str) -> Value
 ```
 
-[Source: `std/amqp.xo:1776`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1776)
+[Source: `std/amqp.xo:1805`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1805)
 
 ### vsym {#vsym}
 
@@ -1602,7 +1615,7 @@ fn vstr(s: Str) -> Value
 fn vsym(s: Str) -> Value
 ```
 
-[Source: `std/amqp.xo:1780`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1780)
+[Source: `std/amqp.xo:1809`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1809)
 
 ### vu32 {#vu32}
 
@@ -1610,7 +1623,7 @@ fn vsym(s: Str) -> Value
 fn vu32(x: UInt32) -> Value
 ```
 
-[Source: `std/amqp.xo:1784`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1784)
+[Source: `std/amqp.xo:1813`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1813)
 
 ### vint32d {#vint32d}
 
@@ -1620,7 +1633,7 @@ fn vint32d(x: Int, d: Int) -> Value
 
 A uint that is null when it equals its default.
 
-[Source: `std/amqp.xo:1787`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1787)
+[Source: `std/amqp.xo:1816`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1816)
 
 ### vu32o {#vu32o}
 
@@ -1628,7 +1641,7 @@ A uint that is null when it equals its default.
 fn vu32o(x: UInt32?) -> Value
 ```
 
-[Source: `std/amqp.xo:1791`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1791)
+[Source: `std/amqp.xo:1820`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1820)
 
 ### vbool {#vbool}
 
@@ -1636,7 +1649,7 @@ fn vu32o(x: UInt32?) -> Value
 fn vbool(b: Bool) -> Value
 ```
 
-[Source: `std/amqp.xo:1798`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1798)
+[Source: `std/amqp.xo:1827`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1827)
 
 ### vbin {#vbin}
 
@@ -1644,7 +1657,7 @@ fn vbool(b: Bool) -> Value
 fn vbin(b: Bytes) -> Value
 ```
 
-[Source: `std/amqp.xo:1802`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1802)
+[Source: `std/amqp.xo:1831`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1831)
 
 ### vsyms {#vsyms}
 
@@ -1654,7 +1667,7 @@ fn vsyms(xs: List[Str]) -> Value
 
 go-amqp's MultiSymbol: nothing for none, one symbol for one, else an array.
 
-[Source: `std/amqp.xo:1807`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1807)
+[Source: `std/amqp.xo:1836`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1836)
 
 ### vmap {#vmap}
 
@@ -1662,7 +1675,7 @@ go-amqp's MultiSymbol: nothing for none, one symbol for one, else an array.
 fn vmap(xs: List[(Str, Value)], symbol_keys: Bool) -> Value
 ```
 
-[Source: `std/amqp.xo:1815`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1815)
+[Source: `std/amqp.xo:1844`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1844)
 
 ### composite {#composite}
 
@@ -1672,7 +1685,7 @@ fn composite(code: Int, fields: List[Value]) -> Value
 
 A described list, trailing nulls trimmed (an empty list is list0).
 
-[Source: `std/amqp.xo:1826`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1826)
+[Source: `std/amqp.xo:1855`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1855)
 
 ### error_value {#error_value}
 
@@ -1680,7 +1693,7 @@ A described list, trailing nulls trimmed (an empty list is list0).
 fn error_value(e: WireError) -> Value
 ```
 
-[Source: `std/amqp.xo:1839`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1839)
+[Source: `std/amqp.xo:1868`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1868)
 
 ### error_opt {#error_opt}
 
@@ -1688,7 +1701,7 @@ fn error_value(e: WireError) -> Value
 fn error_opt(e: WireError?) -> Value
 ```
 
-[Source: `std/amqp.xo:1843`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1843)
+[Source: `std/amqp.xo:1872`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1872)
 
 ### state_value {#state_value}
 
@@ -1696,7 +1709,7 @@ fn error_opt(e: WireError?) -> Value
 fn state_value(s: DeliveryState) -> Value
 ```
 
-[Source: `std/amqp.xo:1850`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1850)
+[Source: `std/amqp.xo:1879`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1879)
 
 ### state_opt {#state_opt}
 
@@ -1704,7 +1717,7 @@ fn state_value(s: DeliveryState) -> Value
 fn state_opt(s: DeliveryState?) -> Value
 ```
 
-[Source: `std/amqp.xo:1862`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1862)
+[Source: `std/amqp.xo:1891`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1891)
 
 ### source_opt {#source_opt}
 
@@ -1712,7 +1725,7 @@ fn state_opt(s: DeliveryState?) -> Value
 fn source_opt(s: Source?) -> Value
 ```
 
-[Source: `std/amqp.xo:1869`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1869)
+[Source: `std/amqp.xo:1898`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1898)
 
 ### target_opt {#target_opt}
 
@@ -1720,7 +1733,7 @@ fn source_opt(s: Source?) -> Value
 fn target_opt(t: Target?) -> Value
 ```
 
-[Source: `std/amqp.xo:1882`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1882)
+[Source: `std/amqp.xo:1911`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1911)
 
 ### role_value {#role_value}
 
@@ -1728,7 +1741,7 @@ fn target_opt(t: Target?) -> Value
 fn role_value(r: Role) -> Value
 ```
 
-[Source: `std/amqp.xo:1894`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1894)
+[Source: `std/amqp.xo:1923`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1923)
 
 ### ssm_value {#ssm_value}
 
@@ -1736,7 +1749,7 @@ fn role_value(r: Role) -> Value
 fn ssm_value(m: SenderSettleMode?) -> Value
 ```
 
-[Source: `std/amqp.xo:1901`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1901)
+[Source: `std/amqp.xo:1930`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1930)
 
 ### rsm_value {#rsm_value}
 
@@ -1744,7 +1757,7 @@ fn ssm_value(m: SenderSettleMode?) -> Value
 fn rsm_value(m: ReceiverSettleMode?) -> Value
 ```
 
-[Source: `std/amqp.xo:1910`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1910)
+[Source: `std/amqp.xo:1939`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1939)
 
 ### unsettled_value {#unsettled_value}
 
@@ -1752,7 +1765,7 @@ fn rsm_value(m: ReceiverSettleMode?) -> Value
 fn unsettled_value(xs: List[(Bytes, DeliveryState?)]) -> Value
 ```
 
-[Source: `std/amqp.xo:1918`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1918)
+[Source: `std/amqp.xo:1947`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1947)
 
 ### body_value {#body_value}
 
@@ -1760,7 +1773,7 @@ fn unsettled_value(xs: List[(Bytes, DeliveryState?)]) -> Value
 fn body_value(b: FrameBody) -> Value
 ```
 
-[Source: `std/amqp.xo:1925`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1925)
+[Source: `std/amqp.xo:1954`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1954)
 
 ### is_sasl {#is_sasl}
 
@@ -1768,7 +1781,7 @@ fn body_value(b: FrameBody) -> Value
 fn is_sasl(b: FrameBody) -> Bool
 ```
 
-[Source: `std/amqp.xo:1989`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L1989)
+[Source: `std/amqp.xo:2018`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2018)
 
 ### in_range {#in_range}
 
@@ -1776,7 +1789,7 @@ fn is_sasl(b: FrameBody) -> Bool
 fn in_range(name: Str, x: Int, hi: Int) -> () ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2000`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2000)
+[Source: `std/amqp.xo:2029`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2029)
 
 ### check_ranges {#check_ranges}
 
@@ -1784,7 +1797,7 @@ fn in_range(name: Str, x: Int, hi: Int) -> () ! AmqpErr
 fn check_ranges(b: FrameBody) -> () ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2005`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2005)
+[Source: `std/amqp.xo:2034`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2034)
 
 ### at {#at}
 
@@ -1792,7 +1805,7 @@ fn check_ranges(b: FrameBody) -> () ! AmqpErr
 fn at(items: List[Value], i: Int) -> Value
 ```
 
-[Source: `std/amqp.xo:2036`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2036)
+[Source: `std/amqp.xo:2065`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2065)
 
 ### want_str {#want_str}
 
@@ -1800,7 +1813,7 @@ fn at(items: List[Value], i: Int) -> Value
 fn want_str(v: Value) -> Str ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2040`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2040)
+[Source: `std/amqp.xo:2069`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2069)
 
 ### want_u32 {#want_u32}
 
@@ -1808,7 +1821,7 @@ fn want_str(v: Value) -> Str ! AmqpErr
 fn want_u32(v: Value, d: UInt32) -> UInt32 ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2049`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2049)
+[Source: `std/amqp.xo:2078`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2078)
 
 ### want_u32o {#want_u32o}
 
@@ -1816,7 +1829,7 @@ fn want_u32(v: Value, d: UInt32) -> UInt32 ! AmqpErr
 fn want_u32o(v: Value) -> UInt32? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2059`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2059)
+[Source: `std/amqp.xo:2088`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2088)
 
 ### want_bool {#want_bool}
 
@@ -1824,7 +1837,7 @@ fn want_u32o(v: Value) -> UInt32? ! AmqpErr
 fn want_bool(v: Value) -> Bool ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2066`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2066)
+[Source: `std/amqp.xo:2095`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2095)
 
 ### want_bin {#want_bin}
 
@@ -1832,7 +1845,7 @@ fn want_bool(v: Value) -> Bool ! AmqpErr
 fn want_bin(v: Value) -> Bytes ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2074`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2074)
+[Source: `std/amqp.xo:2103`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2103)
 
 ### want_syms {#want_syms}
 
@@ -1840,7 +1853,7 @@ fn want_bin(v: Value) -> Bytes ! AmqpErr
 fn want_syms(v: Value) -> List[Str] ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2082`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2082)
+[Source: `std/amqp.xo:2111`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2111)
 
 ### want_smap {#want_smap}
 
@@ -1848,7 +1861,7 @@ fn want_syms(v: Value) -> List[Str] ! AmqpErr
 fn want_smap(v: Value) -> List[(Str, Value)] ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2099`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2099)
+[Source: `std/amqp.xo:2128`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2128)
 
 ### want_role {#want_role}
 
@@ -1856,7 +1869,7 @@ fn want_smap(v: Value) -> List[(Str, Value)] ! AmqpErr
 fn want_role(v: Value) -> Role ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2111`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2111)
+[Source: `std/amqp.xo:2140`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2140)
 
 ### want_ssm {#want_ssm}
 
@@ -1864,7 +1877,7 @@ fn want_role(v: Value) -> Role ! AmqpErr
 fn want_ssm(v: Value) -> SenderSettleMode? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2115`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2115)
+[Source: `std/amqp.xo:2144`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2144)
 
 ### want_rsm {#want_rsm}
 
@@ -1872,7 +1885,7 @@ fn want_ssm(v: Value) -> SenderSettleMode? ! AmqpErr
 fn want_rsm(v: Value) -> ReceiverSettleMode? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2128`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2128)
+[Source: `std/amqp.xo:2157`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2157)
 
 ### parts {#parts}
 
@@ -1882,7 +1895,7 @@ fn parts(v: Value) -> (Int, List[Value]) ! AmqpErr
 
 The code and fields of a described list.
 
-[Source: `std/amqp.xo:2141`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2141)
+[Source: `std/amqp.xo:2170`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2170)
 
 ### want_error {#want_error}
 
@@ -1890,7 +1903,7 @@ The code and fields of a described list.
 fn want_error(v: Value) -> WireError? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2153`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2153)
+[Source: `std/amqp.xo:2182`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2182)
 
 ### want_state {#want_state}
 
@@ -1898,7 +1911,7 @@ fn want_error(v: Value) -> WireError? ! AmqpErr
 fn want_state(v: Value) -> DeliveryState? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2164`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2164)
+[Source: `std/amqp.xo:2193`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2193)
 
 ### want_source {#want_source}
 
@@ -1906,7 +1919,7 @@ fn want_state(v: Value) -> DeliveryState? ! AmqpErr
 fn want_source(v: Value) -> Source? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2193`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2193)
+[Source: `std/amqp.xo:2222`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2222)
 
 ### want_target {#want_target}
 
@@ -1914,7 +1927,7 @@ fn want_source(v: Value) -> Source? ! AmqpErr
 fn want_target(v: Value) -> Target? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2209`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2209)
+[Source: `std/amqp.xo:2238`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2238)
 
 ### want_unsettled {#want_unsettled}
 
@@ -1922,7 +1935,7 @@ fn want_target(v: Value) -> Target? ! AmqpErr
 fn want_unsettled(v: Value) -> List[(Bytes, DeliveryState?)] ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2224`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2224)
+[Source: `std/amqp.xo:2253`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2253)
 
 ### want_ulong {#want_ulong}
 
@@ -1930,7 +1943,7 @@ fn want_unsettled(v: Value) -> List[(Bytes, DeliveryState?)] ! AmqpErr
 fn want_ulong(v: Value) -> UInt64 ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2236`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2236)
+[Source: `std/amqp.xo:2265`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2265)
 
 ### want_ushort {#want_ushort}
 
@@ -1938,7 +1951,7 @@ fn want_ulong(v: Value) -> UInt64 ! AmqpErr
 fn want_ushort(v: Value, d: UInt16) -> UInt16 ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2245`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2245)
+[Source: `std/amqp.xo:2274`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2274)
 
 ### want_int {#want_int}
 
@@ -1948,7 +1961,7 @@ fn want_int(v: Value, d: Int) -> Int ! AmqpErr
 
 An unsigned wire integer (ubyte, ushort, uint or ulong) as an Int, d when null.
 
-[Source: `std/amqp.xo:2255`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2255)
+[Source: `std/amqp.xo:2284`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2284)
 
 ### want_millis {#want_millis}
 
@@ -1956,7 +1969,7 @@ An unsigned wire integer (ubyte, ushort, uint or ulong) as an Int, d when null.
 fn want_millis(v: Value) -> Int ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2270`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2270)
+[Source: `std/amqp.xo:2299`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2299)
 
 ### body_of {#body_of}
 
@@ -1964,7 +1977,7 @@ fn want_millis(v: Value) -> Int ! AmqpErr
 fn body_of(c: Int, f: List[Value], rest: Bytes) -> FrameBody ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2278`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2278)
+[Source: `std/amqp.xo:2307`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2307)
 
 ### net_err {#net_err}
 
@@ -1972,7 +1985,7 @@ fn body_of(c: Int, f: List[Value], rest: Bytes) -> FrameBody ! AmqpErr
 fn net_err(e: NetErr) -> AmqpErr
 ```
 
-[Source: `std/amqp.xo:2353`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2353)
+[Source: `std/amqp.xo:2382`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2382)
 
 ### proto_err {#proto_err}
 
@@ -1980,7 +1993,7 @@ fn net_err(e: NetErr) -> AmqpErr
 fn proto_err(msg: Str) -> AmqpErr
 ```
 
-[Source: `std/amqp.xo:2355`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2355)
+[Source: `std/amqp.xo:2384`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2384)
 
 ### t_read {#t_read}
 
@@ -1988,7 +2001,7 @@ fn proto_err(msg: Str) -> AmqpErr
 fn t_read(l: Transport, max: Int) -> Bytes? ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2357`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2357)
+[Source: `std/amqp.xo:2386`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2386)
 
 ### t_write {#t_write}
 
@@ -1996,7 +2009,7 @@ fn t_read(l: Transport, max: Int) -> Bytes? ! AmqpErr uses (net.dial, clock)
 fn t_write(l: Transport, data: Bytes) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2364`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2364)
+[Source: `std/amqp.xo:2393`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2393)
 
 ### t_close {#t_close}
 
@@ -2004,7 +2017,7 @@ fn t_write(l: Transport, data: Bytes) -> () ! AmqpErr uses (net.dial, clock)
 fn t_close(l: Transport)
 ```
 
-[Source: `std/amqp.xo:2371`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2371)
+[Source: `std/amqp.xo:2400`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2400)
 
 ### parse_addr {#parse_addr}
 
@@ -2014,7 +2027,7 @@ fn parse_addr(addr: Str) -> (Str, Str, Bool)
 
 The host, `host:port` and whether TLS is used, from `host:port`, `amqp://...` or `amqps://...`.
 
-[Source: `std/amqp.xo:2379`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2379)
+[Source: `std/amqp.xo:2408`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2408)
 
 ### t_read_dl {#t_read_dl}
 
@@ -2022,7 +2035,7 @@ The host, `host:port` and whether TLS is used, from `host:port`, `amqp://...` or
 fn t_read_dl(l: Transport, k: Clock, at: Time?, max: Int) -> Bytes? ! NetErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2403`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2403)
+[Source: `std/amqp.xo:2432`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2432)
 
 ### first_of {#first_of}
 
@@ -2032,7 +2045,7 @@ fn first_of(a: Int, b: Int) -> Int
 
 The earlier of two deadlines in Unix milliseconds, 0 meaning none.
 
-[Source: `std/amqp.xo:2417`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2417)
+[Source: `std/amqp.xo:2446`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2446)
 
 ### heartbeat_frame {#heartbeat_frame}
 
@@ -2040,7 +2053,7 @@ The earlier of two deadlines in Unix milliseconds, 0 meaning none.
 fn heartbeat_frame() -> Frame
 ```
 
-[Source: `std/amqp.xo:2423`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2423)
+[Source: `std/amqp.xo:2452`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2452)
 
 ### fill {#fill}
 
@@ -2052,7 +2065,7 @@ Reads until at least n bytes are buffered. With a clock it also gives up after `
 without bytes, sends an empty frame at half the peer's idle timeout and fails when the peer
 sent nothing for our idle timeout.
 
-[Source: `std/amqp.xo:2428`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2428)
+[Source: `std/amqp.xo:2457`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2457)
 
 ### take {#take}
 
@@ -2060,7 +2073,7 @@ sent nothing for our idle timeout.
 fn take(var c: ConnState, n: Int) -> Bytes ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2474`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2474)
+[Source: `std/amqp.xo:2503`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2503)
 
 ### st_send {#st_send}
 
@@ -2068,7 +2081,7 @@ fn take(var c: ConnState, n: Int) -> Bytes ! AmqpErr uses (net.dial, clock)
 fn st_send(var c: ConnState, f: Frame) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2481`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2481)
+[Source: `std/amqp.xo:2510`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2510)
 
 ### read_frame {#read_frame}
 
@@ -2076,7 +2089,7 @@ fn st_send(var c: ConnState, f: Frame) -> () ! AmqpErr uses (net.dial, clock)
 fn read_frame(var c: ConnState) -> Frame ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2495`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2495)
+[Source: `std/amqp.xo:2524`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2524)
 
 ### st_recv {#st_recv}
 
@@ -2084,7 +2097,7 @@ fn read_frame(var c: ConnState) -> Frame ! AmqpErr uses (net.dial, clock)
 fn st_recv(var c: ConnState) -> Frame ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2505`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2505)
+[Source: `std/amqp.xo:2534`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2534)
 
 ### proto_header {#proto_header}
 
@@ -2092,7 +2105,7 @@ fn st_recv(var c: ConnState) -> Frame ! AmqpErr uses (net.dial, clock)
 fn proto_header(kind: Int) -> Bytes
 ```
 
-[Source: `std/amqp.xo:2515`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2515)
+[Source: `std/amqp.xo:2544`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2544)
 
 ### exchange_header {#exchange_header}
 
@@ -2102,7 +2115,7 @@ fn exchange_header(var c: ConnState, kind: Int) -> () ! AmqpErr uses (net.dial, 
 
 Sends our protocol header and checks the peer answers with the same one.
 
-[Source: `std/amqp.xo:2526`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2526)
+[Source: `std/amqp.xo:2555`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2555)
 
 ### run_sasl {#run_sasl}
 
@@ -2110,7 +2123,7 @@ Sends our protocol header and checks the peer answers with the same one.
 fn run_sasl(var c: ConnState, sasl: Sasl, hostname: Str) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2535`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2535)
+[Source: `std/amqp.xo:2564`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2564)
 
 ### xoauth2_bearer_ok {#xoauth2_bearer_ok}
 
@@ -2120,7 +2133,7 @@ fn xoauth2_bearer_ok(b: Str) -> Bool
 
 go-amqp's check of an XOAUTH2 bearer: non-empty, every byte printable ASCII (0x20 to 0x7e).
 
-[Source: `std/amqp.xo:2604`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2604)
+[Source: `std/amqp.xo:2633`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2633)
 
 ### hex_code {#hex_code}
 
@@ -2130,7 +2143,7 @@ fn hex_code(n: Int) -> Str
 
 Go's %#00x of a sasl-code: 0x1, 0x2 and so on.
 
-[Source: `std/amqp.xo:2613`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2613)
+[Source: `std/amqp.xo:2642`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2642)
 
 ### handshake {#handshake}
 
@@ -2138,7 +2151,7 @@ Go's %#00x of a sasl-code: 0x1, 0x2 and so on.
 fn handshake(var c: ConnState, opts: ConnOptions, hostname: Str) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2615`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2615)
+[Source: `std/amqp.xo:2644`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2644)
 
 ### st_close {#st_close}
 
@@ -2146,7 +2159,7 @@ fn handshake(var c: ConnState, opts: ConnOptions, hostname: Str) -> () ! AmqpErr
 fn st_close(var c: ConnState, error: WireError? = None) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2642`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2642)
+[Source: `std/amqp.xo:2671`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2671)
 
 ### st_abort {#st_abort}
 
@@ -2154,7 +2167,7 @@ fn st_close(var c: ConnState, error: WireError? = None) -> () ! AmqpErr uses (ne
 fn st_abort(var c: ConnState)
 ```
 
-[Source: `std/amqp.xo:2670`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2670)
+[Source: `std/amqp.xo:2699`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2699)
 
 ### begin_send {#begin_send}
 
@@ -2165,7 +2178,7 @@ fn begin_send(var c: ConnState, ch: Int, opts: SessionOptions) -> () ! AmqpErr u
 Sends the Begin on channel `ch` and reserves the channel (in the same critical section that
 picked it, so concurrent begins get distinct channels); a failure gives it back.
 
-[Source: `std/amqp.xo:2677`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2677)
+[Source: `std/amqp.xo:2706`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2706)
 
 ### release_channel {#release_channel}
 
@@ -2173,7 +2186,7 @@ picked it, so concurrent begins get distinct channels); a failure gives it back.
 fn release_channel(var c: ConnState, ch: Int)
 ```
 
-[Source: `std/amqp.xo:2688`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2688)
+[Source: `std/amqp.xo:2717`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2717)
 
 ### begin_send_frame {#begin_send_frame}
 
@@ -2181,7 +2194,7 @@ fn release_channel(var c: ConnState, ch: Int)
 fn begin_send_frame(var c: ConnState, ch: Int, opts: SessionOptions) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2692`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2692)
+[Source: `std/amqp.xo:2721`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2721)
 
 ### begin_done {#begin_done}
 
@@ -2189,7 +2202,7 @@ fn begin_send_frame(var c: ConnState, ch: Int, opts: SessionOptions) -> () ! Amq
 fn begin_done(var c: ConnState, ch: Int, b: Begin, opts: SessionOptions) -> Session
 ```
 
-[Source: `std/amqp.xo:2699`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2699)
+[Source: `std/amqp.xo:2728`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2728)
 
 ### pending_take {#pending_take}
 
@@ -2199,7 +2212,7 @@ fn pending_take(var c: ConnState, ch: Int, want_begin: Bool) -> Frame?
 
 Takes the first queued frame on channel `ch` that is a Begin (`want_begin`) or an End.
 
-[Source: `std/amqp.xo:2713`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2713)
+[Source: `std/amqp.xo:2742`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2742)
 
 ### step_begin {#step_begin}
 
@@ -2209,7 +2222,7 @@ fn step_begin(var c: ConnState, ch: Int, opts: SessionOptions) -> Session? ! Amq
 
 Waits (with the reader task) for the peer's Begin on `ch`.
 
-[Source: `std/amqp.xo:2732`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2732)
+[Source: `std/amqp.xo:2761`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2761)
 
 ### free_channel {#free_channel}
 
@@ -2217,7 +2230,7 @@ Waits (with the reader task) for the peer's Begin on `ch`.
 fn free_channel(c: ConnState) -> Int ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:2765`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2765)
+[Source: `std/amqp.xo:2794`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2794)
 
 ### st_begin {#st_begin}
 
@@ -2225,7 +2238,7 @@ fn free_channel(c: ConnState) -> Int ! AmqpErr
 fn st_begin(var c: ConnState, opts: SessionOptions = SessionOptions{}) -> Session ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2772`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2772)
+[Source: `std/amqp.xo:2801`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2801)
 
 ### st_begin_on {#st_begin_on}
 
@@ -2233,7 +2246,7 @@ fn st_begin(var c: ConnState, opts: SessionOptions = SessionOptions{}) -> Sessio
 fn st_begin_on(var c: ConnState, ch: Int, opts: SessionOptions) -> Session ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2783`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2783)
+[Source: `std/amqp.xo:2812`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2812)
 
 ### step_end_session {#step_end_session}
 
@@ -2243,7 +2256,7 @@ fn step_end_session(var c: ConnState, s: Session) -> Bool? ! AmqpErr uses (net.d
 
 Waits (with the reader task) for the peer's End of session `s`.
 
-[Source: `std/amqp.xo:2819`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2819)
+[Source: `std/amqp.xo:2848`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2848)
 
 ### st_end_session {#st_end_session}
 
@@ -2251,7 +2264,7 @@ Waits (with the reader task) for the peer's End of session `s`.
 fn st_end_session(var c: ConnState, s: Session, error: WireError? = None) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:2839`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2839)
+[Source: `std/amqp.xo:2868`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2868)
 
 ### mux_loop {#mux_loop}
 
@@ -2264,7 +2277,7 @@ only to apply a frame, never while waiting for bytes), keeps a heartbeat going, 
 connection when the peer is silent, and wakes the calls waiting on their own channels.
 On the way out it hands the unused bytes back to the connection.
 
-[Source: `std/amqp.xo:2873`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2873)
+[Source: `std/amqp.xo:2902`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2902)
 
 ### mux_exit {#mux_exit}
 
@@ -2275,7 +2288,7 @@ fn mux_exit(c: Connection, why: AmqpErr?, rest: Bytes)
 The reader task's last act: records why it stopped (a quiet stop after Close is no failure),
 hands the unused bytes back and wakes everyone.
 
-[Source: `std/amqp.xo:2968`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2968)
+[Source: `std/amqp.xo:2997`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2997)
 
 ### vtext {#vtext}
 
@@ -2283,7 +2296,7 @@ hands the unused bytes back and wakes everyone.
 fn vtext(s: Str?) -> Value
 ```
 
-[Source: `std/amqp.xo:2982`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2982)
+[Source: `std/amqp.xo:3011`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3011)
 
 ### vsymo {#vsymo}
 
@@ -2291,7 +2304,7 @@ fn vtext(s: Str?) -> Value
 fn vsymo(s: Str?) -> Value
 ```
 
-[Source: `std/amqp.xo:2989`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2989)
+[Source: `std/amqp.xo:3018`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3018)
 
 ### vtime {#vtime}
 
@@ -2299,7 +2312,7 @@ fn vsymo(s: Str?) -> Value
 fn vtime(t: Int?) -> Value
 ```
 
-[Source: `std/amqp.xo:2996`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L2996)
+[Source: `std/amqp.xo:3025`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3025)
 
 ### section {#section}
 
@@ -2307,7 +2320,7 @@ fn vtime(t: Int?) -> Value
 fn section(code: Int, v: Value) -> Value
 ```
 
-[Source: `std/amqp.xo:3003`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3003)
+[Source: `std/amqp.xo:3032`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3032)
 
 ### put_section {#put_section}
 
@@ -2315,7 +2328,7 @@ fn section(code: Int, v: Value) -> Value
 fn put_section(out: BytesBuilder, code: Int, v: Value) -> BytesBuilder ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3007`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3007)
+[Source: `std/amqp.xo:3036`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3036)
 
 ### want_pairs {#want_pairs}
 
@@ -2323,7 +2336,7 @@ fn put_section(out: BytesBuilder, code: Int, v: Value) -> BytesBuilder ! AmqpErr
 fn want_pairs(v: Value) -> List[(Value, Value)] ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3011`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3011)
+[Source: `std/amqp.xo:3040`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3040)
 
 ### want_strv {#want_strv}
 
@@ -2331,7 +2344,7 @@ fn want_pairs(v: Value) -> List[(Value, Value)] ! AmqpErr
 fn want_strv(v: Value) -> Str? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3018`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3018)
+[Source: `std/amqp.xo:3047`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3047)
 
 ### want_timev {#want_timev}
 
@@ -2339,7 +2352,7 @@ fn want_strv(v: Value) -> Str? ! AmqpErr
 fn want_timev(v: Value) -> Int? ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3027`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3027)
+[Source: `std/amqp.xo:3056`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3056)
 
 ### m32 {#m32}
 
@@ -2347,7 +2360,7 @@ fn want_timev(v: Value) -> Int? ! AmqpErr
 fn m32(x: Int) -> Int
 ```
 
-[Source: `std/amqp.xo:3035`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3035)
+[Source: `std/amqp.xo:3064`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3064)
 
 ### u32w {#u32w}
 
@@ -2355,7 +2368,7 @@ fn m32(x: Int) -> Int
 fn u32w(x: Int) -> UInt32
 ```
 
-[Source: `std/amqp.xo:3037`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3037)
+[Source: `std/amqp.xo:3066`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3066)
 
 ### ss_idx {#ss_idx}
 
@@ -2363,7 +2376,7 @@ fn u32w(x: Int) -> UInt32
 fn ss_idx(c: ConnState, ch: Int) -> Int
 ```
 
-[Source: `std/amqp.xo:3039`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3039)
+[Source: `std/amqp.xo:3068`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3068)
 
 ### lk_remote {#lk_remote}
 
@@ -2371,7 +2384,7 @@ fn ss_idx(c: ConnState, ch: Int) -> Int
 fn lk_remote(c: ConnState, ch: Int, h: Int) -> Int
 ```
 
-[Source: `std/amqp.xo:3048`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3048)
+[Source: `std/amqp.xo:3077`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3077)
 
 ### lk_named {#lk_named}
 
@@ -2379,7 +2392,7 @@ fn lk_remote(c: ConnState, ch: Int, h: Int) -> Int
 fn lk_named(c: ConnState, ch: Int, name: Str) -> Int
 ```
 
-[Source: `std/amqp.xo:3057`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3057)
+[Source: `std/amqp.xo:3086`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3086)
 
 ### put_link {#put_link}
 
@@ -2387,7 +2400,7 @@ fn lk_named(c: ConnState, ch: Int, name: Str) -> Int
 fn put_link(var c: ConnState, l: LinkState)
 ```
 
-[Source: `std/amqp.xo:3066`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3066)
+[Source: `std/amqp.xo:3095`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3095)
 
 ### put_sess {#put_sess}
 
@@ -2395,7 +2408,7 @@ fn put_link(var c: ConnState, l: LinkState)
 fn put_sess(var c: ConnState, i: Int, z: SessState)
 ```
 
-[Source: `std/amqp.xo:3068`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3068)
+[Source: `std/amqp.xo:3097`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3097)
 
 ### frame_on {#frame_on}
 
@@ -2403,7 +2416,7 @@ fn put_sess(var c: ConnState, i: Int, z: SessState)
 fn frame_on(ch: Int, body: FrameBody) -> Frame
 ```
 
-[Source: `std/amqp.xo:3070`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3070)
+[Source: `std/amqp.xo:3099`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3099)
 
 ### send_session_flow {#send_session_flow}
 
@@ -2413,7 +2426,7 @@ fn send_session_flow(var c: ConnState, i: Int) -> () ! AmqpErr uses (net.dial, c
 
 A session Flow after the incoming window was used up.
 
-[Source: `std/amqp.xo:3075`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3075)
+[Source: `std/amqp.xo:3104`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3104)
 
 ### send_link_flow {#send_link_flow}
 
@@ -2423,7 +2436,7 @@ fn send_link_flow(var c: ConnState, id: Int, drain: Bool = false) -> () ! AmqpEr
 
 A link Flow granting the receiver's credit.
 
-[Source: `std/amqp.xo:3084`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3084)
+[Source: `std/amqp.xo:3113`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3113)
 
 ### peer_err {#peer_err}
 
@@ -2431,7 +2444,7 @@ A link Flow granting the receiver's credit.
 fn peer_err(e: WireError?, what: Str) -> AmqpErr
 ```
 
-[Source: `std/amqp.xo:3093`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3093)
+[Source: `std/amqp.xo:3122`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3122)
 
 ### notify_waiters {#notify_waiters}
 
@@ -2441,7 +2454,7 @@ fn notify_waiters(var c: ConnState)
 
 Wakes every call waiting for a frame to be applied. The caller holds the lock.
 
-[Source: `std/amqp.xo:3101`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3101)
+[Source: `std/amqp.xo:3130`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3130)
 
 ### await_cond {#await_cond}
 
@@ -2454,7 +2467,7 @@ as a waiter (with the reader task running: the call then waits on its own channe
 lock, with its own deadline) or reads and applies one frame itself (no reader task). A step
 must be safe to run again. `timeout_ms` bounds the whole wait, 0 for none.
 
-[Source: `std/amqp.xo:3113`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3113)
+[Source: `std/amqp.xo:3142`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3142)
 
 ### pump {#pump}
 
@@ -2464,7 +2477,7 @@ fn pump(var c: ConnState) -> () ! AmqpErr uses (net.dial, clock)
 
 Reads one frame (queued ones first) and applies it to the sessions and links.
 
-[Source: `std/amqp.xo:3190`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3190)
+[Source: `std/amqp.xo:3219`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3219)
 
 ### apply_frame {#apply_frame}
 
@@ -2474,7 +2487,7 @@ fn apply_frame(var c: ConnState, f: Frame) -> () ! AmqpErr uses (net.dial, clock
 
 Applies one frame to the sessions and links (the reader task calls it under the lock).
 
-[Source: `std/amqp.xo:3197`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3197)
+[Source: `std/amqp.xo:3226`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3226)
 
 ### take_pending {#take_pending}
 
@@ -2482,7 +2495,7 @@ Applies one frame to the sessions and links (the reader task calls it under the 
 fn take_pending(var c: ConnState) -> Frame
 ```
 
-[Source: `std/amqp.xo:3404`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3404)
+[Source: `std/amqp.xo:3433`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3433)
 
 ### send_link_flow_sender {#send_link_flow_sender}
 
@@ -2492,7 +2505,7 @@ fn send_link_flow_sender(var c: ConnState, id: Int) -> () ! AmqpErr uses (net.di
 
 A sender's Flow in answer to the peer's echo request.
 
-[Source: `std/amqp.xo:3411`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3411)
+[Source: `std/amqp.xo:3440`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3440)
 
 ### check_link {#check_link}
 
@@ -2502,7 +2515,7 @@ fn check_link(c: ConnState, id: Int) -> () ! AmqpErr
 
 Fails when the link, its session or the connection is gone.
 
-[Source: `std/amqp.xo:3421`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3421)
+[Source: `std/amqp.xo:3450`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3450)
 
 ### new_link {#new_link}
 
@@ -2510,7 +2523,7 @@ Fails when the link, its session or the connection is gone.
 fn new_link(var c: ConnState, s: Session, name: Str, role: Role) -> Int ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3430`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3430)
+[Source: `std/amqp.xo:3459`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3459)
 
 ### grant_credit {#grant_credit}
 
@@ -2520,7 +2533,7 @@ fn grant_credit(var c: ConnState, id: Int, n: Int) -> () ! AmqpErr uses (net.dia
 
 Sets the receiver's outstanding credit to n and tells the peer.
 
-[Source: `std/amqp.xo:3444`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3444)
+[Source: `std/amqp.xo:3473`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3473)
 
 ### tag_bytes {#tag_bytes}
 
@@ -2528,7 +2541,7 @@ Sets the receiver's outstanding credit to n and tells the peer.
 fn tag_bytes(n: Int) -> Bytes
 ```
 
-[Source: `std/amqp.xo:3451`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3451)
+[Source: `std/amqp.xo:3480`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3480)
 
 ### transfer_frame {#transfer_frame}
 
@@ -2536,7 +2549,7 @@ fn tag_bytes(n: Int) -> Bytes
 fn transfer_frame(l: LinkState, id: Int, tag: Bytes, first: Bool, settled: Bool, more: Bool, payload: Bytes, fmt: Int = 0) -> Frame
 ```
 
-[Source: `std/amqp.xo:3457`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3457)
+[Source: `std/amqp.xo:3486`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3486)
 
 ### st_new_sender {#st_new_sender}
 
@@ -2544,7 +2557,7 @@ fn transfer_frame(l: LinkState, id: Int, tag: Bytes, first: Bool, settled: Bool,
 fn st_new_sender(var c: ConnState, s: Session, target: Str, opts: SenderOptions) -> Int ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3464`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3464)
+[Source: `std/amqp.xo:3493`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3493)
 
 ### st_new_receiver {#st_new_receiver}
 
@@ -2552,7 +2565,7 @@ fn st_new_sender(var c: ConnState, s: Session, target: Str, opts: SenderOptions)
 fn st_new_receiver(var c: ConnState, s: Session, source: Str, opts: ReceiverOptions) -> Int ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3476`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3476)
+[Source: `std/amqp.xo:3505`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3505)
 
 ### step_attached {#step_attached}
 
@@ -2562,7 +2575,7 @@ fn step_attached(var c: ConnState, id: Int) -> Bool? ! AmqpErr uses (net.dial, c
 
 Waits for the peer's Attach of link `id`.
 
-[Source: `std/amqp.xo:3496`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3496)
+[Source: `std/amqp.xo:3525`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3525)
 
 ### step_send_begin {#step_send_begin}
 
@@ -2573,7 +2586,7 @@ fn step_send_begin(var c: ConnState, id: Int, size: Int, fmt: Int) -> (Int, Byte
 Takes the session's send turn once the link has credit. Returns the transfer id, the tag and
 the payload bytes per frame.
 
-[Source: `std/amqp.xo:3505`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3505)
+[Source: `std/amqp.xo:3534`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3534)
 
 ### step_send_chunk {#step_send_chunk}
 
@@ -2584,7 +2597,7 @@ fn step_send_chunk(var c: ConnState, id: Int, tid: Int, tag: Bytes, chunk: Int, 
 Sends the frame of the payload that starts at `off` once the peer's window allows it; returns
 where the next one starts.
 
-[Source: `std/amqp.xo:3527`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3527)
+[Source: `std/amqp.xo:3556`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3556)
 
 ### st_send_done {#st_send_done}
 
@@ -2595,7 +2608,7 @@ fn st_send_done(var c: ConnState, id: Int)
 Ends the send turn (the delivery counted as sent with its last frame,
 step_send_chunk).
 
-[Source: `std/amqp.xo:3557`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3557)
+[Source: `std/amqp.xo:3586`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3586)
 
 ### step_result {#step_result}
 
@@ -2605,7 +2618,7 @@ fn step_result(var c: ConnState, id: Int, tid: Int) -> DeliveryState?? ! AmqpErr
 
 Waits for the peer's outcome of transfer `tid`.
 
-[Source: `std/amqp.xo:3566`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3566)
+[Source: `std/amqp.xo:3595`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3595)
 
 ### step_receive {#step_receive}
 
@@ -2615,7 +2628,7 @@ fn step_receive(var c: ConnState, id: Int) -> Delivery? ! AmqpErr uses (net.dial
 
 One pass over a receiver: the next delivery, topping up credit as it goes.
 
-[Source: `std/amqp.xo:3583`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3583)
+[Source: `std/amqp.xo:3612`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3612)
 
 ### st_issue_credit {#st_issue_credit}
 
@@ -2623,7 +2636,7 @@ One pass over a receiver: the next delivery, topping up credit as it goes.
 fn st_issue_credit(var c: ConnState, id: Int, n: Int) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3606`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3606)
+[Source: `std/amqp.xo:3635`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3635)
 
 ### st_drain_begin {#st_drain_begin}
 
@@ -2631,7 +2644,7 @@ fn st_issue_credit(var c: ConnState, id: Int, n: Int) -> () ! AmqpErr uses (net.
 fn st_drain_begin(var c: ConnState, id: Int) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3614`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3614)
+[Source: `std/amqp.xo:3643`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3643)
 
 ### step_drained {#step_drained}
 
@@ -2639,7 +2652,7 @@ fn st_drain_begin(var c: ConnState, id: Int) -> () ! AmqpErr uses (net.dial, clo
 fn step_drained(var c: ConnState, id: Int) -> List[Delivery]? ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3622`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3622)
+[Source: `std/amqp.xo:3651`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3651)
 
 ### st_settle {#st_settle}
 
@@ -2647,7 +2660,7 @@ fn step_drained(var c: ConnState, id: Int) -> List[Delivery]? ! AmqpErr uses (ne
 fn st_settle(var c: ConnState, id: Int, d: Delivery, state: DeliveryState) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3632`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3632)
+[Source: `std/amqp.xo:3661`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3661)
 
 ### step_ack {#step_ack}
 
@@ -2657,7 +2670,7 @@ fn step_ack(var c: ConnState, id: Int, did: Int) -> DeliveryState?? ! AmqpErr us
 
 The peer's answer to the unsettled disposition of delivery `did` (mode Second).
 
-[Source: `std/amqp.xo:3648`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3648)
+[Source: `std/amqp.xo:3677`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3677)
 
 ### st_link_close_begin {#st_link_close_begin}
 
@@ -2667,7 +2680,7 @@ fn st_link_close_begin(var c: ConnState, id: Int, error: WireError?) -> () ! Amq
 
 Starts a link's close: sends Detach when the peer has not detached it yet.
 
-[Source: `std/amqp.xo:3669`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3669)
+[Source: `std/amqp.xo:3698`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3698)
 
 ### step_detached {#step_detached}
 
@@ -2675,7 +2688,7 @@ Starts a link's close: sends Detach when the peer has not detached it yet.
 fn step_detached(var c: ConnState, id: Int) -> Bool? ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3677`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3677)
+[Source: `std/amqp.xo:3706`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3706)
 
 ### fin_unit {#fin_unit}
 
@@ -2683,7 +2696,7 @@ fn step_detached(var c: ConnState, id: Int) -> Bool? ! AmqpErr uses (net.dial, c
 fn fin_unit(e: AmqpErr?) -> () ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3683`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3683)
+[Source: `std/amqp.xo:3712`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3712)
 
 ### fin {#fin}
 
@@ -2691,7 +2704,7 @@ fn fin_unit(e: AmqpErr?) -> () ! AmqpErr
 fn fin[T](v: T?, e: AmqpErr?) -> T ! AmqpErr
 ```
 
-[Source: `std/amqp.xo:3690`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3690)
+[Source: `std/amqp.xo:3719`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3719)
 
 ### locked {#locked}
 
@@ -2702,7 +2715,7 @@ fn locked[R](c: Connection, f: fn(var ConnState) -> R ! AmqpErr uses (net.dial, 
 Runs `f` on the state under the lock; its error travels out of `with` as a value because the
 state keeps the call's writes when it fails.
 
-[Source: `std/amqp.xo:3704`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3704)
+[Source: `std/amqp.xo:3733`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3733)
 
 ### link_close {#link_close}
 
@@ -2710,7 +2723,7 @@ state keeps the call's writes when it fails.
 fn link_close(c: Connection, id: Int, error: WireError?) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3714`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3714)
+[Source: `std/amqp.xo:3743`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3743)
 
 ### settle {#settle}
 
@@ -2718,7 +2731,7 @@ fn link_close(c: Connection, id: Int, error: WireError?) -> () ! AmqpErr uses (n
 fn settle(r: Receiver, d: Delivery, state: DeliveryState) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3724`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3724)
+[Source: `std/amqp.xo:3753`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3753)
 
 ### cbs_exchange {#cbs_exchange}
 
@@ -2726,4 +2739,4 @@ fn settle(r: Receiver, d: Delivery, state: DeliveryState) -> () ! AmqpErr uses (
 fn cbs_exchange(snd: Sender, rcv: Receiver, req: Message) -> () ! AmqpErr uses (net.dial, clock)
 ```
 
-[Source: `std/amqp.xo:3749`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3749)
+[Source: `std/amqp.xo:3778`](https://github.com/xo-lang/xo/blob/main/std/amqp.xo#L3778)

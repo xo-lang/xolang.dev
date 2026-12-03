@@ -257,7 +257,7 @@ to a multiple of 8, upper cased, standard base32; an error otherwise
 #### Key.image {#Key.image}
 
 ```xo
-pub fn (k: Key) image(width: Int, height: Int) -> png.Image ! OtpErr
+pub fn (k: Key) image(width: Int, height: Int) -> image.Image ! OtpErr
 ```
 
 The URI as a QR code (pquerna/otp's Key.Image): error correction level

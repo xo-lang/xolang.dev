@@ -206,6 +206,7 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
   - method [`Client.with_dial_addr`](#Client.with_dial_addr)
   - method [`Client.with_proxy`](#Client.with_proxy)
   - method [`Client.with_proxy_for`](#Client.with_proxy_for)
+  - method [`Client.with_proxy_func`](#Client.with_proxy_func)
   - method [`Client.with_jar`](#Client.with_jar)
 - type [`TlsOptions`](#TlsOptions)
 - type [`ReverseProxy`](#ReverseProxy)
@@ -2278,11 +2279,23 @@ fn (c: Client) with_proxy_for(f: fn(Url) -> Url?) -> Client
 ```
 
 The client asking f for each request's proxy, None to connect
-directly, again for each redirect (Go's Transport.Proxy;
-`httpproxy.proxy_from_env(env)` follows HTTP_PROXY, HTTPS_PROXY and
-NO_PROXY).
+directly, again for each redirect (Go's Transport.Proxy).
 
-[Source: `std/http.xo:798`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L798)
+[Source: `std/http.xo:796`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L796)
+
+#### Client.with_proxy_func {#Client.with_proxy_func}
+
+```xo
+fn (c: Client) with_proxy_func(f: fn(Url) -> Url? ! Str) -> Client
+```
+
+The client asking f for each request's proxy, None to connect
+directly, again for each redirect (Go's Transport.Proxy, decision
+0685): an Err fails the request as a ClientErr.Connect,
+`proxyconnect: MESSAGE`. `httpproxy.proxy_from_env(env)` is one; it
+follows HTTP_PROXY, HTTPS_PROXY and NO_PROXY.
+
+[Source: `std/http.xo:802`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L802)
 
 #### Client.with_jar {#Client.with_jar}
 
@@ -2299,7 +2312,7 @@ and `clock`; send, get and open stay `uses net.dial`. Use
 `cookiejar.new_with()` (the public suffix list) for a jar a client
 shares across sites.
 
-[Source: `std/http.xo:814`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L814)
+[Source: `std/http.xo:818`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L818)
 
 ### TlsOptions {#TlsOptions}
 
@@ -2454,7 +2467,7 @@ Where a Client keeps cookies between requests (decision 0617 B;
 Go's http.CookieJar): `cookiejar.Jar` is one. The store is given the
 time (`now`) rather than reading a clock.
 
-[Source: `std/http.xo:802`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L802)
+[Source: `std/http.xo:806`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L806)
 
 ### ClientErr {#ClientErr}
 
@@ -2469,7 +2482,7 @@ enum ClientErr {
 }
 ```
 
-[Source: `std/http.xo:816`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L816)
+[Source: `std/http.xo:820`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L820)
 
 #### ClientErr.display {#ClientErr.display}
 
@@ -2480,7 +2493,7 @@ fn (e: ClientErr) display() -> Str
 `invalid URL: MSG`, MSG for a Connect, `request timed out`, `protocol
 error: MSG` (a Tls error's msg too), `canceled` (decision 0358).
 
-[Source: `std/http.xo:831`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L831)
+[Source: `std/http.xo:835`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L835)
 
 ### Url {#Url}
 
@@ -2496,7 +2509,7 @@ struct Url {
 }
 ```
 
-[Source: `std/http.xo:835`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L835)
+[Source: `std/http.xo:839`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L839)
 
 #### Url.display {#Url.display}
 
@@ -2508,7 +2521,7 @@ The URL's text with its userinfo (Go's URL.String writes
 Userinfo.String: the user and the password escaped, `@`, `/`, `?`
 and `:` among them). Logs should use redacted.
 
-[Source: `std/http.xo:852`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L852)
+[Source: `std/http.xo:856`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L856)
 
 #### Url.redacted {#Url.redacted}
 
@@ -2518,7 +2531,7 @@ fn (u: Url) redacted() -> Str
 
 display with a set password as `xxxxx` (Go's URL.Redacted).
 
-[Source: `std/http.xo:855`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L855)
+[Source: `std/http.xo:859`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L859)
 
 #### Url.to_url {#Url.to_url}
 
@@ -2534,7 +2547,7 @@ it is (decoded, so raw_path is empty and escaped_path is Go's escape
 of it), and the query as raw_query, Values.encode of its pairs (keys
 sorted). http.Url keeps no fragment.
 
-[Source: `std/http.xo:864`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L864)
+[Source: `std/http.xo:868`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L868)
 
 ### UrlErr {#UrlErr}
 
@@ -2544,7 +2557,7 @@ struct UrlErr {
 }
 ```
 
-[Source: `std/http.xo:866`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L866)
+[Source: `std/http.xo:870`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L870)
 
 #### UrlErr.display {#UrlErr.display}
 
@@ -2554,7 +2567,7 @@ fn (e: UrlErr) display() -> Str
 
 The message (decision 0358).
 
-[Source: `std/http.xo:871`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L871)
+[Source: `std/http.xo:875`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L875)
 
 ### BodyCoder {#BodyCoder}
 
@@ -2571,7 +2584,7 @@ call returns the encoded bytes it made, as std/compress's and
 std/brotli's Compressor do (write, flush, finish). The functions may
 lock (`uses sync`): a coder keeps its compressor behind a Mutex.
 
-[Source: `std/http.xo:881`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L881)
+[Source: `std/http.xo:885`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L885)
 
 ## Functions
 
@@ -2894,7 +2907,7 @@ failure to reach the target is 502, a timeout 504.
 fn parse_url(s: Str) -> Url ! UrlErr
 ```
 
-[Source: `std/http.xo:833`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L833)
+[Source: `std/http.xo:837`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L837)
 
 ### gzip_responses {#gzip_responses}
 
@@ -2905,7 +2918,7 @@ fn gzip_responses(min_size: Int = 1024, level: compress.Level = compress.Level.D
 A middleware that compresses responses with gzip when the request
 accepts it (std.md 4.7, decision 0305): `r.wrap(http.gzip_responses())`.
 
-[Source: `std/http.xo:875`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L875)
+[Source: `std/http.xo:879`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L879)
 
 ### encoded_responses {#encoded_responses}
 
@@ -2922,4 +2935,4 @@ encodes a buffered body; `stream` makes a coder for each streamed
 response, which its writes go through (a flush after the coder's).
 std/brotli's `responses` is `encoded_responses("br", ...)`.
 
-[Source: `std/http.xo:895`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L895)
+[Source: `std/http.xo:899`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L899)

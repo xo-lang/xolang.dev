@@ -6,12 +6,12 @@ description: "Prelude methods and the standard library surface."
 toc: true
 hideTitle: true
 source: "https://github.com/xo-lang/xo/blob/main/spec/std.md"
-status: "draft 0.56 (2026-11-20; the same draft number as `spec/core.md`, decision 0089)"
+status: "draft 0.59 (2026-12-03; the same draft number as `spec/core.md`, decision 0089)"
 generated: "scripts/sync-content.py from spec/std.md; edit the source, not this file"
 ---
 # Xo Standard Library and Prelude
 
-Status: draft 0.56 (2026-11-20; the same draft number as `spec/core.md`, decision 0089)
+Status: draft 0.59 (2026-12-03; the same draft number as `spec/core.md`, decision 0089)
 Companion to `spec/core.md`.
 
 Signatures are written in Xo syntax. `[var]` before a receiver means the method
@@ -726,6 +726,19 @@ is `Err(DurationErr{input: s})`. It is the form JSON decoding of a
 `Duration` accepts, and it reads back what `Duration` displays (decision
 0088). Unlike `Int.parse`, it returns a `Result`: the error says what a
 duration looks like.
+
+A `Time` from `Clock.now()` of the OS clock also carries a reading of the
+monotonic clock the timers use (decision 0778, as Go's time.Now).
+`clock.since(t)` and `a - b` of two Times use the readings when both
+operands have one, else the wall times, so a duration between two
+`now()` values is elapsed time even when the wall clock is stepped or
+runs slow. `t + d` and `t - d` keep the reading, moved by d. Every other
+`Time` has no reading: `Time.UNIX_EPOCH`, the `from_unix*` constructors,
+`parse_rfc3339`, decoded Times (JSON and every codec), and the times of
+`time.Virtual`, a `FakeClock`, or a recorded or replayed run. `==`, the
+order operators, `compare`, hashing and derived Eq, Ord and Hash look at
+the wall time only (Go's Time.Equal; Go's `==` compares the readings
+too), and display, text and every encoding write the wall time only.
 
 ### 2.7 Concurrency and state types
 
@@ -2501,6 +2514,7 @@ fn (c: Client) with_max_idle_per_host(n: Int) -> Client     // Go's MaxIdleConns
 fn (c: Client) with_dial_addr(addr: Str) -> Client          // Go's Transport.DialContext to one address: host:port or unix:PATH; the URL keeps Host, :authority and the TLS name; no proxy; Net.only must admit addr
 fn (c: Client) with_proxy(url: Url) -> Client              // decision 0617 B
 fn (c: Client) with_proxy_for(f: fn(Url) -> Url?) -> Client  // None: direct
+fn (c: Client) with_proxy_func(f: fn(Url) -> Url? ! Str) -> Client  // decision 0685; Err: Connect
 fn (c: Client) with_jar(store: CookieStore, clock: Clock) -> Client uses clock   // and store's fx
 interface CookieStore[fx: Effects] {                          // cookiejar.Jar is one
   fn set_cookies(self, url: Url, cookies: List[Cookie], now: Time) uses fx
@@ -2743,8 +2757,10 @@ form (section 59). Golden `http_client_jar` (every backend, Go parity).
 Proxies (decision 0617 B): `with_proxy(url)` sends every request
 through the proxy at `url`, `with_proxy_for(f)` asks `f` for each
 request's proxy and again for each redirect's URL (`None` connects
-directly; `httpproxy.proxy_from_env(env)`, section 82, is Go's
-ProxyFromEnvironment). A plain http request goes to the proxy with the
+directly), and `with_proxy_func(f)` does the same with a chooser that can
+fail (Go's Transport.Proxy, decision 0685): an `Err` fails the request as
+`Connect` with `proxyconnect: MESSAGE`; `httpproxy.proxy_from_env(env)`,
+section 82, is Go's ProxyFromEnvironment. A plain http request goes to the proxy with the
 absolute URL as its target; an https one opens a `CONNECT host:port`
 tunnel and runs TLS to the server inside it, verifying the server's
 certificate as without a proxy, and HTTP/2 when the server's ALPN picks
@@ -10165,23 +10181,21 @@ fn (d: Deque[T]) to_list() -> List[T]           // front to back
 ## 48. std/png
 
 Go's image/png over whole buffers: `decode`, `decode_config` and `encode`
-(decision 0466). One `Image` struct holds Go's seven concrete image types
-with their `Pix` layouts, so the pixel bytes are what Go's decoder returns
-and what Go's encoder takes. Pure; decode and encode go through std/compress.
+(decision 0466). Images are std/image's `Image` (decision 0578 step 6,
+since 0.58; std/png's own `Image` and `Model` are gone): `decode` returns
+one of Go's seven PNG image types as its `image.Model`, with Go's `Pix`
+layout, so the pixel bytes are what Go's decoder returns and what Go's
+encoder takes. Pure; decode and encode go through std/compress.
 
 ```xo
-enum Model { Gray, Gray16, Paletted, RGBA, NRGBA, RGBA64, NRGBA64 } derive Eq, Display
-struct Image { width: Int, height: Int, model: Model, pix: Bytes, palette: List[Int] = [] }
-struct Config { width: Int, height: Int, model: Model }
+struct Config { width: Int, height: Int, model: image.Model }
 enum Compression { Default, None, Speed, Best } derive Eq
 open enum PngErr { Format(msg: Str), Unsupported(msg: Str), Truncated, Flate(msg: Str) }
 fn (e: PngErr) display() -> Str
-fn image(width: Int, height: Int, model: Model) -> Image
-fn (m: Model) bytes_per_pixel() -> Int
-fn (img: Image) at(x: Int, y: Int) -> Int          // 0xRRGGBBAA, not premultiplied
-fn decode(data: Bytes, max_pixels: Int = 100000000) -> Image ! PngErr
+fn decode(data: Bytes, max_pixels: Int = 100000000) -> image.Image ! PngErr
 fn decode_config(data: Bytes) -> Config ! PngErr
-fn encode(img: Image, level: Compression = Compression.Default) -> Bytes ! PngErr
+fn encode(img: image.Image, level: Compression = Compression.Default) -> Bytes ! PngErr
+fn image(width: Int, height: Int, model: image.Model) -> image.Image   // xo:deprecated 0.58, use image.blank; 0.59 removes it
 ```
 
 - `decode` returns the type Go's `png.Decode` does: gray is Gray (8 bit or
@@ -10204,7 +10218,9 @@ fn encode(img: Image, level: Compression = Compression.Default) -> Bytes ! PngEr
   16 bit truecolor or gray, 1, 2, 4 or 8 bit palettes with a tRNS chunk for
   palette alpha, truecolor with alpha only when a pixel is not opaque, IDAT
   chunks of 32,768 bytes, and the zlib stream at the same level
-  (`Speed` is zlib 1, `Best` 9). It faults when `pix` is not the size the
+  (`Speed` is zlib 1, `Best` 9). A sub image is cropped first. CMYK and
+  YCbCr are `Unsupported` (Go's encoder converts them; convert with
+  `to_rgba` or `to_nrgba`). It faults when `pix` is not the size the
   model, width and height say.
 - Not ported: the `image.Image` interface and other color models, `png`'s
   `EncoderBufferPool`, interlaced encode (Go has none).
@@ -10215,22 +10231,19 @@ Go's image/jpeg decoder and encoder over whole buffers: `decode`,
 `decode_config` (decision 0467) and `encode` (decision 0510). Baseline and progressive JPEG, every chroma subsampling
 ratio Go supports, restart intervals, Adobe CMYK, YCCK and RGB, and Go
 1.26's integer IDCT, so the decoded planes are the bytes Go's decoder
-returns. One `Image` struct holds Go's four decoded image types. Pure.
+returns. Images are std/image's `Image` (decision 0578 step 6, since
+0.58; std/jpeg's own `Image`, `Model`, `chroma_width`, `chroma_height` and
+`to_rgba` are gone, std/image has `chroma_width`, `chroma_height` and
+`to_rgba`). Pure.
 
 ```xo
-enum Model { Gray, YCbCr, CMYK, RGBA } derive Eq, Display
-enum Subsample { S444, S440, S422, S420, S411, S410 } derive Eq, Display
-struct Image { width: Int, height: Int, model: Model, subsample: Subsample = Subsample.S444,
-               pix: Bytes = b"", y: Bytes = b"", cb: Bytes = b"", cr: Bytes = b"" }
-struct Config { width: Int, height: Int, model: Model }
+type Subsample = image.Subsample   // xo:deprecated 0.58, use image.Subsample; 0.59 removes it
+struct Config { width: Int, height: Int, model: image.Model }
 open enum JpegErr { Format(msg: Str), Unsupported(msg: Str), Truncated, Encode(msg: Str) }
 fn (e: JpegErr) display() -> Str
-fn (img: Image) chroma_width() -> Int
-fn (img: Image) chroma_height() -> Int
-fn (img: Image) to_rgba() -> Bytes
-fn decode(data: Bytes, max_pixels: Int = 100000000) -> Image ! JpegErr
+fn decode(data: Bytes, max_pixels: Int = 100000000) -> image.Image ! JpegErr
 fn decode_config(data: Bytes) -> Config ! JpegErr
-fn encode(img: Image, quality: Int = 75) -> Bytes ! JpegErr
+fn encode(img: image.Image, quality: Int = 75) -> Bytes ! JpegErr
 ```
 
 - `decode` returns the type Go's `jpeg.Decode` does: Gray for one component,
@@ -10239,8 +10252,6 @@ fn encode(img: Image, quality: Int = 75) -> Bytes ! JpegErr
   and RGBA for an RGB JPEG (an Adobe marker that says RGB, or components named
   R, G and B). Rows are tight (no stride padding): a plane has exactly
   `width * height` bytes (chroma planes `chroma_width() * chroma_height()`).
-- `to_rgba` converts as Go's `draw.Draw` does (color.YCbCrToRGB,
-  color.CMYKToRGB, gray with alpha 255).
 - `JpegErr` carries Go's errors: `Format` and `Unsupported` with the text after
   `invalid JPEG format: ` or `unsupported JPEG feature: ` (`display` gives the
   full text) and `Truncated` for `unexpected EOF`. A frame header asking for
@@ -10251,7 +10262,8 @@ fn encode(img: Image, quality: Int = 75) -> Bytes ! JpegErr
   quantization tables, Go's integer forward DCT, one component for Gray and
   4:2:0 for every other input (a YCbCr of any `subsample` is resampled as Go
   does; RGBA ignores alpha, as Go's `image.RGBA` fast path; CMYK goes through
-  Go's generic path). `quality` is clamped to 1..100. A width or height of
+  Go's generic path; another model is converted with `to_rgba` first, and a
+  Gray, CMYK or RGBA sub image is cropped; a YCbCr sub image is a fault). `quality` is clamped to 1..100. A width or height of
   65,536 or more is `Encode("jpeg: image is too large to encode")`; an
   `Image` whose `pix` or planes do not match its size is a fault, as in
   `png.encode`. A zero size image gives what Go gives.
@@ -10533,7 +10545,7 @@ enum Encoder { Decimal, Steam }                   // pquerna/otp's Encoder: hotp
 struct Key { uri: Str, kind: Str, issuer: Str, account: Str, secret: Str, period: Int, digits: Int, algo: crypto.Hash, encoder: Encoder }
 fn parse_uri(s: Str) -> Key ! OtpErr                // NewKeyFromURL and Key's methods
 fn (k: Key) secret_bytes() -> Bytes ! OtpErr        // the base32 secret as pquerna decodes it
-fn (k: Key) image(width: Int, height: Int) -> png.Image ! OtpErr   // pquerna's Key.Image: the uri as a QR code (level M, boombuler/barcode), scaled, a Gray image
+fn (k: Key) image(width: Int, height: Int) -> image.Image ! OtpErr   // pquerna's Key.Image: the uri as a QR code (level M, boombuler/barcode), scaled, a Gray image
 ```
 
 - `digits` is 6, 7 or 8 and `algo` Sha1, Sha256 or Sha512; anything else, a negative counter or unix time, or a
@@ -11883,20 +11895,26 @@ fields, as std/protojson has no extensions. `unmarshal_bytes` reads text that ne
 
 ## 75. std/image
 
-Go's `image` and `image/color` conversions in one module (decision 0578 step 1): the pixel model enum shared by std/png and
-std/jpeg, `Rect`, `Color`, `Image`, and the integer color conversions Go computes, bit for bit.
+Go's `image` and `image/color` conversions in one module (decision 0578 step 1): the image type std/png and std/jpeg decode to
+and encode (step 6), `Rect`, `Color`, `Image`, and the integer color conversions Go computes, bit for bit.
 
 ```xo
 struct Rect { x0: Int, y0: Int, x1: Int, y1: Int }
 struct Color { r: Int, g: Int, b: Int, a: Int }       // 16 bit channels, alpha premultiplied (Go's RGBA())
 enum Model { Gray, Gray16, Paletted, RGBA, NRGBA, RGBA64, NRGBA64, CMYK, YCbCr }
 struct Image { width: Int, height: Int, model: Model, pix: Bytes, stride: Int = 0, palette: List[Int] = [], min_x: Int = 0, min_y: Int = 0,
-               y: Bytes = b"", cb: Bytes = b"", cr: Bytes = b"", y_stride: Int = 0, c_stride: Int = 0, subsample: jpeg.Subsample = S444 }
+               y: Bytes = b"", cb: Bytes = b"", cr: Bytes = b"", y_stride: Int = 0, c_stride: Int = 0, subsample: Subsample = S444 }
+enum Subsample { S444, S440, S422, S420, S411, S410 } derive Eq, Display  // Go's YCbCrSubsampleRatio
+fn blank(width: Int, height: Int, model: Model) -> Image   // zeroed tight pixels; faults for a size under 1 or YCbCr
+fn (m: Model) bytes_per_pixel() -> Int           // 1 Gray, Paletted; 2 Gray16; 4 RGBA, NRGBA, CMYK; 8 RGBA64, NRGBA64; 0 YCbCr
+fn (im: Image) chroma_width() -> Int             // a YCbCr chroma plane's width (the width for other models)
+fn (im: Image) chroma_height() -> Int
 fn (c: Color) gray() -> Int                      // color.GrayModel: (19595 r + 38470 g + 7471 b + 1<<15) >> 24
 fn (c: Color) gray16() -> Int                    // color.Gray16Model: the same sum >> 16
 fn (c: Color) nrgba() -> Int                     // color.NRGBAModel as 0xRRGGBBAA
 fn from_nrgba(v: Int) -> Color                   // color.NRGBA.RGBA()
 fn (im: Image) at(x: Int, y: Int) -> Color  // Go's At(x, y).RGBA(); outside the image Go's zero values
+fn (im: Image) nrgba_at(x: Int, y: Int) -> Int  // Go's NRGBAModel.Convert(At(x, y)) as 0xRRGGBBAA: NRGBA pixels and palette entries exactly
 fn web_safe() -> List[Int]                        // palette.WebSafe as 0xRRGGBBAA
 fn plan9() -> List[Int]                           // palette.Plan9 as 0xRRGGBBAA
 fn (var im: Image) set(x: Int, y: Int, c: Color)  // Go's Set: the model's conversion of c; outside the image is ignored; linear in the image (Bytes is immutable)
@@ -11904,10 +11922,10 @@ fn (im: Image) sub_image(r: Rect) -> Image  // Go's SubImage: clipped, shares th
 fn (im: Image) crop(r: Rect) -> Image       // sub_image with the rows packed tightly (stride 0)
 fn (im: Image) to_rgba() -> Image                // every pixel through color.RGBAModel: premultiplied 8 bit, tight rows
 fn (im: Image) to_nrgba() -> Image               // color.NRGBAModel (an NRGBA sample or palette entry is kept as it is)
-fn from_png(p: png.Image) -> Image              // the same model and pixels (moved), corner (0, 0)
-fn (im: Image) to_png() -> png.Image?            // tight rows (a sub image is cropped); None for CMYK and YCbCr
-fn from_jpeg(j: jpeg.Image) -> Image            // Gray, CMYK, RGBA and YCbCr (planes and subsample) move without a copy
-fn (im: Image) to_jpeg() -> jpeg.Image?          // None for models JPEG lacks and for a YCbCr sub image
+fn from_png(p: Image) -> Image                   // xo:deprecated 0.58: the image itself (png.decode returns an Image); 0.59 removes it
+fn (im: Image) to_png() -> Image?                // xo:deprecated 0.58: tight rows; None for CMYK and YCbCr; 0.59 removes it
+fn from_jpeg(j: Image) -> Image                  // xo:deprecated 0.58: the image itself; 0.59 removes it
+fn (im: Image) to_jpeg() -> Image?               // xo:deprecated 0.58: None for models JPEG lacks and a YCbCr sub image; 0.59 removes it
 enum Op { Over, Src }                                    // draw.Op
 fn (var dst: Image) draw(r: Rect, src: Image, sp_x: Int, sp_y: Int, op: Op)  // draw.Draw with a nil mask; Go's results per model pair; a YCbCr destination is left alone
 fn (var dst: Image) draw_mask(r: Rect, src: Image, sp_x: Int, sp_y: Int, mask: Image, mp_x: Int, mp_y: Int, op: Op)  // draw.DrawMask; the mask's alpha scales the source
@@ -12278,16 +12296,16 @@ on twelve parameter sets.
 
 ## 82. std/httpproxy
 
-Which proxy an HTTP client request goes through (decision 0617 B), Go's
+Which proxy an HTTP client request goes through (decisions 0617 B and 0685), Go's
 `http.ProxyFromEnvironment` and `golang.org/x/net/http/httpproxy`. Pure
 but for `from_env` (a merged module).
 
 ```xo
 struct Config { http_proxy: Str = "", https_proxy: Str = "", no_proxy: Str = "", cgi: Bool = false }
 fn from_env(env: Env) -> Config uses env      // HTTP_PROXY, HTTPS_PROXY, NO_PROXY, else lower case; cgi: REQUEST_METHOD set
-fn (c: Config) proxy_func() -> fn(http.Url) -> http.Url?   // None: connect directly
-fn proxy_from_env(env: Env) -> (fn(http.Url) -> http.Url?) uses env
-fn parse_proxy(s: Str) -> http.Url?           // `host:port` gets http://
+fn (c: Config) proxy_func() -> fn(http.Url) -> http.Url? ! Str   // None: connect directly; for Client.with_proxy_func
+fn proxy_from_env(env: Env) -> (fn(http.Url) -> http.Url? ! Str) uses env
+fn parse_proxy(s: Str) -> http.Url?           // `host:port` gets http://; None: unusable
 ```
 
 An https request uses `https_proxy`, an http one `http_proxy`; other
@@ -12297,11 +12315,22 @@ schemes, and a request whose host `no_proxy` lists, connect directly.
 addresses, each with an optional `:port` (the URL's, else its scheme's
 default); `*` matches every host. `localhost` and loopback addresses
 never use a proxy. Names compare in lower case and in their IDNA ASCII
-form. Two differences from Go: a proxy whose scheme is not http or https
-is ignored (Go also returns socks5 and other schemes); and with `cgi`
-(the program runs as CGI, where a request's `Proxy` header can arrive as
-HTTP_PROXY) an http request connects directly, where Go's function
-returns an error. The environment is read only when the program passes
+form.
+
+The chooser fails closed (decision 0685, amending 0617 B): a setting
+that is set (not empty after trimming) but unusable (it does not parse
+as an http or https URL, by itself or with `http://` before it, or has no
+host) fails every request it would carry, unless `no_proxy` excludes the
+request, with an error that names the setting and never echoes its value
+(`HTTPS_PROXY is set but is not an http or https proxy URL`); a client
+reports it as `Connect`, `proxyconnect: ...`. With `cgi` (the program
+runs as CGI, where a request's `Proxy` header can arrive as HTTP_PROXY)
+an http request with `http_proxy` set fails with Go's error, `refusing to
+use HTTP_PROXY value in CGI environment; see golang.org/s/cgihttpproxy`.
+Differences from Go: a proxy whose scheme is not http or https is
+unusable (Go also returns socks5 and other schemes); and Go's x/net drops
+the error of a value that fails both of its parses (`http://%zz`) and
+connects directly, where std/httpproxy fails the request. The environment is read only when the program passes
 its `Env`. Checked against net/http's ProxyFromEnvironment on 48 seeded
 settings and 1,920 request URLs (testdata/corpus/httpproxy) and Go's
 own tests (std/httpproxy_test.xo).
@@ -13310,3 +13339,42 @@ fn (f: File) region(t: Tensor) -> region.Region
 fn (f: File) str(key: Str) -> Str?
 fn (f: File) int(key: Str) -> Int?
 ```
+
+## 96. std/proctree
+
+Process trees (decision 0784, task #740): start a command as the root of a tree and stop the tree whole, the child
+and every process it started, and list the processes the system shows. Xo's own API in the shape of what Go programs
+build from os/exec's SysProcAttr (Setpgid, Setsid) and golang.org/x/sys/windows job objects. `uses proc`, as spawning
+a child.
+
+```xo
+struct Tree {}                      // a handle, copies share it
+struct ProcInfo { pid: Int, ppid: Int, pgid: Int, name: Str }
+fn spawn(cmd: Cmd, session: Bool = false) -> (Tree, Child) ! ProcErr uses proc
+fn (t: Tree) kill() -> () ! ProcErr uses proc
+fn (t: Tree) signal(signal: Str) -> () ! ProcErr uses proc
+fn (t: Tree) pids() -> List[Int] ! ProcErr uses proc
+fn (t: Tree) close()
+fn list(p: Proc) -> List[ProcInfo] ! ProcErr uses proc
+fn descendants(p: Proc, pid: Int) -> List[ProcInfo] ! ProcErr uses proc
+```
+
+- `spawn` starts the child in a new process group on Unix (as `Cmd.new_group`), or with `session` in a new session
+  with no controlling terminal (setsid); on Windows in a new job object with kill-on-close: the child is created
+  suspended, put in the job, then resumed, so none of its processes runs outside it. `session` does nothing on
+  Windows. The Child works as any other, `Child.kill_group` included.
+- `kill` on Unix stops the group (SIGSTOP), then in up to 10 rounds every process descended from a stopped one that
+  left the group, so none forks or is handed to init meanwhile, then sends SIGKILL to the group and to each. On
+  Windows the job ends with status 137, wherever its processes moved. It may follow the root's wait; a tree with no
+  process left is no error.
+- `signal` sends a signal named as in `Child.kill` to the group; on Windows only "KILL" (as `kill`), any other name
+  an `Io` error. `pids` lists the tree's processes now, by pid. `close` on Windows closes the job, which kills what
+  is left in it (the program's exit closes it too); on Unix it does nothing, and a tree outlives the program unless
+  killed.
+- `list` reads /proc on Linux, sysctl kern.proc on macOS and FreeBSD, and a Toolhelp32 snapshot on Windows, by pid;
+  `pgid` is 0 on Windows, and `name` is cut to the system's length (15 bytes on Linux, 16 on macOS, 19 on FreeBSD).
+  A Proc narrowed with `only` lists when it admits "ps", else `ProcErr.Denied("ps")`. `descendants` is the processes
+  whose parent chain reaches pid in one listing.
+- A test's FakeProc records the tree's kill and signals as `Child.kill_group` does ("KILL group") and lists nothing;
+  a recording keeps the listing, the walk's result and the job's answers, and a replay signals nothing. On wasm every
+  call returns `ProcErr.Io` "process trees are not supported on this system".

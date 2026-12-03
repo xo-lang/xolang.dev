@@ -6,12 +6,12 @@ description: "Syntax and semantics of Xo: types, errors, concurrency, effects, m
 toc: true
 hideTitle: true
 source: "https://github.com/xo-lang/xo/blob/main/spec/core.md"
-status: "draft 0.56 (2026-11-20; 0.55 tagged as toolchain v0.55.0, decision 0089)"
+status: "draft 0.59 (2026-12-03; 0.58 tagged as toolchain v0.58.0, decision 0089)"
 generated: "scripts/sync-content.py from spec/core.md; edit the source, not this file"
 ---
 # Xo Language Specification (Core)
 
-Status: draft 0.56 (2026-11-20; 0.55 tagged as toolchain v0.55.0, decision 0089)
+Status: draft 0.59 (2026-12-03; 0.58 tagged as toolchain v0.58.0, decision 0089)
 Edition: preview (the only edition before 1.0, decision 0155)
 Companion: `spec/std.md` (prelude methods and standard library surface)
 
@@ -21,12 +21,41 @@ fast builds, static binaries, a strong standard library, a compatibility
 promise) and is designed so that an AI agent can write, check, build, and debug
 programs for any OS with fast, structured, unambiguous feedback.
 
+## Changes in 0.59
+
+None yet.
+
+## Changes in 0.58
+
+- 10.6: `xo vet` warns `XO0927` on a `while` loop whose condition reads locals that its body never changes, with no way out of the body, and `XO0928` on a function that calls itself on every path (task #1189).
+
+## Changes in 0.57
+
+- 10.7: deprecation markers (decision 0775, task #1106): `// xo:deprecated SINCE [use NAME | use = NAME | use inline] [: MESSAGE]` above a public declaration, field or variant, `// xo:deprecated module`, and `// xo:removed` tombstones; each use from another module is the checker warning `XO0925` (JSON fields `deprecated_since` and `use`; `xo fix` rewrites `use =` and `use inline` marks), a malformed marker `XO0926` (10.6).
+- 4.5: `use c` struct accessors (decision 0748 part 2, task #736): each struct a header defines gets `TAG_size()` and, for each number, Bool or char array field it reaches through nested structs, unions and fixed arrays, a getter and a setter over a `Bytes` buffer, for structures C fills in a buffer (sysctl's `kinfo_proc`, Win32's variable sized infos).
+- 4.5: `nullable "F"... N...` clauses on a `use c` line (xw decision #575 on ADR 0748) make pointers to flat structs at those positions `S?` (lone `in` number pointers `N?`, const wide strings `Str?`), None passing NULL; a name or position the clause cannot apply to is `XO1112` (10.6).
+- 4.5: `in "F"... N...` clauses on a `use c` line (decision 0748 part 7, xw decision #570) name the 1-based positions of pointer parameters that C only reads; such a pointer binds as if it were const. A name or position the clause cannot apply to is `XO1110` (10.6).
+- 8, 11.5: `--opt=O0` on the native backends (ADR 0777): each named variable's last binding stays live to its function's returns, so a debugger shows it after its last use; `xo debug DIR` (or FILE.xo) builds the program with it. Elsewhere a variable past its last use reads `<optimized out: last used at LINE>`.
+
 ## Changes in 0.56
 
-- `Float16` and `BFloat16` (decision 0755): 16 bit float storage types, section 2.1. No arithmetic; explicit conversions to and from `Float32` and `Float`.
-- `View[T]`, `NumBuf[T]` and the `Packed` bound (decision 0754): typed windows and buffers of numbers, section 2.1 and spec/std.md 2.2a. A `(const T *, n)` pair in `use c` binds as a `View[T]` (section 4.5).
-- Every target is little endian, and a `View` reads elements in that order (decision 0754).
-- `XO0306` is an error (decision 0649; a warning from 0.52 to 0.55): outside its package a `match` on an open enum needs a `_` or binding arm, section 2.3.
+- `Float16` and `BFloat16` (decision 0755, 188c627e71): 16 bit float storage types, section 2.1. No arithmetic; explicit conversions to and from `Float32` and `Float`.
+- `View[T]`, `NumBuf[T]` and the `Packed` bound (decision 0754, 188c627e71): typed windows and buffers of numbers, section 2.1 and spec/std.md 2.2a. A `(const T *, n)` pair in `use c` binds as a `View[T]` (section 4.5).
+- Every target is little endian, and a `View` reads elements in that order (decision 0754, 188c627e71).
+- Packed `Float32` memory (`List`, `View`, `NumBuf`) keeps every value exactly except a signaling NaN, which comes back quiet with its sign and payload (decision 0767, c1b6fc5b02, 48325d9541), section 2.1.
+- `XO0306` is an error (decision 0649, c0b22bd68a; a warning from 0.52 to 0.55): outside its package a `match` on an open enum needs a `_` or binding arm, section 2.3.
+- 2.4: an interface with a generic method (a method with type parameters of its own) is a generic bound only; converting a value to it, or calling the method through such a value, is `XO0442` (decision 0768, 797fa4a6eb).
+- 2.9: `derive Proto` takes `name=NAME`, and `xo proto gen` renames a field named with an Xo keyword (27d0442ec6); a map field keeps its key's and value's encodings (`keyzigzag`, `keyfixed`) and a proto3 singular message field is `T?` (c0b22bd68a); an enum field keeps its varint's low 32 bits (408d29aeb3).
+- 4.4 and 4.6: `use go "PATH"` is removed (decision 0746 stage 2): a file with one fails with `XO1108` (0b8050a802), and `xo bind` binds only C (9c0a7b6879).
+- 4.5: `MutBytes` (decision 0771 stage 1, 08c4377634): a C function returning a struct of a non-const byte pointer and an integer binds as a move only, writable window that Xo does not read.
+- 4.6: GPU kernel calls are checked (decisions 0766 and 0770): the doc comment markers `@kernel_source`, `@kernel_new`, `@kernel_call`, `@kernel_unchecked` and `@kernel_buf` let the checker match each call's buffers and parameter words against the embedded kernel source (407c0025c3, a41dbc9910, 6806556aef, 054c978c8b, 793ec7b01d, f325a531e1, a0a41867b9, c82bb7d4c7, b13705af07), with `XO1522` to `XO1529` in 10.6.
+- 5.5, 7.4, 8 and 10.1: the Go backend is removed (decision 0746 stage 4, d9692aed6c): `--backend=go` is a usage error, and `xo build --hybrid` is gone (decision 0746 stage 1, b85cfaf00c).
+- 9.2 and 10.1: property tests replay their corpus in `testdata/fuzz/NAME/` (decision 0764 stage B, fe00db5038), `xo test --fuzz[=PATTERN]` fuzzes them (stage C, 674edb3d01) and `--ref` checks them against a Go reference program (decision 0764 items 7 and 8, 5b9aec2067); std modules' fuzz harnesses are property tests (stage D, fdc75d37c5).
+- 10.1 and 10.6: `xo vet` warns `XO0923` on Int arithmetic over decoded input that can overflow (decision 0761, 38aa051d41); a no-libc link that would miss a symbol fails before the compile with `XO1521` (8456d47a04).
+- 10.6: `png.Image`, `png.Model`, `jpeg.Image` and `jpeg.Model` are removed: std/png and std/jpeg decode to and encode std/image's `Image` (decision 0578 step 6, task #1101). The bridges (`png.image`, `jpeg.Subsample`, `image.from_png`, `to_png`, `from_jpeg`, `to_jpeg`) carry `// xo:deprecated 0.58` markers that report `XO0925` (decision 0775); `XO0924`, the vet check first written for the types, is retired unreleased.
+- 11.2: native programs on Linux and macOS write a crash bundle on a fault or an uncaught error (4345e67cc5), carrying a recorded run's effect trace so `xo replay` reproduces the crash (70ad1bebe6); `XO_CRASH_DIR=off` turns bundles off (355f70307a) and a bundle's trace is capped at 1 MiB (955a176973).
+- 11.3: record and replay is native (decision 0350 stages 4 and 5, fefc58bf63 through d5f184552d): files, the network, commands, timers, TLS and the scheduler's picks; `xo run --record` records natively by default on linux and darwin (07b7a7d21e). `xo build --ring` with `XO_RING=N` keeps effect rings on the native backends (4e0f58d9db).
+- 11.4: a native deadlock fault (`XO-F001`) names its location and the wait cycle or the blocked tasks (e7e20b2b1c).
 
 ## Changes in 0.55
 
@@ -281,12 +310,15 @@ handles, the native backends reported XO1201). Native support grew
   speak HTTP/2 when ALPN agrees on `h2` (decision 0121; the Go backend's
   server spoke HTTP/1.1 only before, its client already used HTTP/2);
   plain `http` stays HTTP/1.1.
-- `use c "<header>" [link "<lib>"]... [as name] [uses ...]` calls C from
+- `use c "<header>" [link "<lib>"]... [fails ...]... [in ...]... [as name] [uses ...]` calls C from
   native builds (4.5, decisions 0093 and 0116): bindings generated from
   the header (`xo bind --c`), scalars, Str, Bytes, flat structs, and
   opaque handles at the boundary, the effect `ffi` (6.1) unless the line
   narrows it, `XO1104` and `XO1105` for headers and names that do not
-  bind, and `XO1201` on the Go backend.
+  bind, `fails` clauses that make named functions return `T ! CErr`
+  (`XO1109` for a name they cannot apply to), `in` clauses that mark
+  pointer parameters C only reads (`XO1110`), struct accessors over
+  `Bytes`, and `XO1201` on the Go backend.
 
 ## Changes in 0.8
 
@@ -2331,7 +2363,11 @@ fn main(os: Os) {
   as needed, names what to link: a C source, object, or archive relative
   to the module directory (`tiny.c`, `libtiny.a`), or a library name
   without `/` or extension (`z` links `-lz`). `as` sets the local name;
-  the default is the header's base name in snake_case.
+  the default is the header's base name in snake_case. A header with no
+  declarations of its own (`windows.h`, or a local `w.h` that only
+  includes `windows.h` and `tlhelp32.h`) binds what the headers it
+  includes declare, less the C library's, and its own macros (decision
+  0748 part 8, xw decision #572).
 - The checker binds the header with clang's AST dump
   (`xo bind --c <header>` does it explicitly) into `.xo/cbind/` (or `$XO_CBIND_DIR`): an
   Xo declaration file and a C adapter that the native build compiles and
@@ -2370,11 +2406,168 @@ fn main(os: Os) {
   same fields, copied; a pointer to a struct the header
   declares but does not define is an opaque handle type (a result is
   `T?`, None for NULL). Handles are not comparable (2.9) and Xo never frees
-  them: call the library's free function. Anything else (output
-  pointers, mutable buffers, `char *` results, pointers to defined
-  structs, function pointers, arrays, variadic functions) is skipped and
+  them: call the library's free function. A typedef chain ending in
+  non-const `void *` whose name does not start with `P` or `LP` is a
+  handle type too, named after the typedef (Win32's `HANDLE` is
+  `Handle`, `HPCON` is `Hpcon`; xw decision #572): a result is `H?`, a
+  parameter takes `H?` (None passes NULL), and a pointer to one with no
+  length after it (`PHANDLE`, `HPCON *`) is an out handle, an extra `H?`
+  result. `PVOID` and `LPVOID` are not handles.
+- Owned C blocks (decision 0748, xw decisions #573 and #574): a pointer
+  to an undefined struct followed later by a pointer to a size
+  (`InitializeProcThreadAttributeList`) is an allocator: the Xo function
+  returns `T?`, a block of the size C asks for. A pointer parameter to a
+  defined struct that is not flat (one with pointers or arrays) takes
+  `S?` (None passes NULL), a block `TAG_new()` makes zeroed. Both types
+  are counted handles: Xo frees the block at its last release, and a
+  function returning such a pointer is skipped. A struct whose first
+  member is such a struct (`STARTUPINFOEXW`) has its own `TAG_new()`
+  and passes where C takes the inner pointer through the form
+  `f_<outer>`. `TAG_FIELD(s)` and `TAG_set_FIELD(s, v)` read and set a
+  number, Bool, char or wide char array (`Str`; a `WCHAR` or `wchar_t`
+  array converted from and to UTF-8), array element (index arguments) or
+  handle field (`H?`) in the block; setting a field that holds an owned
+  handle keeps a reference to it until the field is set again or the
+  block is freed, and such a field has no getter. An `in` position of C
+  type `void *` also takes a handle of the binding, as the pointer
+  itself, through the form `f_<handle>`.
+- Pointer parameters C writes through (decision 0748 parts 1 and 3): a
+  non-const `T *p` to one number or `_Bool` (not followed by a length
+  parameter, which makes it a buffer) is in-out: the Xo function takes
+  the value C starts from and returns the value C left as an extra
+  result, after the C result. A pointer to a flat struct the header
+  defines is copied in field by field (`const struct s *`) and, when not
+  const, copied back out as an extra result the same way.
+  `int divmod(int a, int b, int *rem)` is `fn divmod(a: Int32, b: Int32,
+  rem: Int32) -> (Int32, Int32)`; `void fill(INFO *i)` is
+  `fn fill(i: Info) -> Info`. A function with such a parameter and a
+  result other than a number, `Str`, `Bytes` or a struct is skipped.
+- A non-const `T *buf` (`void`, `char` or a number) followed by a length
+  parameter (named like `n`, `len`, `size`, `count`, `cap`, or Win32's
+  `cch...`, `cb...`) is a buffer C fills (decision 0748 part 2): the Xo
+  function takes the length, which is the capacity in elements of T (a
+  negative one is 0), and returns the buffer as a `Bytes` result (a copy,
+  in the C result's place among the extra results). A length passed by
+  value returns the whole capacity, zeroed where C wrote nothing; a
+  `T *len` C sets returns that many elements and its value as the next
+  result, or no bytes when it is past the capacity (the size C needs).
+  `long rd(void *buf, size_t cap)` is `fn rd(cap: UInt64) -> (Int,
+  Bytes)`; `BOOL name(char *buf, DWORD *len)` is `fn name(len: UInt32)
+  -> (Int32, Bytes, UInt32)`.
+- Wide strings (decision 0748): a pointer to `wchar_t`, `char16_t` or
+  `char32_t`, or to a typedef of one (Win32's `WCHAR`, `LPCWSTR`,
+  `LPWSTR`), is text in UTF-16 (a 2 byte unit) or UTF-32 (4 bytes, as
+  `wchar_t` is on macOS and Linux). A const one is a `Str` parameter,
+  passed with a NUL after it (with a length parameter after it, the
+  length is its count of units); a const one as the result is a `Str`
+  read up to the NUL; a non-const one before a length is a buffer as
+  above, returned as a `Str` up to its first NUL within the length.
+  Malformed UTF-8 or UTF-16 becomes U+FFFD. `UINT GetSystemDirectoryW(
+  LPWSTR lpBuffer, UINT uSize)` is `fn get_system_directory_w(u_size:
+  UInt32) -> (UInt32, Str)`.
+- A `#define` whose body is an integer constant expression (literals,
+  other macros, enumerators, casts to integer types, `sizeof`) binds as
+  `const NAME: Int` with the value clang computes (decision 0748 part 5),
+  a body that calls a function-like macro included
+  (`PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`); a function-like macro itself, one whose name starts with `_`, and one that is
+  not an integer constant (a string, a float, a pointer) are left out.
+  Anything else (`char *` results, pointers to defined
+  structs that are not flat, function pointers, arrays, variadic
+  functions) is skipped and
   listed with the reason at the top of the binding; using a skipped name
   is `XO1105`. A header that cannot be bound is `XO1104`.
+- Errors (decision 0748 part 4): a `fails` clause after the links, on
+  the `use c` line or on lines of their own after it, makes the C
+  functions it names fail:
+
+  ```
+  use c "proc.h" link "proc.c"
+    fails "proc_open" "proc_kill" on negative errno
+    fails "CreateJobObjectW" on zero last_error
+    fails "proc_status" on nonzero result
+    fails "proc_flags" on value 0xFFFFFFFF errno
+  ```
+
+  `fails "F"... on COND SOURCE`: COND tests the C result, `zero`,
+  `negative`, `nonzero` or `value N` (an integer literal, `-` allowed,
+  compared after a cast to the result's C type); SOURCE is where the
+  code comes from: `errno`, `last_error` (GetLastError on Windows, errno
+  elsewhere), or `result` (the C result itself). The adapter reads the
+  code right after the call, before anything else can change it. Each
+  named function returns `T ! CErr` where T is its results as above (a
+  handle result is still `H?`), and the binding module declares
+  `pub struct CErr { pub code: Int  pub message: Str }` with `display()`
+  (so `?` carries it into `! Error`): message is the C function's name,
+  `: `, and the system's text for the code (strerror, or FormatMessageW
+  for `last_error` on Windows) or `result N` for `result`. A name must
+  be a function the header declares, with an integer or pointer result,
+  a signed integer for `on negative`; anything else is `XO1109` at the
+  clause. `xo fmt` puts each clause on a line of its own.
+- Input pointers (decision 0748 part 7, xw decision #570): a non-const
+  pointer is an output by default (as above), which is wrong for a C
+  parameter that is only read but not declared const (sysctl's MIB and
+  new value, Win32's `LPVOID` inputs). An `in` clause after the links,
+  on the line or on lines of their own, names such parameters by their
+  1-based positions, since system headers often leave parameters
+  unnamed:
+
+  ```
+  use c "sys/sysctl.h"
+    in "sysctl" 1 5
+  ```
+
+  `in "F"... N...`: each named function's parameters at those positions
+  bind as if they were const: a number pointer before a count is a
+  `View[T]`, a `void` or byte pointer before a length is `Bytes` (an
+  empty one passes NULL), a lone `void` pointer is `Bytes` with no
+  length (C finds the end itself, CreateProcessW's lpEnvironment; an
+  empty one passes NULL), a lone number pointer is the number, copied in
+  with no extra result, and a struct pointer is the struct, copied in
+  only. `int sysctl(int *, u_int, void *, size_t *, void *, size_t)`
+  with `in "sysctl" 1 5` is `fn sysctl(a1: View[Int32], oldlenp: UInt64,
+  a4: Bytes) -> (Int32, Bytes, UInt64)`. A name the header does not
+  declare, a position past the function's parameters, or one that is
+  not a pointer is `XO1110` at the clause. The clauses are part of the
+  binding, and `xo fmt` puts each on a line of its own.
+
+  `nullable "F"... N...` (xw decision #575 on ADR 0748), repeated like
+  `in`: each named function's parameters at those positions, pointers to
+  flat structs, take `S?`: `Some(s)` passes a pointer to a copy of s (a
+  non-const pointer's struct is still copied back and returned), `None`
+  passes NULL. `int np_sum(const struct np_pt *p, int d)` with
+  `nullable "np_sum" 1` is `fn np_sum(p: NpPt?, d: Int32) -> Int32`;
+  under `fails` too the result is `T ! CErr`. A lone number pointer
+  (no length after it) that an `in` clause also names takes `N?` the same
+  way (xw decision #577): `Some(n)` passes a pointer to a copy of n,
+  `None` passes NULL (UpdateProcThreadAttribute's lpReturnSize). A const
+  wide string (`const wchar_t *`, LPCWSTR) takes `Str?` (task #1126):
+  `Some(s)` passes s as for a plain `Str`, `Some("")` an empty string,
+  `None` NULL. A name the header does not declare, a position past the
+  function's parameters, or a parameter that is none of a pointer to a
+  flat struct the header defines, such a number pointer or a const wide
+  string is `XO1112`
+  at the clause (another pointer C only reads takes NULL through `in`,
+  and a pointer to a struct that is not flat is a handle `H?` already).
+  `xo fmt` writes `fails`, then `in`, then `nullable` clauses.
+- Struct accessors (decision 0748 part 2): for each struct the header
+  defines (not one only an included header defines), the binding
+  declares `TAG_size() -> Int` (its C `sizeof`) and, for each field of a
+  number type, `_Bool`, or a `char` or wide char array, reached through nested
+  structs, named unions and fixed arrays, a getter `TAG_PATH(b: Bytes,
+  i0: Int...) -> T` and, unless the field is const, a setter
+  `TAG_set_PATH(b: Bytes, i0: Int..., v: T) -> Bytes` (TAG and PATH in
+  snake_case, the path's fields joined by `_`, one index per array
+  dimension; a `char` array is a `Str` up to its first NUL, and a
+  `WCHAR` or `wchar_t` array one converted from UTF-16 or UTF-32, a
+  setter cutting the value to leave a NUL). The adapter
+  reads and writes the field in C, so offsets, padding and bit fields
+  are the target's. A buffer shorter than the field reads it as zero
+  (`""`), an index out of bounds reads zero and sets nothing, and a
+  setter returns a new buffer at least the struct's size (an empty one
+  starts from a zeroed struct), leaving `b` unchanged.
+  `sysctl.kinfo_proc_kp_eproc_e_ppid(b)` reads the parent pid from the
+  buffer sysctl filled. A struct defined inside another struct is a type
+  of its own, as in C.
 - Every call performs the effect `ffi` (6.1), which `pub` functions
   declare. A `use c` line may replace it with the effects a human vouches
   for, `uses none` or `uses fs.read, clock`, as an effect ceiling of
@@ -2805,16 +2998,16 @@ and what a built binary run outside `xo` reads:
 
 | check | variable | what it does | backends |
 |---|---|---|---|
-| `free` | `XO_FREE_CHECK=1` | a freed block is filled with a poison value and held back from reuse (65,536 per thread); a load through it faults, and one written after its free ends the program with status 70 when it leaves the ring or at the end, naming the block, the word written and its value; `XO_FREE_CHECK=stack` adds the stack of the block's free (decision 0484) | arm64, amd64 |
-| `guard` | `XO_HEAP_GUARD=1` at build time | the runtime's records end against an inaccessible page, so an overrun faults at its first access | arm64, amd64 |
+| `free` | `XO_FREE_CHECK=1` | a freed block is filled with a poison value and held back from reuse (65,536 per thread); a load through it faults, and one written after its free ends the program with status 70 when it leaves the ring or at the end, naming the block, the word written and its value; `XO_FREE_CHECK=stack` adds the stack of the block's free (decision 0484) | arm64, amd64, llvm |
+| `guard` | `XO_HEAP_GUARD=1` at build time | the runtime's records end against an inaccessible page, so an overrun faults at its first access | arm64, amd64, llvm |
 | `leak` | `XO_LEAKCHECK=fail` (`=1` reports only) | when `main` returns, `xo leakcheck: N live of M allocations` on standard error; with `fail`, status 1 if N is not 0 | arm64, amd64, llvm, wasm |
 
 `xo run` and `xo test` set the variables for the program (a test that
 leaves blocks live or writes a freed one fails); `xo build` builds guard
 in and makes free and leak the binary's defaults (arm64, amd64, llvm), which the variables
 in its environment override (`0` turns a check off). The Go backend
-refuses the flag (it has a garbage collector), as wasm and LLVM refuse
-free and guard and `--race` refuses free (a usage error, exit 2). A leak
+refuses the flag (it has a garbage collector), as wasm refuses free
+and guard and `--race` refuses free (a usage error, exit 2). A leak
 report is skipped when the program ends through `os.proc.exit`. The
 checks cost time and memory and are for testing, not for production:
 measured on linux/arm64 (allocation workloads and a JSON parse, decision
@@ -3497,8 +3690,12 @@ marked `requires(debug)` or `ensures(debug)`.
   longer returns that error); every other contract, every invariant,
   and every fault check stays. The other settings change what a build
   records or which diagnostic tools it carries, never what a program
-  computes. `--opt` applies to the LLVM backend; with arm64 or amd64 it
-  is a usage error.
+  computes. `--opt` sets the LLVM backend's level; with arm64 or amd64
+  only `--opt=O0` is taken (ADR 0777): each named variable's last
+  binding, its own or an inlined call's, is kept live to the function's
+  returns (the register allocator reads it there; no instruction does),
+  so a debugger shows it after its last use, and nothing else changes;
+  O1 to O3 are a usage error there.
   `--debug-info=split` (decision 0355) writes the debug information
   beside the program instead of in it: PROG.dSYM on darwin (matched by
   the Mach-O UUID), PROG.debug on linux (Xo's ELF linker: a GNU build id
@@ -3671,7 +3868,13 @@ test "retries after 503" {
   for `xo test --timeout=D` of real time (default 60s; 0 for no limit).
   One that does not finish fails with `the test did not finish within D of
   real time` and its log records, and the next test runs; on the native
-  backends the harness kills the test's process (decision 0235). The
+  backends the harness kills the test's process (decision 0235). Each
+  test process runs under a memory budget (decision 0782, extending
+  0349's XO_MAX_MEM): `xo test --max-mem=SIZE` (bytes, or a number with
+  `K`, `M`, `G`; `0` or `off` for none), else XO_MAX_MEM as set, else
+  4G (4 GiB). A test whose process maps more fails with the budget's
+  `fatal error: memory budget exceeded` line and status 70, and the next
+  test runs. The
   virtual clock does not count: only real work (a loop that never yields,
   a real capability that never answers) reaches the limit.
 
@@ -3683,11 +3886,11 @@ test "retries after 503" {
 
 | Command | Purpose |
 |---|---|
-| `xo build [--targets=all\|os/arch,...] [--no-gc] [--tzdata=embedded\|system] [--ci] [--release] [--debug-contracts\|--dbg\|--error-args\|--profile-support\|--trace-support=on\|off] [--debug-info=on\|off\|split] [--opt=O0..O3] [--stamp NAME=VALUE]...` | Build static binaries; `--stamp` (repeatable, also `xo run`) sets a `const NAME: Str = "..."` of the main module to VALUE for this build, else `XO1501`, and is recorded in the build information so `xo replay` rebuilds the same program (decision 0165); `--no-gc` on a native backend without a garbage collector (below); `--tzdata=system` reads time zones from the host instead of embedding the ones the program uses (std.md 13); `--ci` fails before building on an unformatted file (10.5) or a `dbg` left in code (11.4); `--release` is the release preset (8, decision 0354): `requires(debug)` and `ensures(debug)` compiled out, `dbg` off, no debug information, the native runtime's profiler and execution trace recorder left out, `--opt=O2`; each of those settings has its own flag, in any build, that wins over the preset; `--error-args=off` drops parameter values from error frames (11.1); `-s` leaves debug information and local symbols out of a native binary. Builds are debug builds otherwise, and `xo run` and `xo test` always are |
+| `xo build [--targets=all\|os/arch,...] [--no-gc] [--tzdata=embedded\|system] [--ci] [--release] [--debug-contracts\|--dbg\|--error-args\|--profile-support\|--trace-support=on\|off] [--debug-info=on\|off\|split] [--opt=O0..O3 (native: O0)] [--stamp NAME=VALUE]...` | Build static binaries; `--stamp` (repeatable, also `xo run`) sets a `const NAME: Str = "..."` of the main module to VALUE for this build, else `XO1501`, and is recorded in the build information so `xo replay` rebuilds the same program (decision 0165); `--no-gc` on a native backend without a garbage collector (below); `--tzdata=system` reads time zones from the host instead of embedding the ones the program uses (std.md 13); `--ci` fails before building on an unformatted file (10.5) or a `dbg` left in code (11.4); `--release` is the release preset (8, decision 0354): `requires(debug)` and `ensures(debug)` compiled out, `dbg` off, no debug information, the native runtime's profiler and execution trace recorder left out, `--opt=O2`; each of those settings has its own flag, in any build, that wins over the preset; `--error-args=off` drops parameter values from error frames (11.1); `-s` leaves debug information and local symbols out of a native binary. Builds are debug builds otherwise, and `xo run` and `xo test` always are |
 | `xo run [DIR]` | Build and run for the host the program in exactly DIR (default `.`), never one below it (decision 0345); `--profile=cpu\|heap\|cpu,heap` (XO_PROF, decision 0238) and `--trace=FILE` (XO_TRACE, decision 0240) on a native backend; `--check=free,guard,leak\|all` the memory checks (5.5, decision 0638); `--watch [--grace=D]` rebuilds after a source change and restarts the program only when the built binary changed (its builds record no source digests in the build information, so an edit that changes no code, such as a comment that moves no line, leaves it running; `xo version -m` of such a binary shows `-` for each source; a restart sends SIGTERM, up to `--grace`, default 5s, then SIGKILL; decision 0267). The signals that end `xo run` are sent on to the program, so it does not outlive `xo run`: SIGHUP as SIGHUP, SIGTERM as SIGTERM, and SIGINT as SIGTERM when standard input is not a terminal; on a terminal, Ctrl-C reaches the program through the process group (SIGALRM and SIGKILL still end `xo run` alone) |
 | `xo trace FILE [--json OUT] [--text]` | The execution trace a native program wrote under XO_TRACE as Chrome trace event JSON (Perfetto) and a summary (decision 0240) |
 | `xo check [--support[=false]] [--support-all] [--fix]` | Parse and type check all targets, no codegen, by the rules of the native backends (`use c` is valid); when the check finds no error, the native backends' support check (XO1201) follows by default, lowering every function of the named directories' modules, a library's too (decision 0523); a walk (`DIR/...`) runs it only with `--support` (then on every walked module), `--support=false` skips it, `--support-all` runs it on every module of the workspace; `--fix` first applies the machine fixes (below) |
-| `xo test [--seed=N] [--explore=N] [--cases=N] [--fuzz[=PATTERN]] [--fuzztime=D] [--ref] [--timeout=D] [--real] [--watch]` | Tests, contract fuzzing, property tests (`--cases` per property test and fuzzed function, default 100; `--timeout` the real time each test may take, default 60s, 0 for none, 9.2); deterministic scheduling. `--fuzz` runs only the property tests whose name matches PATTERN (all without one), each for `--fuzztime` (default 1m) or `--cases` cases, and saves each one's first failure, shrunk, to `testdata/fuzz/NAME/` beside the module, which plain `xo test` replays (decision 0764); `--ref` also checks the tests' `testing.Gen.expect` answers with their Go reference programs and stores Go's answers in the saved file (std 8.5); a `--fuzz` run is never cached, and the test result cache keys on the corpus files. `--watch` reruns, after each change, only the tests the change reaches (decision 0267). Doc comment examples are [P2] (1.2) |
+| `xo test [--seed=N] [--explore=N] [--cases=N] [--fuzz[=PATTERN]] [--fuzztime=D] [--ref] [--timeout=D] [--max-mem=SIZE] [--real] [--watch]` | Tests, contract fuzzing, property tests (`--cases` per property test and fuzzed function, default 100; `--timeout` the real time each test may take, default 60s, 0 for none, 9.2; `--max-mem` each test process's memory budget, default 4G (4 GiB) or XO_MAX_MEM, `off` for none, decision 0782); deterministic scheduling. `--fuzz` runs only the property tests whose name matches PATTERN (all without one), each for `--fuzztime` (default 1m) or `--cases` cases, and saves each one's first failure, shrunk, to `testdata/fuzz/NAME/` beside the module, which plain `xo test` replays (decision 0764); `--ref` also checks the tests' `testing.Gen.expect` answers with their Go reference programs and stores Go's answers in the saved file (std 8.5); a `--fuzz` run is never cached, and the test result cache keys on the corpus files. `--watch` reruns, after each change, only the tests the change reaches (decision 0267). Doc comment examples are [P2] (1.2) |
 | `xo dump <pid>` | Task tree of a running program (11.4) |
 | `xo mcp` | Model Context Protocol server over stdio: `check` (with an optional `fix`), `query`, `edit`, `explain`, `fmt`, `test`, `build` tools returning compact JSON |
 | `xo lsp` | Language Server Protocol server over stdio for editors: diagnostics with quick fixes, hover, definition, references, rename, document symbols, semantic tokens, formatting |
@@ -3695,14 +3898,14 @@ test "retries after 503" {
 | `xo fmt` | Canonical format, no options |
 | `xo repl [--eval=TEXT] [--session=FILE] [--json] [--effects=...] [--keep]` | An interactive session (decision 0572): each entry is checked, built and run as part of a session program; definitions persist, a plain binding carries to later entries as a pinned literal (its effect does not run again), a `var` keeps its latest value; `:type`, `:doc`, `:undo`, `:reset`, `:quit`; `--eval` runs entries and exits, `--json` speaks a line protocol for agents. Experimental while the decision's later stages are open |
 | `xo fix [--dry-run] [--from=draft-0.N] [--edition=preview]` | Apply all machine fixes until none apply, xo.mod and xo.work lines included (`edition 2026` becomes `edition preview`, `xo 2026` becomes `xo preview`, `XO1315`); `--from` migrates code written for an older draft (interpolation, prelude variants, `let _ =` discards, scope timeouts, Map index reads) |
-| `xo vet` | Advisory checks, never errors (a directory, a `.xo` file's findings, a std directory checked as std, or `--std-module=M`; decision 0289): checker warnings plus `XO0207` (`??` precedence trap), `XO0208` (each `ignore_err` with its reason), `XO0530` (a field's large payload bound and shared, decision 0263), `XO0531` (a large parameter only stored while each caller passes its last use, decision 0263), `XO0532` (a Map value changed through a copy and stored back, `Map.update` instead; decision 0266), `XO0534` (a task capturing a value of 32 or more heap fields, core 5.1; decision 0294), `XO0703` (declared effect never performed), `XO0901` (`dbg` left in code), `XO0902` (`tls.Verify.None`, decision 0281), `XO0903` (an Fs, Net, or Proc error defaulted away by `.ok() ?? d` or `Err(_) => <empty>`; `// xo:allow XO0903 <reason>` silences one), `XO0904` (an embedded file git ignores or does not track; decision 0304), `XO0535` (`${x.debug()}` written as `${x:?}`, with the fix; decision 0296), `XO0536` (a list element copied out, changed, and stored back; decision 0294), `XO0906` (a four line `match` that `x ?? return v` or `r ?? e => return v` writes shorter; decision 0321), `XO0538` (a closure's capture written after its creation), `XO0923` (Int arithmetic on a value decoded from input with no bound in the function; decision 0761). `--cost` (decision 0327) builds the program up to its reference counting and adds notes on costs its source does not show (with `--std-module=M`, every function of M, so the notes in M's own files; `--cost-std`, the std functions the program uses): `XO0907` (a loop that copies a map's entries first), `XO0908` (an element counted up and down each iteration, or by a prelude callback walk such as `xs.any(fn ...)` over elements holding heap memory), `XO0909` (a list updated in a loop while a holder made in the same iteration keeps it shared, so each update copies it), `XO0910` (a value over 8 words copied into a closure, or out of a collection into an Option in a loop), `XO0911` (a view of a parameter's text or bytes made in a loop, or an element of its split or lines, stored in a field or a returned collection: it keeps the whole input alive; `clone()` it, decision 0330). |
+| `xo vet` | Advisory checks, never errors (a directory, a `.xo` file's findings, a std directory checked as std, or `--std-module=M`; decision 0289): checker warnings plus `XO0207` (`??` precedence trap), `XO0208` (each `ignore_err` with its reason), `XO0530` (a field's large payload bound and shared, decision 0263), `XO0531` (a large parameter only stored while each caller passes its last use, decision 0263), `XO0532` (a Map value changed through a copy and stored back, `Map.update` instead; decision 0266), `XO0534` (a task capturing a value of 32 or more heap fields, core 5.1; decision 0294), `XO0703` (declared effect never performed), `XO0901` (`dbg` left in code), `XO0902` (`tls.Verify.None`, decision 0281), `XO0903` (an Fs, Net, or Proc error defaulted away by `.ok() ?? d` or `Err(_) => <empty>`; `// xo:allow XO0903 <reason>` silences one), `XO0904` (an embedded file git ignores or does not track; decision 0304), `XO0535` (`${x.debug()}` written as `${x:?}`, with the fix; decision 0296), `XO0536` (a list element copied out, changed, and stored back; decision 0294), `XO0906` (a four line `match` that `x ?? return v` or `r ?? e => return v` writes shorter; decision 0321), `XO0538` (a closure's capture written after its creation), `XO0923` (Int arithmetic on a value decoded from input with no bound in the function; decision 0761). `--cost` (decision 0327) builds the program up to its reference counting and adds notes on costs its source does not show (with `--std-module=M`, every function of M, so the notes in M's own files; `--cost-std`, the std functions the program uses): `XO0907` (a loop that copies a map's entries first), `XO0908` (an element counted up and down each iteration, or by a prelude callback walk such as `xs.any(fn ...)` over elements holding heap memory), `XO0909` (a list updated in a loop while a holder made in the same iteration keeps it shared, so each update copies it), `XO0910` (a value over 8 words copied into a closure, or out of a collection into an Option in a loop), `XO0911` (a view of a parameter's text or bytes made in a loop, or an element of its split or lines, stored in a field or a returned collection: it keeps the whole input alive; `clone()` it, decision 0330).; and `XO0927` (a `while` loop whose condition its body never changes and that cannot leave) and `XO0928` (a function that calls itself on every path), task #1189. |
 | `xo def`, `xo refs`, `xo type`, `xo doc NAME`, `xo symbols` | Agents' lookups on `xo lsp`'s engine (decision 0261): `def NAME`, `refs NAME`, `type FILE:LINE:COL`, `doc NAME` (a name, or a module path and name: `std/tls.client`), `symbols [DIR] [--pub]` (the directory's own declarations, private ones too); a name in any form `xo query def` takes, std and runtime modules included (decision 0289); `--dir` (a workspace root checks the modules under it); text at a terminal, `--json` or `--text` to choose; exit 0 with an answer, 1 for no match, 2 for usage |
 | `xo query <kind> ...` | Semantic queries (10.3): `type`, `def`, `callers`, `effects`, `holes`, `api`, `imports`, `deps` |
 | `xo edit <op> ...` | Semantic edits (10.4) |
 | `xo replay`, `xo dump` | Debugging (section 11); `xo why` and `xo debug` are [P2] and not implemented yet (11.3, 11.5) |
 | `xo doc` | Docs from doc comments; `xo doc std` lists the std modules this xo ships, a line each |
 | `xo clean -cache [-n]` | Remove every cache under `<user cache>/xo` (build directories, the native back end's cache, GOCACHE, test binaries, watch builds, xo dev outputs, the test infrastructure's caches) and print the bytes freed per cache; `-n` prints what it would remove and removes nothing. Never touches anything outside `<user cache>/xo`; the module cache and the prebuilt seeds stay; an entry whose build lock a running process holds is left. `xo clean` without `-cache` is a usage error |
-| `xo debug [--batch] [--json] [--timeout=DUR] [-c CMD]... PROG [ARGS]`, `xo debug --dap` | Run a native program with its debug information under xo's own debugger (11.5; macOS arm64, Linux and Windows amd64): break, run, continue, step, next, finish, print, locals, backtrace, frame, threads, quit; `--json` gives the protocol of 11.5, `--dap` the Debug Adapter Protocol for editors |
+| `xo debug [--batch] [--json] [--timeout=DUR] [-c CMD]... PROG [ARGS]`, `xo debug --dap` | Run a native program with its debug information (PROG a directory or `.xo` file: built with `--opt=O0` first, ADR 0777) under xo's own debugger (11.5; macOS arm64, Linux, FreeBSD and Windows amd64): break, run, continue, step, next, finish, print, locals, backtrace, frame, threads, quit; `--json` gives the protocol of 11.5, `--dap` the Debug Adapter Protocol for editors |
 | `xo get [--accept-effects] <path>[@version]`, `xo mod tidy`, `xo mod accept-effects [<path>...]`, `xo vendor`, `xo mod clean`, `xo mod proxy serve`, `xo mod sumdb keygen`, `xo mod sumdb serve` | Dependencies (4.2, 4.3): require a module version, tidy xo.mod and xo.lock, record wider effects of dependencies in xo.lock (decision 0156); `xo get` checks each newly required version in full once (`xo check`, recorded per version in the module cache) and warns about its errors, since a build checks a dependency's bodies only as it reaches them (decision 0517; XO_GET_CHECK=0 skips it), copy dependencies into vendor/, empty the module cache, serve a module cache as a module proxy (decision 0126), make a checksum log key and run a checksum log (decision 0124). Every command takes `--offline` and `--workspace=off` |
 | `xo audit [--json] [--no-gc] [<dir>]` | Supply chain report (decision 0156): per dependency its effects, its xo.lock effects line (ok, widened, narrowed, unlocked), its ceiling, and its escape hatches (`use c`, impure `use go`) with the vouches covering them; this module's attenuations (`only`, `sub`, `read_only`, `write_only`, `cwd`) with constant arguments, the capabilities it passes into dependencies and whether each is attenuated, vouches that match nothing, and the check's diagnostics. JSON with `--json` or when stdout is not a terminal (an agent piping it gets JSON), text otherwise. Exit 1 when the check has errors |
 | `xo init <path>`, `xo publish [--check]` | Start a module (xo.mod, xo.work gitignored); check a release against the previous tag (4.2) |
@@ -4171,6 +4374,11 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO0921` | note | vet --cost | a List of constants, only read, made in a loop or in a function called from one: an allocation, a push per element and a free each time; make it a top level `const`, made once (knowledgebase/std-performance-guide.md) |
 | `XO0922` | note | vet | std/json's `encode` output (`encode`, `encode_str`, `encode_indent`, `encode_indent_str`) in a function that writes a `<script` literal, not passed through `json.html_escape`: a value holding `</script>` closes the element (std 5) |
 | `XO0923` | warning | vet | Int `+`, `-`, `*` or `<<` (or the assignment forms) on a value decoded from input (a byte of a Bytes or region.Region, a `get_`/`read_` u16 to u64 reader, a varint) that can reach 64 bits, in a function with no `if` comparing that value: a hostile input faults the program (section 8) instead of returning an error; `checked_*` or a bound first, or `// xo:allow XO0923 REASON` (decision 0761) |
+| `XO0924` | warning | vet | retired before any release (0.57 development, task #1106): the png and jpeg image type deprecation it reported is `XO0925` from the types' `// xo:deprecated` markers (decision 0775) |
+| `XO0925` | warning | checker | a name marked `// xo:deprecated` by the module that declares it (a function, type, constant, field, variant, or the module) used from another module, outside a deprecated declaration; xo build prints at most three per name and a count; the JSON carries `deprecated_since` and `use`; `xo fix` rewrites a `use =` or `use inline` mark (decision 0775) |
+| `XO0926` | error | checker | an `// xo:deprecated` or `// xo:removed` marker that does not read, marks no declaration, names a `use` target the file cannot reach, asks `use inline` of what is not a one expression function, or (std) gives a SINCE later than the minor after std/VERSION (decision 0775) |
+| `XO0927` | warning | vet | a `while` loop whose condition reads locals and calls nothing, with no `bound`, whose body never changes any of those locals (an assignment, a `var` method, a `var` argument) and cannot leave the loop (no break, return, `?`, or call that never returns): once the condition holds the loop never ends; `// xo:allow XO0927 REASON` keeps one (task #1189) |
+| `XO0928` | warning | vet | a function that calls itself on every path through its body before it can return (an `if` with the call in both branches, a `match` with it in every arm; not in a loop body, a closure, or the right side of `&&`, `\|\|` or `??`): no call returns and the stack overflows; `// xo:allow XO0928 REASON` keeps one (task #1189) |
 | `XO1001` | error | reserved | `std/sys/<os>` used outside the matching target arm (core 12.2) |
 | `XO1101` | error | checker | Go package cannot be bound (not found, does not build, main package, or binding error) (retired in 0.56 with `use go`, decision 0746) |
 | `XO1102` | error | checker | Go name exists but its signature does not map to Xo, so the binding skipped it (retired in 0.56 with `use go`, decision 0746) |
@@ -4180,6 +4388,9 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO1106` | error | checker | a value with no Go value passed to Go as `any`: `go.any(x)`'s argument or an element of a list literal for a `...any` parameter (decision 0412) (retired in 0.56 with `use go`, decision 0746) |
 | `XO1107` | warning | checker | a List, Map or Set given to a Go function as `any` (`go.any(xs)` for an `any` parameter, or an element of a `...any` list): Go receives a copy, so a change it makes is not seen; not for a function compiler/check/goreads.xo lists as only reading, nor with `// xo:allow XO1107 <reason>` (core 4.4, decision 0491) (retired in 0.56 with `use go`, decision 0746) |
 | `XO1108` | error | checker | `use go`, removed in 0.56 (decision 0746 stage 2): port the package to Xo, run it as a separate program or a service, or use a C library with `use c` (4.4) |
+| `XO1109` | error | checker | a `fails` clause of `use c` names a function the header does not declare, or one whose result it cannot test (void, floating point, or unsigned or a pointer for `on negative`) (decision 0748 part 4) |
+| `XO1112` | error | checker | a `nullable` clause of `use c` names a function the header does not declare, a position past its parameters, or a parameter that is not a pointer to a flat struct (xw decision #575 on ADR 0748) |
+| `XO1110` | error | checker | an `in` clause of `use c` names a function the header does not declare, a position past its parameters, or a parameter that is not a pointer (decision 0748 part 7) |
 | `XO1201` | error | no GC check | construct, std API, or effect not available on the native backends (arm64, amd64, LLVM); planned or impossible |
 | `XO1301` | error | modules | malformed xo.mod require or deny line, xo.lock, or xo.work line, or a deny rule naming a package that does not exist (core 4.2, 4.3) |
 | `XO1302` | error | modules | module version cannot be fetched from git or a module proxy (XO_PROXY): repository, tag, or version missing, or its xo.mod declares another path |
@@ -4253,6 +4464,50 @@ Faults (8) that have a stable code print it in their message:
 | `XO-F008` | shielded code under a resource budget ran past twice a ceiling (std.md 7, decision 0173) |
 | `XO-F009` | a constant read during its own initialization, through a function its initializer calls (core 3.1, decision 0332) |
 | `XO-F010` | `Mutex.with` or `with_read` on a mutex poisoned by a fault inside an earlier `with`, until `reset` (5.4, decision 0482) |
+
+### 10.7 Deprecation markers
+
+A module marks a public name it will remove with a comment directive
+among the comment lines directly above the declaration, field or variant
+(decision 0775):
+
+```xo
+// xo:deprecated 0.57 use = twice: renamed
+pub fn double(x: Int) -> Int { x * 2 }
+
+// xo:deprecated 0.57 use inline
+pub fn add_one(x: Int) -> Int { twice(x) + 1 }
+```
+
+- `// xo:deprecated SINCE [use NAME | use = NAME | use inline] [: MESSAGE]`.
+  SINCE is the release that first reports it (`0.57`, `0.57.1`); in std
+  it may not be later than the minor after std/VERSION (the minor in
+  development). `use NAME` names the replacement
+  as the declaring file writes it: a member of the module (`twice`,
+  `Model.Rgb`) or `IMPORT.NAME` through one of the file's imports.
+  `use = NAME` says the replacement has the same shape, so `xo fix`
+  renames each use. `use inline` (a function or method whose body is one
+  expression) lets `xo fix` write the body at each call, the parameters
+  replaced by the arguments. MESSAGE is free text.
+- `// xo:deprecated module SINCE [use PATH] [: MESSAGE]` in any file of a
+  module marks the whole module: each import of it is reported.
+- `// xo:removed SINCE NAME [use NAME2] [: MESSAGE]` is a tombstone for a
+  name already removed (NAME is `Type.member` for a method, field or
+  variant): a use of it fails with the usual unknown name error (`XO0601`)
+  and a note naming the removal and what to write. Tombstones are dropped
+  at 1.0's first frozen edition.
+
+Each use of a marked name from another module is `XO0925`, a checker
+warning, so `xo check`, `xo build`, `xo vet` and the language server
+report it; it never fails a build. Uses inside the declaring module and
+inside a declaration that is itself deprecated are not reported, and
+`// xo:allow XO0925 REASON` on the line or the one above keeps a use.
+`xo build` prints at most three per name and a count line for the rest.
+The JSON diagnostic (10.2) adds `deprecated_since` (SINCE) and `use`
+(NAME, `inline`, or empty). A marker that does not read, marks no
+declaration, names a `use` target the file cannot reach, or asks `use
+inline` of what is not a one expression function is `XO0926`, an error
+in the declaring module. The marker changes nothing at run time.
 
 ---
 
@@ -4506,15 +4761,20 @@ call and its result, plus scheduler decisions.
 
 What is built (decision 0253 stage 2, 2026-11-05): `xo debug [--batch]
 [--json] [-c CMD]... PROG [ARGS]` runs PROG, a native executable with its
-debug information, under the debugger on macOS arm64: started stopped
+debug information (or a program's directory or `.xo` file, which it
+builds first with `--opt=O0` into a temporary directory, ADR 0777), under the debugger on macOS arm64: started stopped
 with ASLR off (its addresses are its file's DWARF addresses), `break`
 plants a trap (`brk #0`) at each of the location's addresses, `run`
 starts it and `continue` resumes it (over the trap it stopped at by one
-single stepped instruction) until a breakpoint, a fault (`stopped by
-exception N`, the Mach exception), or its exit (`the program exited with
-status N`); at a stop every thread of the program is suspended, and
-`backtrace`, `frame`, `locals`, `print` and `threads` read the stopped
-thread and the program's memory. `step` (stage 3) runs the stopped
+single stepped instruction) until a breakpoint, a Xo fault no
+`task.isolate` catches (`stopped at a fault: MESSAGE at FILE:LINE:COL`,
+at its raise with the faulting frame selected, decision 0776), a
+hardware fault (`stopped by exception N`, the Mach exception), or its
+exit (`the program exited with status N`); at a stop every thread of the
+program is suspended, and `backtrace`, `frame`, `locals`, `print` and
+`threads` read the stopped thread and the program's memory. A Str or
+Bytes shows as its quoted text, a List as its items (`[1, 2, 3]`, the
+first 64, then `... (N items)`). `step` (stage 3) runs the stopped
 thread alone, an instruction at a time, to the start of a statement of
 another line (the line table's `is_stmt` rows), into a call (inlined or
 not; a call into code without line information is run over); `next`
@@ -4588,8 +4848,16 @@ waits selected, so `locals`, `print` and `frame` read the task there
 until the next stop; `task N bt` also prints its backtrace. A running
 task's frames are its thread's: the worker whose running fiber is the
 task's, and the thread whose stack pointer is in that fiber's stack,
-with its live registers. A ready task has no frames to read, and
-neither does a task run inline on another's fiber. The record layouts the debugger reads are copies of
+with its live registers. A task `in scope` waits where the deepest
+scope of its context waits, so `task N` reads that scope's body: its
+frames (task #1095). A ready task has no frames to read, and
+neither does a task run inline on another's fiber. `poller` (task #1095)
+lists the poller's pending timers, the earliest first, each with the task
+its park wakes (or `a runtime timer (a function)`), and then each task
+blocked in network I/O or serve with its deadline's timer or `no
+deadline: only readiness, a kick or a cancel wakes it`. Deadlines are
+shown in milliseconds from the earliest pending one, since the debugger
+does not read the program's monotonic clock. The record layouts the debugger reads are copies of
 std/native/llrt's, each marked with its source and checked by
 TestRuntimeLayoutCopies.
 
@@ -4633,7 +4901,8 @@ has code); `configurationDone` runs the program; `continue`, `next`,
 a source's `path` absolute: relative to `cwd`, std's files in xo's std),
 `scopes` (one, Locals), `variables` (a struct value's fields as children),
 `evaluate` (print's field path); `disconnect`. Stops are `stopped` events
-(`breakpoint`, `step`, `exception`, every thread stopped), the end is
+(`breakpoint`, `step`, `exception`; a fault is `exception` with
+`description` `fault`; every thread stopped), the end is
 `exited` then `terminated`, and the program's standard output and error
 (written to a file, since standard output is the protocol) are `output`
 events at each stop. While the program runs, the adapter reads no request
@@ -4647,7 +4916,7 @@ The protocol's version 1 (decision 0253; compiler/debug session.xo;
 `xo debug --json`, and `xo dev debug --json` on a recorded thread): each command (decision 0253 point 4) gives one line, an
 object with `v` (1), `cmd` (the command's long name: `break`, `delete`,
 `run`, `continue`, `step`, `next`, `finish`, `print`, `locals`,
-`backtrace`, `frame`, `tasks`, `task`, `threads`, `attach`, `quit`; `""` for a line
+`backtrace`, `frame`, `tasks`, `task`, `poller`, `threads`, `attach`, `quit`; `""` for a line
 that is not a command), and `ok`. With `ok` false the object has `error`
 (the text), nothing else. With `ok` true, by command:
 
@@ -4661,7 +4930,13 @@ that is not a command), and `ok`. With `ok` false the object has `error`
   `exception`, `code`, `subcode` (the Mach exception's; on Windows the
   faulting instruction's address), `slide` (the executable's load address
   less its linked one, so `subcode - slide` is the address in its
-  disassembly), `thread` and `frame`; `"exited"` with `status`; `"signaled"` with `signal`;
+  disassembly), `thread` and `frame`; `"fault"` (task #245: a fault no
+  `task.isolate` on the stack catches, stopped at its raise before the
+  unwind runs any cleanup, so the faulting function's variables still
+  hold their values) with `message`, `location` (`file:line:col`),
+  `thread` and `frame` (the innermost outside the runtime, which the stop
+  selects; continue unwinds it, prints its traceback and exits with
+  status 70); `"exited"` with `status`; `"signaled"` with `signal`;
   `"timeout"` with `ms` (`--timeout`: no stop within it, the program
   ended or, attached, detached and left running);
   `"ended"` (an attached program's end).
@@ -4674,13 +4949,15 @@ that is not a command), and `ok`. With `ok` false the object has `error`
 - `locals`: `frame` (the selected frame's index), `vars`, each `{name,
   type, param, text}` and `value`, or `error` instead of `value` when the
   variable cannot be read there (`text` then says why, as
-  `<optimized out>`).
+  `<optimized out>`, or `<optimized out: last used at LINE>` for a
+  variable past its last use in a build without `--opt=O0`, ADR 0777).
 - `print`: `frame`, `path` (`p.a.x`), `text`, `value`.
 - `tasks`: `tasks`, each `{id, depth, kind, spawned, state, op, at,
   canceled}` (`kind` main, runtime, task or scope; `id` 0 for a scope;
   `state` running, ready, blocked, in scope or waiting).
 - `task`: `task` (one as in `tasks`) and `frames`, the task's frames as in
   `backtrace` (the selected one marked).
+- `poller`: `poller`, the text of the view.
 - `threads`: `threads`, each `{id, selected}` (and `recorded` for a
   recorded thread).
 - `quit`: no more fields.
@@ -4733,6 +5010,14 @@ reported after the other targets are built (exit status 1).
 It cross links against a riscv64 glibc sysroot (`XO_LINUXSYSROOT`). Fault
 traces, `XO_PROF` and asynchronous preemption work as on linux/arm64
 (decision 0571 stage 2).
+`XO_RISCV64` picks the level, Go's GORISCV64 names (decision 0779):
+`rva20u64`, the default, is RV64GC; `rva22u64` builds for the RVA22U64
+profile (Zba, Zbb and the rest), and such a program checks the CPU
+before anything else runs: when the kernel's riscv_hwprobe reports no
+Zba or Zbb it prints `this program was built for XO_RISCV64=rva22u64;
+this CPU lacks Zba or Zbb` and exits with status 2 (a kernel before
+Linux 6.4 has no riscv_hwprobe, and the program runs). Any other value
+is a usage error (exit status 2).
 
 `--targets=freebsd/amd64` and `--targets=freebsd/arm64`, not part of
 `all`, build static FreeBSD 14 executables with the native backends and

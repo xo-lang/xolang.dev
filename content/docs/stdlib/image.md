@@ -10,6 +10,7 @@ generated: "scripts/sync-content.py from `xo doc std/image`; edit the doc commen
 ## Index
 
 - const [`PLAN9_COLORS`](#PLAN9_COLORS)
+- type [`Subsample`](#Subsample)
 - type [`Rect`](#Rect)
 - type [`Color`](#Color)
   - method [`Color.gray`](#Color.gray)
@@ -23,7 +24,9 @@ generated: "scripts/sync-content.py from `xo doc std/image`; edit the doc commen
   - method [`Color.ycbcr`](#Color.ycbcr)
   - method [`Color.nycbcra`](#Color.nycbcra)
 - type [`Model`](#Model)
+  - method [`Model.bytes_per_pixel`](#Model.bytes_per_pixel)
 - type [`Image`](#Image)
+  - method [`Image.nrgba_at`](#Image.nrgba_at)
   - method [`Image.at`](#Image.at)
   - method [`Image.convert`](#Image.convert)
   - method [`Image.set`](#Image.set)
@@ -31,6 +34,8 @@ generated: "scripts/sync-content.py from `xo doc std/image`; edit the doc commen
   - method [`Image.crop`](#Image.crop)
   - method [`Image.to_rgba`](#Image.to_rgba)
   - method [`Image.to_nrgba`](#Image.to_nrgba)
+  - method [`Image.chroma_width`](#Image.chroma_width)
+  - method [`Image.chroma_height`](#Image.chroma_height)
   - method [`Image.to_png`](#Image.to_png)
   - method [`Image.to_jpeg`](#Image.to_jpeg)
   - method [`Image.draw`](#Image.draw)
@@ -64,21 +69,21 @@ generated: "scripts/sync-content.py from `xo doc std/image`; edit the doc commen
 - fn [`from_nrgba`](#from_nrgba)
 - fn [`web_safe`](#web_safe)
 - fn [`plan9`](#plan9)
+- fn [`blank`](#blank)
 - fn [`from_png`](#from_png)
 - fn [`from_jpeg`](#from_jpeg)
+- fn [`tight_pix`](#tight_pix)
 - fn [`clamp16`](#clamp16)
 - fn [`nrgba_color`](#nrgba_color)
 - fn [`nrgba64_color`](#nrgba64_color)
 - fn [`ycc_color`](#ycc_color)
 - fn [`ycc_clamp`](#ycc_clamp)
 - fn [`chroma_index`](#chroma_index)
-- fn [`chroma_width`](#chroma_width)
+- fn [`cwidth`](#cwidth)
 - fn [`sq_diff`](#sq_diff)
 - fn [`store_color`](#store_color)
 - fn [`model_bpp`](#model_bpp)
 - fn [`image_convert_all`](#image_convert_all)
-- fn [`from_png_model`](#from_png_model)
-- fn [`to_png_model`](#to_png_model)
 - fn [`imax`](#imax)
 - fn [`imin`](#imin)
 - fn [`pix_off`](#pix_off)
@@ -369,9 +374,29 @@ const PLAN9_COLORS: List[Int] = [
 
 Go's palette.Plan9 (image/color/palette, Copyright 2009 The Go Authors, BSD-style license).
 
-[Source: `std/image.xo:957`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L957)
+[Source: `std/image.xo:1014`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1014)
 
 ## Types
+
+### Subsample {#Subsample}
+
+```xo
+pub enum Subsample {
+  S444
+  S440
+  S422
+  S420
+  S411
+  S410
+} derive Eq, Display
+```
+
+Go's image.YCbCrSubsampleRatio: how the chroma planes are subsampled
+against luma (4:4:4 none, 4:4:0 vertical, 4:2:2 horizontal, 4:2:0 both,
+4:1:1 horizontal by 4, 4:1:0 horizontal by 4 and vertical by 2).
+std/jpeg's Subsample is this type.
+
+[Source: `std/image.xo:17`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L17)
 
 ### Rect {#Rect}
 
@@ -386,7 +411,7 @@ pub struct Rect {
 
 Go's image.Rectangle: x0 \<= x \< x1 and y0 \<= y \< y1.
 
-[Source: `std/image.xo:16`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L16)
+[Source: `std/image.xo:27`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L27)
 
 ### Color {#Color}
 
@@ -402,7 +427,7 @@ pub struct Color {
 Go's color.Color.RGBA(): 16 bit channels, alpha premultiplied (each of
 r, g and b is at most a).
 
-[Source: `std/image.xo:25`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L25)
+[Source: `std/image.xo:36`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L36)
 
 #### Color.gray {#Color.gray}
 
@@ -413,7 +438,7 @@ pub fn (c: Color) gray() -> Int
 Go's color.GrayModel: the 8 bit luma of c, (19595 r + 38470 g + 7471 b +
 1\<\<15) >> 24 over the 16 bit premultiplied channels.
 
-[Source: `std/image.xo:74`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L74)
+[Source: `std/image.xo:85`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L85)
 
 #### Color.gray16 {#Color.gray16}
 
@@ -423,7 +448,7 @@ pub fn (c: Color) gray16() -> Int
 
 Go's color.Gray16Model: the same sum >> 16.
 
-[Source: `std/image.xo:77`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L77)
+[Source: `std/image.xo:88`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L88)
 
 #### Color.nrgba {#Color.nrgba}
 
@@ -433,7 +458,7 @@ pub fn (c: Color) nrgba() -> Int
 
 Go's color.NRGBAModel: 8 bit channels, not premultiplied, as 0xRRGGBBAA.
 
-[Source: `std/image.xo:80`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L80)
+[Source: `std/image.xo:91`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L91)
 
 #### Color.alpha {#Color.alpha}
 
@@ -443,7 +468,7 @@ pub fn (c: Color) alpha() -> Int
 
 Go's color.AlphaModel: the 8 bit alpha.
 
-[Source: `std/image.xo:94`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L94)
+[Source: `std/image.xo:107`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L107)
 
 #### Color.alpha16 {#Color.alpha16}
 
@@ -453,7 +478,7 @@ pub fn (c: Color) alpha16() -> Int
 
 Go's color.Alpha16Model: the 16 bit alpha.
 
-[Source: `std/image.xo:97`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L97)
+[Source: `std/image.xo:110`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L110)
 
 #### Color.rgba {#Color.rgba}
 
@@ -463,7 +488,7 @@ pub fn (c: Color) rgba() -> (Int, Int, Int, Int)
 
 Go's color.RGBAModel: 8 bit premultiplied (r, g, b, a).
 
-[Source: `std/image.xo:100`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L100)
+[Source: `std/image.xo:113`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L113)
 
 #### Color.nrgba64 {#Color.nrgba64}
 
@@ -473,7 +498,7 @@ pub fn (c: Color) nrgba64() -> (Int, Int, Int, Int)
 
 Go's color.NRGBA64Model: 16 bit (r, g, b, a), not premultiplied.
 
-[Source: `std/image.xo:103`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L103)
+[Source: `std/image.xo:116`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L116)
 
 #### Color.cmyk {#Color.cmyk}
 
@@ -483,7 +508,7 @@ pub fn (c: Color) cmyk() -> (Int, Int, Int, Int)
 
 Go's color.CMYKModel: (c, m, y, k), alpha ignored.
 
-[Source: `std/image.xo:116`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L116)
+[Source: `std/image.xo:129`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L129)
 
 #### Color.ycbcr {#Color.ycbcr}
 
@@ -493,7 +518,7 @@ pub fn (c: Color) ycbcr() -> (Int, Int, Int)
 
 Go's color.YCbCrModel: (y, cb, cr), alpha ignored.
 
-[Source: `std/image.xo:119`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L119)
+[Source: `std/image.xo:132`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L132)
 
 #### Color.nycbcra {#Color.nycbcra}
 
@@ -503,7 +528,7 @@ pub fn (c: Color) nycbcra() -> (Int, Int, Int, Int)
 
 Go's color.NYCbCrAModel: (y, cb, cr, a), the color divided by alpha.
 
-[Source: `std/image.xo:122`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L122)
+[Source: `std/image.xo:135`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L135)
 
 ### Model {#Model}
 
@@ -526,7 +551,18 @@ Gray (1 byte), Gray16 (2, big endian), Paletted (1, an index),
 RGBA (4, premultiplied), NRGBA (4), RGBA64 (8, big endian), NRGBA64 (8),
 CMYK (4, 255 is full ink) and YCbCr (the planes `y`, `cb` and `cr`).
 
-[Source: `std/image.xo:36`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L36)
+[Source: `std/image.xo:47`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L47)
+
+#### Model.bytes_per_pixel {#Model.bytes_per_pixel}
+
+```xo
+pub fn (m: Model) bytes_per_pixel() -> Int
+```
+
+The bytes of one pixel of a pix model: Gray 1, Gray16 2, Paletted 1,
+RGBA 4, NRGBA 4, RGBA64 8, NRGBA64 8, CMYK 4; 0 for YCbCr.
+
+[Source: `std/image.xo:560`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L560)
 
 ### Image {#Image}
 
@@ -535,7 +571,7 @@ pub struct Image {
   pub width: Int
   pub height: Int
   pub model: Model
-  pub pix: Bytes
+  pub pix: Bytes = b""
   pub stride: Int = 0
   pub palette: List[Int] = []
   pub min_x: Int = 0
@@ -545,7 +581,7 @@ pub struct Image {
   pub cr: Bytes = b""
   pub y_stride: Int = 0
   pub c_stride: Int = 0
-  pub subsample: jpeg.Subsample = jpeg.Subsample.S444
+  pub subsample: Subsample = Subsample.S444
 }
 ```
 
@@ -557,7 +593,21 @@ Rect().Min; 0, 0 for a decoded image) and whose size is `width` by
 in the planes `y`, `cb` and `cr` (rows of `y_stride` and `c_stride` bytes,
 0 for tight rows; the chroma subsampled by `subsample`) and `pix` is empty.
 
-[Source: `std/image.xo:55`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L55)
+[Source: `std/image.xo:66`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L66)
+
+#### Image.nrgba_at {#Image.nrgba_at}
+
+```xo
+pub fn (im: Image) nrgba_at(x: Int, y: Int) -> Int
+```
+
+Go's color.NRGBAModel.Convert(At(x, y)) as `0xRRGGBBAA`: an NRGBA
+pixel and a palette entry (kept as NRGBA words) come back exactly, as
+Go returns a color.NRGBA unchanged; every other model goes through
+`at(x, y).nrgba()`, which can lose one in a channel at low alpha
+(std/png's `Image.at` before 0.58).
+
+[Source: `std/image.xo:286`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L286)
 
 #### Image.at {#Image.at}
 
@@ -571,7 +621,7 @@ channels. Outside the image it is what Go's zero value gives (Gray and
 Gray16: opaque black, RGBA, NRGBA, RGBA64 and NRGBA64: transparent,
 CMYK: opaque white, Paletted: palette entry 0).
 
-[Source: `std/image.xo:273`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L273)
+[Source: `std/image.xo:320`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L320)
 
 #### Image.convert {#Image.convert}
 
@@ -583,7 +633,7 @@ Go's im.ColorModel().Convert(c): c as the image's model stores it,
 back as a Color (Paletted: the nearest palette entry; YCbCr: Go's
 YCbCrModel).
 
-[Source: `std/image.xo:390`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L390)
+[Source: `std/image.xo:437`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L437)
 
 #### Image.set {#Image.set}
 
@@ -597,7 +647,7 @@ Gray16, NRGBA, NRGBA64, CMYK from the premultiplied channels; Paletted
 picks the nearest entry by Go's Palette.Index). A point outside the image
 is ignored, as in Go.
 
-[Source: `std/image.xo:421`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L421)
+[Source: `std/image.xo:468`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L468)
 
 #### Image.sub_image {#Image.sub_image}
 
@@ -611,7 +661,7 @@ pixels of the parent, with its coordinates kept (min_x, min_y are r's
 corner) and the parent's stride. An empty intersection gives the empty
 image Go returns.
 
-[Source: `std/image.xo:438`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L438)
+[Source: `std/image.xo:485`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L485)
 
 #### Image.crop {#Image.crop}
 
@@ -622,7 +672,7 @@ pub fn (im: Image) crop(r: Rect) -> Image
 A tightly packed copy of the part of the image inside r (stride 0, min
 at r's corner after clipping).
 
-[Source: `std/image.xo:462`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L462)
+[Source: `std/image.xo:509`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L509)
 
 #### Image.to_rgba {#Image.to_rgba}
 
@@ -634,7 +684,7 @@ The image as an RGBA image (Go's draw.Draw of it onto image.NewRGBA with
 Src, i.e. color.RGBAModel on every pixel): premultiplied 8 bit samples,
 tight rows, the same size and corner. Not YCbCr yet.
 
-[Source: `std/image.xo:479`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L479)
+[Source: `std/image.xo:526`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L526)
 
 #### Image.to_nrgba {#Image.to_nrgba}
 
@@ -644,31 +694,46 @@ pub fn (im: Image) to_nrgba() -> Image
 
 The image as an NRGBA image (color.NRGBAModel on every pixel).
 
-[Source: `std/image.xo:482`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L482)
+[Source: `std/image.xo:529`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L529)
+
+#### Image.chroma_width {#Image.chroma_width}
+
+```xo
+pub fn (im: Image) chroma_width() -> Int
+```
+
+The size of a YCbCr image's chroma planes (the luma size for the other
+models).
+
+[Source: `std/image.xo:533`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L533)
+
+#### Image.chroma_height {#Image.chroma_height}
+
+```xo
+pub fn (im: Image) chroma_height() -> Int
+```
+
+[Source: `std/image.xo:535`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L535)
 
 #### Image.to_png {#Image.to_png}
 
 ```xo
-pub fn (im: Image) to_png() -> png.Image?
+pub fn (im: Image) to_png() -> Image?
 ```
 
-The PNG form of the image (std/png's Image, tight rows from the corner
-(0, 0): a sub image is cropped first), or None for a model PNG has no
-layout for (CMYK, YCbCr).
+Deprecated since 0.58: png.encode takes any image.Image, pass the image itself (0.59 removes it)
 
-[Source: `std/image.xo:493`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L493)
+[Source: `std/image.xo:570`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L570)
 
 #### Image.to_jpeg {#Image.to_jpeg}
 
 ```xo
-pub fn (im: Image) to_jpeg() -> jpeg.Image?
+pub fn (im: Image) to_jpeg() -> Image?
 ```
 
-The JPEG form of the image (std/jpeg's Image, tight rows from (0, 0)), or
-None for a model JPEG has no layout for (everything but Gray, YCbCr, CMYK
-and RGBA) and for a YCbCr sub image (crop does not pack planes yet).
+Deprecated since 0.58: jpeg.encode takes any image.Image, pass the image itself (0.59 removes it)
 
-[Source: `std/image.xo:520`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L520)
+[Source: `std/image.xo:585`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L585)
 
 #### Image.draw {#Image.draw}
 
@@ -687,7 +752,7 @@ model with Src; the rest go through the RGBA64 formula and Set). A YCbCr
 destination is left alone (Go has no Set for it). The samples are copied
 once per call.
 
-[Source: `std/image.xo:561`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L561)
+[Source: `std/image.xo:618`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L618)
 
 #### Image.draw_mask {#Image.draw_mask}
 
@@ -704,7 +769,7 @@ its min_x and min_y. Each pixel comes out as Go's general path computes
 it (16 bit channels, premultiplied), which is what Go's glyph and mask
 fast paths compute too.
 
-[Source: `std/image.xo:638`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L638)
+[Source: `std/image.xo:695`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L695)
 
 #### Image.fill {#Image.fill}
 
@@ -716,7 +781,7 @@ Go's draw.Draw with an image.Uniform source of color c (16 bit
 premultiplied channels, as Color is everywhere): fills r clipped to the
 image, with Src or Over (an opaque c fills as Src either way).
 
-[Source: `std/image.xo:645`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L645)
+[Source: `std/image.xo:702`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L702)
 
 #### Image.scale {#Image.scale}
 
@@ -736,7 +801,7 @@ kernel, support 1) and CatmullRom (support 2) blend the source pixels the
 kernel reaches in two passes, columns then rows, in float64 as x/image does,
 and round each channel to 16 bits; an opaque source takes Src for Over.
 
-[Source: `std/image.xo:668`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L668)
+[Source: `std/image.xo:725`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L725)
 
 #### Image.floyd_steinberg {#Image.floyd_steinberg}
 
@@ -750,7 +815,7 @@ clips it, quantized to the nearest palette entry (Go's sum of squared
 differences over the four 16 bit channels) with the error spread to the
 neighbours in sixteenths. Any other destination model is left alone.
 
-[Source: `std/image.xo:810`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L810)
+[Source: `std/image.xo:867`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L867)
 
 ### Op {#Op}
 
@@ -763,7 +828,7 @@ pub enum Op {
 
 Go's draw.Op: how the source combines with the destination.
 
-[Source: `std/image.xo:546`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L546)
+[Source: `std/image.xo:603`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L603)
 
 ### Kernel {#Kernel}
 
@@ -778,7 +843,7 @@ pub enum Kernel {
 
 The interpolation algorithms of golang.org/x/image/draw.
 
-[Source: `std/image.xo:650`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L650)
+[Source: `std/image.xo:707`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L707)
 
 ### Distrib {#Distrib}
 
@@ -798,7 +863,7 @@ dw destination ones. Source k owns contribs si[k]..sj[k] (coordinates cc,
 weights cw), itw[k] is the inverse total weight and itw_ffff[k] that over
 0xffff.
 
-[Source: `std/image.xo:1469`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1469)
+[Source: `std/image.xo:1500`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1500)
 
 ## Functions
 
@@ -810,7 +875,7 @@ pub fn from_gray(y: Int) -> Color
 
 color.Gray{y}.RGBA().
 
-[Source: `std/image.xo:136`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L136)
+[Source: `std/image.xo:149`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L149)
 
 ### from_gray16 {#from_gray16}
 
@@ -820,7 +885,7 @@ pub fn from_gray16(y: Int) -> Color
 
 color.Gray16{y}.RGBA().
 
-[Source: `std/image.xo:142`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L142)
+[Source: `std/image.xo:155`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L155)
 
 ### from_alpha {#from_alpha}
 
@@ -830,7 +895,7 @@ pub fn from_alpha(a: Int) -> Color
 
 color.Alpha{a}.RGBA().
 
-[Source: `std/image.xo:145`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L145)
+[Source: `std/image.xo:158`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L158)
 
 ### from_alpha16 {#from_alpha16}
 
@@ -840,7 +905,7 @@ pub fn from_alpha16(a: Int) -> Color
 
 color.Alpha16{a}.RGBA().
 
-[Source: `std/image.xo:151`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L151)
+[Source: `std/image.xo:164`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L164)
 
 ### from_rgba {#from_rgba}
 
@@ -850,7 +915,7 @@ pub fn from_rgba(r: Int, g: Int, b: Int, a: Int) -> Color
 
 color.RGBA{r, g, b, a}.RGBA(): 8 bit premultiplied channels.
 
-[Source: `std/image.xo:154`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L154)
+[Source: `std/image.xo:167`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L167)
 
 ### from_rgba64 {#from_rgba64}
 
@@ -860,7 +925,7 @@ pub fn from_rgba64(r: Int, g: Int, b: Int, a: Int) -> Color
 
 color.RGBA64{r, g, b, a}.RGBA(): 16 bit premultiplied channels.
 
-[Source: `std/image.xo:157`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L157)
+[Source: `std/image.xo:170`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L170)
 
 ### from_nrgba64 {#from_nrgba64}
 
@@ -870,7 +935,7 @@ pub fn from_nrgba64(r: Int, g: Int, b: Int, a: Int) -> Color
 
 color.NRGBA64{r, g, b, a}.RGBA(): 16 bit channels, not premultiplied.
 
-[Source: `std/image.xo:160`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L160)
+[Source: `std/image.xo:173`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L173)
 
 ### from_cmyk {#from_cmyk}
 
@@ -880,7 +945,7 @@ pub fn from_cmyk(c: Int, m: Int, y: Int, k: Int) -> Color
 
 color.CMYK{c, m, y, k}.RGBA().
 
-[Source: `std/image.xo:163`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L163)
+[Source: `std/image.xo:176`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L176)
 
 ### from_ycbcr {#from_ycbcr}
 
@@ -890,7 +955,7 @@ pub fn from_ycbcr(y: Int, cb: Int, cr: Int) -> Color
 
 color.YCbCr{y, cb, cr}.RGBA().
 
-[Source: `std/image.xo:169`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L169)
+[Source: `std/image.xo:182`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L182)
 
 ### from_nycbcra {#from_nycbcra}
 
@@ -900,7 +965,7 @@ pub fn from_nycbcra(y: Int, cb: Int, cr: Int, a: Int) -> Color
 
 color.NYCbCrA{y, cb, cr, a}.RGBA().
 
-[Source: `std/image.xo:172`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L172)
+[Source: `std/image.xo:185`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L185)
 
 ### black {#black}
 
@@ -910,7 +975,7 @@ pub fn black() -> Color
 
 color.Black (Gray16{0}).
 
-[Source: `std/image.xo:179`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L179)
+[Source: `std/image.xo:192`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L192)
 
 ### white {#white}
 
@@ -920,7 +985,7 @@ pub fn white() -> Color
 
 color.White (Gray16{0xffff}).
 
-[Source: `std/image.xo:182`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L182)
+[Source: `std/image.xo:195`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L195)
 
 ### transparent {#transparent}
 
@@ -930,7 +995,7 @@ pub fn transparent() -> Color
 
 color.Transparent (Alpha16{0}).
 
-[Source: `std/image.xo:185`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L185)
+[Source: `std/image.xo:198`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L198)
 
 ### opaque {#opaque}
 
@@ -940,7 +1005,7 @@ pub fn opaque() -> Color
 
 color.Opaque (Alpha16{0xffff}).
 
-[Source: `std/image.xo:188`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L188)
+[Source: `std/image.xo:201`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L201)
 
 ### palette_index {#palette_index}
 
@@ -952,7 +1017,7 @@ Go's Palette.Index over a palette of 0xRRGGBBAA entries (not
 premultiplied): the first entry with the least sum of squared channel
 differences; 0 for an empty palette.
 
-[Source: `std/image.xo:193`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L193)
+[Source: `std/image.xo:206`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L206)
 
 ### palette_convert {#palette_convert}
 
@@ -963,7 +1028,7 @@ pub fn palette_convert(palette: List[Int], c: Color) -> Color?
 Go's Palette.Convert: the nearest entry's color, None for an empty
 palette (Go's nil).
 
-[Source: `std/image.xo:214`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L214)
+[Source: `std/image.xo:227`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L227)
 
 ### rgb_to_ycbcr {#rgb_to_ycbcr}
 
@@ -973,7 +1038,7 @@ pub fn rgb_to_ycbcr(r: Int, g: Int, b: Int) -> (Int, Int, Int)
 
 Go's color.RGBToYCbCr over 8 bit channels: (y, cb, cr).
 
-[Source: `std/image.xo:222`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L222)
+[Source: `std/image.xo:235`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L235)
 
 ### ycbcr_to_rgb {#ycbcr_to_rgb}
 
@@ -983,7 +1048,7 @@ pub fn ycbcr_to_rgb(y: Int, cb: Int, cr: Int) -> (Int, Int, Int)
 
 Go's color.YCbCrToRGB: 8 bit (r, g, b).
 
-[Source: `std/image.xo:230`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L230)
+[Source: `std/image.xo:243`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L243)
 
 ### rgb_to_cmyk {#rgb_to_cmyk}
 
@@ -993,7 +1058,7 @@ pub fn rgb_to_cmyk(r: Int, g: Int, b: Int) -> (Int, Int, Int, Int)
 
 Go's color.RGBToCMYK: 8 bit (c, m, y, k).
 
-[Source: `std/image.xo:238`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L238)
+[Source: `std/image.xo:251`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L251)
 
 ### cmyk_to_rgb {#cmyk_to_rgb}
 
@@ -1003,7 +1068,7 @@ pub fn cmyk_to_rgb(c: Int, m: Int, y: Int, k: Int) -> (Int, Int, Int)
 
 Go's color.CMYKToRGB: 8 bit (r, g, b).
 
-[Source: `std/image.xo:253`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L253)
+[Source: `std/image.xo:266`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L266)
 
 ### from_nrgba {#from_nrgba}
 
@@ -1014,7 +1079,7 @@ pub fn from_nrgba(v: Int) -> Color
 The color.Color of a 0xRRGGBBAA value that is not premultiplied (Go's
 color.NRGBA.RGBA()).
 
-[Source: `std/image.xo:260`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L260)
+[Source: `std/image.xo:273`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L273)
 
 ### web_safe {#web_safe}
 
@@ -1026,7 +1091,7 @@ Go's palette.WebSafe: the 216 colors with each channel one of 0, 51, 102,
 153, 204, 255, red the slowest index and blue the fastest, as
 `0xRRGGBBAA` (alpha 255).
 
-[Source: `std/image.xo:371`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L371)
+[Source: `std/image.xo:418`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L418)
 
 ### plan9 {#plan9}
 
@@ -1037,29 +1102,47 @@ pub fn plan9() -> List[Int]
 Go's palette.Plan9: the 256 colors of Plan 9's default palette, as
 `0xRRGGBBAA` (alpha 255), in Go's order.
 
-[Source: `std/image.xo:385`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L385)
+[Source: `std/image.xo:432`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L432)
+
+### blank {#blank}
+
+```xo
+pub fn blank(width: Int, height: Int, model: Model) -> Image
+```
+
+A zeroed image of the model with tight rows from (0, 0) (pix all 0; a
+Paletted one has an empty palette, set it before png.encode). Faults for
+a width or height under 1 and for YCbCr (planes, not pix).
+
+[Source: `std/image.xo:548`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L548)
 
 ### from_png {#from_png}
 
 ```xo
-pub fn from_png(p: png.Image) -> Image
+pub fn from_png(p: Image) -> Image
 ```
 
-The image of a decoded PNG (the pixels move, no copy): the same model, tight
-rows, corner (0, 0).
+Deprecated since 0.58: png.decode returns an image.Image, drop the call (0.59 removes it)
 
-[Source: `std/image.xo:486`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L486)
+[Source: `std/image.xo:564`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L564)
 
 ### from_jpeg {#from_jpeg}
 
 ```xo
-pub fn from_jpeg(j: jpeg.Image) -> Image
+pub fn from_jpeg(j: Image) -> Image
 ```
 
-The image of a decoded JPEG (the samples move, no copy): Gray, CMYK and
-RGBA keep their layout, YCbCr keeps its planes and chroma subsampling.
+Deprecated since 0.58: jpeg.decode returns an image.Image, drop the call (0.59 removes it)
 
-[Source: `std/image.xo:507`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L507)
+[Source: `std/image.xo:579`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L579)
+
+### tight_pix {#tight_pix}
+
+```xo
+fn tight_pix(im: Image) -> Image
+```
+
+[Source: `std/image.xo:595`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L595)
 
 ### clamp16 {#clamp16}
 
@@ -1070,7 +1153,7 @@ fn clamp16(v: Int) -> Int
 An int32 sum scaled by 1\<\<16 to 8 bits as color.RGBToYCbCr clamps it:
 out of the 24 bit range is 0 below and 255 above.
 
-[Source: `std/image.xo:886`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L886)
+[Source: `std/image.xo:943`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L943)
 
 ### nrgba_color {#nrgba_color}
 
@@ -1078,7 +1161,7 @@ out of the 24 bit range is 0 below and 255 above.
 fn nrgba_color(r: Int, g: Int, b: Int, a: Int) -> Color
 ```
 
-[Source: `std/image.xo:896`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L896)
+[Source: `std/image.xo:953`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L953)
 
 ### nrgba64_color {#nrgba64_color}
 
@@ -1086,7 +1169,7 @@ fn nrgba_color(r: Int, g: Int, b: Int, a: Int) -> Color
 fn nrgba64_color(r: Int, g: Int, b: Int, a: Int) -> Color
 ```
 
-[Source: `std/image.xo:900`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L900)
+[Source: `std/image.xo:957`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L957)
 
 ### ycc_color {#ycc_color}
 
@@ -1096,7 +1179,7 @@ fn ycc_color(y: Int, cb: Int, cr: Int) -> Color
 
 Go's color.YCbCr.RGBA: 16 bit channels with the clamp of its int32 math.
 
-[Source: `std/image.xo:911`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L911)
+[Source: `std/image.xo:968`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L968)
 
 ### ycc_clamp {#ycc_clamp}
 
@@ -1104,7 +1187,7 @@ Go's color.YCbCr.RGBA: 16 bit channels with the clamp of its int32 math.
 fn ycc_clamp(v: Int) -> Int
 ```
 
-[Source: `std/image.xo:918`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L918)
+[Source: `std/image.xo:975`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L975)
 
 ### chroma_index {#chroma_index}
 
@@ -1115,17 +1198,17 @@ fn chroma_index(im: Image, ax: Int, ay: Int) -> Int
 Go's YCbCr.COffset: the index of the chroma sample of the absolute pixel
 (ax, ay), for the subsampling ratio.
 
-[Source: `std/image.xo:930`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L930)
+[Source: `std/image.xo:987`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L987)
 
-### chroma_width {#chroma_width}
+### cwidth {#cwidth}
 
 ```xo
-fn chroma_width(w: Int, s: jpeg.Subsample) -> Int
+fn cwidth(w: Int, s: Subsample) -> Int
 ```
 
 The width of a chroma row of a tight YCbCr image (Go's CStride).
 
-[Source: `std/image.xo:945`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L945)
+[Source: `std/image.xo:1002`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1002)
 
 ### sq_diff {#sq_diff}
 
@@ -1137,7 +1220,7 @@ Go's sqDiff on uint32: ((x - y) mod 2^32 squared mod 2^32) >> 2. The
 square of d and of -d agree modulo 2^32, so the absolute difference (at
 most 65535 for 16 bit channels) gives the same value without overflow.
 
-[Source: `std/image.xo:995`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L995)
+[Source: `std/image.xo:1052`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1052)
 
 ### store_color {#store_color}
 
@@ -1151,7 +1234,7 @@ BytesBuilder, patched in place and frozen again: a set costs time linear in
 the image (bulk writers, like the draw step of decision 0578, build their
 own buffers).
 
-[Source: `std/image.xo:1005`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1005)
+[Source: `std/image.xo:1062`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1062)
 
 ### model_bpp {#model_bpp}
 
@@ -1161,7 +1244,7 @@ fn model_bpp(m: Model) -> Int
 
 Bytes per pixel of a model that keeps its samples in pix (0 for YCbCr).
 
-[Source: `std/image.xo:1084`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1084)
+[Source: `std/image.xo:1141`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1141)
 
 ### image_convert_all {#image_convert_all}
 
@@ -1172,23 +1255,7 @@ fn image_convert_all(im: Image, nrgba: Bool) -> Image
 Image.to_rgba and to_nrgba: every pixel through at(), then the model of
 the result (to_nrgba true for NRGBA).
 
-[Source: `std/image.xo:1100`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1100)
-
-### from_png_model {#from_png_model}
-
-```xo
-fn from_png_model(m: png.Model) -> Model
-```
-
-[Source: `std/image.xo:1130`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1130)
-
-### to_png_model {#to_png_model}
-
-```xo
-fn to_png_model(m: Model) -> png.Model?
-```
-
-[Source: `std/image.xo:1142`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1142)
+[Source: `std/image.xo:1157`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1157)
 
 ### imax {#imax}
 
@@ -1196,7 +1263,7 @@ fn to_png_model(m: Model) -> png.Model?
 fn imax(a: Int, b: Int) -> Int
 ```
 
-[Source: `std/image.xo:1156`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1156)
+[Source: `std/image.xo:1187`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1187)
 
 ### imin {#imin}
 
@@ -1204,7 +1271,7 @@ fn imax(a: Int, b: Int) -> Int
 fn imin(a: Int, b: Int) -> Int
 ```
 
-[Source: `std/image.xo:1158`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1158)
+[Source: `std/image.xo:1189`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1189)
 
 ### pix_off {#pix_off}
 
@@ -1215,7 +1282,7 @@ fn pix_off(im: Image, rx: Int, ry: Int, bpp: Int) -> Int
 Byte offset of the pixel (rx, ry) (relative to the corner) in a pix model
 with bpp bytes a pixel.
 
-[Source: `std/image.xo:1162`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1162)
+[Source: `std/image.xo:1193`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1193)
 
 ### draw_src_color {#draw_src_color}
 
@@ -1227,7 +1294,7 @@ The source color of Go's drawRGBA fast paths into an RGBA destination:
 as at(), except YCbCr, which draw.DrawYCbCr converts with the 8 bit
 color.YCbCrToRGB and an opaque alpha.
 
-[Source: `std/image.xo:1170`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1170)
+[Source: `std/image.xo:1201`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1201)
 
 ### draw_px {#draw_px}
 
@@ -1240,7 +1307,7 @@ forms) for an RGBA destination: the new 0xRRGGBBAA of the destination
 pixel dw (its 0xRRGGBBAA) given the source pixel at si. mk is 0 for an
 RGBA source, 1 for NRGBA and 2 for Gray.
 
-[Source: `std/image.xo:1189`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1189)
+[Source: `std/image.xo:1220`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1220)
 
 ### div65535 {#div65535}
 
@@ -1252,7 +1319,7 @@ x / 65535 for 0 \<= x \< 2^33 (a sample times an alpha times 257): a
 multiply and a shift, exact over that range (checked for every sample
 and alpha), with no sign fixup or overflow check.
 
-[Source: `std/image.xo:1233`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1233)
+[Source: `std/image.xo:1264`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1264)
 
 ### div255 {#div255}
 
@@ -1262,7 +1329,7 @@ fn div255(x: Int) -> Int
 
 x / 255 for 0 \<= x \< 2^24 (a sample times an alpha), as div65535.
 
-[Source: `std/image.xo:1238`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1238)
+[Source: `std/image.xo:1269`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1269)
 
 ### draw_rgba_rows {#draw_rgba_rows}
 
@@ -1278,7 +1345,7 @@ bytes directly. pix is written in place when nothing else holds it
 are not touched; a source sharing dst's samples gets a copy first, so it
 reads the samples as they were.
 
-[Source: `std/image.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1249)
+[Source: `std/image.xo:1280`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1280)
 
 ### draw_clip {#draw_clip}
 
@@ -1290,7 +1357,7 @@ Go's draw.clip: r clipped to dst and to src (translated by r's corner minus
 the source point), and the source point moved by as much as r's corner
 moved. (x0, y0, x1, y1, sp_x, sp_y); empty when x0 >= x1 or y0 >= y1.
 
-[Source: `std/image.xo:1345`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1345)
+[Source: `std/image.xo:1376`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1376)
 
 ### fs_clamp {#fs_clamp}
 
@@ -1298,7 +1365,7 @@ moved. (x0, y0, x1, y1, sp_x, sp_y); empty when x0 >= x1 or y0 >= y1.
 fn fs_clamp(v: Int) -> Int
 ```
 
-[Source: `std/image.xo:1359`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1359)
+[Source: `std/image.xo:1390`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1390)
 
 ### draw_clip_mask {#draw_clip_mask}
 
@@ -1310,7 +1377,7 @@ Go's clip with a mask: r clipped to dst, to src (unless uniform) and to
 mask (unless absent), with both points moved by as much as r's corner.
 (x0, y0, x1, y1, sp_x, sp_y, mp_x, mp_y).
 
-[Source: `std/image.xo:1372`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1372)
+[Source: `std/image.xo:1403`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1403)
 
 ### draw_general {#draw_general}
 
@@ -1321,7 +1388,7 @@ fn draw_general(var dst: Image, r: Rect, src: Image, uniform: Bool, uc: Color, s
 Go's DrawMask general path (and drawRGBA's formulas for an RGBA
 destination) for a source image or a uniform color and an optional mask.
 
-[Source: `std/image.xo:1396`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1396)
+[Source: `std/image.xo:1427`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1427)
 
 ### kern_support {#kern_support}
 
@@ -1333,7 +1400,7 @@ The kernels of x/image/draw: BiLinear (kind 0, support 1) and CatmullRom
 (kind 1, support 2), as the float64 expressions Go writes (no fused
 multiply adds).
 
-[Source: `std/image.xo:1451`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1451)
+[Source: `std/image.xo:1482`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1482)
 
 ### kern_at {#kern_at}
 
@@ -1341,7 +1408,7 @@ multiply adds).
 fn kern_at(kind: Int, t: Float) -> Float
 ```
 
-[Source: `std/image.xo:1455`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1455)
+[Source: `std/image.xo:1486`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1486)
 
 ### new_distrib {#new_distrib}
 
@@ -1349,7 +1416,7 @@ fn kern_at(kind: Int, t: Float) -> Float
 fn new_distrib(kind: Int, dw: Int, sw: Int) -> Distrib
 ```
 
-[Source: `std/image.xo:1478`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1478)
+[Source: `std/image.xo:1509`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1509)
 
 ### ftou {#ftou}
 
@@ -1362,7 +1429,7 @@ x/image's ftou: [0, 1] scaled to [0, 0xffff], rounded, clamped. A NaN
 on arm64; Xo orders NaN above +Inf, so the plain comparisons would give
 65535.
 
-[Source: `std/image.xo:1540`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1540)
+[Source: `std/image.xo:1571`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1571)
 
 ### image_opaque {#image_opaque}
 
@@ -1373,7 +1440,7 @@ fn image_opaque(im: Image) -> Bool
 Whether every pixel of the image is opaque (the Opaque method of Go's
 image types).
 
-[Source: `std/image.xo:1553`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1553)
+[Source: `std/image.xo:1584`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1584)
 
 ### abl_tap {#abl_tap}
 
@@ -1385,7 +1452,7 @@ x/image's ApproxBiLinear scaler (see the declaration): the four nearest
 source pixels blended with the fractions of the source position, in float64
 as x/image does, the result truncated to 16 bits.
 
-[Source: `std/image.xo:1578`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1578)
+[Source: `std/image.xo:1609`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1609)
 
 ### abl_pos {#abl_pos}
 
@@ -1393,7 +1460,7 @@ as x/image does, the result truncated to 16 bits.
 fn abl_pos(d: Int, scale: Float, n: Int) -> (Int, Int, Float, Float)
 ```
 
-[Source: `std/image.xo:1583`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1583)
+[Source: `std/image.xo:1622`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1622)
 
 ### abl_pixel {#abl_pixel}
 
@@ -1401,7 +1468,7 @@ fn abl_pos(d: Int, scale: Float, n: Int) -> (Int, Int, Float, Float)
 fn abl_pixel(src: Image, sr: Rect, sx0: Int, sx1: Int, xf0: Float, xf1: Float, sy0: Int, sy1: Int, yf0: Float, yf1: Float) -> Color
 ```
 
-[Source: `std/image.xo:1603`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1603)
+[Source: `std/image.xo:1642`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1642)
 
 ### draw_px_at {#draw_px_at}
 
@@ -1414,7 +1481,7 @@ forms) for an RGBA destination: the new 0xRRGGBBAA of the destination
 pixel at di given the source pixel at si. mk is 0 for an RGBA source, 1 for
 NRGBA and 2 for Gray.
 
-[Source: `std/image.xo:1623`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1623)
+[Source: `std/image.xo:1662`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1662)
 
 ### draw_rgba_rows_over {#draw_rgba_rows_over}
 
@@ -1428,4 +1495,4 @@ destination outside the rectangle (and the bytes around it) copied as
 slices, the pixels inside computed from the source bytes directly, two to
 a word pushed.
 
-[Source: `std/image.xo:1670`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1670)
+[Source: `std/image.xo:1709`](https://github.com/xo-lang/xo/blob/main/std/image.xo#L1709)
