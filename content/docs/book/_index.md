@@ -16,8 +16,8 @@ before the site is published, and the output shown is what it printed.
    chains, the `??` forms, and when a bug is a fault instead.
 3. [Concurrency](/docs/book/03-concurrency/): scopes and tasks, channels,
    limits and timeouts, and shared state through `Mutex` and `Atomic`.
-4. HTTP services (planned): handlers, routing, and a service built from the
-   standard library.
+4. [HTTP services](/docs/book/04-http-services/): handlers and routing,
+   middleware and mounted routers, and serving with limits.
 5. [Testing with fakes](/docs/book/05-testing-with-fakes/): the fake `Os`,
    virtual time, and tests that never touch the network.
 6. Modules (planned): `xo.mod`, editions, dependencies, and publishing.

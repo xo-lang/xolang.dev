@@ -1,0 +1,92 @@
+use std/http
+
+/// Who sent a request, once the auth middleware has checked the token.
+pub struct User {
+  pub name: Str
+}
+
+pub enum AuthErr {
+  NoToken
+  BadToken
+}
+
+fn (e: AuthErr) status() -> Int { 401 }
+
+fn (e: AuthErr) display() -> Str {
+  match e {
+    NoToken => "missing bearer token"
+    BadToken => "unknown token"
+  }
+}
+
+/// The request value the auth middleware sets and the handlers read.
+fn user_key() -> http.Key[User] { http.key[User]("user") }
+
+/// Checks the bearer token before any route of the router it wraps.
+/// An Err here is mapped to a response as a handler's would be.
+fn auth(tokens: Map[Str, Str]) -> fn(http.Request, http.Next) -> http.Response ! AuthErr {
+  fn(req, next) {
+    let h = req.header("Authorization").or_err(AuthErr.NoToken)?
+    let token = h.cut_prefix("Bearer ").or_err(AuthErr.NoToken)?
+    let name = tokens.get(token).or_err(AuthErr.BadToken)?
+    next(req.with_value(user_key(), User{name: name}))
+  }
+}
+
+/// Adds a header to every response, after the handler has run.
+fn served_by(name: Str) -> fn(http.Request, http.Next) -> http.Response {
+  fn(req, next) { next(req).with_header("X-Served-By", name) }
+}
+
+pub fn routes(tokens: Map[Str, Str]) -> http.Router {
+  // the API: every route behind auth
+  var api = http.router()
+  api.wrap(auth(tokens))
+  api.handle("GET /me", fn(req) {
+    let u = req.value(user_key()).or_fault("set by auth")
+    http.json(200, {"name": u.name})
+  })
+  // the site: a public route, the API under /api, a header on everything
+  var r = http.router()
+  r.wrap(served_by("book"))
+  r.handle("GET /health", fn(_req) { http.text(200, "ok") })
+  r.mount("/api", api)
+  r
+}
+
+fn show(stdio: Stdio, r: http.Router, req: http.Request) uses stdio {
+  let resp = r.call(req)
+  let by = resp.header("X-Served-By") ?? "-"
+  stdio.println("${req.path} -> ${resp.status} ${resp.text() ?? ""} (served by ${by})")
+}
+
+fn main(os: Os) {
+  let r = routes({"t0k3n": "ada"})
+  show(os.stdio, r, http.new_request("GET", "/health"))
+  show(os.stdio, r, http.new_request("GET", "/api/me"))
+  show(os.stdio, r, http.new_request("GET", "/api/me", headers: {"Authorization": "Bearer nope"}))
+  show(os.stdio, r, http.new_request("GET", "/api/me", headers: {"Authorization": "Bearer t0k3n"}))
+}
+
+fn bearer(token: Str, path: Str) -> http.Request {
+  http.new_request("GET", path, headers: {"Authorization": "Bearer ${token}"})
+}
+
+test "a known token reaches the handler with its user" {
+  let resp = routes({"t0k3n": "ada"}).call(bearer("t0k3n", "/api/me"))
+  expect(resp.status) == 200
+  expect(resp.text()) == Some("{\"name\":\"ada\"}")
+}
+
+test "auth guards the API only" {
+  let r = routes({"t0k3n": "ada"})
+  expect(r.call(http.new_request("GET", "/api/me")).status) == 401
+  expect(r.call(bearer("other", "/api/me")).text()) == Some("{\"error\":\"unknown token\"}")
+  expect(r.call(http.new_request("GET", "/health")).status) == 200
+}
+
+test "the outer middleware sees every response, errors included" {
+  let r = routes({})
+  expect(r.call(http.new_request("GET", "/health")).header("X-Served-By")) == Some("book")
+  expect(r.call(http.new_request("GET", "/api/me")).header("X-Served-By")) == Some("book")
+}

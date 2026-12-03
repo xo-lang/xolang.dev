@@ -1,0 +1,125 @@
+use std/http
+
+pub struct Link {
+  pub id: Int
+  pub url: Str
+  pub tag: Str
+} derive Json
+
+/// What a client sends to add a link: the server picks the id.
+pub struct NewLink {
+  pub url: Str
+  pub tag: Str
+} derive Json
+
+/// The errors a handler can return. status and display make it an
+/// http.StatusError, so the router answers with that status and
+/// {"error": display()}.
+pub enum ApiErr {
+  NotFound(id: Int)
+  BadLink(why: Str)
+}
+
+fn (e: ApiErr) status() -> Int {
+  match e {
+    NotFound(_) => 404
+    BadLink(_) => 400
+  }
+}
+
+fn (e: ApiErr) display() -> Str {
+  match e {
+    NotFound(id) => "no link ${id}"
+    BadLink(why) => why
+  }
+}
+
+/// The links, shared by every request behind a Mutex.
+pub fn routes(store: Mutex[List[Link]]) -> http.Router {
+  var r = http.router()
+  // GET /links, or GET /links?tag=xo for one tag
+  r.handle("GET /links", fn(req) {
+    let all = store.with_read(fn(ls) { ls })
+    let shown = match req.query("tag") {
+      Some(t) => all.filter(fn(l) { l.tag == t })
+      None => all
+    }
+    http.json(200, shown)
+  })
+  // {id:Int} must parse as an Int, or the answer is 400 before this runs
+  r.handle("GET /links/{id:Int}", fn(req) -> http.Response ! ApiErr {
+    let id = req.param_int("id")
+    let found = store.with_read(fn(ls) { ls.find(fn(l) { l.id == id }) })
+    http.json(200, found.or_err(ApiErr.NotFound(id: id))?)
+  })
+  r.handle("POST /links", fn(req) -> http.Response ! ApiErr {
+    let n = req.json[NewLink]().map_err(fn(e) { ApiErr.BadLink(why: "bad JSON: ${e.display()}") })?
+    if !n.url.starts_with("https://") {
+      return Err(ApiErr.BadLink(why: "url must start with https://"))
+    }
+    let link = store.with(fn(var ls) {
+      let l = Link{id: ls.len() + 1, url: n.url, tag: n.tag}
+      ls.push(l)
+      l
+    })
+    http.json(201, link)
+  })
+  r.not_found(fn(req) { http.json(404, {"error": "no route for ${req.path}"}) })
+  r
+}
+
+/// Sends one request to the router in process and prints the answer.
+fn show(stdio: Stdio, r: http.Router, req: http.Request) uses stdio {
+  let resp = r.call(req)
+  let q = if req.raw_query() == "" { "" } else { "?${req.raw_query()}" }
+  stdio.println("${req.method} ${req.path}${q} -> ${resp.status} ${resp.text() ?? ""}")
+}
+
+fn main(os: Os) {
+  let r = routes(Mutex[List[Link]].new([]))
+  let add = fn(body: Str) { http.new_request("POST", "/links", body: body.bytes()) }
+  show(os.stdio, r, add("{\"url\":\"https://xolang.dev\",\"tag\":\"xo\"}"))
+  show(os.stdio, r, add("{\"url\":\"https://go.dev\",\"tag\":\"go\"}"))
+  show(os.stdio, r, add("{\"url\":\"ftp://old.example\",\"tag\":\"x\"}"))
+  show(os.stdio, r, http.new_request("GET", "/links?tag=xo"))
+  show(os.stdio, r, http.new_request("GET", "/links/2"))
+  show(os.stdio, r, http.new_request("GET", "/links/9"))
+  show(os.stdio, r, http.new_request("GET", "/links/two"))
+  show(os.stdio, r, http.new_request("DELETE", "/links/1"))
+  show(os.stdio, r, http.new_request("GET", "/nothing"))
+}
+
+fn with_two() -> http.Router {
+  routes(Mutex[List[Link]].new([
+    Link{id: 1, url: "https://xolang.dev", tag: "xo"},
+    Link{id: 2, url: "https://go.dev", tag: "go"},
+  ]))
+}
+
+test "a link is found by its id" {
+  let resp = with_two().call(http.new_request("GET", "/links/2"))
+  expect(resp.status) == 200
+  expect(resp.decode_json[Link]()?.url) == "https://go.dev"
+}
+
+test "an error's status and message come from ApiErr" {
+  let resp = with_two().call(http.new_request("GET", "/links/9"))
+  expect(resp.status) == 404
+  expect(resp.text()) == Some("{\"error\":\"no link 9\"}")
+}
+
+test "a POST adds a link the next GET sees" {
+  let r = with_two()
+  let body = "{\"url\":\"https://example.com\",\"tag\":\"xo\"}".bytes()
+  expect(r.call(http.new_request("POST", "/links", body: body)).status) == 201
+  let xo = r.call(http.new_request("GET", "/links?tag=xo")).decode_json[List[Link]]()?
+  expect(xo.map(fn(l) { l.id })) == [1, 3]
+}
+
+test "the router answers what no handler does" {
+  let r = with_two()
+  expect(r.call(http.new_request("GET", "/links/two")).status) == 400
+  let wrong = r.call(http.new_request("DELETE", "/links/1"))
+  expect(wrong.status) == 405
+  expect(wrong.header("Allow")) == Some("GET, HEAD")
+}

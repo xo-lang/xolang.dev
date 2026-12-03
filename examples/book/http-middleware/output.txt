@@ -1,0 +1,4 @@
+/health -> 200 ok (served by book)
+/api/me -> 401 {"error":"missing bearer token"} (served by book)
+/api/me -> 401 {"error":"unknown token"} (served by book)
+/api/me -> 200 {"name":"ada"} (served by book)

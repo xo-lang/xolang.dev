@@ -1,0 +1,9 @@
+POST /links -> 201 {"id":1,"url":"https://xolang.dev","tag":"xo"}
+POST /links -> 201 {"id":2,"url":"https://go.dev","tag":"go"}
+POST /links -> 400 {"error":"url must start with https://"}
+GET /links?tag=xo -> 200 [{"id":1,"url":"https://xolang.dev","tag":"xo"}]
+GET /links/2 -> 200 {"id":2,"url":"https://go.dev","tag":"go"}
+GET /links/9 -> 404 {"error":"no link 9"}
+GET /links/two -> 400 {"error":"path segment `id` must be an Int"}
+DELETE /links/1 -> 405 {"error":"method not allowed"}
+GET /nothing -> 404 {"error":"no route for /nothing"}

@@ -1,0 +1,55 @@
+use std/http
+
+pub fn routes() -> http.Router {
+  var r = http.router()
+  r.wrap(http.max_body(1024))   // a larger body is 413 before the handler
+  r.handle("GET /health", fn(_req) { http.text(200, "ok") })
+  r.handle("POST /echo", fn(req) { http.text(200, req.body.to_str() ?? "") })
+  r
+}
+
+/// A server with limits for the open internet: a client that is slow to
+/// send its request, or idles on a kept alive connection, is cut off.
+pub fn server(l: Listener) -> http.Server {
+  http.server(l, routes())
+    .with_read_header_timeout(5s)
+    .with_read_timeout(30s)
+    .with_idle_timeout(2m)
+    .with_max_header_bytes(16 * 1024)
+}
+
+/// Serves on a port the system picks, calls it over the network, and
+/// stops: leaving the scope cancels the server's background task.
+fn main(os: Os) ! {
+  let srv = server(os.net.listen("127.0.0.1:0")?)
+  let base = "http://${srv.addr()}"
+  let c = http.client(os.net, timeout: 5s)
+  scope s {
+    s.spawn_background(fn() { srv.serve() })
+    let health = c.get("${base}/health")?
+    os.stdio.println("GET /health -> ${health.status} ${health.text() ?? ""}")
+    let echo = c.send(http.new_request("POST", "${base}/echo", body: "hello".bytes()))?
+    os.stdio.println("POST /echo -> ${echo.status} ${echo.text() ?? ""}")
+    let big = c.send(http.new_request("POST", "${base}/echo", body: "x".repeat(2000).bytes()))?
+    os.stdio.println("POST /echo (2000 bytes) -> ${big.status}")
+  }
+  os.stdio.println("stopped")
+}
+
+test "the routes, in process" {
+  let r = routes()
+  expect(r.call(http.new_request("GET", "/health")).text()) == Some("ok")
+  let big = http.new_request("POST", "/echo", body: "x".repeat(2000).bytes())
+  expect(r.call(big).status) == 413
+}
+
+test "the server, over a real socket" {
+  let srv = server(os.net.listen("127.0.0.1:0")?)
+  let c = http.client(os.net, timeout: 5s)
+  scope s {
+    s.spawn_background(fn() { srv.serve() })
+    let resp = c.send(http.new_request("POST", "http://${srv.addr()}/echo", body: "hi".bytes()))?
+    expect(resp.status) == 200
+    expect(resp.text()) == Some("hi")
+  }
+}
