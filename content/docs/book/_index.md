@@ -14,7 +14,8 @@ before the site is published, and the output shown is what it printed.
    signature says a function can reach, and how to hand out less.
 2. [Error handling](/docs/book/02-error-handling/): errors as values, `from`
    chains, the `??` forms, and when a bug is a fault instead.
-3. Concurrency (planned): tasks, channels, scopes, and isolation.
+3. [Concurrency](/docs/book/03-concurrency/): scopes and tasks, channels,
+   limits and timeouts, and shared state through `Mutex` and `Atomic`.
 4. HTTP services (planned): handlers, routing, and a service built from the
    standard library.
 5. [Testing with fakes](/docs/book/05-testing-with-fakes/): the fake `Os`,

@@ -1,0 +1,5 @@
+doc 0: 4 words
+doc 1: 2 words
+doc 2: 3 words
+doc 3: 0 words
+doc 4: 2 words

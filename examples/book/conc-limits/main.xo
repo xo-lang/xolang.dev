@@ -1,0 +1,58 @@
+use std/task
+
+/// A stand in for a slow call: `ms` milliseconds of work.
+fn work(clock: Clock, ms: Int) -> Int uses clock {
+  clock.sleep(ms * 1ms)
+  ms
+}
+
+/// Runs every job, at most `limit` at once, and keeps a shared tally of
+/// the time spent, behind a Mutex.
+pub fn run_all(clock: Clock, jobs: List[Int], limit: Int) -> (List[Int], Int) uses clock {
+  let total = Mutex[Int].new(0)
+  let results = task.map_concurrent(jobs, limit, fn(ms) {
+    let r = work(clock, ms)
+    total.with(fn(var t) { t += r })
+    r
+  })
+  // work cannot fail (its error type is Never), so Ok is the only case
+  let values = results.map(fn(r) { match r { Ok(v) => v } })
+  (values, total.with_read(fn(t) { t }))
+}
+
+/// The answer, or None when it takes longer than `d`.
+pub fn within(clock: Clock, d: Duration, ms: Int) -> Int? uses clock {
+  match task.with_timeout(clock, d, fn() { work(clock, ms) }) {
+    Ok(v) => Some(v)
+    Err(TimedOut) => None
+  }
+}
+
+fn main(os: Os) {
+  let start = os.clock.now()
+  let (done, total) = run_all(os.clock, [300, 100, 200, 100], 2)
+  os.stdio.println("results ${done}, ${total}ms of work in ${os.clock.since(start).round(100ms)}")
+  os.stdio.println("fast call: ${within(os.clock, 500ms, 100):?}")
+  os.stdio.println("slow call: ${within(os.clock, 500ms, 2000):?}")
+}
+
+test "two at a time: 700ms of work takes 400ms" {
+  let start = os.clock.now()
+  let (done, total) = run_all(os.clock, [300, 100, 200, 100], 2)
+  expect(done) == [300, 100, 200, 100]       // input order, not finish order
+  expect(total) == 700
+  expect(os.clock.since(start)) == 400ms
+}
+
+test "one at a time is the sum" {
+  let start = os.clock.now()
+  run_all(os.clock, [300, 100, 200, 100], 1)
+  expect(os.clock.since(start)) == 700ms
+}
+
+test "a timeout cancels the slow call at its deadline" {
+  let start = os.clock.now()
+  expect(within(os.clock, 500ms, 2000)) == None
+  expect(os.clock.since(start)) == 500ms
+  expect(within(os.clock, 500ms, 100)) == Some(100)
+}

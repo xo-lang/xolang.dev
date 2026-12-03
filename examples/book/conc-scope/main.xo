@@ -1,0 +1,44 @@
+/// Stand ins for two slow services: each sleeps, then answers.
+fn load_user(clock: Clock, id: Int) -> Str uses clock {
+  clock.sleep(300ms)
+  "user ${id}"
+}
+
+fn load_orders(clock: Clock, id: Int) -> Int ! Str uses clock {
+  clock.sleep(200ms)
+  if id == 0 {
+    return Err("no orders for user 0")
+  }
+  id * 3
+}
+
+/// Both lookups run at once; the page is ready when the slower one is.
+pub fn page(clock: Clock, id: Int) -> Str ! Str uses clock {
+  scope s {
+    let user = s.spawn(fn() { load_user(clock, id) })
+    let orders = s.spawn(fn() { load_orders(clock, id) })
+    let n = orders.await?     // an error here leaves the scope and cancels `user`
+    "${user.await}: ${n} orders"
+  }
+}
+
+fn main(os: Os) {
+  let start = os.clock.now()
+  match page(os.clock, 7) {
+    Ok(p) => os.stdio.println(p)
+    Err(e) => os.stdio.println("error: ${e}")
+  }
+  os.stdio.println("took ${os.clock.since(start).round(100ms)}")
+}
+
+test "the two lookups overlap: 300ms, not 500ms" {
+  let start = os.clock.now()
+  expect(page(os.clock, 7)?) == "user 7: 21 orders"
+  expect(os.clock.since(start)) == 300ms
+}
+
+test "an error cancels the other task: the scope ends at 200ms" {
+  let start = os.clock.now()
+  expect(page(os.clock, 0)) == Err("no orders for user 0")
+  expect(os.clock.since(start)) == 200ms
+}

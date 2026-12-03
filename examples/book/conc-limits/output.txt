@@ -1,0 +1,3 @@
+results [300, 100, 200, 100], 700ms of work in 400ms
+fast call: Some(100)
+slow call: None

@@ -1,0 +1,53 @@
+/// Word counts of many documents, counted by `workers` tasks that take
+/// jobs from one channel and send results on another.
+pub fn count_words(docs: List[Str], workers: Int) -> Map[Int, Int]
+  requires workers > 0
+{
+  let jobs = Chan[Int].new(cap: 16)
+  let results = Chan[(Int, Int)].new(cap: 16)
+  scope s {
+    // producer: every job, then close so the workers' loops end
+    s.spawn(fn() {
+      for i in 0..docs.len() {
+        jobs.send(i)
+      }
+      jobs.close()
+    })
+    // workers: receive until jobs is closed and drained
+    let done = Atomic[Int].new(0)
+    for _ in 0..workers {
+      s.spawn(fn() {
+        for i in jobs {
+          results.send((i, docs[i].fields().len()))
+        }
+        if done.add(1) == workers {
+          results.close()      // the last worker out closes results
+        }
+      })
+    }
+    // the body collects; `for` stops once results is closed and drained
+    var counts: Map[Int, Int] = {}
+    for (i, n) in results {
+      counts.put(i, n)
+    }
+    counts
+  }
+}
+
+fn main(os: Os) {
+  let docs = ["the quick brown fox", "jumps over", "the lazy dog", "", "the end"]
+  let counts = count_words(docs, 3)
+  for i in 0..docs.len() {
+    os.stdio.println("doc ${i}: ${counts.get(i) ?? 0} words")
+  }
+}
+
+test "every document is counted once, whatever the interleaving" {
+  let docs = ["a b c", "d", "e f", "g h i j"]
+  expect(count_words(docs, 2)) == {0: 3, 1: 1, 2: 2, 3: 4}
+  expect(count_words(docs, 8)) == {0: 3, 1: 1, 2: 2, 3: 4}
+}
+
+test "no documents, no results" {
+  expect(count_words([], 4)) == {}
+}
