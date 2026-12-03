@@ -14,8 +14,10 @@
 {{- range $dir := slice "tour" "mistakes" }}
   {{- range os.ReadDir (printf "examples/%s" $dir) }}
     {{- $native := false }}
-    {{- if .IsDir }}{{ range os.ReadDir (printf "examples/%s/%s" $dir .Name) }}{{ if strings.HasSuffix .Name ".c" }}{{ $native = true }}{{ end }}{{ end }}{{ end }}
-    {{- /* an example with C files (use c) builds only natively: not in the playground */ -}}
+    {{- $ex := .Name }}
+    {{- if .IsDir }}{{ range os.ReadDir (printf "examples/%s/%s" $dir $ex) }}{{ if strings.HasSuffix .Name ".c" }}{{ $native = true }}{{ end }}{{ if and (eq .Name "xo.mod") (findRE `(?m)^deny ` (readFile (printf "examples/%s/%s/xo.mod" $dir $ex))) }}{{ $native = true }}{{ end }}{{ end }}{{ end }}
+    {{- /* an example with C files (use c) builds only natively, and one whose xo.mod has deny
+      rules needs them, while the playground compiles main.xo alone: not in the playground */ -}}
     {{- if and .IsDir (not $native) }}
       {{- $examples = $examples | append (dict "group" $dir "name" .Name "source" (readFile (printf "examples/%s/%s/main.xo" $dir .Name))) }}
     {{- end }}

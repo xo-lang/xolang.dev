@@ -42,6 +42,8 @@ nothing of its own module, and that no package of the module may import
 `std/http`. A pattern is a package path, or a path ending in `/...` for
 every package under it.
 
+{{% file "mistakes/nonet" "xo.mod" %}}
+
 {{% mistake "nonet" %}}
 
 - A broken rule is error `XO1312` on the import, naming the rule and its

@@ -152,7 +152,9 @@ function examples(group) {
   return readdirSync(dir).filter((d) => statSync(join(dir, d)).isDirectory()).map((name) => {
     const read = (f) => existsSync(join(dir, name, f)) ? readFileSync(join(dir, name, f), "utf8") : null;
     const native = readdirSync(join(dir, name)).some((f) => f.endsWith(".c"));
-    return { name, source: read("main.xo"), output: read("output.txt"), check: read("check.txt"), native };
+    // deny rules in its xo.mod: the playground compiles main.xo alone
+    const mod = /^deny /m.test(read("xo.mod") ?? "");
+    return { name, source: read("main.xo"), output: read("output.txt"), check: read("check.txt"), native, mod };
   });
 }
 
@@ -312,6 +314,13 @@ async function main() {
     }
     pass("run times", times.map((t) => (t / 1000).toFixed(1) + " s").join(", "));
     for (const x of examples("mistakes")) {
+      if (x.mod) {
+        // needs its xo.mod: not in the example menu and no playground link on its page
+        const listed = await b.eval(`[...document.querySelectorAll('#play-example option')].some((o) => o.textContent === ${JSON.stringify(x.name)})`);
+        if (!listed) pass("mistakes/" + x.name + " not offered (needs its xo.mod's deny rules)");
+        else fail("mistakes/" + x.name, "listed in the playground's examples though it needs its xo.mod's deny rules");
+        continue;
+      }
       await b.eval(`t.set(${JSON.stringify(x.source)}); true`);
       const r = await b.eval(`t.press('play-run')`);
       const code = /error (XO\d{4})/.exec(x.check)[1];

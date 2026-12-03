@@ -1,12 +1,14 @@
 {{- /* Usage: {{% mistake "ignored" %}}: a program with a mistake and the real `xo check` output. */ -}}
 {{- $dir := printf "examples/mistakes/%s" (.Get 0) -}}
+{{- /* a mistake whose xo.mod has deny rules needs them: the playground compiles main.xo alone, so no link (play.html leaves it out too) */ -}}
+{{- $mod := and (fileExists (printf "%s/xo.mod" $dir)) (findRE `(?m)^deny ` (readFile (printf "%s/xo.mod" $dir))) -}}
 ```xo
 {{ readFile (printf "%s/main.xo" $dir) | strings.TrimRight "\n" | safeHTML }}
 ```
-
+{{ if not $mod }}
 [Try it in the playground](/play/#example=mistakes/{{ .Get 0 }})
 {.play-link}
-
+{{ end }}
 `xo check` says:
 
 ```text
