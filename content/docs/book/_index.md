@@ -22,7 +22,8 @@ before the site is published, and the output shown is what it printed.
    virtual time, and tests that never touch the network.
 6. [Modules](/docs/book/06-modules/): `xo.mod` and packages, deny
    rules, effect ceilings on dependencies, xo.lock, and publishing.
-7. Deploying (planned): cross compiling and shipping one binary.
+7. [Deploying](/docs/book/07-deploying/): cross compiling, release
+   builds, embedded files and stamped versions, and shipping one binary.
 
 For the API of every standard module, see the
 [std reference](/docs/stdlib/).

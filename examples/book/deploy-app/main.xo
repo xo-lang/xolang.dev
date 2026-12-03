@@ -1,0 +1,41 @@
+use std/http
+
+/// Set at build time: `xo build --stamp VERSION=v1.4.0`.
+const VERSION: Str = "dev"
+
+/// The page, put into the binary when it is built: nothing to copy
+/// beside it on the server.
+const PAGE: Str = embed("static/index.html")
+
+pub fn routes() -> http.Router {
+  var r = http.router()
+  r.handle("GET /", fn(_req) { http.text(200, PAGE).with_header("content-type", "text/html; charset=utf-8") })
+  r.handle("GET /version", fn(_req) { http.text(200, VERSION) })
+  r
+}
+
+/// The address to listen on: $ADDR, or all interfaces on port 8080.
+fn addr(env: Env) -> Str {
+  env.get("ADDR") ?? "0.0.0.0:8080"
+}
+
+fn main(os: Os) ! {
+  os.stdio.println("version ${VERSION}, would listen on ${addr(os.env)}")
+  // a port the system picks, so the example can run anywhere
+  let srv = http.server(os.net.listen("127.0.0.1:0")?, routes())
+  let c = http.client(os.net, timeout: 5s)
+  scope s {
+    s.spawn_background(fn() { srv.serve() })
+    let v = c.get("http://${srv.addr()}/version")?
+    os.stdio.println("GET /version -> ${v.status} ${v.text() ?? ""}")
+    let page = c.get("http://${srv.addr()}/")?
+    os.stdio.println("GET / -> ${page.status}, ${page.body.len()} bytes")
+  }
+}
+
+test "the page and the version come from the binary" {
+  let r = routes()
+  let page = r.call(http.new_request("GET", "/"))
+  expect((page.text() ?? "").contains("All systems normal")) == true
+  expect(r.call(http.new_request("GET", "/version")).text()) == Some("dev")
+}
