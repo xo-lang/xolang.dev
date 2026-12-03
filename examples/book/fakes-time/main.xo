@@ -1,0 +1,54 @@
+/// Calls `f` with the attempt number (1, 2, ...) up to `tries` times,
+/// sleeping between attempts: 1s, then 2s, then 4s. Returns the first
+/// success, or the last error.
+pub fn retry[T, fx: Effects](clock: Clock, tries: Int, f: fn(Int) -> T ! Error uses fx) -> T ! Error uses (clock, fx) {
+  var wait = 1s
+  for n in 1..=tries {
+    match f(n) {
+      Ok(v) => return v
+      Err(e) => {
+        if n == tries {
+          return Err(e)
+        }
+      }
+    }
+    clock.sleep(wait)
+    wait = wait * 2
+  }
+  Err("tries must be at least 1")
+}
+
+/// Ready on the third call: a stand in for a service that is starting.
+fn warming_up(attempt: Int) -> Str ! Error {
+  if attempt < 3 {
+    return Err("not ready (attempt ${attempt})")
+  }
+  "ready on attempt ${attempt}"
+}
+
+fn main(os: Os) {
+  let start = os.clock.now()
+  match retry(os.clock, 5, warming_up) {
+    Ok(s) => os.stdio.println("${s}, after ${os.clock.since(start).truncate(1s)}")
+    Err(e) => os.stdio.println("gave up: ${e.display()}")
+  }
+}
+
+test "retry sleeps 1s, 2s between attempts, on virtual time" {
+  let start = os.clock.now()
+  expect(retry(os.clock, 5, warming_up)?) == "ready on attempt 3"
+  expect(os.clock.sleeps()) == [1s, 2s]
+  expect(os.clock.since(start)) == 3s
+}
+
+test "the last error comes back when every try fails" {
+  let r = retry(os.clock, 2, warming_up)
+  expect(r is Err(_))
+  expect(os.clock.sleeps()) == [1s]
+}
+
+test "virtual time starts at 2026-01-01 and a day passes at once" {
+  expect(os.clock.now().unix()) == 1767225600
+  os.clock.sleep(24h)
+  expect(os.clock.now().unix()) == 1767225600 + 86400
+}

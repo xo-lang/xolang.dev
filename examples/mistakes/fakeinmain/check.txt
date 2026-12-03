@@ -1,0 +1,5 @@
+main.xo:3:38: error XO0601: `Clock[clock]` has no field or method `sleeps`
+  note: did you mean `sleep`?
+  note: did you mean `testing.FakeClock`? `sleeps` is a method of the test fake, which a test's `os.clock` is; a helper that calls it takes `testing.FakeClock`, not `Clock[clock]` (spec/std.md 8.1)
+  fix: replace with `sleep`
+1 module(s), 1 error(s), 0 warning(s)

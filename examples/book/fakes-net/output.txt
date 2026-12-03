@@ -1,0 +1,1 @@
+set REGISTRY to a registry's base URL to look a package up

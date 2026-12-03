@@ -1,0 +1,81 @@
+/// Where the notes live: NOTES_DIR, else notes/ under the working directory.
+pub fn notes_dir(env: Env) -> Str uses env {
+  env.get("NOTES_DIR") ?? "notes"
+}
+
+/// Appends one note and returns how many there are now. MemFs's `write`
+/// creates missing directories and the real one does not, so the
+/// function creates them itself.
+pub fn add_note(fs: Fs, env: Env, text: Str) -> Int ! FsErr uses (fs, env) {
+  let dir = notes_dir(env)
+  let path = "${dir}/notes.txt"
+  fs.create_dir_all(dir)?
+  let old = if fs.exists(path)? { fs.read_text(path)? } else { "" }
+  fs.write(path, "${old}${text}\n".bytes())?
+  old.lines().len() + 1
+}
+
+/// Every note, or none when there is no file yet.
+pub fn notes(fs: Fs, env: Env) -> List[Str] ! FsErr uses (fs.read, env) {
+  let path = "${notes_dir(env)}/notes.txt"
+  if !fs.exists(path)? {
+    return []
+  }
+  fs.read_text(path)?.lines()
+}
+
+fn main(os: Os) -> () ! Error {
+  let args = os.env.args()
+  if args.is_empty() {
+    let all = notes(os.fs, os.env)?
+    if all.is_empty() {
+      os.stdio.println("no notes yet; add one with: notes TEXT")
+    }
+    for (i, n) in all.indexed() {
+      os.stdio.println("${i + 1}. ${n}")
+    }
+    return
+  }
+  if args[0] == "--help" {
+    os.stdio.eprintln("usage: notes [TEXT]")
+    os.proc.exit(2)
+  }
+  let n = add_note(os.fs, os.env, args.join(" "))?
+  os.stdio.println("note ${n} saved in ${notes_dir(os.env)}")
+}
+
+test "the first note creates the file" {
+  expect(add_note(os.fs, os.env, "buy milk")?) == 1
+  expect(add_note(os.fs, os.env, "call Ada")?) == 2
+  expect(os.fs.files()) == {"notes/notes.txt": b"buy milk\ncall Ada\n"}
+}
+
+test "NOTES_DIR moves the file" {
+  os.env.set("NOTES_DIR", "/home/ada/.notes")
+  add_note(os.fs, os.env, "x")?
+  expect(os.fs.read_text("/home/ada/.notes/notes.txt")?) == "x\n"
+}
+
+test "a failed write is an error, and the old notes stay" {
+  os.fs.write("notes/notes.txt", b"keep me\n")?
+  os.fs.fail_next(Write, "notes/notes.txt", FsErr.Io(path: "notes/notes.txt", msg: "disk full"))
+  expect(add_note(os.fs, os.env, "lost") is Err(_))
+  expect(notes(os.fs, os.env)?) == ["keep me"]
+}
+
+test "main lists the notes" {
+  os.fs.write("notes/notes.txt", b"one\ntwo\n")?
+  expect(testing.run_main(main, os)) == 0
+  expect(os.stdio.output()) == "1. one\n2. two\n"
+}
+
+test "main adds its arguments as one note" {
+  expect(testing.run_main(main, os, ["water", "the", "plants"])) == 0
+  expect(os.stdio.output()) == "note 1 saved in notes\n"
+  expect(notes(os.fs, os.env)?) == ["water the plants"]
+}
+
+test "--help exits 2 with the usage on stderr" {
+  expect(testing.run_main(main, os, ["--help"])) == 2
+  expect(os.stdio.errors()) == "usage: notes [TEXT]\n"
+}

@@ -17,8 +17,8 @@ before the site is published, and the output shown is what it printed.
 3. Concurrency (planned): tasks, channels, scopes, and isolation.
 4. HTTP services (planned): handlers, routing, and a service built from the
    standard library.
-5. Testing with fakes (planned): the fake `Os`, virtual time, and tests that
-   never touch the network.
+5. [Testing with fakes](/docs/book/05-testing-with-fakes/): the fake `Os`,
+   virtual time, and tests that never touch the network.
 6. Modules (planned): `xo.mod`, editions, dependencies, and publishing.
 7. Deploying (planned): cross compiling and shipping one binary.
 

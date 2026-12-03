@@ -1,0 +1,4 @@
+fn main(os: Os) {
+  os.clock.sleep(1s)
+  os.stdio.println("slept ${os.clock.sleeps()}")
+}

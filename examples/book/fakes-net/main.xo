@@ -1,0 +1,57 @@
+use std/http
+use std/json
+
+/// The newest release of a package, from a registry's JSON API:
+/// GET BASE/packages/NAME answers {"name": ..., "latest": ...}.
+struct PackageInfo {
+  name: Str
+  latest: Str
+} derive Json
+
+pub fn latest(client: http.Client, base: Str, name: Str) -> Str ! Error uses net.dial {
+  let resp = client.get("${base}/packages/${name}")?
+  if resp.status == 404 {
+    return Err("no package named ${name}")
+  }
+  if resp.status != 200 {
+    return Err("registry answered ${resp.status}")
+  }
+  let info = json.decode[PackageInfo](resp.body)?
+  info.latest
+}
+
+fn main(os: Os) -> () ! Error {
+  let base = os.env.get("REGISTRY") ?? {
+    os.stdio.println("set REGISTRY to a registry's base URL to look a package up")
+    return
+  }
+  let client = http.client(os.net)
+  os.stdio.println(latest(client, base, "json")?)
+}
+
+test "the registry's answer is read" {
+  os.net.handle("GET https://registry.test/packages/{name}", fn(req) {
+    http.json(200, PackageInfo{name: req.param("name"), latest: "1.4.2"})
+  })
+  expect(latest(http.client(os.net), "https://registry.test", "json")?) == "1.4.2"
+  expect(os.net.requests().map(fn(r) { r.path })) == ["/packages/json"]
+}
+
+test "a 404 is an error that names the package" {
+  os.net.handle("GET https://registry.test/packages/{name}", fn(_req) { http.text(404, "not found") })
+  let r = latest(http.client(os.net), "https://registry.test", "nope")
+  expect(r is Err(_))
+  expect(r.err().map(fn(e) { e.display() })) == Some("no package named nope")
+}
+
+test "a dropped connection is an error too" {
+  os.net.handle("GET https://registry.test/packages/{name}", fn(_req) { http.text(200, "{}") })
+  os.net.fail_next("GET https://registry.test/packages/{name}", http.ClientErr.Connect("connection reset"))
+  expect(latest(http.client(os.net), "https://registry.test", "json") is Err(_))
+}
+
+test "with no handler, nothing leaves the test" {
+  let r = latest(http.client(os.net), "https://registry.test", "json")
+  let msg = r.err().map(fn(e) { e.display() }) ?? ""
+  expect(msg.contains("no fake handler"))
+}
