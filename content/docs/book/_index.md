@@ -20,7 +20,8 @@ before the site is published, and the output shown is what it printed.
    middleware and mounted routers, and serving with limits.
 5. [Testing with fakes](/docs/book/05-testing-with-fakes/): the fake `Os`,
    virtual time, and tests that never touch the network.
-6. Modules (planned): `xo.mod`, editions, dependencies, and publishing.
+6. [Modules](/docs/book/06-modules/): `xo.mod` and packages, deny
+   rules, effect ceilings on dependencies, xo.lock, and publishing.
 7. Deploying (planned): cross compiling and shipping one binary.
 
 For the API of every standard module, see the

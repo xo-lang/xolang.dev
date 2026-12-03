@@ -1,0 +1,4 @@
+main.xo:1:1: error XO1312: `example.com/report` may not import `std/http`: denied by `deny example.com/report -> std/http` (xo.mod line 5)
+  note: xo.mod:5:1: the rule (decision 0095)
+  note: move what example.com/report needs into a package it may import, or change the rule; `xo query imports example.com/report` lists its imports
+1 module(s), 1 error(s), 0 warning(s)

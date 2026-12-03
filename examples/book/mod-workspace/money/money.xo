@@ -1,0 +1,18 @@
+/// Splits an amount in cents into n shares that add up to it: the first
+/// shares take the leftover cents.
+pub fn split(total: Int, n: Int) -> List[Int] requires n > 0 {
+  let base = total / n
+  let extra = total % n
+  var shares = List[Int].with_capacity(n)
+  for i in 0..n {
+    shares.push(if i < extra { base + 1 } else { base })
+  }
+  shares
+}
+
+/// Formats cents as dollars: 1050 is "$10.50".
+pub fn format(cents: Int) -> Str {
+  let c = cents % 100
+  let pad = if c < 10 { "0" } else { "" }
+  "$${cents / 100}.${pad}${c}"
+}

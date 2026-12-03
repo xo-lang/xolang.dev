@@ -1,0 +1,27 @@
+/// A note, and the rules every note follows, with no storage in sight.
+pub struct Note {
+  pub id: Int
+  pub body: Str
+}
+
+pub enum NoteErr {
+  Empty
+  TooLong(len: Int)
+}
+
+pub fn (e: NoteErr) display() -> Str {
+  match e {
+    Empty => "a note needs a body"
+    TooLong(len) => "a note is at most ${MAX_LEN} characters, not ${len}"
+  }
+}
+
+pub const MAX_LEN: Int = 280
+
+/// A note's body, checked: not empty, at most MAX_LEN characters.
+pub fn new_note(id: Int, body: Str) -> Note ! NoteErr {
+  let b = body.trim()
+  if b == "" { return Err(NoteErr.Empty) }
+  if b.len() > MAX_LEN { return Err(NoteErr.TooLong(len: b.len())) }
+  Note{id: id, body: b}
+}

@@ -1,0 +1,12 @@
+use example.com/money
+
+fn main(os: Os) {
+  let shares = money.split(1000, 3)
+  os.stdio.println("a $10.00 bill split three ways: ${shares.map(money.format)}")
+}
+
+test "the shares add up to the bill" {
+  let shares = money.split(1000, 3)
+  expect(shares) == [334, 333, 333]
+  expect(shares.fold(0, fn(s, x) { s + x })) == 1000
+}

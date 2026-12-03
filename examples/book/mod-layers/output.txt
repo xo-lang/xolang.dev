@@ -1,0 +1,4 @@
+added 1: buy milk
+refused "   ": a note needs a body
+added 2: call the bank
+2 notes, each at most 280 characters

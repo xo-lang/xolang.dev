@@ -1,0 +1,20 @@
+use example.com/notes/domain
+use example.com/notes/store
+
+fn main(os: Os) {
+  var s = store.empty()
+  for body in ["buy milk", "   ", "call the bank"] {
+    match s.add(body) {
+      Ok(n) => os.stdio.println("added ${n.id}: ${n.body}")
+      Err(e) => os.stdio.println("refused ${body:?}: ${e}")
+    }
+  }
+  os.stdio.println("${s.all().len()} notes, each at most ${domain.MAX_LEN} characters")
+}
+
+test "the store numbers the notes it keeps" {
+  var s = store.empty()
+  expect(s.add("a")?.id) == 1
+  expect(s.add("") is Err(domain.NoteErr.Empty))
+  expect(s.add("b")?.id) == 2
+}

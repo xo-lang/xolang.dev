@@ -1,0 +1,4 @@
+test "a body is trimmed and bounded" {
+  expect(new_note(1, "  hi ")?.body) == "hi"
+  expect(new_note(1, "x".repeat(MAX_LEN + 1)) is Err(NoteErr.TooLong(_)))
+}

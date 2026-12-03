@@ -1,0 +1,11 @@
+use std/http
+
+/// Formats a month's totals. Someone added a client "to fetch rates".
+fn report(totals: Map[Str, Int]) -> Str {
+  let _c = http.new_request("GET", "https://rates.example/today")
+  totals.keys().sort().map(fn(k) { "${k}: ${totals.get(k) ?? 0}" }).join("\n")
+}
+
+fn main(os: Os) {
+  os.stdio.println(report({"rent": 1200, "food": 400}))
+}

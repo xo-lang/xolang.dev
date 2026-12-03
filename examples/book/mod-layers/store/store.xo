@@ -1,0 +1,16 @@
+use example.com/notes/domain
+
+/// Notes in memory, numbered as they are added.
+pub struct Store {
+  notes: List[domain.Note]
+}
+
+pub fn empty() -> Store { Store{notes: []} }
+
+pub fn (var s: Store) add(body: Str) -> domain.Note ! domain.NoteErr {
+  let n = domain.new_note(s.notes.len() + 1, body)?
+  s.notes.push(n)
+  n
+}
+
+pub fn (s: Store) all() -> List[domain.Note] { s.notes }

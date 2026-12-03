@@ -1,0 +1,10 @@
+{{- /* Usage: {{% file "book/mod-layers" "xo.mod" %}}: one file of a checked example other than main.xo (xo.mod, xo.work, a package file), with its path as the caption. */ -}}
+{{- $dir := printf "examples/%s" (.Get 0) -}}
+{{- $rel := .Get 1 -}}
+{{- $lang := "text" -}}
+{{- if strings.HasSuffix $rel ".xo" }}{{ $lang = "xo" }}{{ end -}}
+`{{ path.Base (.Get 0) }}/{{ $rel }}`
+
+```{{ $lang }}
+{{ readFile (printf "%s/%s" $dir $rel) | strings.TrimRight "\n" | safeHTML }}
+```
