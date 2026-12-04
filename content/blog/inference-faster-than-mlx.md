@@ -24,9 +24,18 @@ The tokens Xo generates are the same ids as the reference in every row:
 mlx-lm in float32 for the two small models, and Xo's own exact mode for
 26B. This post is how we got there, including where Xo is not ahead.
 
+**Update, 2026-12-04:** the engine has moved to its own repository,
+[xo-lang/llm](https://github.com/xo-lang/llm), and no longer runs only on
+a Mac. A second backend, written in Xo the same way, runs on Windows and
+Linux through Vulkan (NVIDIA, AMD and Intel GPUs, no Vulkan SDK) and reads
+GGUF and safetensors models. The measurements in this post are the Metal
+backend's on a Mac; the [LLM inference](/docs/llm/) page has the
+requirements and a quick start for both.
+
 ## What it is
 
-`examples/llm/metal` in the Xo repository is about all of it. The GPU
+`engine/metal` in [xo-lang/llm](https://github.com/xo-lang/llm) (at the
+time, `examples/llm/metal` in the Xo repository) is about all of it. The GPU
 kernels are Metal Shading Language source that Xo code builds as
 strings. Those strings are specialized for the model's shapes and the
 mode being run. A small Objective-C file, bound through Xo's `use c`,
