@@ -3,8 +3,8 @@ title: "Documentation"
 description: "Start here: install Xo, write a first program, and find the specification."
 ---
 
-Xo (pronounced *ex-oh*) is a small, statically typed language for backends, tools, and
-web services, designed so AI agents can write, check, cross compile, and debug
+Xo (pronounced *ex-oh*) is a small, statically typed language for backends, tools, web
+services, and AI, designed so AI agents can write, check, cross compile, and debug
 programs with fast, structured feedback.
 
 - [Why Xo? (FAQ)](faq/): what Xo is for, how it relates to Go, and what experimental means.

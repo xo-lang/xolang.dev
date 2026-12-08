@@ -1,7 +1,7 @@
 ---
 title: "Xo FAQ"
 linkTitle: "Why Xo? (FAQ)"
-description: "Xo is a small, statically typed, open source (MIT) language for backends, tools, and web services, built for AI agents to write and check. Answers on installing it, its status, license, platforms, speed against Go, and Go packages."
+description: "Xo is a small, statically typed, open source (MIT) language for backends, tools, web services, and AI, built for AI agents to write and check. Answers on installing it, its status, license, platforms, speed against Go, and Go packages."
 weight: 5
 toc: true
 ---
@@ -9,7 +9,7 @@ toc: true
 ## What is Xo?
 
 Xo is a small, statically typed, open source programming language for
-backends, tools, and web services, designed for AI agents to write and
+backends, tools, web services, and AI, designed for AI agents to write and
 check and for people to read. It compiles to native code for macOS, Linux
 and Windows (and WebAssembly for WASI), and turns the bugs tests usually
 miss, such as ignored errors, nil, missing `match` cases, and data races,
@@ -77,9 +77,14 @@ project or company with a similar name.
 
 ## What is Xo for?
 
-Backends and web services: HTTP APIs, workers, command line tools. It is a
-small, statically typed language that compiles to static binaries for
-Linux, macOS, Windows, and WASI.
+Backends, web services, and AI: HTTP APIs, workers, command line tools,
+and model inference. It is a small, statically typed language that
+compiles to static binaries for Linux, macOS, Windows, and WASI. For AI,
+the standard library reads GGUF and safetensors model files in place
+(`std/gguf`, `std/safetensors`), has FP8 types and packed sub-byte
+quantization (`std/quant`), and explicit SIMD (`std/simd`);
+[xo-lang/llm](https://github.com/xo-lang/llm) is an end-to-end LLM stack
+written in Xo with zero Python.
 
 ## Why design a language for AI agents?
 

@@ -3,7 +3,7 @@
     <div>
       <div class="tag">v{{ hugo.Data.release.version }} · experimental · builds for Linux, Mac, Windows, FreeBSD, WASI</div>
       <h1>A <span>next-generation</span> programming language.</h1>
-      <p class="lede">Xo (pronounced <span class="say">ex-oh</span>) is a small, statically typed, open source (MIT) language for backends, tools, and web services. A human project owner oversees AI that builds and maintains the language. Things like ignored errors, nil, missed cases, and hidden side effects are compile errors in Xo. The compiler is optimized to return helpful information back to the agent (or human).</p>
+      <p class="lede">Xo (pronounced <span class="say">ex-oh</span>) is a small, statically typed, open source (MIT) language for backends, tools, web services, and AI. A human project owner oversees AI that builds and maintains the language. Things like ignored errors, nil, missed cases, and hidden side effects are compile errors in Xo. The compiler is optimized to return helpful information back to the agent (or human).</p>
       <div class="ctas">
         <a class="btn primary" href="{{ "play/#example=tour/hello" | relURL }}">try online</a>
         <a class="btn ghost" href="{{ "docs/getting-started/#install" | relURL }}">install</a>
@@ -58,6 +58,13 @@
           <p>Use C libraries the way Go programs do with cgo: the arm64, x86-64 and LLVM backends bind C headers directly, with effects declared at the boundary.</p>
 <pre class="snip"><span class="p">use</span> c <span class="str">"zlib.h"</span> <span class="p">link</span> <span class="str">"z"</span> <span class="p">uses</span> none
 <span class="dim">// zlib.crc32(0, b"hello")</span></pre>
+        </div>
+        <div class="ix">
+          <div class="from">AI · models in Xo</div>
+          <h3>Run models with no Python</h3>
+          <p>The standard library reads GGUF and safetensors model files in place (<code>std/gguf</code>, <code>std/safetensors</code>), has FP8 types and packed sub-byte quantization (<code>std/quant</code>), and explicit SIMD (<code>std/simd</code>). <a href="https://github.com/xo-lang/llm">xo-lang/llm</a> is an end-to-end LLM stack written in Xo with zero Python: inference on Metal and Vulkan, an OpenAI and Anthropic compatible server, LoRA training, and a coding agent.</p>
+<pre class="snip"><span class="p">use</span> std/gguf
+<span class="dim">// let m = gguf.load(os.fs, "model.gguf")?</span></pre>
         </div>
       </div>
     </div>
