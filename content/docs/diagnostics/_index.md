@@ -77,6 +77,7 @@ prints the explanation below in a terminal.
 | [`XO0415`](xo0415/) | error | checker | a top-level constant's initializer performs an effect (core 3.1, decision 0332) |
 | [`XO0416`](xo0416/) | error | checker | a constant's value holds a handle (`Mutex`, `Chan`, `Atomic`, `Task`, a file) (core 3.1, decision 0332) |
 | [`XO0420`](xo0420/) | error | checker | constant std/time layout is invalid: unknown field, bad field form, or stray brace (std.md 13.3) |
+| [`XO0443`](xo0443/) | error | checker | a constant byte argument has the wrong length for a std function that needs exactly N bytes (`random.seeded`'s 32 byte seed); the run time check stays |
 | [`XO0421`](xo0421/) | error | checker | integer literal does not fit the integer type it takes in context (1.6) |
 | [`XO0422`](xo0422/) | error | checker | unknown or repeated wire name option; the options are `omitempty` and `string` (core 2.2, decisions 0309, 0555); for `derive Proto`, a bad field number, a repeated number or an unknown option (decision 0530); for `derive Cbor(tag:)`, a tag number CBOR fixes (0 to 3, 55799; decision 0665) |
 | [`XO0423`](xo0423/) | error | checker | a field has two wire strings for one format (`json "a" json "b"`) (core 2.2, decision 0315) |
@@ -202,6 +203,8 @@ prints the explanation below in a terminal.
 | [`XO1403`](xo1403/) | error | checker | call in a real-time function of a function that is not real-time, a function value, or an interface method |
 | [`XO1404`](xo1404/) | error | checker | recursion among real-time functions |
 | [`XO1405`](xo1405/) | error | checker | blocking operation (channel, Mutex, scope, select, task) or capability effect in a real-time function |
+| [`XO1406`](xo1406/) | error | checker | `CallSite.caller()` outside a function marked `uses caller` (in an unmarked function, at the top level, or in a closure; core 6.6, decision 0800) |
+| [`XO1407`](xo1407/) | error | checker | a function marked `uses caller` named as a value (a function or method value): it is only called directly (core 6.6, decision 0800) |
 | [`XO1501`](xo1501/) | error | build | `--stamp NAME=VALUE` names no `const NAME: Str = "..."` (a plain string literal) of the main module (decision 0165) |
 | [`XO1502`](xo1502/) | error | build | the go command the Go backend runs (`$XO_GO`, else `go` on PATH) is older than Go 1.24, the oldest Go that builds generated programs and the runtime (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
 | [`XO1503`](xo1503/) | error | build | the Go backend finds no go command: `$XO_GO` is not an executable file, or there is no `go` on PATH; the native backends need none (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
@@ -229,5 +232,8 @@ prints the explanation below in a terminal.
 | [`XO1528`](xo1528/) | error | checker | a buffer whose field is tagged `@kernel_buf: const ...` is passed to a kernel slot the source declares without `const` (decision 0770) |
 | [`XO1527`](xo1527/) | error | checker | a kernel name that two of a struct's `@kernel_source` files declare with different buffers or parameter words (decision 0770) |
 | [`XO1526`](xo1526/) | error | checker | a buffer whose field is tagged `@kernel_buf: TYPE` is passed to a kernel slot of another element type (decision 0770 stage 2) |
+| [`XO1530`](xo1530/) | error | checker | a tensor expression's static or symbolic dimension disagrees with the expected shape contract (`@shape`, `matmul`, `rmsnorm`, broadcast; decision 0794) |
+| [`XO1531`](xo1531/) | error | checker | a tensor expression's rank differs from what a `@shape` contract or fixed-rank `std/ndarray` operation requires (decision 0794) |
+| [`XO1532`](xo1532/) | error | checker | invalid static `reshape`, `permute`, axis index, or element count on a `std/ndarray` operation (decision 0794) |
 | [`XO1521`](xo1521/) | error | build | a Linux program linked with no C library (no `use c`, decision 0206), built with the LLVM backend and `$XO_CLANG`, whose link adds an object (a clang wrapper's) that calls a symbol such a link does not define; found before the compile by a probe link through that clang, and names the object and the symbol (`XO_NOLIBC=0` links the C library) |
 {.codes}

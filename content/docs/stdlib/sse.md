@@ -109,6 +109,8 @@ pub struct Parser {
   data: BytesBuilder = BytesBuilder.new()
   have_data: Bool = false
   last_id: Str = ""
+  pending: List[Bytes] = []
+  pending_len: Int = 0
   dispatched_id: Str = ""
   retry_ms: Int? = None
   failed: SseErr? = None
@@ -130,7 +132,7 @@ pub fn (var p: Parser) feed(chunk: Bytes) -> List[Event] ! SseErr
 The events chunk completes, in order. A line over the limit is an
 error, and every later feed returns it too.
 
-[Source: `std/sse.xo:81`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L81)
+[Source: `std/sse.xo:86`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L86)
 
 #### Parser.fail {#Parser.fail}
 
@@ -138,7 +140,7 @@ error, and every later feed returns it too.
 fn (var p: Parser) fail(e: SseErr) -> List[Event] ! SseErr
 ```
 
-[Source: `std/sse.xo:160`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L160)
+[Source: `std/sse.xo:188`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L188)
 
 #### Parser.last_event_id {#Parser.last_event_id}
 
@@ -149,7 +151,7 @@ pub fn (p: Parser) last_event_id() -> Str
 The last event ID so far (the WHATWG last event ID buffer), "" before
 any `id` field.
 
-[Source: `std/sse.xo:168`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L168)
+[Source: `std/sse.xo:198`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L198)
 
 #### Parser.retry {#Parser.retry}
 
@@ -160,7 +162,7 @@ pub fn (p: Parser) retry() -> Int?
 The reconnection time the latest valid `retry` field set, in
 milliseconds; None before one.
 
-[Source: `std/sse.xo:172`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L172)
+[Source: `std/sse.xo:202`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L202)
 
 #### Parser.dispatched_id {#Parser.dispatched_id}
 
@@ -174,7 +176,7 @@ as Last-Event-ID. Unlike last_event_id, an `id` of an event not yet
 ended (one a break cuts off) is not in it; an id-only event (a blank
 line with no data, never dispatched as an Event) is.
 
-[Source: `std/sse.xo:179`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L179)
+[Source: `std/sse.xo:209`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L209)
 
 #### Parser.set_last_event_id {#Parser.set_last_event_id}
 
@@ -185,7 +187,7 @@ pub fn (var p: Parser) set_last_event_id(id: Str)
 Starts from a client's saved cursor (its Last-Event-ID), as a
 reconnected stream does.
 
-[Source: `std/sse.xo:183`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L183)
+[Source: `std/sse.xo:213`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L213)
 
 #### Parser.line {#Parser.line}
 
@@ -196,7 +198,7 @@ fn (var p: Parser) line(l: Bytes) -> Event?
 One line, its terminator removed: a field, a comment, or the empty line
 that dispatches.
 
-[Source: `std/sse.xo:190`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L190)
+[Source: `std/sse.xo:220`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L220)
 
 ### ReadErr {#ReadErr}
 
@@ -209,7 +211,7 @@ pub enum ReadErr[E] {
 
 Why a Reader stopped: the stream's format or its source.
 
-[Source: `std/sse.xo:326`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L326)
+[Source: `std/sse.xo:356`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L356)
 
 ### Reader {#Reader}
 
@@ -228,7 +230,7 @@ Events read from a byte source as they arrive: `next` until None. At
 the end of the source an unfinished event is dropped, as the standard
 says.
 
-[Source: `std/sse.xo:334`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L334)
+[Source: `std/sse.xo:364`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L364)
 
 #### Reader.next {#Reader.next}
 
@@ -239,7 +241,7 @@ pub fn (var r: Reader[E, fx]) next() -> Event? ! ReadErr[E] uses fx
 The next event; None at the end of the source. An error ends the
 reader: `next` returns None after it.
 
-[Source: `std/sse.xo:357`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L357)
+[Source: `std/sse.xo:387`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L387)
 
 #### Reader.last_event_id {#Reader.last_event_id}
 
@@ -249,7 +251,7 @@ pub fn (r: Reader[E, fx]) last_event_id() -> Str
 
 The stream's last event ID so far (see Parser.last_event_id).
 
-[Source: `std/sse.xo:390`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L390)
+[Source: `std/sse.xo:420`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L420)
 
 #### Reader.retry {#Reader.retry}
 
@@ -259,7 +261,7 @@ pub fn (r: Reader[E, fx]) retry() -> Int?
 
 The latest `retry` in milliseconds (see Parser.retry).
 
-[Source: `std/sse.xo:393`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L393)
+[Source: `std/sse.xo:423`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L423)
 
 #### Reader.dispatched_id {#Reader.dispatched_id}
 
@@ -271,7 +273,7 @@ The last event ID as of the latest blank line read (see
 Parser.dispatched_id): once next has returned every event, the
 Last-Event-ID a reconnection sends.
 
-[Source: `std/sse.xo:398`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L398)
+[Source: `std/sse.xo:428`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L428)
 
 ### Attempt {#Attempt}
 
@@ -287,7 +289,7 @@ pub enum Attempt[E, fx: Effects] {
 One connection attempt of a Source: the stream's bytes, or why there
 are none.
 
-[Source: `std/sse.xo:463`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L463)
+[Source: `std/sse.xo:493`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L493)
 
 ### SourceErr {#SourceErr}
 
@@ -301,7 +303,7 @@ pub enum SourceErr[E] {
 
 Why a Source stopped.
 
-[Source: `std/sse.xo:476`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L476)
+[Source: `std/sse.xo:506`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L506)
 
 #### SourceErr.display {#SourceErr.display}
 
@@ -309,7 +311,7 @@ Why a Source stopped.
 pub fn (e: SourceErr[E]) display() -> Str
 ```
 
-[Source: `std/sse.xo:485`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L485)
+[Source: `std/sse.xo:515`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L515)
 
 ### Source {#Source}
 
@@ -334,7 +336,7 @@ then each `retry` field's) and connects again with the last event ID,
 which a stream event dispatched before the break left. An event cut
 off by the break is dropped.
 
-[Source: `std/sse.xo:498`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L498)
+[Source: `std/sse.xo:528`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L528)
 
 #### Source.next {#Source.next}
 
@@ -345,7 +347,7 @@ pub fn (var s: Source[E, fx]) next() -> Event? ! SourceErr[E] uses (fx, clock)
 The next event, connecting and reconnecting as needed; None once the
 server stopped the stream (Stop). An error ends the source.
 
-[Source: `std/sse.xo:525`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L525)
+[Source: `std/sse.xo:555`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L555)
 
 #### Source.last_event_id {#Source.last_event_id}
 
@@ -355,7 +357,7 @@ pub fn (s: Source[E, fx]) last_event_id() -> Str
 
 The last event ID so far (the next connection's Last-Event-ID).
 
-[Source: `std/sse.xo:597`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L597)
+[Source: `std/sse.xo:627`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L627)
 
 #### Source.retry_ms {#Source.retry_ms}
 
@@ -365,7 +367,7 @@ pub fn (s: Source[E, fx]) retry_ms() -> Int
 
 The reconnection time in milliseconds now.
 
-[Source: `std/sse.xo:600`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L600)
+[Source: `std/sse.xo:630`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L630)
 
 ## Functions
 
@@ -377,7 +379,7 @@ pub fn parser(max_line: Int = MAX_LINE) -> Parser
 
 A parser whose lines may be max_line bytes long (at least 1).
 
-[Source: `std/sse.xo:72`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L72)
+[Source: `std/sse.xo:77`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L77)
 
 ### utf8 {#utf8}
 
@@ -390,7 +392,7 @@ maximal subpart of an invalid sequence is one U+FFFD (`\xE2\x80a` is
 one, then `a`), where Bytes.to_str_lossy, as Go's []rune, gives one per
 byte.
 
-[Source: `std/sse.xo:245`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L245)
+[Source: `std/sse.xo:275`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L275)
 
 ### digits {#digits}
 
@@ -398,7 +400,7 @@ byte.
 fn digits(b: Bytes) -> Bool
 ```
 
-[Source: `std/sse.xo:313`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L313)
+[Source: `std/sse.xo:343`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L343)
 
 ### reader {#reader}
 
@@ -410,7 +412,7 @@ A Reader over src, which returns at most its argument's bytes and None
 at the end (http.BodyReader.read, http.ClientStream.read). last_event_id
 starts the parser's cursor (a reconnection's).
 
-[Source: `std/sse.xo:346`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L346)
+[Source: `std/sse.xo:376`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L376)
 
 ### encode {#encode}
 
@@ -424,7 +426,7 @@ when given, `retry:` when given, one `data:` line for each line of data
 name or id with a line break, an id with NUL, or a negative retry:
 each would change the stream's meaning.
 
-[Source: `std/sse.xo:405`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L405)
+[Source: `std/sse.xo:435`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L435)
 
 ### no_break {#no_break}
 
@@ -432,7 +434,7 @@ each would change the stream's meaning.
 fn no_break(s: Str, what: Str)
 ```
 
-[Source: `std/sse.xo:431`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L431)
+[Source: `std/sse.xo:461`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L461)
 
 ### comment {#comment}
 
@@ -444,7 +446,7 @@ A comment line (`: text`), which a reader ignores; a keep-alive that
 stops an idle connection from timing out. Each line of text is its own
 comment.
 
-[Source: `std/sse.xo:440`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L440)
+[Source: `std/sse.xo:470`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L470)
 
 ### send {#send}
 
@@ -455,7 +457,7 @@ pub fn send(w: http.BodyWriter, text: Str) -> () ! IoErr
 Writes text (from encode or comment) to w and flushes it, so the event
 leaves at once.
 
-[Source: `std/sse.xo:450`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L450)
+[Source: `std/sse.xo:480`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L480)
 
 ### headers {#headers}
 
@@ -466,7 +468,7 @@ pub fn headers() -> Map[Str, Str]
 The response headers of an event stream: `Content-Type:
 text/event-stream` and `Cache-Control: no-cache`.
 
-[Source: `std/sse.xo:457`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L457)
+[Source: `std/sse.xo:487`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L487)
 
 ### source {#source}
 
@@ -478,7 +480,7 @@ A Source calling connect with the last event ID ("" for none) for each
 connection. max_retries: the failed attempts in a row (Retry, or a
 stream that ended without an event) after which next gives up; -1 never.
 
-[Source: `std/sse.xo:516`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L516)
+[Source: `std/sse.xo:546`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L546)
 
 ### subscribe {#subscribe}
 
@@ -492,4 +494,4 @@ one, and headers. A response other than 200 with a text/event-stream
 content type fails it (Protocol with the status), 204 stops it; a
 connection that fails, or a body cut short, is retried.
 
-[Source: `std/sse.xo:607`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L607)
+[Source: `std/sse.xo:637`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L637)

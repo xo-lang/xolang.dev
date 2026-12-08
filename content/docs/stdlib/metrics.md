@@ -13,6 +13,8 @@ generated: "scripts/sync-content.py from `xo doc std/metrics`; edit the doc comm
 - const [`NATIVE_HISTOGRAM_ZERO_THRESHOLD_ZERO`](#NATIVE_HISTOGRAM_ZERO_THRESHOLD_ZERO)
 - const [`EXEMPLAR_MAX_RUNES`](#EXEMPLAR_MAX_RUNES)
 - const [`PROTOBUF_TYPE`](#PROTOBUF_TYPE)
+- const [`RUNTIME_GAUGES`](#RUNTIME_GAUGES)
+- const [`RUNTIME_COUNTERS`](#RUNTIME_COUNTERS)
 - const [`SEP`](#SEP)
 - const [`MAX_SERIES`](#MAX_SERIES)
 - const [`QBUF`](#QBUF)
@@ -168,6 +170,8 @@ generated: "scripts/sync-content.py from `xo doc std/metrics`; edit the doc comm
 - fn [`encoded`](#encoded)
 - fn [`encoded_as`](#encoded_as)
 - fn [`negotiate`](#negotiate)
+- fn [`runtime_one`](#runtime_one)
+- fn [`runtime`](#runtime)
 - fn [`pid_from_file`](#pid_from_file)
 - fn [`proc_text`](#proc_text)
 - fn [`parse_proc_stat`](#parse_proc_stat)
@@ -186,6 +190,22 @@ generated: "scripts/sync-content.py from `xo doc std/metrics`; edit the doc comm
 - fn [`qstream_new`](#qstream_new)
 - fn [`qstate_new`](#qstate_new)
 - fn [`qdrain`](#qdrain)
+- fn [`qsort`](#qsort)
+- fn [`gs_swap`](#gs_swap)
+- fn [`ieee_lt`](#ieee_lt)
+- fn [`gs_less`](#gs_less)
+- fn [`go_sort_floats`](#go_sort_floats)
+- fn [`gs_insertion`](#gs_insertion)
+- fn [`gs_sift_down`](#gs_sift_down)
+- fn [`gs_heap`](#gs_heap)
+- fn [`gs_pdq`](#gs_pdq)
+- fn [`gs_partition`](#gs_partition)
+- fn [`gs_partition_equal`](#gs_partition_equal)
+- fn [`gs_partial_insertion`](#gs_partial_insertion)
+- fn [`gs_break_patterns`](#gs_break_patterns)
+- fn [`gs_choose_pivot`](#gs_choose_pivot)
+- fn [`gs_median`](#gs_median)
+- fn [`gs_reverse`](#gs_reverse)
 - fn [`qf`](#qf)
 - fn [`qinsert`](#qinsert)
 - fn [`qflush`](#qflush)
@@ -224,7 +244,7 @@ pub const DEF_NATIVE_HISTOGRAM_ZERO_THRESHOLD: Float = 2.938735877055719e-39
 
 client_golang's DefNativeHistogramZeroThreshold: 2^-128.
 
-[Source: `std/metrics.xo:111`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L111)
+[Source: `std/metrics.xo:115`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L115)
 
 ### NATIVE_HISTOGRAM_ZERO_THRESHOLD_ZERO {#NATIVE_HISTOGRAM_ZERO_THRESHOLD_ZERO}
 
@@ -235,7 +255,7 @@ pub const NATIVE_HISTOGRAM_ZERO_THRESHOLD_ZERO: Float = -1.0
 client_golang's NativeHistogramZeroThresholdZero: a zero threshold of
 0 (a threshold of 0 itself picks the default in Go's options).
 
-[Source: `std/metrics.xo:115`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L115)
+[Source: `std/metrics.xo:119`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L119)
 
 ### EXEMPLAR_MAX_RUNES {#EXEMPLAR_MAX_RUNES}
 
@@ -246,7 +266,7 @@ pub const EXEMPLAR_MAX_RUNES: Int = 128
 The most runes an exemplar's label names and values hold together
 (client_golang's ExemplarMaxRunes).
 
-[Source: `std/metrics.xo:150`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L150)
+[Source: `std/metrics.xo:154`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L154)
 
 ### PROTOBUF_TYPE {#PROTOBUF_TYPE}
 
@@ -256,7 +276,48 @@ pub const PROTOBUF_TYPE: Str = "application/vnd.google.protobuf; proto=io.promet
 
 The Accept and Content-Type of the protobuf exposition.
 
-[Source: `std/metrics.xo:1038`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1038)
+[Source: `std/metrics.xo:1045`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1045)
+
+### RUNTIME_GAUGES {#RUNTIME_GAUGES}
+
+```xo
+const RUNTIME_GAUGES: List[(Str, Str, Str)] = [
+  ("xo_tasks_live", "Live tasks, the root one included (Go's /sched/goroutines:goroutines).", "tasks_live"),
+  ("xo_threads_workers", "The scheduler's worker threads (Go's /sched/gomaxprocs:threads).", "workers"),
+  ("xo_heap_chunks", "The 4 MiB chunks the heap's size classes were carved from.", "heap_chunks"),
+  ("xo_heap_cache_bytes", "Bytes of freed large blocks kept mapped for reuse.", "heap_cache_bytes"),
+  ("xo_fds_open", "The process's open file descriptors (Linux and macOS).", "fds_open"),
+  ("xo_timers_pending", "The event loop's pending timers (sleeps, deadlines, timeouts).", "timers_pending"),
+]
+```
+
+The runtime's gauges always kept (decision 0638 step 3): name, help,
+and the debug.runtime_stat or memory reader behind each.
+
+[Source: `std/metrics.xo:1789`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1789)
+
+### RUNTIME_COUNTERS {#RUNTIME_COUNTERS}
+
+```xo
+const RUNTIME_COUNTERS: List[(Str, Str, Str)] = [
+  ("xo_sched_spawns_total", "Tasks spawned (XO_RTSTATS).", "spawn"),
+  ("xo_sched_steals_total", "Tasks a worker took from another's queue (XO_RTSTATS).", "steal"),
+  ("xo_sched_wakes_total", "Wakes of idle workers (XO_RTSTATS).", "wake"),
+  ("xo_sched_parks_total", "Tasks parked to wait (XO_RTSTATS).", "fiber_park"),
+  ("xo_lock_slow_total", "Lock acquisitions that had to wait (XO_RTSTATS).", "lock_slow"),
+  ("xo_net_reads_total", "Socket reads (XO_RTSTATS).", "net_read"),
+  ("xo_net_writes_total", "Socket writes (XO_RTSTATS).", "net_write"),
+  ("xo_net_again_total", "Socket operations that would block and waited for the poller (XO_RTSTATS).", "net_again"),
+  ("xo_poll_returns_total", "Returns from the poller's wait (XO_RTSTATS).", "poll_return"),
+  ("xo_poll_events_total", "Events the poller delivered (XO_RTSTATS).", "poll_event"),
+  ("xo_poll_wakes_total", "Wakes of the poller by another thread (XO_RTSTATS).", "poll_wake"),
+]
+```
+
+The scheduler's counters, kept only while XO_RTSTATS is on: name,
+help, and the /sched counter behind each.
+
+[Source: `std/metrics.xo:1800`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1800)
 
 ### SEP {#SEP}
 
@@ -264,7 +325,7 @@ The Accept and Content-Type of the protobuf exposition.
 const SEP = "\x1f"
 ```
 
-[Source: `std/metrics.xo:2027`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2027)
+[Source: `std/metrics.xo:2112`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2112)
 
 ### MAX_SERIES {#MAX_SERIES}
 
@@ -272,7 +333,7 @@ const SEP = "\x1f"
 const MAX_SERIES = 10000
 ```
 
-[Source: `std/metrics.xo:2029`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2029)
+[Source: `std/metrics.xo:2114`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2114)
 
 ### QBUF {#QBUF}
 
@@ -282,7 +343,7 @@ const QBUF = 500
 
 perks' buffer size: a stream merges its buffer when it holds this many.
 
-[Source: `std/metrics.xo:2158`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2158)
+[Source: `std/metrics.xo:2244`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2244)
 
 ## Types
 
@@ -303,7 +364,7 @@ bits), 1 the observation count, 2 the sum (bits), 3 and on a
 histogram's bucket counts, one bucket each. Internal: use the
 instruments.
 
-[Source: `std/metrics.xo:26`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L26)
+[Source: `std/metrics.xo:28`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L28)
 
 ### Store {#Store}
 
@@ -319,7 +380,7 @@ index in `list`. A hit reads `list[i].cells` in place, where a
 Map[Str, Series] get copied the Series: three shared lists counted up
 and down, six atomic updates per labelled inc (2026-11-15). Internal.
 
-[Source: `std/metrics.xo:37`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L37)
+[Source: `std/metrics.xo:39`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L39)
 
 ### QSample {#QSample}
 
@@ -335,7 +396,7 @@ A CKMS targeted quantile stream (beorn7/perks, which Prometheus'
 client uses): samples (value, width, delta), the unsorted buffer, and
 the count. Internal.
 
-[Source: `std/metrics.xo:45`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L45)
+[Source: `std/metrics.xo:47`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L47)
 
 ### QStream {#QStream}
 
@@ -344,10 +405,11 @@ pub struct QStream {
   pub l: List[QSample]
   pub b: List[Float]
   pub n: Float
+  pub sorted: Bool = false
 }
 ```
 
-[Source: `std/metrics.xo:51`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L51)
+[Source: `std/metrics.xo:53`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L53)
 
 ### QState {#QState}
 
@@ -366,7 +428,7 @@ observation goes into each; the head one answers; at a scrape with a
 time, the head is reset and the next becomes head once its time ran
 out. Internal.
 
-[Source: `std/metrics.xo:61`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L61)
+[Source: `std/metrics.xo:65`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L65)
 
 ### Sample {#Sample}
 
@@ -395,7 +457,7 @@ the series started counting, is a counter's, histogram's or summary's
 (the *WithCreatedTimestamp constructors) and is OTLP's start time; the
 0.0.4 text has no created times.
 
-[Source: `std/metrics.xo:81`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L81)
+[Source: `std/metrics.xo:85`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L85)
 
 ### NativeHistogram {#NativeHistogram}
 
@@ -414,7 +476,7 @@ its schema (-4 to 8: bucket boundaries at powers of 2^(2^-schema)),
 the zero bucket's threshold and count, and the counts of the positive
 and negative buckets by index. Make one with `native_histogram`.
 
-[Source: `std/metrics.xo:102`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L102)
+[Source: `std/metrics.xo:106`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L106)
 
 ### Exemplar {#Exemplar}
 
@@ -430,7 +492,7 @@ A sample's exemplar in OpenMetrics (client_golang's Exemplar): its
 labels (at most EXEMPLAR_MAX_RUNES runes of names and values), the
 observed value, and when. Make one with `exemplar`, which checks it.
 
-[Source: `std/metrics.xo:142`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L142)
+[Source: `std/metrics.xo:146`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L146)
 
 ### Kind {#Kind}
 
@@ -440,7 +502,7 @@ pub enum Kind { Counter, Gauge, Untyped, Histogram, Summary }
 
 The kind of a collector's series.
 
-[Source: `std/metrics.xo:153`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L153)
+[Source: `std/metrics.xo:157`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L157)
 
 ### Family {#Family}
 
@@ -468,7 +530,7 @@ untyped (a reader only);
 reads: a scrape time reader (gauge_func, counter_func, collector);
 objectives, max_age_ms and age_buckets: a summary's. Internal.
 
-[Source: `std/metrics.xo:159`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L159)
+[Source: `std/metrics.xo:163`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L163)
 
 ### Registry {#Registry}
 
@@ -476,6 +538,7 @@ objectives, max_age_ms and age_buckets: a summary's. Internal.
 pub struct Registry {
   pub families: Mutex[List[Family]]
   pub dropped: Atomic[Int]
+  names: Mutex[Map[Str, Bool]]
   pub prefix: Str = ""
   pub consts: List[(Str, Str)] = []
 }
@@ -483,7 +546,7 @@ pub struct Registry {
 
 A set of instruments. Cloning shares it. Its fields are internal.
 
-[Source: `std/metrics.xo:182`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L182)
+[Source: `std/metrics.xo:186`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L186)
 
 #### Registry.wrap {#Registry.wrap}
 
@@ -501,7 +564,7 @@ invalid label name, or one the registry has already, is a fault. The
 constant labels come before an instrument's own in the exposition,
 sorted by name; an instrument with a label of the same name is a fault.
 
-[Source: `std/metrics.xo:264`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L264)
+[Source: `std/metrics.xo:271`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L271)
 
 #### Registry.counter {#Registry.counter}
 
@@ -515,7 +578,7 @@ second instrument with the same name, an invalid name or label, or
 buckets that do not increase is a fault: they are programmer errors,
 found at start.
 
-[Source: `std/metrics.xo:283`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L283)
+[Source: `std/metrics.xo:290`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L290)
 
 #### Registry.gauge {#Registry.gauge}
 
@@ -523,7 +586,7 @@ found at start.
 pub fn (r: Registry) gauge(name: Str, help: Str, labels: List[Str] = [], constraints: Map[Str, fn(Str) -> Str] = {}) -> Gauge
 ```
 
-[Source: `std/metrics.xo:287`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L287)
+[Source: `std/metrics.xo:294`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L294)
 
 #### Registry.histogram {#Registry.histogram}
 
@@ -531,7 +594,7 @@ pub fn (r: Registry) gauge(name: Str, help: Str, labels: List[Str] = [], constra
 pub fn (r: Registry) histogram(name: Str, help: Str, labels: List[Str] = [], buckets: List[Float] = latency_buckets(), constraints: Map[Str, fn(Str) -> Str] = {}) -> Histogram
 ```
 
-[Source: `std/metrics.xo:291`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L291)
+[Source: `std/metrics.xo:298`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L298)
 
 #### Registry.summary {#Registry.summary}
 
@@ -546,7 +609,7 @@ quantiles cover the last `max_age` in `age_buckets` steps, aged when a
 scrape passes the time (`text(now)`, `handler_at(clock)`): a summary
 never scraped with a time keeps every observation.
 
-[Source: `std/metrics.xo:457`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L457)
+[Source: `std/metrics.xo:464`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L464)
 
 #### Registry.gauge_func {#Registry.gauge_func}
 
@@ -557,7 +620,7 @@ pub fn (r: Registry) gauge_func(name: Str, help: Str, f: fn() -> Float uses sync
 A gauge (counter) whose value f returns at each scrape (GaugeFunc,
 CounterFunc).
 
-[Source: `std/metrics.xo:486`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L486)
+[Source: `std/metrics.xo:493`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L493)
 
 #### Registry.counter_func {#Registry.counter_func}
 
@@ -565,7 +628,7 @@ CounterFunc).
 pub fn (r: Registry) counter_func(name: Str, help: Str, f: fn() -> Float uses sync)
 ```
 
-[Source: `std/metrics.xo:490`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L490)
+[Source: `std/metrics.xo:497`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L497)
 
 #### Registry.untyped_func {#Registry.untyped_func}
 
@@ -576,7 +639,7 @@ pub fn (r: Registry) untyped_func(name: Str, help: Str, f: fn() -> Float uses sy
 A series of no type (`# TYPE name untyped`) whose value f returns at
 each scrape (client_golang's UntypedFunc).
 
-[Source: `std/metrics.xo:496`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L496)
+[Source: `std/metrics.xo:503`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L503)
 
 #### Registry.collector {#Registry.collector}
 
@@ -589,7 +652,7 @@ NewConstMetric, NewConstHistogram and NewConstSummary): one Sample per
 series, its values one per label. A gauge or untyped sample's `created`
 is ignored: such a series has no start (Go's constructor refuses one).
 
-[Source: `std/metrics.xo:504`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L504)
+[Source: `std/metrics.xo:511`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L511)
 
 #### Registry.text {#Registry.text}
 
@@ -602,7 +665,7 @@ instruments in the order they were made, series sorted by label
 values, histograms as cumulative `_bucket{le=...}`, `_sum` and
 `_count`, and `xo_metrics_dropped_total`.
 
-[Source: `std/metrics.xo:808`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L808)
+[Source: `std/metrics.xo:815`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L815)
 
 #### Registry.open_metrics {#Registry.open_metrics}
 
@@ -617,7 +680,7 @@ as promhttp writes it with EnableOpenMetrics): a counter named
 when they would have no point; timestamps are seconds; exemplars follow
 their sample (`# {trace_id="1"} 0.5 1520879607.789`); it ends `# EOF`.
 
-[Source: `std/metrics.xo:830`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L830)
+[Source: `std/metrics.xo:837`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L837)
 
 #### Registry.protobuf {#Registry.protobuf}
 
@@ -630,7 +693,7 @@ preceded by its length as a varint: expfmt's FmtProtoDelim), the only
 one that carries native histograms. Families and series are as in
 `text`, exemplars and created times included.
 
-[Source: `std/metrics.xo:1014`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1014)
+[Source: `std/metrics.xo:1021`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1021)
 
 #### Registry.handler {#Registry.handler}
 
@@ -648,7 +711,7 @@ EnableOpenMetrics), a request whose Accept names
 `application/openmetrics-text` gets `open_metrics()`, exemplars
 included.
 
-[Source: `std/metrics.xo:1632`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1632)
+[Source: `std/metrics.xo:1639`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1639)
 
 #### Registry.handler_at {#Registry.handler_at}
 
@@ -658,7 +721,7 @@ pub fn (r: Registry) handler_at(clock: Clock[clock], offer: List[Compression] = 
 
 handler, each scrape passing the clock's time to text (summaries age).
 
-[Source: `std/metrics.xo:1643`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1643)
+[Source: `std/metrics.xo:1650`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1650)
 
 #### Registry.middleware {#Registry.middleware}
 
@@ -684,7 +747,7 @@ InstrumentHandlerRequestSize and InstrumentHandlerResponseSize, in
 `size_buckets()`. A handler returns its whole response, so the time
 to the header is `http_request_seconds` (InstrumentHandlerTimeToWriteHeader).
 
-[Source: `std/metrics.xo:1729`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1729)
+[Source: `std/metrics.xo:1736`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1736)
 
 #### Registry.runtime_collector {#Registry.runtime_collector}
 
@@ -697,7 +760,7 @@ Xo's runtime): `xo_heap_bytes` (debug.mem_mapped, what the memory
 budget measures) and `xo_heap_peak_bytes` (debug.mem_peak), 0 on the Go
 backend.
 
-[Source: `std/metrics.xo:1775`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1775)
+[Source: `std/metrics.xo:1782`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1782)
 
 #### Registry.process_collector {#Registry.process_collector}
 
@@ -705,7 +768,7 @@ backend.
 pub fn (r: Registry) process_collector(clock: Clock[clock], namespace: Str = "") -> ProcessCollector uses clock
 ```
 
-[Source: `std/metrics.xo:1794`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1794)
+[Source: `std/metrics.xo:1879`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1879)
 
 #### Registry.pid_collector {#Registry.pid_collector}
 
@@ -713,7 +776,7 @@ pub fn (r: Registry) process_collector(clock: Clock[clock], namespace: Str = "")
 pub fn (r: Registry) pid_collector(namespace: Str = "") -> PidCollector
 ```
 
-[Source: `std/metrics.xo:1838`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1838)
+[Source: `std/metrics.xo:1923`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1923)
 
 #### Registry.build_info {#Registry.build_info}
 
@@ -726,7 +789,7 @@ NewBuildInfoCollector, whose go_build_info reads the main module from
 the binary): Xo's binaries hold no module record, so main passes it;
 "unknown" for what it leaves out, as Go's.
 
-[Source: `std/metrics.xo:1918`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1918)
+[Source: `std/metrics.xo:2003`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2003)
 
 #### Registry.client_send {#Registry.client_send}
 
@@ -741,7 +804,7 @@ RoundTripperFunc): `http_client_requests_total{method,code}` (code is
 the status, or `error` when the send failed),
 `http_client_request_seconds{method}` and `http_client_in_flight`.
 
-[Source: `std/metrics.xo:1950`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1950)
+[Source: `std/metrics.xo:2035`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2035)
 
 ### Counter {#Counter}
 
@@ -754,7 +817,7 @@ pub struct Counter {
 
 A value that only goes up.
 
-[Source: `std/metrics.xo:198`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L198)
+[Source: `std/metrics.xo:205`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L205)
 
 #### Counter.inc {#Counter.inc}
 
@@ -768,7 +831,7 @@ A registry holds at most `max_series` (10,000) series per instrument:
 a new series past it is dropped and counted in
 `xo_metrics_dropped_total`.
 
-[Source: `std/metrics.xo:300`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L300)
+[Source: `std/metrics.xo:307`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L307)
 
 #### Counter.add {#Counter.add}
 
@@ -776,7 +839,7 @@ a new series past it is dropped and counted in
 pub fn (c: Counter) add(n: Float, values0: List[Str] = [])
 ```
 
-[Source: `std/metrics.xo:311`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L311)
+[Source: `std/metrics.xo:318`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L318)
 
 #### Counter.child {#Counter.child}
 
@@ -789,7 +852,7 @@ wrong count is a fault): the series is made if it is new. Past
 `max_series` the child counts into a series nothing exposes, and the drop
 is counted in `xo_metrics_dropped_total` as `inc` counts it.
 
-[Source: `std/metrics.xo:403`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L403)
+[Source: `std/metrics.xo:410`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L410)
 
 #### Counter.remove {#Counter.remove}
 
@@ -800,7 +863,7 @@ pub fn (c: Counter) remove(values: List[Str]) -> Bool
 Removes the series of the label values (DeleteLabelValues): whether
 there was one.
 
-[Source: `std/metrics.xo:517`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L517)
+[Source: `std/metrics.xo:524`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L524)
 
 #### Counter.reset {#Counter.reset}
 
@@ -810,7 +873,7 @@ pub fn (c: Counter) reset()
 
 Removes every series (Reset).
 
-[Source: `std/metrics.xo:526`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L526)
+[Source: `std/metrics.xo:533`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L533)
 
 #### Counter.curry_with {#Counter.curry_with}
 
@@ -825,7 +888,7 @@ their order. It shares the series with the instrument it came from;
 of the instrument's is an error (`label name "x" is already curried`,
 `N unknown label(s) found during currying`).
 
-[Source: `std/metrics.xo:547`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L547)
+[Source: `std/metrics.xo:554`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L554)
 
 #### Counter.must_curry_with {#Counter.must_curry_with}
 
@@ -835,7 +898,7 @@ pub fn (c: Counter) must_curry_with(labels: Map[Str, Str]) -> Counter
 
 curry_with, with an error as a fault (MustCurryWith).
 
-[Source: `std/metrics.xo:564`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L564)
+[Source: `std/metrics.xo:571`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L571)
 
 #### Counter.delete_partial_match {#Counter.delete_partial_match}
 
@@ -848,7 +911,7 @@ Removes every series whose label values include all of `labels`
 matches (call it on the instrument it was curried from), as in
 client_golang.
 
-[Source: `std/metrics.xo:596`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L596)
+[Source: `std/metrics.xo:603`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L603)
 
 #### Counter.add_with_exemplar {#Counter.add_with_exemplar}
 
@@ -860,7 +923,7 @@ add, keeping `ex` (with the value n) as the series' exemplar
 (client_golang's ExemplarAdder.AddWithExemplar); an exemplar that
 `exemplar` refuses is a fault, as Go's panic.
 
-[Source: `std/metrics.xo:624`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L624)
+[Source: `std/metrics.xo:631`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L631)
 
 ### Gauge {#Gauge}
 
@@ -873,7 +936,7 @@ pub struct Gauge {
 
 A value that goes up and down.
 
-[Source: `std/metrics.xo:205`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L205)
+[Source: `std/metrics.xo:212`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L212)
 
 #### Gauge.set {#Gauge.set}
 
@@ -881,7 +944,7 @@ A value that goes up and down.
 pub fn (g: Gauge) set(v: Float, values0: List[Str] = [])
 ```
 
-[Source: `std/metrics.xo:333`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L333)
+[Source: `std/metrics.xo:340`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L340)
 
 #### Gauge.add {#Gauge.add}
 
@@ -889,7 +952,7 @@ pub fn (g: Gauge) set(v: Float, values0: List[Str] = [])
 pub fn (g: Gauge) add(v: Float, values0: List[Str] = [])
 ```
 
-[Source: `std/metrics.xo:347`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L347)
+[Source: `std/metrics.xo:354`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L354)
 
 #### Gauge.child {#Gauge.child}
 
@@ -897,7 +960,7 @@ pub fn (g: Gauge) add(v: Float, values0: List[Str] = [])
 pub fn (g: Gauge) child(values0: List[Str] = []) -> GaugeChild
 ```
 
-[Source: `std/metrics.xo:408`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L408)
+[Source: `std/metrics.xo:415`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L415)
 
 #### Gauge.remove {#Gauge.remove}
 
@@ -905,7 +968,7 @@ pub fn (g: Gauge) child(values0: List[Str] = []) -> GaugeChild
 pub fn (g: Gauge) remove(values: List[Str]) -> Bool
 ```
 
-[Source: `std/metrics.xo:519`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L519)
+[Source: `std/metrics.xo:526`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L526)
 
 #### Gauge.reset {#Gauge.reset}
 
@@ -913,7 +976,7 @@ pub fn (g: Gauge) remove(values: List[Str]) -> Bool
 pub fn (g: Gauge) reset()
 ```
 
-[Source: `std/metrics.xo:528`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L528)
+[Source: `std/metrics.xo:535`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L535)
 
 #### Gauge.curry_with {#Gauge.curry_with}
 
@@ -921,7 +984,7 @@ pub fn (g: Gauge) reset()
 pub fn (g: Gauge) curry_with(labels: Map[Str, Str]) -> Gauge ! MetricsErr
 ```
 
-[Source: `std/metrics.xo:551`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L551)
+[Source: `std/metrics.xo:558`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L558)
 
 #### Gauge.must_curry_with {#Gauge.must_curry_with}
 
@@ -929,7 +992,7 @@ pub fn (g: Gauge) curry_with(labels: Map[Str, Str]) -> Gauge ! MetricsErr
 pub fn (g: Gauge) must_curry_with(labels: Map[Str, Str]) -> Gauge
 ```
 
-[Source: `std/metrics.xo:571`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L571)
+[Source: `std/metrics.xo:578`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L578)
 
 #### Gauge.delete_partial_match {#Gauge.delete_partial_match}
 
@@ -937,7 +1000,7 @@ pub fn (g: Gauge) must_curry_with(labels: Map[Str, Str]) -> Gauge
 pub fn (g: Gauge) delete_partial_match(labels: Map[Str, Str]) -> Int
 ```
 
-[Source: `std/metrics.xo:598`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L598)
+[Source: `std/metrics.xo:605`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L605)
 
 ### Histogram {#Histogram}
 
@@ -950,7 +1013,7 @@ pub struct Histogram {
 
 Observations counted in buckets, with their count and sum.
 
-[Source: `std/metrics.xo:212`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L212)
+[Source: `std/metrics.xo:219`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L219)
 
 #### Histogram.observe {#Histogram.observe}
 
@@ -958,7 +1021,7 @@ Observations counted in buckets, with their count and sum.
 pub fn (h: Histogram) observe(v: Float, values0: List[Str] = [])
 ```
 
-[Source: `std/metrics.xo:364`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L364)
+[Source: `std/metrics.xo:371`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L371)
 
 #### Histogram.child {#Histogram.child}
 
@@ -966,7 +1029,7 @@ pub fn (h: Histogram) observe(v: Float, values0: List[Str] = [])
 pub fn (h: Histogram) child(values0: List[Str] = []) -> HistogramChild
 ```
 
-[Source: `std/metrics.xo:413`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L413)
+[Source: `std/metrics.xo:420`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L420)
 
 #### Histogram.remove {#Histogram.remove}
 
@@ -974,7 +1037,7 @@ pub fn (h: Histogram) child(values0: List[Str] = []) -> HistogramChild
 pub fn (h: Histogram) remove(values: List[Str]) -> Bool
 ```
 
-[Source: `std/metrics.xo:521`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L521)
+[Source: `std/metrics.xo:528`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L528)
 
 #### Histogram.reset {#Histogram.reset}
 
@@ -982,7 +1045,7 @@ pub fn (h: Histogram) remove(values: List[Str]) -> Bool
 pub fn (h: Histogram) reset()
 ```
 
-[Source: `std/metrics.xo:530`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L530)
+[Source: `std/metrics.xo:537`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L537)
 
 #### Histogram.curry_with {#Histogram.curry_with}
 
@@ -990,7 +1053,7 @@ pub fn (h: Histogram) reset()
 pub fn (h: Histogram) curry_with(labels: Map[Str, Str]) -> Histogram ! MetricsErr
 ```
 
-[Source: `std/metrics.xo:555`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L555)
+[Source: `std/metrics.xo:562`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L562)
 
 #### Histogram.must_curry_with {#Histogram.must_curry_with}
 
@@ -998,7 +1061,7 @@ pub fn (h: Histogram) curry_with(labels: Map[Str, Str]) -> Histogram ! MetricsEr
 pub fn (h: Histogram) must_curry_with(labels: Map[Str, Str]) -> Histogram
 ```
 
-[Source: `std/metrics.xo:578`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L578)
+[Source: `std/metrics.xo:585`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L585)
 
 #### Histogram.delete_partial_match {#Histogram.delete_partial_match}
 
@@ -1006,7 +1069,7 @@ pub fn (h: Histogram) must_curry_with(labels: Map[Str, Str]) -> Histogram
 pub fn (h: Histogram) delete_partial_match(labels: Map[Str, Str]) -> Int
 ```
 
-[Source: `std/metrics.xo:600`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L600)
+[Source: `std/metrics.xo:607`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L607)
 
 #### Histogram.observe_with_exemplar {#Histogram.observe_with_exemplar}
 
@@ -1017,7 +1080,7 @@ pub fn (h: Histogram) observe_with_exemplar(v: Float, ex: Exemplar, values0: Lis
 observe, keeping `ex` (with the value v) as the exemplar of the bucket
 v falls in (ExemplarObserver.ObserveWithExemplar).
 
-[Source: `std/metrics.xo:632`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L632)
+[Source: `std/metrics.xo:639`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L639)
 
 ### Summary {#Summary}
 
@@ -1031,7 +1094,7 @@ pub struct Summary {
 Observations summarized as quantiles (within each objective's error),
 with their count and sum.
 
-[Source: `std/metrics.xo:220`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L220)
+[Source: `std/metrics.xo:227`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L227)
 
 #### Summary.child {#Summary.child}
 
@@ -1039,7 +1102,7 @@ with their count and sum.
 pub fn (s: Summary) child(values0: List[Str] = []) -> SummaryChild
 ```
 
-[Source: `std/metrics.xo:418`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L418)
+[Source: `std/metrics.xo:425`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L425)
 
 #### Summary.observe {#Summary.observe}
 
@@ -1047,7 +1110,7 @@ pub fn (s: Summary) child(values0: List[Str] = []) -> SummaryChild
 pub fn (s: Summary) observe(v: Float, values0: List[Str] = [])
 ```
 
-[Source: `std/metrics.xo:470`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L470)
+[Source: `std/metrics.xo:477`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L477)
 
 #### Summary.remove {#Summary.remove}
 
@@ -1055,7 +1118,7 @@ pub fn (s: Summary) observe(v: Float, values0: List[Str] = [])
 pub fn (s: Summary) remove(values: List[Str]) -> Bool
 ```
 
-[Source: `std/metrics.xo:523`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L523)
+[Source: `std/metrics.xo:530`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L530)
 
 #### Summary.reset {#Summary.reset}
 
@@ -1063,7 +1126,7 @@ pub fn (s: Summary) remove(values: List[Str]) -> Bool
 pub fn (s: Summary) reset()
 ```
 
-[Source: `std/metrics.xo:532`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L532)
+[Source: `std/metrics.xo:539`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L539)
 
 #### Summary.curry_with {#Summary.curry_with}
 
@@ -1071,7 +1134,7 @@ pub fn (s: Summary) reset()
 pub fn (s: Summary) curry_with(labels: Map[Str, Str]) -> Summary ! MetricsErr
 ```
 
-[Source: `std/metrics.xo:559`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L559)
+[Source: `std/metrics.xo:566`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L566)
 
 #### Summary.must_curry_with {#Summary.must_curry_with}
 
@@ -1079,7 +1142,7 @@ pub fn (s: Summary) curry_with(labels: Map[Str, Str]) -> Summary ! MetricsErr
 pub fn (s: Summary) must_curry_with(labels: Map[Str, Str]) -> Summary
 ```
 
-[Source: `std/metrics.xo:585`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L585)
+[Source: `std/metrics.xo:592`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L592)
 
 #### Summary.delete_partial_match {#Summary.delete_partial_match}
 
@@ -1087,7 +1150,7 @@ pub fn (s: Summary) must_curry_with(labels: Map[Str, Str]) -> Summary
 pub fn (s: Summary) delete_partial_match(labels: Map[Str, Str]) -> Int
 ```
 
-[Source: `std/metrics.xo:602`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L602)
+[Source: `std/metrics.xo:609`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L609)
 
 ### CounterChild {#CounterChild}
 
@@ -1104,7 +1167,7 @@ again; it is safe from any task. `remove` and `reset` detach the series
 from the exposition: a child made before keeps counting into the
 detached series (take a new one after a remove), as in client_golang.
 
-[Source: `std/metrics.xo:232`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L232)
+[Source: `std/metrics.xo:239`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L239)
 
 #### CounterChild.inc {#CounterChild.inc}
 
@@ -1114,7 +1177,7 @@ pub fn (c: CounterChild) inc()
 
 Adds 1 to (or n >= 0 to) the child's series.
 
-[Source: `std/metrics.xo:424`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L424)
+[Source: `std/metrics.xo:431`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L431)
 
 #### CounterChild.add {#CounterChild.add}
 
@@ -1122,7 +1185,7 @@ Adds 1 to (or n >= 0 to) the child's series.
 pub fn (c: CounterChild) add(n: Float)
 ```
 
-[Source: `std/metrics.xo:428`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L428)
+[Source: `std/metrics.xo:435`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L435)
 
 ### GaugeChild {#GaugeChild}
 
@@ -1132,7 +1195,7 @@ pub struct GaugeChild {
 }
 ```
 
-[Source: `std/metrics.xo:236`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L236)
+[Source: `std/metrics.xo:243`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L243)
 
 #### GaugeChild.set {#GaugeChild.set}
 
@@ -1140,7 +1203,7 @@ pub struct GaugeChild {
 pub fn (g: GaugeChild) set(v: Float)
 ```
 
-[Source: `std/metrics.xo:435`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L435)
+[Source: `std/metrics.xo:442`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L442)
 
 #### GaugeChild.add {#GaugeChild.add}
 
@@ -1148,7 +1211,7 @@ pub fn (g: GaugeChild) set(v: Float)
 pub fn (g: GaugeChild) add(v: Float)
 ```
 
-[Source: `std/metrics.xo:439`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L439)
+[Source: `std/metrics.xo:446`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L446)
 
 ### HistogramChild {#HistogramChild}
 
@@ -1159,7 +1222,7 @@ pub struct HistogramChild {
 }
 ```
 
-[Source: `std/metrics.xo:240`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L240)
+[Source: `std/metrics.xo:247`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L247)
 
 #### HistogramChild.observe {#HistogramChild.observe}
 
@@ -1167,7 +1230,7 @@ pub struct HistogramChild {
 pub fn (h: HistogramChild) observe(v: Float)
 ```
 
-[Source: `std/metrics.xo:443`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L443)
+[Source: `std/metrics.xo:450`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L450)
 
 ### SummaryChild {#SummaryChild}
 
@@ -1178,7 +1241,7 @@ pub struct SummaryChild {
 }
 ```
 
-[Source: `std/metrics.xo:245`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L245)
+[Source: `std/metrics.xo:252`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L252)
 
 #### SummaryChild.observe {#SummaryChild.observe}
 
@@ -1186,7 +1249,7 @@ pub struct SummaryChild {
 pub fn (s: SummaryChild) observe(v: Float)
 ```
 
-[Source: `std/metrics.xo:447`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L447)
+[Source: `std/metrics.xo:454`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L454)
 
 ### MetricsErr {#MetricsErr}
 
@@ -1198,7 +1261,7 @@ pub struct MetricsErr {
 
 An error of curry_with (client_golang's CurryWith texts).
 
-[Source: `std/metrics.xo:535`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L535)
+[Source: `std/metrics.xo:542`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L542)
 
 #### MetricsErr.display {#MetricsErr.display}
 
@@ -1206,7 +1269,7 @@ An error of curry_with (client_golang's CurryWith texts).
 pub fn (e: MetricsErr) display() -> Str
 ```
 
-[Source: `std/metrics.xo:539`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L539)
+[Source: `std/metrics.xo:546`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L546)
 
 ### PbLabelPair {#PbLabelPair}
 
@@ -1221,7 +1284,7 @@ client_model's messages (metrics.proto), written by pb_* below: std/metrics
 encodes them itself (its types are also the Go backend's, which has no
 derive Proto codec for a std type file).
 
-[Source: `std/metrics.xo:1052`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1052)
+[Source: `std/metrics.xo:1059`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1059)
 
 ### PbTimestamp {#PbTimestamp}
 
@@ -1232,7 +1295,7 @@ struct PbTimestamp {
 }
 ```
 
-[Source: `std/metrics.xo:1057`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1057)
+[Source: `std/metrics.xo:1064`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1064)
 
 ### PbExemplar {#PbExemplar}
 
@@ -1244,7 +1307,7 @@ struct PbExemplar {
 }
 ```
 
-[Source: `std/metrics.xo:1062`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1062)
+[Source: `std/metrics.xo:1069`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1069)
 
 ### PbGauge {#PbGauge}
 
@@ -1252,7 +1315,7 @@ struct PbExemplar {
 struct PbGauge { value: Float? = None }
 ```
 
-[Source: `std/metrics.xo:1068`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1068)
+[Source: `std/metrics.xo:1075`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1075)
 
 ### PbUntyped {#PbUntyped}
 
@@ -1260,7 +1323,7 @@ struct PbGauge { value: Float? = None }
 struct PbUntyped { value: Float? = None }
 ```
 
-[Source: `std/metrics.xo:1070`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1070)
+[Source: `std/metrics.xo:1077`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1077)
 
 ### PbCounter {#PbCounter}
 
@@ -1272,7 +1335,7 @@ struct PbCounter {
 }
 ```
 
-[Source: `std/metrics.xo:1072`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1072)
+[Source: `std/metrics.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1079)
 
 ### PbQuantile {#PbQuantile}
 
@@ -1283,7 +1346,7 @@ struct PbQuantile {
 }
 ```
 
-[Source: `std/metrics.xo:1078`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1078)
+[Source: `std/metrics.xo:1085`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1085)
 
 ### PbSummary {#PbSummary}
 
@@ -1296,7 +1359,7 @@ struct PbSummary {
 }
 ```
 
-[Source: `std/metrics.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1083)
+[Source: `std/metrics.xo:1090`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1090)
 
 ### PbBucket {#PbBucket}
 
@@ -1308,7 +1371,7 @@ struct PbBucket {
 }
 ```
 
-[Source: `std/metrics.xo:1090`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1090)
+[Source: `std/metrics.xo:1097`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1097)
 
 ### PbSpan {#PbSpan}
 
@@ -1319,7 +1382,7 @@ struct PbSpan {
 }
 ```
 
-[Source: `std/metrics.xo:1096`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1096)
+[Source: `std/metrics.xo:1103`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1103)
 
 ### PbHistogram {#PbHistogram}
 
@@ -1339,7 +1402,7 @@ struct PbHistogram {
 }
 ```
 
-[Source: `std/metrics.xo:1101`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1101)
+[Source: `std/metrics.xo:1108`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1108)
 
 ### PbMetric {#PbMetric}
 
@@ -1355,7 +1418,7 @@ struct PbMetric {
 }
 ```
 
-[Source: `std/metrics.xo:1115`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1115)
+[Source: `std/metrics.xo:1122`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1122)
 
 ### PbFamily {#PbFamily}
 
@@ -1368,7 +1431,7 @@ struct PbFamily {
 }
 ```
 
-[Source: `std/metrics.xo:1125`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1125)
+[Source: `std/metrics.xo:1132`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1132)
 
 ### MultiError {#MultiError}
 
@@ -1381,7 +1444,7 @@ pub struct MultiError {
 Errors gathered from several registries (client_golang's MultiError):
 `display` is Go's text (`N error(s) occurred:` and a `* ` line each).
 
-[Source: `std/metrics.xo:1499`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1499)
+[Source: `std/metrics.xo:1506`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1506)
 
 #### MultiError.display {#MultiError.display}
 
@@ -1389,7 +1452,7 @@ Errors gathered from several registries (client_golang's MultiError):
 pub fn (m: MultiError) display() -> Str
 ```
 
-[Source: `std/metrics.xo:1503`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1503)
+[Source: `std/metrics.xo:1510`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1510)
 
 #### MultiError.append {#MultiError.append}
 
@@ -1399,7 +1462,7 @@ pub fn (var m: MultiError) append(e: MetricsErr)
 
 Adds an error (Append).
 
-[Source: `std/metrics.xo:1515`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1515)
+[Source: `std/metrics.xo:1522`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1522)
 
 ### Compression {#Compression}
 
@@ -1410,7 +1473,7 @@ pub enum Compression { Identity, Gzip }
 A content encoding the handler offers (client_golang's promhttp
 Compression): the request's Accept-Encoding picks one.
 
-[Source: `std/metrics.xo:1621`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1621)
+[Source: `std/metrics.xo:1628`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1628)
 
 ### ProcessCollector {#ProcessCollector}
 
@@ -1431,7 +1494,7 @@ reader may use only `sync`, and reading the process needs `proc`, so
 the values are what the last `update` read: call it before a scrape
 or every few seconds from a task.
 
-[Source: `std/metrics.xo:1789`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1789)
+[Source: `std/metrics.xo:1874`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1874)
 
 #### ProcessCollector.update {#ProcessCollector.update}
 
@@ -1441,7 +1504,7 @@ pub fn (pc: ProcessCollector) update(proc: Proc) uses proc
 
 Reads the process's CPU time and peak memory for the next scrapes.
 
-[Source: `std/metrics.xo:1807`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1807)
+[Source: `std/metrics.xo:1892`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1892)
 
 ### PidCollector {#PidCollector}
 
@@ -1460,7 +1523,7 @@ collector with ProcessCollectorOpts.PidFn, through procfs; Linux only):
 `process_virtual_memory_bytes` and `process_start_time_seconds`, as of
 the last `update(fs, pid)`.
 
-[Source: `std/metrics.xo:1831`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1831)
+[Source: `std/metrics.xo:1916`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1916)
 
 #### PidCollector.update {#PidCollector.update}
 
@@ -1472,7 +1535,7 @@ Reads /proc/PID/stat, /proc/PID/status and /proc/stat for the next
 scrapes. Without /proc (an OS other than Linux) or for a pid with no
 process, an error, and the values stay as they were.
 
-[Source: `std/metrics.xo:1855`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1855)
+[Source: `std/metrics.xo:1940`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1940)
 
 ### InstrumentTrace {#InstrumentTrace}
 
@@ -1498,7 +1561,7 @@ trace event, given the seconds from the request's start to the event;
 None leaves the event unobserved. Go's Wait100Continue has no event
 here (std/http's TraceEvent leaves it out).
 
-[Source: `std/metrics.xo:1978`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1978)
+[Source: `std/metrics.xo:2063`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2063)
 
 ## Functions
 
@@ -1513,7 +1576,7 @@ summing to `sum`, checked as NewConstNativeHistogram checks them: the
 schema in -4 to 8, and the bucket counts (positive, negative and zero)
 adding up to `count` (at most `count` when `sum` is NaN).
 
-[Source: `std/metrics.xo:121`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L121)
+[Source: `std/metrics.xo:125`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L125)
 
 ### registry {#registry}
 
@@ -1524,7 +1587,7 @@ pub fn registry() -> Registry
 A new empty registry. Xo has no program wide state: main makes one and
 passes it to what registers or reads instruments.
 
-[Source: `std/metrics.xo:193`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L193)
+[Source: `std/metrics.xo:200`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L200)
 
 ### latency_buckets {#latency_buckets}
 
@@ -1534,7 +1597,7 @@ pub fn latency_buckets() -> List[Float]
 
 The buckets of request latencies in seconds: 0.005 to 10.
 
-[Source: `std/metrics.xo:251`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L251)
+[Source: `std/metrics.xo:258`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L258)
 
 ### plain {#plain}
 
@@ -1542,7 +1605,7 @@ The buckets of request latencies in seconds: 0.005 to 10.
 fn plain(f: Family, curry: List[(Int, Str)]) -> Bool
 ```
 
-[Source: `std/metrics.xo:309`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L309)
+[Source: `std/metrics.xo:316`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L316)
 
 ### counter_add {#counter_add}
 
@@ -1550,7 +1613,7 @@ fn plain(f: Family, curry: List[(Int, Str)]) -> Bool
 fn counter_add(f: Family, n: Float, values: List[Str])
 ```
 
-[Source: `std/metrics.xo:324`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L324)
+[Source: `std/metrics.xo:331`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L331)
 
 ### gauge_set {#gauge_set}
 
@@ -1558,7 +1621,7 @@ fn counter_add(f: Family, n: Float, values: List[Str])
 fn gauge_set(f: Family, v: Float, values: List[Str])
 ```
 
-[Source: `std/metrics.xo:341`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L341)
+[Source: `std/metrics.xo:348`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L348)
 
 ### gauge_add {#gauge_add}
 
@@ -1566,7 +1629,7 @@ fn gauge_set(f: Family, v: Float, values: List[Str])
 fn gauge_add(f: Family, v: Float, values: List[Str])
 ```
 
-[Source: `std/metrics.xo:355`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L355)
+[Source: `std/metrics.xo:362`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L362)
 
 ### histogram_observe {#histogram_observe}
 
@@ -1574,7 +1637,7 @@ fn gauge_add(f: Family, v: Float, values: List[Str])
 fn histogram_observe(h: Histogram, v: Float, values: List[Str])
 ```
 
-[Source: `std/metrics.xo:372`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L372)
+[Source: `std/metrics.xo:379`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L379)
 
 ### summary_observe {#summary_observe}
 
@@ -1582,7 +1645,7 @@ fn histogram_observe(h: Histogram, v: Float, values: List[Str])
 fn summary_observe(f: Family, v: Float, values: List[Str])
 ```
 
-[Source: `std/metrics.xo:478`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L478)
+[Source: `std/metrics.xo:485`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L485)
 
 ### exemplar {#exemplar}
 
@@ -1594,7 +1657,7 @@ An exemplar with the labels (a trace id, say) at the time `at`, checked
 as client_golang's newExemplar: each label name valid and at most
 EXEMPLAR_MAX_RUNES runes of names and values.
 
-[Source: `std/metrics.xo:607`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L607)
+[Source: `std/metrics.xo:614`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L614)
 
 ### keep_exemplar {#keep_exemplar}
 
@@ -1602,7 +1665,7 @@ EXEMPLAR_MAX_RUNES runes of names and values.
 fn keep_exemplar(f: Family, values: List[Str], cell: Int, v: Float, ex: Exemplar)
 ```
 
-[Source: `std/metrics.xo:638`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L638)
+[Source: `std/metrics.xo:645`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L645)
 
 ### linear_buckets {#linear_buckets}
 
@@ -1613,7 +1676,7 @@ pub fn linear_buckets(start: Float, width: Float, count: Int) -> List[Float]
 `count` bucket bounds from `start`, `width` apart (LinearBuckets); a
 count below 1 is a fault.
 
-[Source: `std/metrics.xo:653`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L653)
+[Source: `std/metrics.xo:660`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L660)
 
 ### exponential_buckets {#exponential_buckets}
 
@@ -1625,7 +1688,7 @@ pub fn exponential_buckets(start: Float, factor: Float, count: Int) -> List[Floa
 (ExponentialBuckets); a count below 1, a start of 0 or less or a factor
 of 1 or less is a fault.
 
-[Source: `std/metrics.xo:669`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L669)
+[Source: `std/metrics.xo:676`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L676)
 
 ### exponential_buckets_range {#exponential_buckets_range}
 
@@ -1637,7 +1700,7 @@ pub fn exponential_buckets_range(min: Float, max: Float, count: Int) -> List[Flo
 (ExponentialBucketsRange); a count below 1 or a min of 0 or less is a
 fault.
 
-[Source: `std/metrics.xo:691`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L691)
+[Source: `std/metrics.xo:698`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L698)
 
 ### curry_labels {#curry_labels}
 
@@ -1648,7 +1711,7 @@ fn curry_labels(f: Family, old: List[(Int, Str)], labels: Map[Str, Str]) -> List
 Go's curryWith over the label names: the new curry list, the old one's
 entries kept in label order.
 
-[Source: `std/metrics.xo:708`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L708)
+[Source: `std/metrics.xo:715`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L715)
 
 ### label_values {#label_values}
 
@@ -1660,7 +1723,7 @@ The label values of a call: its values with the curried ones put in
 their places and the others constrained (constrainLabelValues); a wrong
 count is a fault.
 
-[Source: `std/metrics.xo:734`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L734)
+[Source: `std/metrics.xo:741`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L741)
 
 ### constrained {#constrained}
 
@@ -1670,7 +1733,7 @@ fn constrained(f: Family, i: Int, v: Str) -> Str
 
 The value of label i after its constraint, if it has one.
 
-[Source: `std/metrics.xo:758`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L758)
+[Source: `std/metrics.xo:765`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L765)
 
 ### delete_partial {#delete_partial}
 
@@ -1681,7 +1744,7 @@ fn delete_partial(f: Family, curry: List[(Int, Str)], labels: Map[Str, Str]) -> 
 Go's deleteByLabels with matchPartialLabels: the series whose values
 hold every pair of labels, none of them curried here, removed.
 
-[Source: `std/metrics.xo:769`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L769)
+[Source: `std/metrics.xo:776`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L776)
 
 ### om_num {#om_num}
 
@@ -1691,7 +1754,7 @@ fn om_num(v: Float) -> Str
 
 writeOpenMetricsFloat.
 
-[Source: `std/metrics.xo:850`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L850)
+[Source: `std/metrics.xo:857`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L857)
 
 ### om_exemplar {#om_exemplar}
 
@@ -1699,7 +1762,7 @@ writeOpenMetricsFloat.
 fn om_exemplar(e: Exemplar?) -> Str
 ```
 
-[Source: `std/metrics.xo:867`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L867)
+[Source: `std/metrics.xo:874`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L874)
 
 ### summary_quantiles {#summary_quantiles}
 
@@ -1710,7 +1773,7 @@ fn summary_quantiles(f: Family, s: Series, now_ms: Int) -> List[Float]
 A summary series' quantile values, one per objective, aged to now_ms
 when it is set.
 
-[Source: `std/metrics.xo:889`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L889)
+[Source: `std/metrics.xo:896`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L896)
 
 ### expose_parts_summary {#expose_parts_summary}
 
@@ -1720,7 +1783,7 @@ fn expose_parts_summary(f: Family, s: Series, now_ms: Int) -> List[Str]
 
 A summary series' quantile lines in OpenMetrics.
 
-[Source: `std/metrics.xo:909`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L909)
+[Source: `std/metrics.xo:916`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L916)
 
 ### om_family {#om_family}
 
@@ -1728,7 +1791,7 @@ A summary series' quantile lines in OpenMetrics.
 fn om_family(f: Family, now_ms: Int) -> List[Str]
 ```
 
-[Source: `std/metrics.xo:918`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L918)
+[Source: `std/metrics.xo:925`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L925)
 
 ### uvarint {#uvarint}
 
@@ -1736,7 +1799,7 @@ fn om_family(f: Family, now_ms: Int) -> List[Str]
 fn uvarint(var b: BytesBuilder, n0: Int)
 ```
 
-[Source: `std/metrics.xo:1040`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1040)
+[Source: `std/metrics.xo:1047`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1047)
 
 ### pb_key {#pb_key}
 
@@ -1747,7 +1810,7 @@ fn pb_key(var b: BytesBuilder, field: Int, wt: Int)
 A protobuf writer: a field's key, varints (a negative Int as its 64 bit
 two's complement, as Go's int64), zigzag, doubles and messages.
 
-[Source: `std/metrics.xo:1134`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1134)
+[Source: `std/metrics.xo:1141`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1141)
 
 ### pb_varint {#pb_varint}
 
@@ -1755,7 +1818,7 @@ two's complement, as Go's int64), zigzag, doubles and messages.
 fn pb_varint(var b: BytesBuilder, field: Int, v: Int)
 ```
 
-[Source: `std/metrics.xo:1138`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1138)
+[Source: `std/metrics.xo:1145`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1145)
 
 ### zigzag {#zigzag}
 
@@ -1763,7 +1826,7 @@ fn pb_varint(var b: BytesBuilder, field: Int, v: Int)
 fn zigzag(v: Int) -> Int
 ```
 
-[Source: `std/metrics.xo:1150`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1150)
+[Source: `std/metrics.xo:1157`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1157)
 
 ### pb_double {#pb_double}
 
@@ -1771,7 +1834,7 @@ fn zigzag(v: Int) -> Int
 fn pb_double(var b: BytesBuilder, field: Int, v: Float)
 ```
 
-[Source: `std/metrics.xo:1154`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1154)
+[Source: `std/metrics.xo:1161`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1161)
 
 ### pb_bytes {#pb_bytes}
 
@@ -1779,7 +1842,7 @@ fn pb_double(var b: BytesBuilder, field: Int, v: Float)
 fn pb_bytes(var b: BytesBuilder, field: Int, data: Bytes)
 ```
 
-[Source: `std/metrics.xo:1159`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1159)
+[Source: `std/metrics.xo:1166`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1166)
 
 ### pb_packed_zigzag {#pb_packed_zigzag}
 
@@ -1789,7 +1852,7 @@ fn pb_packed_zigzag(var b: BytesBuilder, field: Int, vs: List[Int])
 
 A packed repeated field of zigzag varints (sint64).
 
-[Source: `std/metrics.xo:1166`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1166)
+[Source: `std/metrics.xo:1173`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1173)
 
 ### pb_enc_labels {#pb_enc_labels}
 
@@ -1797,7 +1860,7 @@ A packed repeated field of zigzag varints (sint64).
 fn pb_enc_labels(var b: BytesBuilder, field: Int, ls: List[PbLabelPair])
 ```
 
-[Source: `std/metrics.xo:1177`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1177)
+[Source: `std/metrics.xo:1184`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1184)
 
 ### pb_enc_time {#pb_enc_time}
 
@@ -1805,7 +1868,7 @@ fn pb_enc_labels(var b: BytesBuilder, field: Int, ls: List[PbLabelPair])
 fn pb_enc_time(var b: BytesBuilder, field: Int, t: PbTimestamp?)
 ```
 
-[Source: `std/metrics.xo:1190`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1190)
+[Source: `std/metrics.xo:1197`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1197)
 
 ### pb_enc_exemplar {#pb_enc_exemplar}
 
@@ -1813,7 +1876,7 @@ fn pb_enc_time(var b: BytesBuilder, field: Int, t: PbTimestamp?)
 fn pb_enc_exemplar(var b: BytesBuilder, field: Int, e: PbExemplar?)
 ```
 
-[Source: `std/metrics.xo:1203`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1203)
+[Source: `std/metrics.xo:1210`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1210)
 
 ### pb_enc_spans {#pb_enc_spans}
 
@@ -1821,7 +1884,7 @@ fn pb_enc_exemplar(var b: BytesBuilder, field: Int, e: PbExemplar?)
 fn pb_enc_spans(var b: BytesBuilder, field: Int, spans: List[PbSpan])
 ```
 
-[Source: `std/metrics.xo:1215`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1215)
+[Source: `std/metrics.xo:1222`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1222)
 
 ### pb_enc_metric {#pb_enc_metric}
 
@@ -1829,7 +1892,7 @@ fn pb_enc_spans(var b: BytesBuilder, field: Int, spans: List[PbSpan])
 fn pb_enc_metric(m: PbMetric) -> Bytes
 ```
 
-[Source: `std/metrics.xo:1228`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1228)
+[Source: `std/metrics.xo:1235`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1235)
 
 ### pb_enc_family {#pb_enc_family}
 
@@ -1837,7 +1900,7 @@ fn pb_enc_metric(m: PbMetric) -> Bytes
 fn pb_enc_family(f: PbFamily) -> Bytes
 ```
 
-[Source: `std/metrics.xo:1316`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1316)
+[Source: `std/metrics.xo:1323`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1323)
 
 ### pb_time {#pb_time}
 
@@ -1845,7 +1908,7 @@ fn pb_enc_family(f: PbFamily) -> Bytes
 fn pb_time(t: Time?) -> PbTimestamp?
 ```
 
-[Source: `std/metrics.xo:1333`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1333)
+[Source: `std/metrics.xo:1340`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1340)
 
 ### pb_exemplar {#pb_exemplar}
 
@@ -1853,7 +1916,7 @@ fn pb_time(t: Time?) -> PbTimestamp?
 fn pb_exemplar(e: Exemplar?) -> PbExemplar?
 ```
 
-[Source: `std/metrics.xo:1344`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1344)
+[Source: `std/metrics.xo:1351`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1351)
 
 ### pb_labels {#pb_labels}
 
@@ -1861,7 +1924,7 @@ fn pb_exemplar(e: Exemplar?) -> PbExemplar?
 fn pb_labels(f: Family, values: List[Str]) -> List[PbLabelPair]
 ```
 
-[Source: `std/metrics.xo:1357`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1357)
+[Source: `std/metrics.xo:1364`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1364)
 
 ### pb_spans {#pb_spans}
 
@@ -1872,7 +1935,7 @@ fn pb_spans(buckets: Map[Int, Int]) -> (List[PbSpan], List[Int])
 makeBucketsFromMap: spans (a gap of more than two buckets starts a new
 one, smaller gaps are empty buckets) and the count deltas.
 
-[Source: `std/metrics.xo:1367`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1367)
+[Source: `std/metrics.xo:1374`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1374)
 
 ### pb_family {#pb_family}
 
@@ -1880,7 +1943,7 @@ one, smaller gaps are empty buckets) and the count deltas.
 fn pb_family(f: Family, now_ms: Int) -> PbFamily
 ```
 
-[Source: `std/metrics.xo:1398`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1398)
+[Source: `std/metrics.xo:1405`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1405)
 
 ### gather {#gather}
 
@@ -1900,7 +1963,7 @@ Gather, the families are sorted by name and a family's series by their
 label values (a series with fewer labels first). The registries'
 `xo_metrics_dropped_total` are summed into one series.
 
-[Source: `std/metrics.xo:1530`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1530)
+[Source: `std/metrics.xo:1537`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1537)
 
 ### kind_name {#kind_name}
 
@@ -1910,7 +1973,7 @@ fn kind_name(kind: Int) -> Str
 
 The type word of a family kind in the exposition.
 
-[Source: `std/metrics.xo:1592`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1592)
+[Source: `std/metrics.xo:1599`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1599)
 
 ### series_pairs {#series_pairs}
 
@@ -1920,7 +1983,7 @@ fn series_pairs(f: Family, key: Str) -> List[(Str, Str)]
 
 The pairs of a series, constant labels included, sorted by name.
 
-[Source: `std/metrics.xo:1597`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1597)
+[Source: `std/metrics.xo:1604`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1604)
 
 ### sort_key {#sort_key}
 
@@ -1931,7 +1994,7 @@ fn sort_key(f: Family, key: Str) -> Str
 Go's MetricSorter as a key: the label count, then the values in label
 name order.
 
-[Source: `std/metrics.xo:1608`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1608)
+[Source: `std/metrics.xo:1615`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1615)
 
 ### series_id {#series_id}
 
@@ -1942,7 +2005,7 @@ fn series_id(f: Family, key: Str) -> Str
 A series' label pairs, constant ones included, sorted by name: what
 makes two registries' series the same (Go's checkMetricConsistency).
 
-[Source: `std/metrics.xo:1615`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1615)
+[Source: `std/metrics.xo:1622`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1622)
 
 ### wants_pb {#wants_pb}
 
@@ -1953,7 +2016,7 @@ fn wants_pb(req: http.Request) -> Bool
 Whether the scraper asks for the protobuf exposition first: Prometheus
 lists it first in Accept when native histograms are on.
 
-[Source: `std/metrics.xo:1656`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1656)
+[Source: `std/metrics.xo:1663`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1663)
 
 ### wants_om {#wants_om}
 
@@ -1961,7 +2024,7 @@ lists it first in Accept when native histograms are on.
 fn wants_om(req: http.Request) -> Bool
 ```
 
-[Source: `std/metrics.xo:1661`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1661)
+[Source: `std/metrics.xo:1668`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1668)
 
 ### encoded {#encoded}
 
@@ -1971,7 +2034,7 @@ fn encoded(req: http.Request, offer: List[Compression], body: Bytes, om: Bool) -
 
 The response with the body in the encoding negotiated for req.
 
-[Source: `std/metrics.xo:1666`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1666)
+[Source: `std/metrics.xo:1673`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1673)
 
 ### encoded_as {#encoded_as}
 
@@ -1979,7 +2042,7 @@ The response with the body in the encoding negotiated for req.
 fn encoded_as(req: http.Request, offer: List[Compression], body: Bytes, ct: Str) -> http.Response
 ```
 
-[Source: `std/metrics.xo:1670`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1670)
+[Source: `std/metrics.xo:1677`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1677)
 
 ### negotiate {#negotiate}
 
@@ -1991,7 +2054,46 @@ The offered encoding with the highest q in an Accept-Encoding value
 (gddo's NegotiateContentEncoding, which promhttp uses): the first offer
 on a tie, `*` matching any, identity when nothing else is acceptable.
 
-[Source: `std/metrics.xo:1680`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1680)
+[Source: `std/metrics.xo:1687`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1687)
+
+### runtime_one {#runtime_one}
+
+```xo
+fn runtime_one(r: Registry, name: Str, help: Str, kind: Kind, stat: Str)
+```
+
+A collector of one sample from debug.runtime_stat(stat), none when the
+runtime does not keep it now (so a dashboard reads no 0 as a fact).
+
+[Source: `std/metrics.xo:1816`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1816)
+
+### runtime {#runtime}
+
+```xo
+pub fn runtime(r: Registry, heap_counts: Bool = false)
+```
+
+Registers the runtime's metrics on r (decision 0638 step 3; Go's
+runtime/metrics and the Prometheus Go client's collector, for Xo's
+runtime), each read at scrape time:
+
+- memory: `xo_heap_mapped_bytes` (debug.mem_mapped, what the memory
+  budget measures), `xo_heap_peak_bytes` (debug.mem_peak),
+  `xo_memory_total_bytes` (debug.mem_total; no sample when unknown);
+- always kept: `xo_tasks_live`, `xo_threads_workers`, `xo_heap_chunks`,
+  `xo_heap_cache_bytes`, `xo_fds_open`, `xo_timers_pending`;
+- counters while `XO_RTSTATS` is on (no sample when off):
+  `xo_sched_spawns_total`, `xo_sched_steals_total`,
+  `xo_sched_wakes_total`, `xo_sched_parks_total`, `xo_lock_slow_total`,
+  `xo_net_reads_total`, `xo_net_writes_total`, `xo_net_again_total`,
+  `xo_poll_returns_total`, `xo_poll_events_total`, `xo_poll_wakes_total`;
+- with `heap_counts` (which turns the heap's allocation counting on,
+  2 to 3% on allocation heavy programs), or while it counts anyway:
+  `xo_heap_allocs_total` and `xo_heap_frees_total` (since counting
+  began) and `xo_heap_live_objects` (only when it counted from the
+  start, so the figure is exact).
+
+[Source: `std/metrics.xo:1844`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1844)
 
 ### pid_from_file {#pid_from_file}
 
@@ -2002,7 +2104,7 @@ pub fn pid_from_file(fs: Fs, path: Str) -> Int ! MetricsErr uses fs.read
 The pid in a pid file, as client_golang's NewPidFileFn reads it: the
 file's text, trimmed, as an Int.
 
-[Source: `std/metrics.xo:1815`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1815)
+[Source: `std/metrics.xo:1900`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1900)
 
 ### proc_text {#proc_text}
 
@@ -2010,7 +2112,7 @@ file's text, trimmed, as an Int.
 fn proc_text(fs: Fs, path: Str) -> Str ! MetricsErr uses fs.read
 ```
 
-[Source: `std/metrics.xo:1868`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1868)
+[Source: `std/metrics.xo:1953`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1953)
 
 ### parse_proc_stat {#parse_proc_stat}
 
@@ -2022,7 +2124,7 @@ fn parse_proc_stat(text: Str) -> (Int, Int, Int, Int) ! MetricsErr
 as procfs takes them) and vsize (bytes): the fields after the command,
 whose parentheses may hold spaces.
 
-[Source: `std/metrics.xo:1878`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1878)
+[Source: `std/metrics.xo:1963`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1963)
 
 ### parse_btime {#parse_btime}
 
@@ -2032,7 +2134,7 @@ fn parse_btime(text: Str) -> Int ! MetricsErr
 
 The boot time (btime) of /proc/stat in seconds.
 
-[Source: `std/metrics.xo:1890`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1890)
+[Source: `std/metrics.xo:1975`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1975)
 
 ### parse_vmrss {#parse_vmrss}
 
@@ -2042,7 +2144,7 @@ fn parse_vmrss(text: Str) -> Int ! MetricsErr
 
 VmRSS of /proc/PID/status in bytes (its kB times 1024).
 
-[Source: `std/metrics.xo:1902`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1902)
+[Source: `std/metrics.xo:1987`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1987)
 
 ### size_buckets {#size_buckets}
 
@@ -2052,7 +2154,7 @@ pub fn size_buckets() -> List[Float]
 
 Byte size buckets, 100 to 100 MB by tens (exponential_buckets(100, 10, 7)).
 
-[Source: `std/metrics.xo:1925`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1925)
+[Source: `std/metrics.xo:2010`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2010)
 
 ### request_size {#request_size}
 
@@ -2064,7 +2166,7 @@ Go's computeApproximateRequestSize: the request URI (the path, and the
 query as `?k=v&...`), method, protocol (counted as HTTP/1.1), header
 names and values, and the body.
 
-[Source: `std/metrics.xo:1932`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L1932)
+[Source: `std/metrics.xo:2017`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2017)
 
 ### instrument_round_tripper_trace {#instrument_round_tripper_trace}
 
@@ -2080,7 +2182,7 @@ wall clock's, so clock is the system's (a fake clock's start is not on
 the same scale). The observers run when send returns (std/http's
 delivery), not during the exchange.
 
-[Source: `std/metrics.xo:2000`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2000)
+[Source: `std/metrics.xo:2085`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2085)
 
 ### valid_name {#valid_name}
 
@@ -2088,7 +2190,7 @@ delivery), not during the exchange.
 fn valid_name(s: Str, colon: Bool) -> Bool
 ```
 
-[Source: `std/metrics.xo:2031`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2031)
+[Source: `std/metrics.xo:2116`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2116)
 
 ### make {#make}
 
@@ -2096,7 +2198,7 @@ fn valid_name(s: Str, colon: Bool) -> Bool
 fn make(r: Registry, kind: Int, name0: Str, help: Str, labels: List[Str], bounds: List[Float], reads: List[fn() -> List[Sample] uses sync] = [], objectives: List[(Float, Float)] = [], max_age_ms: Int = 0, age_buckets: Int = 0, constraints: Map[Str, fn(Str) -> Str] = {}) -> Family
 ```
 
-[Source: `std/metrics.xo:2046`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2046)
+[Source: `std/metrics.xo:2131`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2131)
 
 ### summary_add {#summary_add}
 
@@ -2106,7 +2208,7 @@ fn summary_add(x: Series, objs: List[(Float, Float)], v: Float)
 
 One observation into the quantile buffer, the count and the sum of x.
 
-[Source: `std/metrics.xo:2092`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2092)
+[Source: `std/metrics.xo:2178`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2178)
 
 ### remove_series {#remove_series}
 
@@ -2116,7 +2218,7 @@ fn remove_series(f: Family, values: List[Str]) -> Bool
 
 Removes the series of values from f: whether there was one.
 
-[Source: `std/metrics.xo:2109`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2109)
+[Source: `std/metrics.xo:2195`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2195)
 
 ### reset_series {#reset_series}
 
@@ -2124,7 +2226,7 @@ Removes the series of values from f: whether there was one.
 fn reset_series(f: Family)
 ```
 
-[Source: `std/metrics.xo:2134`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2134)
+[Source: `std/metrics.xo:2220`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2220)
 
 ### key_of {#key_of}
 
@@ -2135,7 +2237,7 @@ fn key_of(values: List[Str]) -> Str
 The key of a series' label values: one label's value itself (what join
 gives, without the copy), else the values joined with SEP.
 
-[Source: `std/metrics.xo:2141`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2141)
+[Source: `std/metrics.xo:2227`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2227)
 
 ### series_snapshot {#series_snapshot}
 
@@ -2146,7 +2248,7 @@ pub fn series_snapshot(f: Family) -> Map[Str, Series]
 f's series by key, a copy taken under the share: the scrape's and
 std/otlp's view. Internal.
 
-[Source: `std/metrics.xo:2147`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2147)
+[Source: `std/metrics.xo:2233`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2233)
 
 ### qstream_new {#qstream_new}
 
@@ -2154,7 +2256,7 @@ std/otlp's view. Internal.
 fn qstream_new() -> QStream
 ```
 
-[Source: `std/metrics.xo:2160`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2160)
+[Source: `std/metrics.xo:2246`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2246)
 
 ### qstate_new {#qstate_new}
 
@@ -2162,7 +2264,7 @@ fn qstream_new() -> QStream
 fn qstate_new(k: Int) -> QState
 ```
 
-[Source: `std/metrics.xo:2162`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2162)
+[Source: `std/metrics.xo:2248`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2248)
 
 ### qdrain {#qdrain}
 
@@ -2174,7 +2276,148 @@ Moves st's hot buffer into every stream, in the order observed (each
 stream gets the qinsert calls an observation used to make at once);
 the count is cleared last, so a fault leaves the buffer to drain again.
 
-[Source: `std/metrics.xo:2177`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2177)
+[Source: `std/metrics.xo:2263`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2263)
+
+### qsort {#qsort}
+
+```xo
+fn qsort(var s: QStream)
+```
+
+perks' maybeSort: s.b sorted in place by Go's sort.Sort, once per
+run of inserts.
+
+[Source: `std/metrics.xo:2282`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2282)
+
+### gs_swap {#gs_swap}
+
+```xo
+fn gs_swap(var xs: List[Float], i: Int, j: Int)
+```
+
+[Source: `std/metrics.xo:2297`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2297)
+
+### ieee_lt {#ieee_lt}
+
+```xo
+fn ieee_lt(a: Float, b: Float) -> Bool
+```
+
+Go's IEEE a \< b: false when either is NaN (Xo's `<` is the total
+order, NaN greatest; core 822).
+
+[Source: `std/metrics.xo:2305`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2305)
+
+### gs_less {#gs_less}
+
+```xo
+fn gs_less(xs: List[Float], i: Int, j: Int) -> Bool
+```
+
+[Source: `std/metrics.xo:2307`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2307)
+
+### go_sort_floats {#go_sort_floats}
+
+```xo
+fn go_sort_floats(var xs: List[Float])
+```
+
+Go's sort.Sort of xs with Less xs[i] \< xs[j].
+
+[Source: `std/metrics.xo:2310`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2310)
+
+### gs_insertion {#gs_insertion}
+
+```xo
+fn gs_insertion(var xs: List[Float], a: Int, b: Int)
+```
+
+[Source: `std/metrics.xo:2318`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2318)
+
+### gs_sift_down {#gs_sift_down}
+
+```xo
+fn gs_sift_down(var xs: List[Float], lo: Int, hi: Int, first: Int)
+```
+
+[Source: `std/metrics.xo:2328`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2328)
+
+### gs_heap {#gs_heap}
+
+```xo
+fn gs_heap(var xs: List[Float], a: Int, b: Int)
+```
+
+[Source: `std/metrics.xo:2346`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2346)
+
+### gs_pdq {#gs_pdq}
+
+```xo
+fn gs_pdq(var xs: List[Float], a0: Int, b0: Int, limit0: Int)
+```
+
+[Source: `std/metrics.xo:2361`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2361)
+
+### gs_partition {#gs_partition}
+
+```xo
+fn gs_partition(var xs: List[Float], a: Int, b: Int, pivot: Int) -> (Int, Bool)
+```
+
+[Source: `std/metrics.xo:2413`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2413)
+
+### gs_partition_equal {#gs_partition_equal}
+
+```xo
+fn gs_partition_equal(var xs: List[Float], a: Int, b: Int, pivot: Int) -> Int
+```
+
+[Source: `std/metrics.xo:2440`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2440)
+
+### gs_partial_insertion {#gs_partial_insertion}
+
+```xo
+fn gs_partial_insertion(var xs: List[Float], a: Int, b: Int) -> Bool
+```
+
+[Source: `std/metrics.xo:2457`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2457)
+
+### gs_break_patterns {#gs_break_patterns}
+
+```xo
+fn gs_break_patterns(var xs: List[Float], a: Int, b: Int)
+```
+
+[Source: `std/metrics.xo:2488`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2488)
+
+### gs_choose_pivot {#gs_choose_pivot}
+
+```xo
+fn gs_choose_pivot(var xs: List[Float], a: Int, b: Int) -> (Int, Int)
+```
+
+(pivot, hint): hint 0 unknown, 1 increasing, 2 decreasing.
+
+[Source: `std/metrics.xo:2509`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2509)
+
+### gs_median {#gs_median}
+
+```xo
+fn gs_median(xs: List[Float], a0: Int, b0: Int, c0: Int, swaps0: Int) -> (Int, Int)
+```
+
+order2 then median: the index of the median of xs[a], xs[b], xs[c]
+and the swap count after it.
+
+[Source: `std/metrics.xo:2540`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2540)
+
+### gs_reverse {#gs_reverse}
+
+```xo
+fn gs_reverse(var xs: List[Float], a: Int, b: Int)
+```
+
+[Source: `std/metrics.xo:2551`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2551)
 
 ### qf {#qf}
 
@@ -2184,7 +2427,7 @@ fn qf(objs: List[(Float, Float)], n: Float, r: Float) -> Float
 
 NewTargeted's invariant: the allowed rank error at rank r.
 
-[Source: `std/metrics.xo:2195`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2195)
+[Source: `std/metrics.xo:2562`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2562)
 
 ### qinsert {#qinsert}
 
@@ -2192,7 +2435,7 @@ NewTargeted's invariant: the allowed rank error at rank r.
 fn qinsert(var s: QStream, v: Float, objs: List[(Float, Float)])
 ```
 
-[Source: `std/metrics.xo:2206`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2206)
+[Source: `std/metrics.xo:2573`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2573)
 
 ### qflush {#qflush}
 
@@ -2200,7 +2443,7 @@ fn qinsert(var s: QStream, v: Float, objs: List[(Float, Float)])
 fn qflush(var s: QStream, objs: List[(Float, Float)])
 ```
 
-[Source: `std/metrics.xo:2213`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2213)
+[Source: `std/metrics.xo:2581`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2581)
 
 ### qcompress {#qcompress}
 
@@ -2208,7 +2451,7 @@ fn qflush(var s: QStream, objs: List[(Float, Float)])
 fn qcompress(l: List[QSample], n: Float, objs: List[(Float, Float)]) -> List[QSample]
 ```
 
-[Source: `std/metrics.xo:2245`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2245)
+[Source: `std/metrics.xo:2616`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2616)
 
 ### qquery {#qquery}
 
@@ -2218,7 +2461,7 @@ fn qquery(var s: QStream, q: Float, objs: List[(Float, Float)]) -> Float
 
 The q quantile of s (NaN when it holds nothing): perks' Query.
 
-[Source: `std/metrics.xo:2278`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2278)
+[Source: `std/metrics.xo:2649`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2649)
 
 ### qrotate {#qrotate}
 
@@ -2229,7 +2472,7 @@ fn qrotate(var st: QState, now_ms: Int, max_age_ms: Int)
 Rotates st's streams whose time ran out by now_ms (client_golang's
 maybeRotateStreams), each step max_age / age_buckets.
 
-[Source: `std/metrics.xo:2308`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2308)
+[Source: `std/metrics.xo:2682`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2682)
 
 ### new_series {#new_series}
 
@@ -2240,7 +2483,7 @@ fn new_series(values: List[Str], nb: Int, kind: Int, age_buckets: Int) -> Series
 A series of the label values with nb buckets (kind 3 gets its quantile
 streams).
 
-[Source: `std/metrics.xo:2333`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2333)
+[Source: `std/metrics.xo:2707`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2707)
 
 ### child_series {#child_series}
 
@@ -2251,7 +2494,7 @@ fn child_series(f: Family, values: List[Str]) -> Series
 The series of a child: the registered one, or, past the limit, one
 nothing exposes (the drop is counted).
 
-[Source: `std/metrics.xo:2344`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2344)
+[Source: `std/metrics.xo:2718`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2718)
 
 ### series_of {#series_of}
 
@@ -2262,7 +2505,7 @@ fn series_of(f: Family, values: List[Str]) -> Series?
 The series of the label values, made on first use; None when the
 instrument holds MAX_SERIES already (counted as dropped).
 
-[Source: `std/metrics.xo:2353`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2353)
+[Source: `std/metrics.xo:2727`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2727)
 
 ### cells_of {#cells_of}
 
@@ -2275,7 +2518,7 @@ the cells from the map, so it shares and releases one list where the
 whole Series was three, each an atomic count of a shared list
 (2026-11-07: the Series' drop was 16% of bench/perf/metrics counter).
 
-[Source: `std/metrics.xo:2406`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2406)
+[Source: `std/metrics.xo:2780`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2780)
 
 ### counter_cells_add {#counter_cells_add}
 
@@ -2291,7 +2534,7 @@ went to the float from 2^53, so fractions after a 9e+17 rounded unlike
 Go; then with a 2^63 limit and a plain Int add, 6e17 + 9e18 faulted
 as an Int overflow (metricsfuzz seeds 3 and 7, task #261).
 
-[Source: `std/metrics.xo:2433`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2433)
+[Source: `std/metrics.xo:2807`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2807)
 
 ### unsigned_float {#unsigned_float}
 
@@ -2303,7 +2546,7 @@ x's 64 bits read as an unsigned number, rounded once (Go's
 float64(uint64)): halved with its low bit kept as a sticky bit, then
 doubled, for x past Int.max.
 
-[Source: `std/metrics.xo:2449`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2449)
+[Source: `std/metrics.xo:2823`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2823)
 
 ### counter_value {#counter_value}
 
@@ -2313,7 +2556,7 @@ fn counter_value(cells: List[Atomic[Int]]) -> Float
 
 A counter's value: cell 0's float plus cell 1's whole part.
 
-[Source: `std/metrics.xo:2457`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2457)
+[Source: `std/metrics.xo:2831`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2831)
 
 ### hit_add {#hit_add}
 
@@ -2328,7 +2571,7 @@ five atomic updates of a Counter.inc, 2026-11-08). False when there is
 no such series yet or the label count is wrong (series_of then makes
 the series or faults).
 
-[Source: `std/metrics.xo:2467`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2467)
+[Source: `std/metrics.xo:2841`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2841)
 
 ### load {#load}
 
@@ -2339,7 +2582,7 @@ fn load(a: Atomic[Int]) -> Float
 The float whose bits a holds (the cells hold bits: the native
 backends' atomics are integers).
 
-[Source: `std/metrics.xo:2507`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2507)
+[Source: `std/metrics.xo:2881`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2881)
 
 ### add_float {#add_float}
 
@@ -2349,7 +2592,7 @@ fn add_float(a: Atomic[Int], d: Float)
 
 a.set(a.get() + d), atomically.
 
-[Source: `std/metrics.xo:2512`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2512)
+[Source: `std/metrics.xo:2886`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2886)
 
 ### histogram_add {#histogram_add}
 
@@ -2361,7 +2604,7 @@ One observation into the first bucket that holds v (client_golang's
 findBucket: the cells count one bucket each and a scrape adds them up),
 the count and the sum.
 
-[Source: `std/metrics.xo:2524`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2524)
+[Source: `std/metrics.xo:2898`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2898)
 
 ### bucket_of {#bucket_of}
 
@@ -2371,7 +2614,7 @@ fn bucket_of(bounds: List[Float], v: Float) -> Int
 
 The first bucket of bounds that holds v (bounds.len() when none does).
 
-[Source: `std/metrics.xo:2529`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2529)
+[Source: `std/metrics.xo:2903`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2903)
 
 ### histogram_cell_add {#histogram_cell_add}
 
@@ -2381,7 +2624,7 @@ fn histogram_cell_add(cells: List[Atomic[Int]], i: Int, nb: Int, v: Float)
 
 histogram_add with its bucket i of nb found.
 
-[Source: `std/metrics.xo:2538`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2538)
+[Source: `std/metrics.xo:2912`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2912)
 
 ### num {#num}
 
@@ -2395,7 +2638,7 @@ NaN, +Inf and -Inf, any zero as 0, else Go's shortest 'g' (1e+06,
 8e+08) and every finite value past 1e300 as +Inf (metricsfuzz, task
 #261).
 
-[Source: `std/metrics.xo:2551`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2551)
+[Source: `std/metrics.xo:2925`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2925)
 
 ### escape_label {#escape_label}
 
@@ -2403,7 +2646,7 @@ NaN, +Inf and -Inf, any zero as 0, else Go's shortest 'g' (1e+06,
 fn escape_label(s: Str) -> Str
 ```
 
-[Source: `std/metrics.xo:2564`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2564)
+[Source: `std/metrics.xo:2938`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2938)
 
 ### escape_help {#escape_help}
 
@@ -2411,7 +2654,7 @@ fn escape_label(s: Str) -> Str
 fn escape_help(s: Str) -> Str
 ```
 
-[Source: `std/metrics.xo:2568`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2568)
+[Source: `std/metrics.xo:2942`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2942)
 
 ### sample_lines {#sample_lines}
 
@@ -2422,7 +2665,7 @@ fn sample_lines(f: Family, x: Sample) -> List[Str]
 The lines of a collector's sample, by the family's kind, each with the
 sample's timestamp in milliseconds if it has one.
 
-[Source: `std/metrics.xo:2574`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2574)
+[Source: `std/metrics.xo:2948`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2948)
 
 ### head {#head}
 
@@ -2432,7 +2675,7 @@ fn head(name: Str, consts: List[(Str, Str)], labels: List[Str], values: List[Str
 
 name{l1="v1",l2="v2"} with extra (already formatted pairs) appended.
 
-[Source: `std/metrics.xo:2601`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2601)
+[Source: `std/metrics.xo:2975`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2975)
 
 ### expose {#expose}
 
@@ -2447,7 +2690,7 @@ child of which was made, or a read that gave no samples. An instrument
 without labels has its one series from the start, as Go's NewCounter
 and NewHistogram: it prints its zero values before the first update.
 
-[Source: `std/metrics.xo:2621`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2621)
+[Source: `std/metrics.xo:2995`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2995)
 
 ### expose_parts {#expose_parts}
 
@@ -2455,7 +2698,7 @@ and NewHistogram: it prints its zero values before the first update.
 fn expose_parts(f: Family, now_ms: Int) -> List[(Str, List[Str])]
 ```
 
-[Source: `std/metrics.xo:2632`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2632)
+[Source: `std/metrics.xo:3006`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L3006)
 
 ### expose_series {#expose_series}
 
@@ -2465,4 +2708,4 @@ fn expose_series(f: Family, now_ms: Int) -> List[Str]
 
 A family's series lines (expose_parts flattened).
 
-[Source: `std/metrics.xo:2686`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L2686)
+[Source: `std/metrics.xo:3060`](https://github.com/xo-lang/xo/blob/main/std/metrics.xo#L3060)

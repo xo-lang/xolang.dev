@@ -36,7 +36,7 @@ pub const MAX_HEADER: Int = 100000000
 
 The largest header load accepts (the reference reader's limit).
 
-[Source: `std/safetensors.xo:18`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L18)
+[Source: `std/safetensors.xo:19`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L19)
 
 ## Types
 
@@ -49,7 +49,7 @@ pub open enum SafetensorsErr {
 }
 ```
 
-[Source: `std/safetensors.xo:20`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L20)
+[Source: `std/safetensors.xo:21`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L21)
 
 #### SafetensorsErr.display {#SafetensorsErr.display}
 
@@ -57,7 +57,7 @@ pub open enum SafetensorsErr {
 pub fn (e: SafetensorsErr) display() -> Str
 ```
 
-[Source: `std/safetensors.xo:25`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L25)
+[Source: `std/safetensors.xo:26`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L26)
 
 ### Tensor {#Tensor}
 
@@ -74,7 +74,7 @@ pub struct Tensor {
 One tensor of a file: its dtype as the file names it ("F32", "BF16",
 "I64", ...), its shape, and where its bytes lie after the header.
 
-[Source: `std/safetensors.xo:34`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L34)
+[Source: `std/safetensors.xo:35`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L35)
 
 #### Tensor.count {#Tensor.count}
 
@@ -84,7 +84,7 @@ pub fn (t: Tensor) count() -> Int
 
 The number of elements: the product of the shape (1 for a scalar).
 
-[Source: `std/safetensors.xo:43`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L43)
+[Source: `std/safetensors.xo:44`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L44)
 
 ### File {#File}
 
@@ -101,7 +101,7 @@ pub struct File {
 
 An open file: its tensors in the header's order and its metadata.
 
-[Source: `std/safetensors.xo:52`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L52)
+[Source: `std/safetensors.xo:53`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L53)
 
 #### File.get {#File.get}
 
@@ -111,7 +111,7 @@ pub fn (f: File) get(name: Str) -> Tensor?
 
 The tensor named name, or None.
 
-[Source: `std/safetensors.xo:208`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L208)
+[Source: `std/safetensors.xo:209`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L209)
 
 #### File.region {#File.region}
 
@@ -121,7 +121,7 @@ pub fn (f: File) region(t: Tensor) -> region.Region
 
 A tensor's bytes, in place.
 
-[Source: `std/safetensors.xo:214`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L214)
+[Source: `std/safetensors.xo:215`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L215)
 
 #### File.mapped {#File.mapped}
 
@@ -134,7 +134,7 @@ Bytes: a loader that hands each tensor on and drops it keeps one
 tensor's pages in memory, where region's stay until the File goes. An
 error for a tensor of 4 GiB or more.
 
-[Source: `std/safetensors.xo:220`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L220)
+[Source: `std/safetensors.xo:221`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L221)
 
 #### File.floats {#File.floats}
 
@@ -142,11 +142,11 @@ error for a tensor of 4 GiB or more.
 pub fn (f: File) floats(t: Tensor) -> List[Float32] ! SafetensorsErr
 ```
 
-A tensor's values as Float32 (one copy), from F32, F16 or BF16. An
-error for another dtype, or for one of 4 GiB or more (take it a part
-at a time through region).
+A tensor's values as Float32 (one copy), from F32, F16, BF16, F8_E4M3,
+or F8_E5M2. An error for another dtype, or for one of 4 GiB or more
+(take it a part at a time through region).
 
-[Source: `std/safetensors.xo:230`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L230)
+[Source: `std/safetensors.xo:231`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L231)
 
 ## Functions
 
@@ -161,7 +161,7 @@ does not have: the reference's Dtype, with the 4 and 6 bit
 microscaling floats (F4, F6_E2M3, F6_E3M2) and the 8 bit floats
 (F8_E5M2, F8_E4M3, F8_E8M0, F8_E4M3FNUZ, F8_E5M2FNUZ).
 
-[Source: `std/safetensors.xo:66`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L66)
+[Source: `std/safetensors.xo:67`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L67)
 
 ### elem_size {#elem_size}
 
@@ -173,7 +173,7 @@ The bytes of one element of a dtype, or None for a name the format
 does not have and for F4 and F6, whose elements are not whole bytes
 (elem_bits gives theirs).
 
-[Source: `std/safetensors.xo:81`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L81)
+[Source: `std/safetensors.xo:82`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L82)
 
 ### load {#load}
 
@@ -185,7 +185,7 @@ Opens the file at path: the header parsed and checked (every tensor's
 byte range inside the file and equal to its shape times its element
 size), no tensor read.
 
-[Source: `std/safetensors.xo:89`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L89)
+[Source: `std/safetensors.xo:90`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L90)
 
 ### tensor_of {#tensor_of}
 
@@ -193,7 +193,7 @@ size), no tensor read.
 fn tensor_of(name: Str, t: json.Value, limit: Int) -> Tensor ! SafetensorsErr
 ```
 
-[Source: `std/safetensors.xo:154`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L154)
+[Source: `std/safetensors.xo:155`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L155)
 
 ### align {#align}
 
@@ -209,7 +209,7 @@ address). The file stays a valid safetensors file: the header is
 padded with spaces, and each gap is covered by a U8 tensor named
 `__pad_N`. The count of those. Tensors keep their order and bytes.
 
-[Source: `std/safetensors.xo:259`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L259)
+[Source: `std/safetensors.xo:266`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L266)
 
 ### quoted {#quoted}
 
@@ -217,4 +217,4 @@ padded with spaces, and each gap is covered by a U8 tensor named
 fn quoted(s: Str) -> Str
 ```
 
-[Source: `std/safetensors.xo:317`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L317)
+[Source: `std/safetensors.xo:324`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L324)

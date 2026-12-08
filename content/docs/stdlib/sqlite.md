@@ -31,7 +31,7 @@ struct Config {
 
 A parsed DSN (see the module comment).
 
-[Source: `std/sqlite.xo:47`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L47)
+[Source: `std/sqlite.xo:54`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L54)
 
 ## Functions
 
@@ -44,7 +44,7 @@ fn driver(fs: Fs) -> sql.Driver[fs]
 The driver, opening database files through fs; its Db's operations
 perform fs.
 
-[Source: `std/sqlite.xo:58`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L58)
+[Source: `std/sqlite.xo:65`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L65)
 
 ### config {#config}
 
@@ -54,7 +54,7 @@ fn config(dsn: Str) -> Config ! sql.SqlErr
 
 The DSN's parts; Param for an unknown `_` key or a bad value.
 
-[Source: `std/sqlite.xo:61`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L61)
+[Source: `std/sqlite.xo:68`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L68)
 
 ### version {#version}
 
@@ -64,4 +64,4 @@ fn version() -> Str uses fs
 
 The SQLite library's version, e.g. "3.54.1".
 
-[Source: `std/sqlite.xo:64`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L64)
+[Source: `std/sqlite.xo:71`](https://github.com/xo-lang/xo/blob/main/std/sqlite.xo#L71)

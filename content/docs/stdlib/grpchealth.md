@@ -35,6 +35,7 @@ generated: "scripts/sync-content.py from `xo doc std/grpchealth`; edit the doc c
 - fn [`read_response`](#read_response)
 - fn [`check`](#check)
 - fn [`list`](#list)
+- fn [`read_list`](#read_list)
 - fn [`watch`](#watch)
 
 ## Constants
@@ -312,6 +313,18 @@ Asks the server for every service's status.
 
 [Source: `std/grpchealth.xo:276`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L276)
 
+### read_list {#read_list}
+
+```xo
+fn read_list(b: Bytes) -> Map[Str, ServingStatus] ! grpc.Status
+```
+
+The statuses in a HealthListResponse: a map field, its entries' keys
+checked as UTF-8 and its values read as HealthCheckResponses (the last
+entry of a key wins).
+
+[Source: `std/grpchealth.xo:283`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L283)
+
 ### watch {#watch}
 
 ```xo
@@ -322,4 +335,4 @@ Watches service: f gets the status at once and then each change, and
 returns false to stop watching (the call ends OK). The server's end of
 the stream is its status as an error.
 
-[Source: `std/grpchealth.xo:312`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L312)
+[Source: `std/grpchealth.xo:318`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L318)

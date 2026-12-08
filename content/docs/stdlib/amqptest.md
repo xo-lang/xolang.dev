@@ -104,6 +104,7 @@ generated: "scripts/sync-content.py from `xo doc std/amqptest`; edit the doc com
 - fn [`available_in`](#available_in)
 - fn [`take`](#take)
 - fn [`find_seq`](#find_seq)
+- fn [`drop_at`](#drop_at)
 - fn [`find_token`](#find_token)
 - fn [`rejected_reason`](#rejected_reason)
 - fn [`dead_letter`](#dead_letter)
@@ -232,7 +233,7 @@ const TIMER: Int = -1
 
 The wake entry of a timer task (not a connection).
 
-[Source: `std/amqptest.xo:240`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L240)
+[Source: `std/amqptest.xo:248`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L248)
 
 ### SQL_KEYWORDS {#SQL_KEYWORDS}
 
@@ -240,7 +241,7 @@ The wake entry of a timer task (not a connection).
 const SQL_KEYWORDS: List[Str] = ["and", "or", "not", "is", "null", "in", "like", "escape", "exists", "true", "false"]
 ```
 
-[Source: `std/amqptest.xo:2523`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2523)
+[Source: `std/amqptest.xo:2557`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2557)
 
 ### SQL_SYS {#SQL_SYS}
 
@@ -250,7 +251,7 @@ const SQL_SYS: List[Str] = ["messageid", "correlationid", "to", "replyto", "labe
 
 The system properties a filter may name as `sys.Name` (lower case).
 
-[Source: `std/amqptest.xo:2526`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2526)
+[Source: `std/amqptest.xo:2560`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2560)
 
 ### RULE_DESC {#RULE_DESC}
 
@@ -258,7 +259,7 @@ The system properties a filter may name as `sys.Name` (lower case).
 const RULE_DESC: Int = 0x0000013700000004
 ```
 
-[Source: `std/amqptest.xo:3353`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3353)
+[Source: `std/amqptest.xo:3387`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3387)
 
 ### EMPTY_ACTION {#EMPTY_ACTION}
 
@@ -266,7 +267,7 @@ const RULE_DESC: Int = 0x0000013700000004
 const EMPTY_ACTION: Int = 0x0000013700000005
 ```
 
-[Source: `std/amqptest.xo:3354`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3354)
+[Source: `std/amqptest.xo:3388`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3388)
 
 ### SQL_ACTION {#SQL_ACTION}
 
@@ -274,7 +275,7 @@ const EMPTY_ACTION: Int = 0x0000013700000005
 const SQL_ACTION: Int = 0x0000013700000006
 ```
 
-[Source: `std/amqptest.xo:3355`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3355)
+[Source: `std/amqptest.xo:3389`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3389)
 
 ### SQL_FILTER {#SQL_FILTER}
 
@@ -282,7 +283,7 @@ const SQL_ACTION: Int = 0x0000013700000006
 const SQL_FILTER: Int = 0x0000013700000006
 ```
 
-[Source: `std/amqptest.xo:3356`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3356)
+[Source: `std/amqptest.xo:3390`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3390)
 
 ### TRUE_FILTER {#TRUE_FILTER}
 
@@ -290,7 +291,7 @@ const SQL_FILTER: Int = 0x0000013700000006
 const TRUE_FILTER: Int = 0x0000013700000007
 ```
 
-[Source: `std/amqptest.xo:3357`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3357)
+[Source: `std/amqptest.xo:3391`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3391)
 
 ### FALSE_FILTER {#FALSE_FILTER}
 
@@ -298,7 +299,7 @@ const TRUE_FILTER: Int = 0x0000013700000007
 const FALSE_FILTER: Int = 0x0000013700000008
 ```
 
-[Source: `std/amqptest.xo:3358`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3358)
+[Source: `std/amqptest.xo:3392`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3392)
 
 ### CORR_FILTER {#CORR_FILTER}
 
@@ -306,7 +307,7 @@ const FALSE_FILTER: Int = 0x0000013700000008
 const CORR_FILTER: Int = 0x0000013700000009
 ```
 
-[Source: `std/amqptest.xo:3359`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3359)
+[Source: `std/amqptest.xo:3393`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3393)
 
 ## Types
 
@@ -340,6 +341,7 @@ pub struct FakeMsg {
   pub deferred: Bool = false
   pub dead_reason: Str = ""
   pub dead_description: Str = ""
+  pub gone: Bool = false
 }
 ```
 
@@ -361,7 +363,7 @@ pub struct FakeSession {
 
 A session of a session enabled queue. Internal.
 
-[Source: `std/amqptest.xo:41`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L41)
+[Source: `std/amqptest.xo:43`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L43)
 
 ### FakeQueue {#FakeQueue}
 
@@ -376,13 +378,15 @@ pub struct FakeQueue {
   pub sessions: List[FakeSession] = []
   pub rules: List[FakeRule]? = None
   pub lock_scan_at: Int = 0
+  pub gone: Int = 0
+  pub first_live: Int = 0
 }
 ```
 
 A queue, or a topic's subscription (named `topic/Subscriptions/name`), or a topic (no messages).
 Internal.
 
-[Source: `std/amqptest.xo:52`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L52)
+[Source: `std/amqptest.xo:54`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L54)
 
 ### RuleFilter {#RuleFilter}
 
@@ -398,7 +402,7 @@ pub enum RuleFilter {
 A subscription rule's filter (Service Bus's TrueFilter, FalseFilter,
 SqlFilter and CorrelationFilter).
 
-[Source: `std/amqptest.xo:69`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L69)
+[Source: `std/amqptest.xo:77`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L77)
 
 ### CorrelationFilter {#CorrelationFilter}
 
@@ -421,7 +425,7 @@ equal to its own (`subject` is Service Bus's label, `session_id` the
 group id) and every property is one of its application properties
 with an equal value.
 
-[Source: `std/amqptest.xo:81`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L81)
+[Source: `std/amqptest.xo:89`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L89)
 
 ### FakeFail {#FakeFail}
 
@@ -437,7 +441,7 @@ pub struct FakeFail {
 
 An injected failure. Internal.
 
-[Source: `std/amqptest.xo:94`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L94)
+[Source: `std/amqptest.xo:102`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L102)
 
 ### FakePart {#FakePart}
 
@@ -449,7 +453,7 @@ pub struct FakePart {
 
 One partition of an event hub: the events in order, each with its x-opt annotations. Internal.
 
-[Source: `std/amqptest.xo:106`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L106)
+[Source: `std/amqptest.xo:114`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L114)
 
 ### FakeHub {#FakeHub}
 
@@ -466,7 +470,7 @@ pub struct FakeHub {
 
 An event hub (decision 0521). Internal.
 
-[Source: `std/amqptest.xo:111`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L111)
+[Source: `std/amqptest.xo:119`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L119)
 
 ### HubOwner {#HubOwner}
 
@@ -480,7 +484,7 @@ pub struct HubOwner {
 
 A receiver link that owns a partition of a consumer group at an epoch. Internal.
 
-[Source: `std/amqptest.xo:123`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L123)
+[Source: `std/amqptest.xo:131`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L131)
 
 ### BrokerState {#BrokerState}
 
@@ -509,7 +513,7 @@ pub struct BrokerState {
 
 The broker's state. Internal.
 
-[Source: `std/amqptest.xo:132`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L132)
+[Source: `std/amqptest.xo:140`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L140)
 
 ### Broker {#Broker}
 
@@ -522,7 +526,7 @@ pub struct Broker {
 
 A broker. A handle: copies share it.
 
-[Source: `std/amqptest.xo:161`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L161)
+[Source: `std/amqptest.xo:169`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L169)
 
 #### Broker.serve {#Broker.serve}
 
@@ -533,7 +537,7 @@ pub fn (b: Broker) serve(g: task.Group, l: Listener) uses (net.listen, clock)
 Serves the connections `l` accepts, each in a task of `g`; returns at once. The tasks end when
 `g` is cancelled or `l` is closed.
 
-[Source: `std/amqptest.xo:232`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L232)
+[Source: `std/amqptest.xo:240`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L240)
 
 #### Broker.queue {#Broker.queue}
 
@@ -543,7 +547,7 @@ pub fn (b: Broker) queue(name: Str, opts: QueueOptions = QueueOptions{})
 
 Declares a queue (a queue is also created, with the defaults, by the first link to it).
 
-[Source: `std/amqptest.xo:286`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L286)
+[Source: `std/amqptest.xo:294`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L294)
 
 #### Broker.event_hub {#Broker.event_hub}
 
@@ -554,7 +558,7 @@ pub fn (b: Broker) event_hub(name: Str, partitions: Int, consumer_groups: List[S
 Declares an event hub with `partitions` partitions (ids "0", "1", ...), receivable by each consumer group
 at `hub/ConsumerGroups/cg/Partitions/id` and sendable at `hub` or `hub/Partitions/id`.
 
-[Source: `std/amqptest.xo:301`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L301)
+[Source: `std/amqptest.xo:309`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L309)
 
 #### Broker.event_hub_geo_factor {#Broker.event_hub_geo_factor}
 
@@ -565,7 +569,7 @@ pub fn (b: Broker) event_hub_geo_factor(hub: Str, factor: Int)
 Sets the georeplication_factor an event hub's READ reports (1 when declared; above 1 means
 geo-replication is enabled, as Event Hubs v2 reads it).
 
-[Source: `std/amqptest.xo:314`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L314)
+[Source: `std/amqptest.xo:322`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L322)
 
 #### Broker.events {#Broker.events}
 
@@ -576,7 +580,7 @@ pub fn (b: Broker) events(hub: Str, partition: Int) -> List[amqp.Message]
 The events a partition holds, with their x-opt-sequence-number, x-opt-offset and x-opt-enqueued-time
 message annotations.
 
-[Source: `std/amqptest.xo:327`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L327)
+[Source: `std/amqptest.xo:335`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L335)
 
 #### Broker.topic {#Broker.topic}
 
@@ -586,7 +590,7 @@ pub fn (b: Broker) topic(name: Str)
 
 Declares a topic: a message sent to it is copied to every subscription.
 
-[Source: `std/amqptest.xo:336`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L336)
+[Source: `std/amqptest.xo:344`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L344)
 
 #### Broker.subscription {#Broker.subscription}
 
@@ -596,7 +600,7 @@ pub fn (b: Broker) subscription(topic: Str, name: Str, opts: QueueOptions = Queu
 
 Declares the subscription `topic/Subscriptions/name`, receivable at that address.
 
-[Source: `std/amqptest.xo:346`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L346)
+[Source: `std/amqptest.xo:354`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L354)
 
 #### Broker.add_rule {#Broker.add_rule}
 
@@ -609,7 +613,7 @@ as `subscription` does when new). A subscription starts with the rule
 `$Default` (TrueFilter) and takes a message any rule matches. An
 error is a SQL filter that does not parse or a name already used.
 
-[Source: `std/amqptest.xo:355`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L355)
+[Source: `std/amqptest.xo:363`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L363)
 
 #### Broker.remove_rule {#Broker.remove_rule}
 
@@ -619,7 +623,7 @@ pub fn (b: Broker) remove_rule(topic: Str, sub: Str, name: Str) -> Bool
 
 Removes a subscription's rule by name; false when it has none by that name.
 
-[Source: `std/amqptest.xo:370`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L370)
+[Source: `std/amqptest.xo:378`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L378)
 
 #### Broker.rules {#Broker.rules}
 
@@ -629,7 +633,7 @@ pub fn (b: Broker) rules(topic: Str, sub: Str) -> List[(Str, RuleFilter)]
 
 A subscription's rules in order: name and filter.
 
-[Source: `std/amqptest.xo:379`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L379)
+[Source: `std/amqptest.xo:387`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L387)
 
 #### Broker.put {#Broker.put}
 
@@ -639,7 +643,7 @@ pub fn (b: Broker) put(queue: Str, m: amqp.Message) uses clock
 
 Puts a message on a queue (or a topic) as if a client had sent it.
 
-[Source: `std/amqptest.xo:388`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L388)
+[Source: `std/amqptest.xo:396`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L396)
 
 #### Broker.ready {#Broker.ready}
 
@@ -649,7 +653,7 @@ pub fn (b: Broker) ready(queue: Str) -> List[amqp.Message] uses clock
 
 The messages that can be delivered now, in order, as a client would receive them.
 
-[Source: `std/amqptest.xo:397`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L397)
+[Source: `std/amqptest.xo:405`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L405)
 
 #### Broker.locked {#Broker.locked}
 
@@ -659,7 +663,7 @@ pub fn (b: Broker) locked(queue: Str) -> Int uses clock
 
 The number of messages locked by a receiver.
 
-[Source: `std/amqptest.xo:422`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L422)
+[Source: `std/amqptest.xo:430`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L430)
 
 #### Broker.dead_letters {#Broker.dead_letters}
 
@@ -669,7 +673,7 @@ pub fn (b: Broker) dead_letters(queue: Str) -> List[amqp.Message]
 
 The messages in the dead letter queue.
 
-[Source: `std/amqptest.xo:437`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L437)
+[Source: `std/amqptest.xo:445`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L445)
 
 #### Broker.scheduled {#Broker.scheduled}
 
@@ -679,7 +683,7 @@ pub fn (b: Broker) scheduled(queue: Str) -> List[amqp.Message] uses clock
 
 The messages scheduled for later.
 
-[Source: `std/amqptest.xo:448`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L448)
+[Source: `std/amqptest.xo:456`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L456)
 
 #### Broker.deferred {#Broker.deferred}
 
@@ -689,7 +693,7 @@ pub fn (b: Broker) deferred(queue: Str) -> List[amqp.Message]
 
 The deferred messages.
 
-[Source: `std/amqptest.xo:462`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L462)
+[Source: `std/amqptest.xo:470`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L470)
 
 #### Broker.tokens {#Broker.tokens}
 
@@ -699,7 +703,7 @@ pub fn (b: Broker) tokens() -> List[(Str, Str)]
 
 The `(audience, token)` pairs the broker accepted through $cbs, in order.
 
-[Source: `std/amqptest.xo:475`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L475)
+[Source: `std/amqptest.xo:483`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L483)
 
 #### Broker.attaches {#Broker.attaches}
 
@@ -710,7 +714,7 @@ pub fn (b: Broker) attaches() -> List[(Str, Str, List[Str])]
 Every link a client attached, in order: its address (a sender's target, a receiver's source),
 the client's role ("sender" or "receiver") and the Attach's desired capabilities.
 
-[Source: `std/amqptest.xo:481`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L481)
+[Source: `std/amqptest.xo:489`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L489)
 
 #### Broker.reject_token {#Broker.reject_token}
 
@@ -720,7 +724,7 @@ pub fn (b: Broker) reject_token(token: Str)
 
 A put-token with this token is answered with 401.
 
-[Source: `std/amqptest.xo:486`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L486)
+[Source: `std/amqptest.xo:494`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L494)
 
 #### Broker.require_token {#Broker.require_token}
 
@@ -731,7 +735,7 @@ pub fn (b: Broker) require_token(on: Bool)
 Links to entities are refused (`amqp:unauthorized-access`) until a put-token whose audience
 ends with the entity's name was accepted and has not expired.
 
-[Source: `std/amqptest.xo:492`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L492)
+[Source: `std/amqptest.xo:500`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L500)
 
 #### Broker.session_state {#Broker.session_state}
 
@@ -741,7 +745,7 @@ pub fn (b: Broker) session_state(queue: Str, session: Str) -> Bytes
 
 The state of a session of a session enabled queue, as set by a client.
 
-[Source: `std/amqptest.xo:497`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L497)
+[Source: `std/amqptest.xo:505`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L505)
 
 #### Broker.fail_next {#Broker.fail_next}
 
@@ -755,7 +759,7 @@ put-token is refused with `condition`; a management operation (`renew-lock`, `pe
 `update-disposition`, `renew-session-lock`, `get-session-state`, `set-session-state`) answers
 `status` with `condition` and `description`.
 
-[Source: `std/amqptest.xo:513`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L513)
+[Source: `std/amqptest.xo:521`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L521)
 
 #### Broker.fail {#Broker.fail}
 
@@ -765,7 +769,7 @@ pub fn (b: Broker) fail(op: Str, status: Int, condition: Str, description: Str)
 
 Like `fail_next`, until `clear_failures`.
 
-[Source: `std/amqptest.xo:518`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L518)
+[Source: `std/amqptest.xo:526`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L526)
 
 #### Broker.clear_failures {#Broker.clear_failures}
 
@@ -773,7 +777,7 @@ Like `fail_next`, until `clear_failures`.
 pub fn (b: Broker) clear_failures()
 ```
 
-[Source: `std/amqptest.xo:522`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L522)
+[Source: `std/amqptest.xo:530`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L530)
 
 #### Broker.slow_management {#Broker.slow_management}
 
@@ -783,7 +787,7 @@ pub fn (b: Broker) slow_management(ms: Int)
 
 Holds every management reply back by `ms` milliseconds.
 
-[Source: `std/amqptest.xo:527`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L527)
+[Source: `std/amqptest.xo:535`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L535)
 
 #### Broker.detach_links {#Broker.detach_links}
 
@@ -793,7 +797,7 @@ pub fn (b: Broker) detach_links(queue: Str, error: amqp.WireError)
 
 Detaches every link to `queue` with `error` (for example `amqp:link:detach-forced`).
 
-[Source: `std/amqptest.xo:532`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L532)
+[Source: `std/amqptest.xo:540`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L540)
 
 #### Broker.disconnect_all {#Broker.disconnect_all}
 
@@ -804,7 +808,7 @@ pub fn (b: Broker) disconnect_all(error: amqp.WireError? = None)
 Closes every connection, with `error` in the Close frame when given, otherwise by dropping the
 transport.
 
-[Source: `std/amqptest.xo:542`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L542)
+[Source: `std/amqptest.xo:550`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L550)
 
 ### SvLink {#SvLink}
 
@@ -840,7 +844,7 @@ pub struct SvLink {
 
 A link of one connection. Internal.
 
-[Source: `std/amqptest.xo:167`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L167)
+[Source: `std/amqptest.xo:175`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L175)
 
 ### SvSession {#SvSession}
 
@@ -857,7 +861,7 @@ pub struct SvSession {
 
 A session of one connection. Internal.
 
-[Source: `std/amqptest.xo:206`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L206)
+[Source: `std/amqptest.xo:214`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L214)
 
 ### SvConn {#SvConn}
 
@@ -873,7 +877,7 @@ pub struct SvConn {
 
 One connection's state. Internal.
 
-[Source: `std/amqptest.xo:217`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L217)
+[Source: `std/amqptest.xo:225`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L225)
 
 ### FakeRule {#FakeRule}
 
@@ -891,7 +895,7 @@ pub struct FakeRule {
 
 A rule of a subscription. Internal.
 
-[Source: `std/amqptest.xo:2462`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2462)
+[Source: `std/amqptest.xo:2496`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2496)
 
 ### SqlTok {#SqlTok}
 
@@ -905,7 +909,7 @@ struct SqlTok {
 A token of a SQL filter: kind 0 end, 1 identifier, 2 string, 3 number,
 4 operator, 5 delimited or quoted identifier.
 
-[Source: `std/amqptest.xo:2478`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2478)
+[Source: `std/amqptest.xo:2512`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2512)
 
 ### SqlNode {#SqlNode}
 
@@ -922,7 +926,7 @@ pub struct SqlNode {
 
 A node of a parsed SQL filter. Internal.
 
-[Source: `std/amqptest.xo:2484`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2484)
+[Source: `std/amqptest.xo:2518`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2518)
 
 ### SqlV {#SqlV}
 
@@ -939,7 +943,7 @@ pub struct SqlV {
 A SQL filter's value: kind 0 is unknown (a missing property or a
 null), 1 a boolean, 2 a long, 3 a double, 4 a string. Internal.
 
-[Source: `std/amqptest.xo:2498`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2498)
+[Source: `std/amqptest.xo:2532`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2532)
 
 ### SqlFilter {#SqlFilter}
 
@@ -952,7 +956,7 @@ pub struct SqlFilter {
 
 A parsed SQL filter: its nodes and the root's index. Internal.
 
-[Source: `std/amqptest.xo:2518`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2518)
+[Source: `std/amqptest.xo:2552`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2552)
 
 ### SqlP {#SqlP}
 
@@ -964,7 +968,7 @@ struct SqlP {
 }
 ```
 
-[Source: `std/amqptest.xo:2610`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2610)
+[Source: `std/amqptest.xo:2644`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2644)
 
 #### SqlP.peek {#SqlP.peek}
 
@@ -972,7 +976,7 @@ struct SqlP {
 fn (p: SqlP) peek() -> SqlTok
 ```
 
-[Source: `std/amqptest.xo:2616`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2616)
+[Source: `std/amqptest.xo:2650`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2650)
 
 #### SqlP.at {#SqlP.at}
 
@@ -982,7 +986,7 @@ fn (p: SqlP) at(w: Str) -> Bool
 
 Whether the next token is the keyword or operator w (keywords in any case).
 
-[Source: `std/amqptest.xo:2619`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2619)
+[Source: `std/amqptest.xo:2653`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2653)
 
 #### SqlP.eat {#SqlP.eat}
 
@@ -990,7 +994,7 @@ Whether the next token is the keyword or operator w (keywords in any case).
 fn (var p: SqlP) eat(w: Str) -> Bool
 ```
 
-[Source: `std/amqptest.xo:2624`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2624)
+[Source: `std/amqptest.xo:2658`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2658)
 
 #### SqlP.want {#SqlP.want}
 
@@ -998,7 +1002,7 @@ fn (var p: SqlP) eat(w: Str) -> Bool
 fn (var p: SqlP) want(w: Str) -> () ! Str
 ```
 
-[Source: `std/amqptest.xo:2632`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2632)
+[Source: `std/amqptest.xo:2666`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2666)
 
 #### SqlP.node {#SqlP.node}
 
@@ -1006,7 +1010,7 @@ fn (var p: SqlP) want(w: Str) -> () ! Str
 fn (var p: SqlP) node(n: SqlNode) -> Int
 ```
 
-[Source: `std/amqptest.xo:2649`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2649)
+[Source: `std/amqptest.xo:2683`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2683)
 
 #### SqlP.or_expr {#SqlP.or_expr}
 
@@ -1014,7 +1018,7 @@ fn (var p: SqlP) node(n: SqlNode) -> Int
 fn (var p: SqlP) or_expr() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2654`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2654)
+[Source: `std/amqptest.xo:2688`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2688)
 
 #### SqlP.and_expr {#SqlP.and_expr}
 
@@ -1022,7 +1026,7 @@ fn (var p: SqlP) or_expr() -> Int ! Str
 fn (var p: SqlP) and_expr() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2663`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2663)
+[Source: `std/amqptest.xo:2697`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2697)
 
 #### SqlP.not_expr {#SqlP.not_expr}
 
@@ -1030,7 +1034,7 @@ fn (var p: SqlP) and_expr() -> Int ! Str
 fn (var p: SqlP) not_expr() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2672`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2672)
+[Source: `std/amqptest.xo:2706`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2706)
 
 #### SqlP.cmp_expr {#SqlP.cmp_expr}
 
@@ -1038,7 +1042,7 @@ fn (var p: SqlP) not_expr() -> Int ! Str
 fn (var p: SqlP) cmp_expr() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2680`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2680)
+[Source: `std/amqptest.xo:2714`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2714)
 
 #### SqlP.add_expr {#SqlP.add_expr}
 
@@ -1046,7 +1050,7 @@ fn (var p: SqlP) cmp_expr() -> Int ! Str
 fn (var p: SqlP) add_expr() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2730`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2730)
+[Source: `std/amqptest.xo:2764`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2764)
 
 #### SqlP.mul_expr {#SqlP.mul_expr}
 
@@ -1054,7 +1058,7 @@ fn (var p: SqlP) add_expr() -> Int ! Str
 fn (var p: SqlP) mul_expr() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2741`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2741)
+[Source: `std/amqptest.xo:2775`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2775)
 
 #### SqlP.unary {#SqlP.unary}
 
@@ -1062,7 +1066,7 @@ fn (var p: SqlP) mul_expr() -> Int ! Str
 fn (var p: SqlP) unary() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2752`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2752)
+[Source: `std/amqptest.xo:2786`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2786)
 
 #### SqlP.primary {#SqlP.primary}
 
@@ -1070,7 +1074,7 @@ fn (var p: SqlP) unary() -> Int ! Str
 fn (var p: SqlP) primary() -> Int ! Str
 ```
 
-[Source: `std/amqptest.xo:2763`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2763)
+[Source: `std/amqptest.xo:2797`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2797)
 
 ## Functions
 
@@ -1082,7 +1086,7 @@ pub fn new(clock: Clock[clock]) -> Broker
 
 A new broker; `clock` times message locks, scheduled messages and token expiry.
 
-[Source: `std/amqptest.xo:226`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L226)
+[Source: `std/amqptest.xo:234`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L234)
 
 ### notify_timers {#notify_timers}
 
@@ -1092,7 +1096,7 @@ fn notify_timers(s: BrokerState)
 
 Wakes the timer tasks: a lock was taken, so there is a new instant to wake at.
 
-[Source: `std/amqptest.xo:243`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L243)
+[Source: `std/amqptest.xo:251`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L251)
 
 ### timer_loop {#timer_loop}
 
@@ -1106,7 +1110,7 @@ connection is woken to deliver, as Service Bus delivers to a waiting receiver. W
 pending it waits for a wake-up instead of sleeping, so a fake clock does not run on (a message
 whose lock ran out reached no waiting receiver, TestAmqptestFuzz, 2026-11-16).
 
-[Source: `std/amqptest.xo:256`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L256)
+[Source: `std/amqptest.xo:264`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L264)
 
 ### sweep {#sweep}
 
@@ -1117,7 +1121,7 @@ fn sweep(b: Broker, queue: Str, now: Int)
 Applies the locks that ran out by `now` to `queue` (a message past its maximum delivery count
 goes to the dead letter queue), so what ready and locked report agrees with dead_letters.
 
-[Source: `std/amqptest.xo:414`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L414)
+[Source: `std/amqptest.xo:422`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L422)
 
 ### u32w {#u32w}
 
@@ -1125,7 +1129,7 @@ goes to the dead letter queue), so what ready and locked report agrees with dead
 fn u32w(x: Int) -> UInt32
 ```
 
-[Source: `std/amqptest.xo:550`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L550)
+[Source: `std/amqptest.xo:558`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L558)
 
 ### frame_on {#frame_on}
 
@@ -1133,7 +1137,7 @@ fn u32w(x: Int) -> UInt32
 fn frame_on(ch: Int, body: amqp.FrameBody) -> amqp.Frame
 ```
 
-[Source: `std/amqptest.xo:552`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L552)
+[Source: `std/amqptest.xo:560`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L560)
 
 ### werr {#werr}
 
@@ -1141,7 +1145,7 @@ fn frame_on(ch: Int, body: amqp.FrameBody) -> amqp.Frame
 fn werr(condition: Str, description: Str) -> amqp.WireError
 ```
 
-[Source: `std/amqptest.xo:556`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L556)
+[Source: `std/amqptest.xo:564`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L564)
 
 ### now_ms {#now_ms}
 
@@ -1149,7 +1153,7 @@ fn werr(condition: Str, description: Str) -> amqp.WireError
 fn now_ms(b: Broker) -> Int uses clock
 ```
 
-[Source: `std/amqptest.xo:560`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L560)
+[Source: `std/amqptest.xo:568`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L568)
 
 ### find_queue {#find_queue}
 
@@ -1157,7 +1161,7 @@ fn now_ms(b: Broker) -> Int uses clock
 fn find_queue(s: BrokerState, name: Str) -> Int
 ```
 
-[Source: `std/amqptest.xo:562`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L562)
+[Source: `std/amqptest.xo:570`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L570)
 
 ### ensure_queue {#ensure_queue}
 
@@ -1167,7 +1171,7 @@ fn ensure_queue(var s: BrokerState, name: Str) -> Int
 
 The queue's index, creating it with the defaults when it does not exist.
 
-[Source: `std/amqptest.xo:572`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L572)
+[Source: `std/amqptest.xo:580`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L580)
 
 ### put_queue {#put_queue}
 
@@ -1175,7 +1179,7 @@ The queue's index, creating it with the defaults when it does not exist.
 fn put_queue(var s: BrokerState, i: Int, q: FakeQueue)
 ```
 
-[Source: `std/amqptest.xo:579`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L579)
+[Source: `std/amqptest.xo:587`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L587)
 
 ### put_msg {#put_msg}
 
@@ -1183,7 +1187,7 @@ fn put_queue(var s: BrokerState, i: Int, q: FakeQueue)
 fn put_msg(var q: FakeQueue, i: Int, m: FakeMsg)
 ```
 
-[Source: `std/amqptest.xo:585`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L585)
+[Source: `std/amqptest.xo:593`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L593)
 
 ### notify_all {#notify_all}
 
@@ -1191,7 +1195,7 @@ fn put_msg(var q: FakeQueue, i: Int, m: FakeMsg)
 fn notify_all(s: BrokerState)
 ```
 
-[Source: `std/amqptest.xo:591`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L591)
+[Source: `std/amqptest.xo:599`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L599)
 
 ### sym {#sym}
 
@@ -1199,7 +1203,7 @@ fn notify_all(s: BrokerState)
 fn sym(k: Str) -> amqp.Value
 ```
 
-[Source: `std/amqptest.xo:598`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L598)
+[Source: `std/amqptest.xo:606`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L606)
 
 ### ann_get {#ann_get}
 
@@ -1207,7 +1211,7 @@ fn sym(k: Str) -> amqp.Value
 fn ann_get(m: amqp.Message, key: Str) -> amqp.Value?
 ```
 
-[Source: `std/amqptest.xo:600`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L600)
+[Source: `std/amqptest.xo:608`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L608)
 
 ### ann_set {#ann_set}
 
@@ -1215,7 +1219,7 @@ fn ann_get(m: amqp.Message, key: Str) -> amqp.Value?
 fn ann_set(m: amqp.Message, key: Str, v: amqp.Value) -> amqp.Message
 ```
 
-[Source: `std/amqptest.xo:615`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L615)
+[Source: `std/amqptest.xo:623`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L623)
 
 ### group_of {#group_of}
 
@@ -1223,7 +1227,7 @@ fn ann_set(m: amqp.Message, key: Str, v: amqp.Value) -> amqp.Message
 fn group_of(m: amqp.Message) -> Str
 ```
 
-[Source: `std/amqptest.xo:634`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L634)
+[Source: `std/amqptest.xo:642`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L642)
 
 ### token_bytes {#token_bytes}
 
@@ -1233,7 +1237,7 @@ fn token_bytes(n: Int) -> Bytes
 
 A 16 byte lock token from a counter.
 
-[Source: `std/amqptest.xo:642`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L642)
+[Source: `std/amqptest.xo:650`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L650)
 
 ### enqueue {#enqueue}
 
@@ -1244,7 +1248,7 @@ fn enqueue(var s: BrokerState, qi: Int, m0: amqp.Message, now: Int) -> Int
 Stores a message on queue `qi`: sequence number, enqueue time, scheduled time and session. A
 topic copies it to every subscription.
 
-[Source: `std/amqptest.xo:656`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L656)
+[Source: `std/amqptest.xo:664`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L664)
 
 ### expire_locks {#expire_locks}
 
@@ -1256,7 +1260,7 @@ Clears locks that ran out. A lock that runs out was a delivery attempt: a messag
 the maximum delivery count goes to the dead letter queue, as an abandon past it does (Service
 Bus; it was delivered once more instead, TestAmqptestFuzz, 2026-11-16).
 
-[Source: `std/amqptest.xo:690`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L690)
+[Source: `std/amqptest.xo:698`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L698)
 
 ### session_idx {#session_idx}
 
@@ -1264,7 +1268,7 @@ Bus; it was delivered once more instead, TestAmqptestFuzz, 2026-11-16).
 fn session_idx(q: FakeQueue, id: Str) -> Int
 ```
 
-[Source: `std/amqptest.xo:716`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L716)
+[Source: `std/amqptest.xo:724`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L724)
 
 ### available_in {#available_in}
 
@@ -1275,7 +1279,7 @@ fn available_in(sessions: Bool, m: FakeMsg, now: Int, sess: Str) -> Bool
 Whether message `m` can be handed to a receiver with session `sess` (any message for a queue
 without sessions) now.
 
-[Source: `std/amqptest.xo:727`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L727)
+[Source: `std/amqptest.xo:735`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L735)
 
 ### take {#take}
 
@@ -1286,7 +1290,7 @@ fn take(var s: BrokerState, qi: Int, conn: Int, now: Int, sess: Str, settle: Boo
 Locks the next available message of queue `qi` for connection `conn`, or removes it when
 `settle` is true (receive and delete).
 
-[Source: `std/amqptest.xo:737`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L737)
+[Source: `std/amqptest.xo:746`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L746)
 
 ### find_seq {#find_seq}
 
@@ -1299,7 +1303,23 @@ sequence order (enqueue appends the next number; removals and filters keep the o
 is a binary search: a linear scan made every settle O(queue depth), and the stress run's
 broker work per message grew with its backlog (task #323, 2026-11-18).
 
-[Source: `std/amqptest.xo:767`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L767)
+[Source: `std/amqptest.xo:776`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L776)
+
+### drop_at {#drop_at}
+
+```xo
+fn drop_at(var s: BrokerState, qi: Int, i: Int) -> FakeMsg
+```
+
+Takes message i out of queue qi. Settling in order drops the oldest
+messages, so a remove_at shifted the whole queue down on every settle
+and draining a queue of n messages took O(n^2) (40,000 messages 32.5
+times as long as 4,000, task #1573): the message is marked gone in its
+place, which every reader skips, and the queue compacts once the gone
+outnumber the rest, O(1) a drop amortized. find_seq's order holds, as
+the gone keep their seq.
+
+[Source: `std/amqptest.xo:795`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L795)
 
 ### find_token {#find_token}
 
@@ -1307,7 +1327,7 @@ broker work per message grew with its backlog (task #323, 2026-11-18).
 fn find_token(q: FakeQueue, tok: Bytes) -> Int
 ```
 
-[Source: `std/amqptest.xo:779`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L779)
+[Source: `std/amqptest.xo:813`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L813)
 
 ### rejected_reason {#rejected_reason}
 
@@ -1322,7 +1342,7 @@ condition as the reason and the error's description as the description. The reas
 the condition, so a client's reason read `com.microsoft:dead-letter` (TestAmqptestFuzz,
 2026-11-16).
 
-[Source: `std/amqptest.xo:794`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L794)
+[Source: `std/amqptest.xo:828`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L828)
 
 ### dead_letter {#dead_letter}
 
@@ -1335,7 +1355,7 @@ properties DeadLetterReason and DeadLetterErrorDescription, where the service pu
 azservicebus reads them (message.go; they were only in a delivery annotation, so a client read
 none, TestAmqptestFuzz, 2026-11-16).
 
-[Source: `std/amqptest.xo:822`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L822)
+[Source: `std/amqptest.xo:856`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L856)
 
 ### unlock {#unlock}
 
@@ -1345,7 +1365,7 @@ fn unlock(var s: BrokerState, qi: Int, seq: Int, count_it: Bool)
 
 Gives a locked message back; past the maximum delivery count it is dead lettered.
 
-[Source: `std/amqptest.xo:841`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L841)
+[Source: `std/amqptest.xo:875`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L875)
 
 ### apply_modified {#apply_modified}
 
@@ -1356,7 +1376,7 @@ fn apply_modified(var s: BrokerState, qi: Int, seq: Int, ann: List[(amqp.Value, 
 Service Bus applies an abandon or defer's properties to modify to the message's application
 properties; a key is a symbol or a string, a later one replaces an earlier one.
 
-[Source: `std/amqptest.xo:858`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L858)
+[Source: `std/amqptest.xo:892`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L892)
 
 ### complete {#complete}
 
@@ -1364,7 +1384,7 @@ properties; a key is a symbol or a string, a later one replaces an earlier one.
 fn complete(var s: BrokerState, qi: Int, seq: Int)
 ```
 
-[Source: `std/amqptest.xo:884`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L884)
+[Source: `std/amqptest.xo:918`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L918)
 
 ### defer_msg {#defer_msg}
 
@@ -1372,7 +1392,7 @@ fn complete(var s: BrokerState, qi: Int, seq: Int)
 fn defer_msg(var s: BrokerState, qi: Int, seq: Int)
 ```
 
-[Source: `std/amqptest.xo:893`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L893)
+[Source: `std/amqptest.xo:927`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L927)
 
 ### release_conn {#release_conn}
 
@@ -1382,7 +1402,7 @@ fn release_conn(var s: BrokerState, conn: Int, now: Int)
 
 Gives back everything connection `conn` holds locked (it went away).
 
-[Source: `std/amqptest.xo:904`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L904)
+[Source: `std/amqptest.xo:938`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L938)
 
 ### lock_session {#lock_session}
 
@@ -1393,7 +1413,7 @@ fn lock_session(var s: BrokerState, qi: Int, conn: Int, now: Int, want: Str) -> 
 Picks and locks a session of a session enabled queue for connection `conn`: the named one, or
 the first with an available message. Returns its id, or None when there is none.
 
-[Source: `std/amqptest.xo:937`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L937)
+[Source: `std/amqptest.xo:971`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L971)
 
 ### unlock_session {#unlock_session}
 
@@ -1403,7 +1423,7 @@ fn unlock_session(var s: BrokerState, qi: Int, conn: Int, id: Str)
 
 Releases connection `conn`'s lock on a session.
 
-[Source: `std/amqptest.xo:973`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L973)
+[Source: `std/amqptest.xo:1007`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1007)
 
 ### take_fail {#take_fail}
 
@@ -1413,7 +1433,7 @@ fn take_fail(var s: BrokerState, op: Str) -> FakeFail?
 
 The injected failure for `op`, if any (a `fail_next` one is used up).
 
-[Source: `std/amqptest.xo:989`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L989)
+[Source: `std/amqptest.xo:1023`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1023)
 
 ### add_fail {#add_fail}
 
@@ -1421,7 +1441,7 @@ The injected failure for `op`, if any (a `fail_next` one is used up).
 fn add_fail(b: Broker, op: Str, status: Int, condition: Str, description: Str, left: Int)
 ```
 
-[Source: `std/amqptest.xo:1012`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1012)
+[Source: `std/amqptest.xo:1046`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1046)
 
 ### find_hub {#find_hub}
 
@@ -1429,7 +1449,7 @@ fn add_fail(b: Broker, op: Str, status: Int, condition: Str, description: Str, l
 fn find_hub(s: BrokerState, name: Str) -> Int
 ```
 
-[Source: `std/amqptest.xo:1018`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1018)
+[Source: `std/amqptest.xo:1052`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1052)
 
 ### hub_parse {#hub_parse}
 
@@ -1441,7 +1461,7 @@ The kind, hub, consumer group and partition of an event hub address: 4 for
 `hub/ConsumerGroups/cg/Partitions/id` (a receiver), 5 for `hub` or `hub/Partitions/id` (a sender, partition -1
 for any), 0 for anything else.
 
-[Source: `std/amqptest.xo:1030`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1030)
+[Source: `std/amqptest.xo:1064`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1064)
 
 ### part_hash {#part_hash}
 
@@ -1449,7 +1469,7 @@ for any), 0 for anything else.
 fn part_hash(key: Str) -> Int
 ```
 
-[Source: `std/amqptest.xo:1040`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1040)
+[Source: `std/amqptest.xo:1074`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1074)
 
 ### hub_store {#hub_store}
 
@@ -1460,7 +1480,7 @@ fn hub_store(var s: BrokerState, hi: Int, part: Int, msgs: List[amqp.Message], n
 Stores events sent to hub `hi`: the partition is the link's, else by the partition key, else round robin.
 Each event gets the x-opt-sequence-number, x-opt-offset and x-opt-enqueued-time annotations.
 
-[Source: `std/amqptest.xo:1048`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1048)
+[Source: `std/amqptest.xo:1082`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1082)
 
 ### hub_offset {#hub_offset}
 
@@ -1468,7 +1488,7 @@ Each event gets the x-opt-sequence-number, x-opt-offset and x-opt-enqueued-time 
 fn hub_offset(seq: Int) -> Int
 ```
 
-[Source: `std/amqptest.xo:1075`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1075)
+[Source: `std/amqptest.xo:1109`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1109)
 
 ### start_pos {#start_pos}
 
@@ -1478,7 +1498,7 @@ fn start_pos(events: List[amqp.Message], expr: Str) -> Int
 
 Where a receiver with selector `expr` starts in `events`: after the matching event (`>`) or at it (`>=`).
 
-[Source: `std/amqptest.xo:1078`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1078)
+[Source: `std/amqptest.xo:1112`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1112)
 
 ### hub_selector {#hub_selector}
 
@@ -1486,7 +1506,7 @@ Where a receiver with selector `expr` starts in `events`: after the matching eve
 fn hub_selector(src: amqp.Source?) -> Str
 ```
 
-[Source: `std/amqptest.xo:1110`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1110)
+[Source: `std/amqptest.xo:1144`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1144)
 
 ### hub_epoch {#hub_epoch}
 
@@ -1494,7 +1514,7 @@ fn hub_selector(src: amqp.Source?) -> Str
 fn hub_epoch(a: amqp.Attach) -> Int
 ```
 
-[Source: `std/amqptest.xo:1127`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1127)
+[Source: `std/amqptest.xo:1161`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1161)
 
 ### net_err {#net_err}
 
@@ -1502,7 +1522,7 @@ fn hub_epoch(a: amqp.Attach) -> Int
 fn net_err(e: NetErr) -> amqp.AmqpErr
 ```
 
-[Source: `std/amqptest.xo:1134`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1134)
+[Source: `std/amqptest.xo:1168`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1168)
 
 ### out {#out}
 
@@ -1510,7 +1530,7 @@ fn net_err(e: NetErr) -> amqp.AmqpErr
 fn out(sc: ServerConn, ch: Int, body: amqp.FrameBody) -> () ! amqp.AmqpErr uses net.listen
 ```
 
-[Source: `std/amqptest.xo:1136`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1136)
+[Source: `std/amqptest.xo:1170`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1170)
 
 ### read_n {#read_n}
 
@@ -1518,7 +1538,7 @@ fn out(sc: ServerConn, ch: Int, body: amqp.FrameBody) -> () ! amqp.AmqpErr uses 
 fn read_n(sc: ServerConn, buf: Bytes, n: Int) -> Bytes ! amqp.AmqpErr uses net.listen
 ```
 
-[Source: `std/amqptest.xo:1144`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1144)
+[Source: `std/amqptest.xo:1178`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1178)
 
 ### read_frame_sync {#read_frame_sync}
 
@@ -1526,7 +1546,7 @@ fn read_n(sc: ServerConn, buf: Bytes, n: Int) -> Bytes ! amqp.AmqpErr uses net.l
 fn read_frame_sync(sc: ServerConn, buf: Bytes) -> (amqp.Frame, Bytes) ! amqp.AmqpErr uses net.listen
 ```
 
-[Source: `std/amqptest.xo:1156`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1156)
+[Source: `std/amqptest.xo:1190`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1190)
 
 ### ss_idx {#ss_idx}
 
@@ -1534,7 +1554,7 @@ fn read_frame_sync(sc: ServerConn, buf: Bytes) -> (amqp.Frame, Bytes) ! amqp.Amq
 fn ss_idx(c: SvConn, ch: Int) -> Int
 ```
 
-[Source: `std/amqptest.xo:1166`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1166)
+[Source: `std/amqptest.xo:1200`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1200)
 
 ### put_sess {#put_sess}
 
@@ -1542,7 +1562,7 @@ fn ss_idx(c: SvConn, ch: Int) -> Int
 fn put_sess(var c: SvConn, i: Int, z: SvSession)
 ```
 
-[Source: `std/amqptest.xo:1175`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1175)
+[Source: `std/amqptest.xo:1209`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1209)
 
 ### put_link {#put_link}
 
@@ -1550,7 +1570,7 @@ fn put_sess(var c: SvConn, i: Int, z: SvSession)
 fn put_link(var c: SvConn, l: SvLink)
 ```
 
-[Source: `std/amqptest.xo:1181`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1181)
+[Source: `std/amqptest.xo:1215`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1215)
 
 ### lk_remote {#lk_remote}
 
@@ -1558,7 +1578,7 @@ fn put_link(var c: SvConn, l: SvLink)
 fn lk_remote(c: SvConn, ch: Int, remote: Int) -> Int
 ```
 
-[Source: `std/amqptest.xo:1187`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1187)
+[Source: `std/amqptest.xo:1221`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1221)
 
 ### mget {#mget}
 
@@ -1566,7 +1586,7 @@ fn lk_remote(c: SvConn, ch: Int, remote: Int) -> Int
 fn mget(pairs: List[(amqp.Value, amqp.Value)], key: Str) -> amqp.Value?
 ```
 
-[Source: `std/amqptest.xo:1197`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1197)
+[Source: `std/amqptest.xo:1231`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1231)
 
 ### app_get {#app_get}
 
@@ -1574,7 +1594,7 @@ fn mget(pairs: List[(amqp.Value, amqp.Value)], key: Str) -> amqp.Value?
 fn app_get(m: amqp.Message, key: Str) -> amqp.Value?
 ```
 
-[Source: `std/amqptest.xo:1207`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1207)
+[Source: `std/amqptest.xo:1241`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1241)
 
 ### val_str {#val_str}
 
@@ -1582,7 +1602,7 @@ fn app_get(m: amqp.Message, key: Str) -> amqp.Value?
 fn val_str(v: amqp.Value?) -> Str
 ```
 
-[Source: `std/amqptest.xo:1219`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1219)
+[Source: `std/amqptest.xo:1253`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1253)
 
 ### val_int {#val_int}
 
@@ -1590,7 +1610,7 @@ fn val_str(v: amqp.Value?) -> Str
 fn val_int(v: amqp.Value?) -> Int
 ```
 
-[Source: `std/amqptest.xo:1227`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1227)
+[Source: `std/amqptest.xo:1261`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1261)
 
 ### val_items {#val_items}
 
@@ -1598,7 +1618,7 @@ fn val_int(v: amqp.Value?) -> Int
 fn val_items(v: amqp.Value?) -> List[amqp.Value]
 ```
 
-[Source: `std/amqptest.xo:1241`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1241)
+[Source: `std/amqptest.xo:1275`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1275)
 
 ### val_map {#val_map}
 
@@ -1606,7 +1626,7 @@ fn val_items(v: amqp.Value?) -> List[amqp.Value]
 fn val_map(v: amqp.Value) -> List[(amqp.Value, amqp.Value)]
 ```
 
-[Source: `std/amqptest.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1249)
+[Source: `std/amqptest.xo:1283`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1283)
 
 ### body_value {#body_value}
 
@@ -1614,7 +1634,7 @@ fn val_map(v: amqp.Value) -> List[(amqp.Value, amqp.Value)]
 fn body_value(m: amqp.Message) -> amqp.Value
 ```
 
-[Source: `std/amqptest.xo:1256`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1256)
+[Source: `std/amqptest.xo:1290`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1290)
 
 ### classify {#classify}
 
@@ -1624,7 +1644,7 @@ fn classify(addr: Str) -> (Int, Str)
 
 How the audience of a link is classified: the kind and the entity name.
 
-[Source: `std/amqptest.xo:1267`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1267)
+[Source: `std/amqptest.xo:1301`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1301)
 
 ### auth_ok {#auth_ok}
 
@@ -1632,7 +1652,7 @@ How the audience of a link is classified: the kind and the entity name.
 fn auth_ok(s: BrokerState, entity: Str, now: Int) -> Bool
 ```
 
-[Source: `std/amqptest.xo:1275`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1275)
+[Source: `std/amqptest.xo:1309`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1309)
 
 ### settle_reply {#settle_reply}
 
@@ -1640,7 +1660,7 @@ fn auth_ok(s: BrokerState, entity: Str, now: Int) -> Bool
 fn settle_reply(sc: ServerConn, ch: Int, id: Int, settled: Bool, state: amqp.DeliveryState) -> () ! amqp.AmqpErr uses net.listen
 ```
 
-[Source: `std/amqptest.xo:1289`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1289)
+[Source: `std/amqptest.xo:1323`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1323)
 
 ### send_message {#send_message}
 
@@ -1651,7 +1671,7 @@ fn send_message(sc: ServerConn, var c: SvConn, li: Int, msg: amqp.Message, tag: 
 Sends a message to the client on sending link `li`, fragmented to the client's frame size. The
 message is settled by the broker when `settled`.
 
-[Source: `std/amqptest.xo:1296`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1296)
+[Source: `std/amqptest.xo:1330`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1330)
 
 ### guid_order {#guid_order}
 
@@ -1662,7 +1682,7 @@ fn guid_order(t: Bytes) -> Bytes
 A 16 byte lock token in .NET GUID byte order (the first three groups little endian), which is how
 Service Bus writes it as the delivery tag; the swap is its own inverse.
 
-[Source: `std/amqptest.xo:1328`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1328)
+[Source: `std/amqptest.xo:1362`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1362)
 
 ### with_delivery_annotations {#with_delivery_annotations}
 
@@ -1670,7 +1690,7 @@ Service Bus writes it as the delivery tag; the swap is its own inverse.
 fn with_delivery_annotations(m: FakeMsg) -> amqp.Message
 ```
 
-[Source: `std/amqptest.xo:1337`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1337)
+[Source: `std/amqptest.xo:1371`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1371)
 
 ### deliver_link {#deliver_link}
 
@@ -1680,7 +1700,7 @@ fn deliver_link(b: Broker, sc: ServerConn, var c: SvConn, li: Int) -> () ! amqp.
 
 Sends the entity's deliverable messages while the link has credit and the client's window allows.
 
-[Source: `std/amqptest.xo:1353`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1353)
+[Source: `std/amqptest.xo:1387`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1387)
 
 ### flush_replies {#flush_replies}
 
@@ -1690,7 +1710,7 @@ fn flush_replies(sc: ServerConn, var c: SvConn, li: Int) -> () ! amqp.AmqpErr us
 
 Sends the replies waiting on a $cbs or $management link while it has credit.
 
-[Source: `std/amqptest.xo:1397`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1397)
+[Source: `std/amqptest.xo:1431`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1431)
 
 ### deliver_all {#deliver_all}
 
@@ -1698,7 +1718,7 @@ Sends the replies waiting on a $cbs or $management link while it has credit.
 fn deliver_all(b: Broker, sc: ServerConn, var c: SvConn) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1412`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1412)
+[Source: `std/amqptest.xo:1446`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1446)
 
 ### push_reply {#push_reply}
 
@@ -1708,7 +1728,7 @@ fn push_reply(var c: SvConn, from: SvLink, m: amqp.Message)
 
 Queues a reply on the connection's reply link of the same kind and entity.
 
-[Source: `std/amqptest.xo:1426`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1426)
+[Source: `std/amqptest.xo:1460`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1460)
 
 ### reply_message {#reply_message}
 
@@ -1716,7 +1736,7 @@ Queues a reply on the connection's reply link of the same kind and entity.
 fn reply_message(req: amqp.Message, status_key: Str, desc_key: Str, status: Int, desc: Str, cond: Str, body: amqp.Value) -> amqp.Message
 ```
 
-[Source: `std/amqptest.xo:1440`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1440)
+[Source: `std/amqptest.xo:1474`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1474)
 
 ### pair {#pair}
 
@@ -1724,7 +1744,7 @@ fn reply_message(req: amqp.Message, status_key: Str, desc_key: Str, status: Int,
 fn pair(k: Str, v: amqp.Value) -> (amqp.Value, amqp.Value)
 ```
 
-[Source: `std/amqptest.xo:1450`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1450)
+[Source: `std/amqptest.xo:1484`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1484)
 
 ### uuid_tokens {#uuid_tokens}
 
@@ -1732,7 +1752,7 @@ fn pair(k: Str, v: amqp.Value) -> (amqp.Value, amqp.Value)
 fn uuid_tokens(v: amqp.Value?) -> List[Bytes]
 ```
 
-[Source: `std/amqptest.xo:1452`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1452)
+[Source: `std/amqptest.xo:1486`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1486)
 
 ### ok_out {#ok_out}
 
@@ -1740,7 +1760,7 @@ fn uuid_tokens(v: amqp.Value?) -> List[Bytes]
 fn ok_out(body: amqp.Value) -> (Int, Str, Str, amqp.Value)
 ```
 
-[Source: `std/amqptest.xo:1464`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1464)
+[Source: `std/amqptest.xo:1498`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1498)
 
 ### lock_lost {#lock_lost}
 
@@ -1748,7 +1768,7 @@ fn ok_out(body: amqp.Value) -> (Int, Str, Str, amqp.Value)
 fn lock_lost() -> (Int, Str, Str, amqp.Value)
 ```
 
-[Source: `std/amqptest.xo:1466`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1466)
+[Source: `std/amqptest.xo:1500`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1500)
 
 ### mgmt_op {#mgmt_op}
 
@@ -1758,7 +1778,7 @@ fn mgmt_op(var s: BrokerState, qi: Int, conn: Int, now: Int, op: Str, req: amqp.
 
 One management operation on queue `qi`: status, error condition, description, body.
 
-[Source: `std/amqptest.xo:1471`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1471)
+[Source: `std/amqptest.xo:1505`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1505)
 
 ### process_mgmt {#process_mgmt}
 
@@ -1766,7 +1786,7 @@ One management operation on queue `qi`: status, error condition, description, bo
 fn process_mgmt(b: Broker, sc: ServerConn, var c: SvConn, li: Int, req: amqp.Message) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1652`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1652)
+[Source: `std/amqptest.xo:1686`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1686)
 
 ### process_cbs {#process_cbs}
 
@@ -1774,7 +1794,7 @@ fn process_mgmt(b: Broker, sc: ServerConn, var c: SvConn, li: Int, req: amqp.Mes
 fn process_cbs(b: Broker, sc: ServerConn, var c: SvConn, li: Int, req: amqp.Message) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1669`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1669)
+[Source: `std/amqptest.xo:1703`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1703)
 
 ### process_send {#process_send}
 
@@ -1782,7 +1802,7 @@ fn process_cbs(b: Broker, sc: ServerConn, var c: SvConn, li: Int, req: amqp.Mess
 fn process_send(b: Broker, sc: ServerConn, var c: SvConn, li: Int, id: Int, settled: Bool, msgs: List[amqp.Message]) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1695`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1695)
+[Source: `std/amqptest.xo:1729`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1729)
 
 ### process_message {#process_message}
 
@@ -1790,7 +1810,7 @@ fn process_send(b: Broker, sc: ServerConn, var c: SvConn, li: Int, id: Int, sett
 fn process_message(b: Broker, sc: ServerConn, var c: SvConn, li: Int, id: Int, settled: Bool, fmt: Int, payload: Bytes) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1730`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1730)
+[Source: `std/amqptest.xo:1764`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1764)
 
 ### filter_key {#filter_key}
 
@@ -1798,7 +1818,7 @@ fn process_message(b: Broker, sc: ServerConn, var c: SvConn, li: Int, id: Int, s
 fn filter_key(src: amqp.Source?) -> (Str, amqp.Value)?
 ```
 
-[Source: `std/amqptest.xo:1763`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1763)
+[Source: `std/amqptest.xo:1797`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1797)
 
 ### session_want {#session_want}
 
@@ -1806,7 +1826,7 @@ fn filter_key(src: amqp.Source?) -> (Str, amqp.Value)?
 fn session_want(v: amqp.Value) -> Str
 ```
 
-[Source: `std/amqptest.xo:1775`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1775)
+[Source: `std/amqptest.xo:1809`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1809)
 
 ### session_echo {#session_echo}
 
@@ -1814,7 +1834,7 @@ fn session_want(v: amqp.Value) -> Str
 fn session_echo(v: amqp.Value, id: Str) -> amqp.Value
 ```
 
-[Source: `std/amqptest.xo:1782`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1782)
+[Source: `std/amqptest.xo:1816`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1816)
 
 ### hub_link_match {#hub_link_match}
 
@@ -1822,7 +1842,7 @@ fn session_echo(v: amqp.Value, id: Str) -> amqp.Value
 fn hub_link_match(l: SvLink, q: Str) -> Bool
 ```
 
-[Source: `std/amqptest.xo:1789`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1789)
+[Source: `std/amqptest.xo:1823`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1823)
 
 ### on_hub_attach {#on_hub_attach}
 
@@ -1833,7 +1853,7 @@ fn on_hub_attach(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, a: amqp.Atta
 Attaches a link to an event hub: a receiver of one partition of a consumer group (kind 4) or a sender to a
 hub or one of its partitions (kind 5).
 
-[Source: `std/amqptest.xo:1795`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1795)
+[Source: `std/amqptest.xo:1829`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1829)
 
 ### deliver_hub {#deliver_hub}
 
@@ -1843,7 +1863,7 @@ fn deliver_hub(b: Broker, sc: ServerConn, var c: SvConn, li: Int) -> () ! amqp.A
 
 Sends the events a hub receiver has not got yet while it has credit; reading removes nothing.
 
-[Source: `std/amqptest.xo:1873`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1873)
+[Source: `std/amqptest.xo:1907`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1907)
 
 ### hub_mgmt {#hub_mgmt}
 
@@ -1851,7 +1871,7 @@ Sends the events a hub receiver has not got yet while it has credit; reading rem
 fn hub_mgmt(b: Broker, var c: SvConn, li: Int, req: amqp.Message) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1900`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1900)
+[Source: `std/amqptest.xo:1934`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1934)
 
 ### on_attach {#on_attach}
 
@@ -1859,7 +1879,7 @@ fn hub_mgmt(b: Broker, var c: SvConn, li: Int, req: amqp.Message) -> () ! amqp.A
 fn on_attach(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, a: amqp.Attach) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:1944`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1944)
+[Source: `std/amqptest.xo:1978`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L1978)
 
 ### on_flow {#on_flow}
 
@@ -1867,7 +1887,7 @@ fn on_attach(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, a: amqp.Attach) 
 fn on_flow(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, x: amqp.Flow) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2038`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2038)
+[Source: `std/amqptest.xo:2072`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2072)
 
 ### on_transfer {#on_transfer}
 
@@ -1875,7 +1895,7 @@ fn on_flow(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, x: amqp.Flow) -> (
 fn on_transfer(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, t: amqp.Transfer) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2089`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2089)
+[Source: `std/amqptest.xo:2123`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2123)
 
 ### on_disposition {#on_disposition}
 
@@ -1883,7 +1903,7 @@ fn on_transfer(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, t: amqp.Transf
 fn on_disposition(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, d: amqp.Disposition) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2162`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2162)
+[Source: `std/amqptest.xo:2196`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2196)
 
 ### drop_link {#drop_link}
 
@@ -1893,7 +1913,7 @@ fn drop_link(b: Broker, var c: SvConn, li: Int) uses clock
 
 Gives back what a link held: its unsettled deliveries and its session lock.
 
-[Source: `std/amqptest.xo:2235`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2235)
+[Source: `std/amqptest.xo:2269`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2269)
 
 ### on_detach {#on_detach}
 
@@ -1901,7 +1921,7 @@ Gives back what a link held: its unsettled deliveries and its session lock.
 fn on_detach(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, x: amqp.Detach) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2262`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2262)
+[Source: `std/amqptest.xo:2296`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2296)
 
 ### on_end {#on_end}
 
@@ -1909,7 +1929,7 @@ fn on_detach(b: Broker, sc: ServerConn, var c: SvConn, ch: Int, x: amqp.Detach) 
 fn on_end(b: Broker, sc: ServerConn, var c: SvConn, ch: Int) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2270`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2270)
+[Source: `std/amqptest.xo:2304`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2304)
 
 ### control {#control}
 
@@ -1919,7 +1939,7 @@ fn control(b: Broker, sc: ServerConn, var c: SvConn) -> Bool ! amqp.AmqpErr uses
 
 Acts on forced detaches and closes the test asked for. Returns true when the connection ends.
 
-[Source: `std/amqptest.xo:2286`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2286)
+[Source: `std/amqptest.xo:2320`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2320)
 
 ### handle_frame {#handle_frame}
 
@@ -1929,7 +1949,7 @@ fn handle_frame(b: Broker, sc: ServerConn, var c: SvConn, f: amqp.Frame) -> Bool
 
 Handles one frame; true when the connection ends.
 
-[Source: `std/amqptest.xo:2316`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2316)
+[Source: `std/amqptest.xo:2350`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2350)
 
 ### handshake {#handshake}
 
@@ -1937,7 +1957,7 @@ Handles one frame; true when the connection ends.
 fn handshake(sc: ServerConn, var c: SvConn) -> Bytes ! amqp.AmqpErr uses net.listen
 ```
 
-[Source: `std/amqptest.xo:2351`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2351)
+[Source: `std/amqptest.xo:2385`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2385)
 
 ### frame_reader {#frame_reader}
 
@@ -1945,7 +1965,7 @@ fn handshake(sc: ServerConn, var c: SvConn) -> Bytes ! amqp.AmqpErr uses net.lis
 fn frame_reader(sc: ServerConn, start: Bytes, frames: Chan[amqp.Frame]) uses net.listen
 ```
 
-[Source: `std/amqptest.xo:2384`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2384)
+[Source: `std/amqptest.xo:2418`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2418)
 
 ### run_conn {#run_conn}
 
@@ -1953,7 +1973,7 @@ fn frame_reader(sc: ServerConn, start: Bytes, frames: Chan[amqp.Frame]) uses net
 fn run_conn(b: Broker, g: task.Group, sc: ServerConn, id: Int, wake: Chan[Bool]) -> () ! amqp.AmqpErr uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2398`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2398)
+[Source: `std/amqptest.xo:2432`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2432)
 
 ### serve_conn {#serve_conn}
 
@@ -1961,7 +1981,7 @@ fn run_conn(b: Broker, g: task.Group, sc: ServerConn, id: Int, wake: Chan[Bool])
 fn serve_conn(b: Broker, g: task.Group, sc: ServerConn, id: Int, wake: Chan[Bool]) uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2428`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2428)
+[Source: `std/amqptest.xo:2462`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2462)
 
 ### accept_loop {#accept_loop}
 
@@ -1969,7 +1989,7 @@ fn serve_conn(b: Broker, g: task.Group, sc: ServerConn, id: Int, wake: Chan[Bool
 fn accept_loop(b: Broker, g: task.Group, l: Listener) uses (net.listen, clock)
 ```
 
-[Source: `std/amqptest.xo:2438`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2438)
+[Source: `std/amqptest.xo:2472`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2472)
 
 ### sv_bool {#sv_bool}
 
@@ -1977,7 +1997,7 @@ fn accept_loop(b: Broker, g: task.Group, l: Listener) uses (net.listen, clock)
 fn sv_bool(b: Bool) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:2506`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2506)
+[Source: `std/amqptest.xo:2540`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2540)
 
 ### sv_long {#sv_long}
 
@@ -1985,7 +2005,7 @@ fn sv_bool(b: Bool) -> SqlV
 fn sv_long(n: Int) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:2507`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2507)
+[Source: `std/amqptest.xo:2541`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2541)
 
 ### sv_double {#sv_double}
 
@@ -1993,7 +2013,7 @@ fn sv_long(n: Int) -> SqlV
 fn sv_double(d: Float) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:2508`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2508)
+[Source: `std/amqptest.xo:2542`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2542)
 
 ### sv_str {#sv_str}
 
@@ -2001,7 +2021,7 @@ fn sv_double(d: Float) -> SqlV
 fn sv_str(s: Str) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:2509`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2509)
+[Source: `std/amqptest.xo:2543`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2543)
 
 ### rune_text {#rune_text}
 
@@ -2009,7 +2029,7 @@ fn sv_str(s: Str) -> SqlV
 fn rune_text(r: Rune) -> Str
 ```
 
-[Source: `std/amqptest.xo:2511`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2511)
+[Source: `std/amqptest.xo:2545`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2545)
 
 ### sql_lex {#sql_lex}
 
@@ -2017,7 +2037,7 @@ fn rune_text(r: Rune) -> Str
 fn sql_lex(src: Str) -> List[SqlTok] ! Str
 ```
 
-[Source: `std/amqptest.xo:2528`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2528)
+[Source: `std/amqptest.xo:2562`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2562)
 
 ### sql_tok_text {#sql_tok_text}
 
@@ -2025,7 +2045,7 @@ fn sql_lex(src: Str) -> List[SqlTok] ! Str
 fn sql_tok_text(t: SqlTok) -> Str
 ```
 
-[Source: `std/amqptest.xo:2639`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2639)
+[Source: `std/amqptest.xo:2673`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2673)
 
 ### sql_unexpected {#sql_unexpected}
 
@@ -2036,7 +2056,7 @@ fn sql_unexpected(t: SqlTok) -> Str
 "unexpected" and the token, or "unexpected end of the expression"
 ("unexpected the end" read wrong, task #148).
 
-[Source: `std/amqptest.xo:2645`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2645)
+[Source: `std/amqptest.xo:2679`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2679)
 
 ### sql_parse_action {#sql_parse_action}
 
@@ -2047,7 +2067,7 @@ fn sql_parse_action(src: Str) -> (SqlFilter, List[(Int, Int, Int)]) ! Str
 Parses a SQL rule action: statements `SET property = expression` and
 `REMOVE property`, each ended by an optional `;`.
 
-[Source: `std/amqptest.xo:2836`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2836)
+[Source: `std/amqptest.xo:2870`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2870)
 
 ### value_of_sql {#value_of_sql}
 
@@ -2058,7 +2078,7 @@ fn value_of_sql(v: SqlV) -> amqp.Value
 A filter value as an AMQP value: a long, double, boolean or string;
 unknown is null.
 
-[Source: `std/amqptest.xo:2870`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2870)
+[Source: `std/amqptest.xo:2904`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2904)
 
 ### sql_text {#sql_text}
 
@@ -2069,7 +2089,7 @@ fn sql_text(v: SqlV) -> Str?
 A value as a system property's text (C#'s ToString: True and False for
 booleans); None for unknown.
 
-[Source: `std/amqptest.xo:2880`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2880)
+[Source: `std/amqptest.xo:2914`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2914)
 
 ### set_user_prop {#set_user_prop}
 
@@ -2077,7 +2097,7 @@ booleans); None for unknown.
 fn set_user_prop(m: amqp.Message, raw: Str, v: amqp.Value?) -> amqp.Message
 ```
 
-[Source: `std/amqptest.xo:2888`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2888)
+[Source: `std/amqptest.xo:2922`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2922)
 
 ### set_sys_prop {#set_sys_prop}
 
@@ -2085,7 +2105,7 @@ fn set_user_prop(m: amqp.Message, raw: Str, v: amqp.Value?) -> amqp.Message
 fn set_sys_prop(m: amqp.Message, name: Str, t: Str?) -> amqp.Message
 ```
 
-[Source: `std/amqptest.xo:2912`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2912)
+[Source: `std/amqptest.xo:2946`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2946)
 
 ### apply_action {#apply_action}
 
@@ -2096,7 +2116,7 @@ fn apply_action(r: FakeRule, m0: amqp.Message) -> amqp.Message
 The copy of m a rule with an action puts on its subscription: the
 statements run in order on it, and the property RuleName names the rule.
 
-[Source: `std/amqptest.xo:2941`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2941)
+[Source: `std/amqptest.xo:2975`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2975)
 
 ### rule_copies {#rule_copies}
 
@@ -2107,7 +2127,7 @@ fn rule_copies(rules: List[FakeRule], m: amqp.Message) -> List[amqp.Message]
 The copies of m a subscription with these rules takes: one when a rule
 without an action matches, and one per matching rule with an action.
 
-[Source: `std/amqptest.xo:2958`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2958)
+[Source: `std/amqptest.xo:2992`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2992)
 
 ### sql_parse {#sql_parse}
 
@@ -2117,7 +2137,7 @@ fn sql_parse(src: Str) -> SqlFilter ! Str
 
 Parses a SQL filter, or the reason it is not one.
 
-[Source: `std/amqptest.xo:2974`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2974)
+[Source: `std/amqptest.xo:3008`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3008)
 
 ### sql_of_value {#sql_of_value}
 
@@ -2125,7 +2145,7 @@ Parses a SQL filter, or the reason it is not one.
 fn sql_of_value(v: amqp.Value) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:2983`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L2983)
+[Source: `std/amqptest.xo:3017`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3017)
 
 ### id_text {#id_text}
 
@@ -2135,7 +2155,7 @@ fn id_text(v: amqp.Value) -> Str?
 
 A message id or correlation id as text: a string, a number or a GUID.
 
-[Source: `std/amqptest.xo:3004`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3004)
+[Source: `std/amqptest.xo:3038`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3038)
 
 ### guid_text {#guid_text}
 
@@ -2145,7 +2165,7 @@ fn guid_text(b: Bytes) -> Str
 
 A UUID's 16 bytes in the 8-4-4-4-12 form.
 
-[Source: `std/amqptest.xo:3016`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3016)
+[Source: `std/amqptest.xo:3050`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3050)
 
 ### opt_sql {#opt_sql}
 
@@ -2153,7 +2173,7 @@ A UUID's 16 bytes in the 8-4-4-4-12 form.
 fn opt_sql(s: Str?) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:3022`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3022)
+[Source: `std/amqptest.xo:3056`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3056)
 
 ### sys_prop {#sys_prop}
 
@@ -2163,7 +2183,7 @@ fn sys_prop(m: amqp.Message, name: Str) -> SqlV?
 
 A system property of m: None when the message does not have it.
 
-[Source: `std/amqptest.xo:3030`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3030)
+[Source: `std/amqptest.xo:3064`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3064)
 
 ### user_prop {#user_prop}
 
@@ -2173,7 +2193,7 @@ fn user_prop(m: amqp.Message, name: Str) -> amqp.Value?
 
 A user property of m by name in any case: None when it is missing.
 
-[Source: `std/amqptest.xo:3057`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3057)
+[Source: `std/amqptest.xo:3091`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3091)
 
 ### sql_num {#sql_num}
 
@@ -2181,7 +2201,7 @@ A user property of m by name in any case: None when it is missing.
 fn sql_num(v: SqlV) -> Float?
 ```
 
-[Source: `std/amqptest.xo:3064`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3064)
+[Source: `std/amqptest.xo:3098`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3098)
 
 ### sql_cmp {#sql_cmp}
 
@@ -2193,7 +2213,7 @@ fn sql_cmp(op: Str, a: SqlV, b: SqlV) -> SqlV
 a double compare as doubles), strings and booleans only for = and \<>;
 anything else is unknown.
 
-[Source: `std/amqptest.xo:3073`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3073)
+[Source: `std/amqptest.xo:3107`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3107)
 
 ### sql_ord {#sql_ord}
 
@@ -2201,7 +2221,7 @@ anything else is unknown.
 fn sql_ord(op: Str, c: Int) -> Bool
 ```
 
-[Source: `std/amqptest.xo:3094`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3094)
+[Source: `std/amqptest.xo:3128`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3128)
 
 ### sql_arith {#sql_arith}
 
@@ -2209,7 +2229,7 @@ fn sql_ord(op: Str, c: Int) -> Bool
 fn sql_arith(op: Str, a: SqlV, b: SqlV) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:3103`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3103)
+[Source: `std/amqptest.xo:3137`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3137)
 
 ### sql_like {#sql_like}
 
@@ -2220,7 +2240,7 @@ fn sql_like(s: List[Rune], si: Int, p: List[Rune], pi: Int, esc: Str) -> Bool
 LIKE: % any run of characters, _ one, esc (when not "") makes the
 character after it literal.
 
-[Source: `std/amqptest.xo:3132`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3132)
+[Source: `std/amqptest.xo:3166`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3166)
 
 ### sql_bool {#sql_bool}
 
@@ -2228,7 +2248,7 @@ character after it literal.
 fn sql_bool(v: SqlV) -> Int
 ```
 
-[Source: `std/amqptest.xo:3153`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3153)
+[Source: `std/amqptest.xo:3187`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3187)
 
 ### sql_tri {#sql_tri}
 
@@ -2236,7 +2256,7 @@ fn sql_bool(v: SqlV) -> Int
 fn sql_tri(t: Int) -> SqlV
 ```
 
-[Source: `std/amqptest.xo:3158`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3158)
+[Source: `std/amqptest.xo:3192`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3192)
 
 ### sql_eval {#sql_eval}
 
@@ -2246,7 +2266,7 @@ fn sql_eval(f: SqlFilter, i: Int, m: amqp.Message) -> SqlV
 
 Evaluates node i of f against m (three valued: Unknown is SQL's unknown).
 
-[Source: `std/amqptest.xo:3163`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3163)
+[Source: `std/amqptest.xo:3197`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3197)
 
 ### corr_match {#corr_match}
 
@@ -2258,7 +2278,7 @@ Whether a correlation filter matches m: every field it sets is equal
 (a message or correlation id by its text), and every property it
 lists is a user property of m with an equal value.
 
-[Source: `std/amqptest.xo:3253`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3253)
+[Source: `std/amqptest.xo:3287`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3287)
 
 ### rule_match {#rule_match}
 
@@ -2266,7 +2286,7 @@ lists is a user property of m with an equal value.
 fn rule_match(r: FakeRule, m: amqp.Message) -> Bool
 ```
 
-[Source: `std/amqptest.xo:3284`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3284)
+[Source: `std/amqptest.xo:3318`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3318)
 
 ### default_rules {#default_rules}
 
@@ -2274,7 +2294,7 @@ fn rule_match(r: FakeRule, m: amqp.Message) -> Bool
 fn default_rules() -> List[FakeRule]
 ```
 
-[Source: `std/amqptest.xo:3293`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3293)
+[Source: `std/amqptest.xo:3327`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3327)
 
 ### new_rule {#new_rule}
 
@@ -2285,7 +2305,7 @@ fn new_rule(name: Str, filter: RuleFilter, action: Str, now: Int) -> FakeRule ! 
 A rule from a filter: a SQL filter parsed (`1=1` and `1=0` are the true
 and false filters, as Service Bus stores them).
 
-[Source: `std/amqptest.xo:3297`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3297)
+[Source: `std/amqptest.xo:3331`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3331)
 
 ### add_rule_at {#add_rule_at}
 
@@ -2295,7 +2315,7 @@ fn add_rule_at(var s: BrokerState, qi: Int, r: FakeRule) -> () ! Str
 
 Adds rule r to subscription qi: an error names a duplicate.
 
-[Source: `std/amqptest.xo:3329`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3329)
+[Source: `std/amqptest.xo:3363`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3363)
 
 ### remove_rule_at {#remove_rule_at}
 
@@ -2303,7 +2323,7 @@ Adds rule r to subscription qi: an error names a duplicate.
 fn remove_rule_at(var s: BrokerState, qi: Int, name: Str) -> Bool
 ```
 
-[Source: `std/amqptest.xo:3343`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3343)
+[Source: `std/amqptest.xo:3377`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3377)
 
 ### described {#described}
 
@@ -2311,7 +2331,7 @@ fn remove_rule_at(var s: BrokerState, qi: Int, name: Str) -> Bool
 fn described(code: Int, items: List[amqp.Value]) -> amqp.Value
 ```
 
-[Source: `std/amqptest.xo:3361`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3361)
+[Source: `std/amqptest.xo:3395`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3395)
 
 ### opt_val {#opt_val}
 
@@ -2319,7 +2339,7 @@ fn described(code: Int, items: List[amqp.Value]) -> amqp.Value
 fn opt_val(s: Str?) -> amqp.Value
 ```
 
-[Source: `std/amqptest.xo:3365`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3365)
+[Source: `std/amqptest.xo:3399`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3399)
 
 ### rule_value {#rule_value}
 
@@ -2330,7 +2350,7 @@ fn rule_value(r: FakeRule) -> amqp.Value
 A rule as enumerate-rules gives it: a map holding `rule-description`,
 the described list (filter, action, name, created time).
 
-[Source: `std/amqptest.xo:3374`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3374)
+[Source: `std/amqptest.xo:3408`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3408)
 
 ### filter_of {#filter_of}
 
@@ -2340,7 +2360,7 @@ fn filter_of(desc: List[(amqp.Value, amqp.Value)]) -> RuleFilter ! Str
 
 The filter of an add-rule request's rule-description map.
 
-[Source: `std/amqptest.xo:3391`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3391)
+[Source: `std/amqptest.xo:3425`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3425)
 
 ### rule_op {#rule_op}
 
@@ -2350,4 +2370,4 @@ fn rule_op(var s: BrokerState, qi: Int, now: Int, op: Str, body: List[(amqp.Valu
 
 add-rule, remove-rule and enumerate-rules on a subscription's management link.
 
-[Source: `std/amqptest.xo:3423`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3423)
+[Source: `std/amqptest.xo:3457`](https://github.com/xo-lang/xo/blob/main/std/amqptest.xo#L3457)

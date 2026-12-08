@@ -6,12 +6,12 @@ description: "Prelude methods and the standard library surface."
 toc: true
 hideTitle: true
 source: "https://github.com/xo-lang/xo/blob/main/spec/std.md"
-status: "draft 0.59 (2026-12-03; the same draft number as `spec/core.md`, decision 0089)"
+status: "draft 0.61 (2026-12-08; the same draft number as `spec/core.md`, decision 0089)"
 generated: "scripts/sync-content.py from spec/std.md; edit the source, not this file"
 ---
 # Xo Standard Library and Prelude
 
-Status: draft 0.59 (2026-12-03; the same draft number as `spec/core.md`, decision 0089)
+Status: draft 0.61 (2026-12-08; the same draft number as `spec/core.md`, decision 0089)
 Companion to `spec/core.md`.
 
 Signatures are written in Xo syntax. `[var]` before a receiver means the method
@@ -597,8 +597,9 @@ without growing it; `n` below 0 counts as 0. Capacity is not observable
 (decision 0170). A new list has room for at least 4 elements, 2 when its
 elements are 8 bytes or less, or 1 when they are over 256 bytes (decision
 0452's addendum: a list of one connection's state held four);
-`with_capacity(n)` of elements of 8 bytes or less with `n` of 1 or more
-has room for exactly `n` (decision 0448, 2026-11-12).
+`with_capacity(n)` with `n` of 1 or more has room for exactly `n`
+(decision 0448, 2026-11-12, for elements of 8 bytes or less; every
+element size since 2026-12-05, task #1509).
 
 Decision 0595 adds `Rune.max` (U+10FFFF) and `Rune.max_ascii` (U+007F) as
 type constants, `r.simple_fold()` (unicode.SimpleFold), `n.bit_len()`
@@ -696,7 +697,7 @@ fn (d: Duration) hours() -> Float            // Go's Hours, to the bit
 fn (d: Duration) nanos() -> Int
 fn (d: Duration) scale(f: Float) -> Duration // rounds to the nearest nanosecond
 fn (d: Duration) ceil_seconds() -> Int
-fn (d: Duration) abs() -> Duration           // durations may be negative
+fn (d: Duration) abs() -> Duration           // durations may be negative; the smallest Duration's absolute value is the largest (Go's Duration.Abs)
 fn (d: Duration) round(m: Duration) -> Duration     // Duration.Round: nearest multiple, halves away from zero, saturating; d when m <= 0
 fn (d: Duration) truncate(m: Duration) -> Duration  // Duration.Truncate: toward zero; d when m <= 0
 
@@ -906,6 +907,17 @@ fn report(m: Mutex[Stats]) -> Str {
   m.with_read(fn(s) { "${s.hits} hits, last ${s.last}" })
 }
 ```
+
+---
+
+### 2.8 CallSite (decision 0800)
+
+`struct CallSite { function: Str, file: Str, line: Int }`: the call site a
+function marked `uses caller` receives (core 6.6). `CallSite.caller()`,
+written in such a function, gives it; anywhere else it is `XO1406`.
+`function` is the declared function the call is written in, `file` the
+path relative to the module's root (`/`-separated), `line` the call's
+line.
 
 ---
 
@@ -1221,7 +1233,9 @@ fn count_errors(fs: Fs, path: Str) -> Int ! FsErr uses fs.read {
 - `glob(pattern)` lists the paths matching `pattern`, sorted, relative to
   the capability root as the pattern is written: `*` (any run of
   characters but `/`), `?`, `[abc]`, `[a-z]`, `[^a]` in a segment, and a
-  segment `**` for any number of directories (zero included). Names that
+  segment `**` for any number of directories (zero included); off Windows
+  `\\` escapes the next character (`\\*` is a literal `*`), as in Go's
+  `filepath.Glob`, and on Windows it separates as `/` does. Names that
   start with `.` match only a segment that starts with `.`. A missing
   directory matches nothing; a malformed pattern is `Io(pattern, "bad
   pattern: ...")`. It works through `read_dir`, so attenuation applies.
@@ -1709,6 +1723,9 @@ fn (p: Proc) pipeline(cmds: List[Cmd]) -> ProcOutput ! ProcErr // (3.8)
 fn (p: Proc) kill(pid: Int, signal: Str = "TERM") -> () ! ProcErr  // signals another process
 fn (p: Proc) notify(signals: List[Signal]) -> Chan[Signal]    // decision 0407
 fn (p: Proc) stop_notify(c: Chan[Signal])
+fn (p: Proc) ignore(signals: List[Signal])   // Go's signal.Ignore; none: every signal
+fn (p: Proc) ignored(s: Signal) -> Bool      // Go's signal.Ignored
+fn (p: Proc) reset(signals: List[Signal])    // Go's signal.Reset; none: every signal
 fn (p: Proc) request_stop()
 fn (p: Proc) pid() -> Int                    // this process's ID (0 under WASI); decision 0410
 fn (p: Proc) ppid() -> Int                   // the parent's ID (0 under WASI)
@@ -1744,7 +1761,16 @@ the program decides, and other signals keep their default (a `Hangup`
 subscription leaves Ctrl-C alone). A subscribed `Quit` replaces the task
 dump. `stop_notify(c)` ends c's subscription, closes c, and gives each
 signal with no subscription left its default back (Hangup, User1 and
-User2 end the program then, as they do unsubscribed). `request_stop()`
+User2 end the program then, as they do unsubscribed). `ignore(signals)`
+(Go's `signal.Ignore`) takes the listed signals out of every
+subscription and ignores them, so an ignored `Interrupt` or `Terminate`
+no longer starts the shutdown; a later `notify` listing one takes it
+again. `ignored(s)` says whether `s` is ignored now, by `ignore` or
+inherited (a program started under `nohup`). `reset(signals)` (Go's
+`signal.Reset`) takes them out of every subscription and gives them
+their default back, an ignore undone. An empty list names every
+signal. On Windows and WASI `ignore` and `reset` do nothing and
+`ignored` answers false. `request_stop()`
 starts core 7.5's phase 1 as the first signal does, so a program that
 took over Interrupt shuts down the same way (on wasm, which has no
 signals, it is the only way to start it; decision 0447 R2j):
@@ -2013,7 +2039,13 @@ type Next = fn(Request) -> Response
   `GET /a` are two routes, and `new_request` keeps the method it is
   given. An empty segment in a pattern without a method (`/a//b`) is
   Go's reading of it, a segment matching any one non-empty segment
-  (`/a/x/b`, not `/a/b`). A conflict's message names each pattern as it
+  (`/a/x/b`, not `/a/b`); a pattern drops one leading slash, so `//foo`
+  is that empty segment and then `foo`, a route beside `/foo`. A request
+  path is cleaned (`/a/../b`, `//b`) and answered with a 307 to the clean
+  path, except a `CONNECT`'s, which is matched as sent (the 307 that adds
+  a trailing slash still applies; an empty path, `CONNECT h:443`, matches
+  no route and is 404); there an empty segment between two
+  slashes matches a `{name}` or empty segment, as Go's ServeMux. A conflict's message names each pattern as it
   was written. A request
   target `*` is 400 with `Connection: close` (the server answers
   `OPTIONS *` itself, before the Router). Registering a route that
@@ -2034,9 +2066,22 @@ type Next = fn(Request) -> Response
   reason: an empty pattern, a method that is not a token, a path without
   `/`, a method with an unclean path (`GET /a//b`), a wildcard segment
   not `{...}` as a whole, an empty or non-identifier name, a duplicate
-  name, `{name...}` or `{$}` not last. A host pattern
-  (`example.com/a`), which Go takes, faults too: the Router routes on the
-  path alone.
+  name, `{name...}` or `{$}` not last, a host with `{`. They fault too on a
+  pattern that conflicts with one already added, with Go's `http: pattern
+  "P1" conflicts with pattern "P2":` text. `try_handle` and
+  `try_handle_stream` return both as `Err(http.PatternErr)` with the same
+  text and add nothing; `http.check_pattern(pattern)` returns the parse
+  error alone (ADR 0798).
+- Host patterns (ADR 0798, Go's ServeMux): `[METHOD ][HOST]/[PATH]`, such
+  as `example.com/a` or `GET api.example.com/{id}`. A request routes on its
+  Host without the port (the URL's host and port for a request built with
+  `new_request`; a CONNECT's Host with its port, as Go): the routes of its
+  host first, and only when none matches the path and method, the routes
+  without a host; a 405's Allow lists the methods of both. A host route
+  never conflicts with a hostless one or another host's. The trailing
+  slash redirect follows the same order. A `handle_stream` route of any
+  host makes a request of its method and path stream its body, since the
+  server decides before it reads the Host.
 - Path cleaning and redirects (Go 1.26's ServeMux): the request path is
   cleaned (`//`, `.`, `..` resolved, a trailing slash kept); when the
   cleaned path differs, the answer is a 307 with the cleaned path (and the
@@ -2471,6 +2516,11 @@ enum HttpErr { Io(msg: Str), Canceled }
   connects and sends nothing, or a slow one, cannot hold an HTTPS
   connection past them; a handshake past its deadline closes the
   connection without a reply.
+- A field line with whitespace between the field name and its colon
+  (`X-A : v`) is refused (400), where net/http's `ReadRequest` accepts it
+  and stores the name with the space. RFC 9112 section 5.1 makes the
+  refusal what a server MUST do (task #1489: a deliberate divergence from
+  Go, kept as the safe side for a proxy).
 - A body over the cap (`with_max_body`'s, else the default: 64 MB, or
   `XO_HTTP_MAX_BODY` bytes) is `413` with MaxBytesReader's text and the
   connection closes, before the handler runs, whether the body has a
@@ -2511,6 +2561,7 @@ fn (c: Client) post_json[T: Json](url: Str, v: T) -> Response ! ClientErr uses n
 fn (c: Client) with_roots(pem: Bytes) -> Client ! TlsErr   // 4.6
 fn (c: Client) with_redirects(max: Int) -> Client          // decision 0404
 fn (c: Client) with_max_idle_per_host(n: Int) -> Client     // Go's MaxIdleConnsPerHost
+fn (c: Client) with_max_response_header_bytes(n: Int) -> Client  // Go's Transport.MaxResponseHeaderBytes for HTTP/1: a response head (status line, fields, the blank line) over n bytes fails the request with `net/http: server response headers exceeded N bytes; aborted`; 0 or less the default, 1052672 (1 MiB plus 4096, the server's cap), a deliberate difference from Go's 10 MiB (decision #764)
 fn (c: Client) with_dial_addr(addr: Str) -> Client          // Go's Transport.DialContext to one address: host:port or unix:PATH; the URL keeps Host, :authority and the TLS name; no proxy; Net.only must admit addr
 fn (c: Client) with_proxy(url: Url) -> Client              // decision 0617 B
 fn (c: Client) with_proxy_for(f: fn(Url) -> Url?) -> Client  // None: direct
@@ -2812,7 +2863,8 @@ place of the URL's host ("" keeps the URL's). `with_verify_conn(f)` is `tls.Conf
 certificates (leaf first) after the handshake and the verification mode's own check, before any request byte; an `Err`
 text fails the connection with that text; it runs once per new connection. A client with a server name or hook is its own
 pool key. `Request.with_host(host)` is Go's `Request.Host`: the Host of HTTP/1.1 and the `:authority` of HTTP/2 for the
-first host's requests, while the connection and the TLS name stay the URL's (decision 0541).
+request and each redirect whose `Location` is relative (an absolute `Location` drops it, as Go's `Client.Do`), while the
+connection and the TLS name stay the URL's (decisions 0541 and 0792).
 
 `with_verify(v)` selects how https checks the server's certificate (Go's `InsecureSkipVerify` for `Verify.None`;
 `Verify.ChainOnly` checks the chain against the roots but not the name; the default is `Verify.Full`). It is UNSAFE
@@ -3091,8 +3143,8 @@ pub fn indent(text: Str, prefix: Str = "", indent: Str = "  ") -> Str ! DecodeEr
 pub fn compact(text: Str) -> Str ! DecodeErr                                            // Go's Compact
 pub fn html_escape(text: Str) -> Str                                                    // Go's HTMLEscape: < > & U+2028 U+2029 as \u escapes
 
-struct DecodeErr { path: Str, msg: Str }    // displays as "at $.user.email: expected string"; a Map key's segment is ["KEY"], quoted (decision 0725): "at $.users[\"ann\"].age: expected integer"
-fn (e: DecodeErr) go_text() -> Str    // encoding/json's text of a syntax error (decision 0553): "unexpected end of JSON input", "invalid character '}' looking for beginning of value"; a text that ends inside a literal or number gives the truncation text (Go names the literal) until DecodeErr gains a field; any other error returns msg
+struct DecodeErr { path: Str, msg: Str, go: Str = "" }    // go: encoding/json's text where go_text cannot derive it from msg, else ""; it displays as "at $.user.email: expected string"; a Map key's segment is ["KEY"], quoted (decision 0725): "at $.users[\"ann\"].age: expected integer"
+fn (e: DecodeErr) go_text() -> Str    // encoding/json's text of a syntax error (decision 0553): "unexpected end of JSON input", "invalid character '}' looking for beginning of value"; a text that ends inside a literal, number or escape gives "invalid character ' ' in literal null (expecting 'l')" (msg keeps "invalid JSON: unexpected EOF", Decoder's text); a number past Float's range outside a struct field gives "json: cannot unmarshal number 1e400 into Go value of type float64" (task #1355); any other error returns msg
 
 enum Patch[T] { Absent, Null, Value(v: T) } derive Json
 fn (p: Patch[T]) apply_to(current: T) -> T    // Value(v) gives v; Absent and Null keep current
@@ -3338,6 +3390,8 @@ fields under a name: text writes dotted keys, JSON a nested object.
 ```
 struct Group {}
 pub fn group(fields: Map[Str, Debug]) -> Group                 // a field value
+pub interface LogValuer { fn log_value(self) -> Value }
+pub fn valuer[T: LogValuer](v: T) -> Valued                    // a field value: v.log_value(), resolved at the call (decision 0799); a LogValuer without Display text needs no valuer: passed as a field it is written as its log_value(), called where it becomes Debug
 fn (l: Logger) with_group(name: Str) -> Logger                 // later fields go under name
 ```
 
@@ -3386,10 +3440,16 @@ pub fn stderr_sink(out: Stdio) -> Sink[stdio]        // also stdout_sink
 pub fn file_sink(f: File) -> Sink[fs.write]
 pub fn conn_sink(c: Conn) -> Sink[net.dial]
 pub fn func_sink[fx: Effects](f: fn(Str) uses fx) -> Sink[fx]
-pub fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info) -> Handler[fx]   // also json_handler
+pub fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None) -> Handler[fx]   // also json_handler; level_var read per record; replace is slog's ReplaceAttr: (groups, key, value) to (key, value), None drops (decision 0799)
+pub fn level_var(l: Level = Level.Info) -> LevelVar   // log/slog's LevelVar: level(), set(l), text(), parse_set(s); copies share one cell
 pub fn multi[fx: Effects](hs: List[Handler[fx]]) -> Handler[fx]
 pub fn level_range[fx: Effects](h: Handler[fx], min: Level, max: Level) -> Handler[fx]
 pub fn dropped() -> Int uses log
+pub fn discard() -> Handler                          // enabled for no level (log/slog's DiscardHandler; decision 0799)
+fn (l: Level) text() -> Str                          // DEBUG, INFO, WARN, ERROR; also its Display (decision 0799)
+fn (static: Level) parse(s: Str) -> Level ! LevelErr // a name in any case; an offset (INFO+2) is an error (owner, xw #780)
+fn (r: Record) with_fields(fields: Map[Str, Debug]) -> Record   // log/slog's Record.AddAttrs
+fn (v: Value) text() -> Str                          // also kind() (slog's Kind names) and equal(other) (decision 0799)
 enum Value { Str(s: Str), Int(n: Int), UInt(n: UInt64), Float(f: Float), Bool(b: Bool), Time(t: Time), Dur(d: Duration), Any(text: Str), Group(fields: Map[Str, Value]) }
 ```
 
@@ -3401,13 +3461,28 @@ log.configure_handler(log.multi([errs, all]))   // main declares uses stdio, fs.
 
 The installer pays (core 6.3): `configure_handler` performs the
 handler's effects, and code that logs keeps `uses log`. `text_handler`
-and `json_handler` write the lines `configure` writes; a sink's error is
+and `json_handler` write the lines `configure` writes, except that
+`text_handler` quotes a key, or a string or `Any` value, with
+strconv.Quote where log/slog's TextHandler would (empty, a byte below a
+space, a space, `=`, `"`, or a rune that is invalid, a space or not
+printable: `a="x y"`, `"x y"=1`) and writes a whole-number `Float`
+as slog does, strconv's `'g'` without Xo's `.0` (`f=1`, `f=0`,
+`f=1e+21`; decision #693, owner 2026-12-04) and a `Time` as slog's
+appendRFC3339Millis does (RFC 3339 with three fraction digits,
+truncated, in UTC: `t=2026-12-04T10:20:30.123Z`). In JSON, from
+`json_handler` and `configure` alike, a `Time` is an RFC 3339 string
+with the nanoseconds' trailing zeros removed and a `Duration` an
+integer of nanoseconds (`"d":1500000000`), as encoding/json and
+slog's JSONHandler write them (owner decision #709, task #1437), and
+the keys are `time`, `level` and `msg` first, then the fields in the
+order the record gives, a group nested where its field was, as
+log/slog's JSONHandler writes them (task #1651); a sink's error is
 not raised: the line is dropped and counted (`dropped()`), as Go's slog
 drops a handler's errors. A handled record carries `time` and
 `values`, each field as a `Value` (log/slog's `Value`): `Int`, `UInt`,
 `Float` and `Bool` by the field's static type, a string as `Str`, any
-other type as `Any` with its text. Times and durations arrive as `Any`
-until the runtime's kind intrinsics reach a seed (a later change).
+a `Time` as `Time` and a `Duration` as `Dur`, any other type as `Any`
+with its text.
 `configure` replaces a handler, and the handler is released at exit.
 Under `xo test` the records are still kept for `testing.logs()`. Golden
 `log_handlers` (every backend, Go parity).
@@ -3442,7 +3517,10 @@ every function that calls user code, so under a budget a pure loop or a
 recursion is a cancellation point. The polls are compiled only into a
 program that calls `with_budget` somewhere (one without a budget is
 unchanged); there they cost a nil check outside a budget. Ceilings are checked every 1024 steps of a thread (the last
-quantum before a `steps` ceiling is shortened to hit it exactly).
+quantum before a `steps` ceiling is shortened to hit it exactly). A ceiling passed
+after the last check (a body that ends within a quantum, or std code,
+which is not polled) is still reported: when the body ends,
+`with_budget` returns `Err(Exceeded(...))`.
 Deferred code runs shielded and is not unwound; budgeted shielded code
 that goes past twice a ceiling faults (`XO-F008`). Limits: on the Go
 backend `alloc` is the process wide allocation since the budget started
@@ -3510,6 +3588,29 @@ fn (s: Semaphore) with[R, E, fx: Effects](f: fn() -> R ! E uses fx) -> R ! E use
 
 When `f` cannot fail, `E` is `Never` and the `Failed` variant can be left out of
 a `match` (core 2.3).
+
+**From Go's sync and context** (task #1741). Go's concurrency API maps
+onto Xo's structured concurrency as below. Every row is by design, not a
+gap: a Go test of the left column has no Xo port of its own, and cites
+this table.
+
+| Go | Xo | Why |
+|---|---|---|
+| `sync.Mutex` | `Mutex[T].with` (core 5.4) | the lock owns the data it guards; no unlock to forget |
+| `sync.RWMutex` | `Mutex[T].with_read` | shared reads on the same `Mutex`, writers preferred |
+| `sync.Cond` | `Chan` (`send`, `recv`, `close`) | a wait for a state change is a message |
+| `sync.Map` | `Mutex[Map[K, V]]` | one map type; the lock is explicit |
+| `sync.Pool` | none | reference counting frees a value when its last use ends, so there is no collector pressure for a pool to relieve |
+| `sync.Once`, `OnceValue` | `task.once()`, `Once.get` | |
+| `sync.WaitGroup`, `errgroup.Group` | `scope s { ... }`, `Group`, `Task.await` | a scope joins every task it started before it returns |
+| `sync/atomic` | `Atomic[T]` (core 5.4) | |
+| `semaphore.Weighted` | `task.semaphore(n).with` | |
+| `context.WithCancel`, `CancelFunc` | `s.cancel()` on a scope (core 7.1); `task.is_canceled()` | cancellation follows the scope tree, not a value passed down |
+| `context.WithTimeout`, `WithDeadline`, `ctx.Deadline()` | `task.with_timeout`, `task.deadline` | |
+| `context.AfterFunc` | `defer` in the scope, or a task that waits on `task.stopping()` | cleanup runs when the scope ends, shielded (core 3.5) |
+| `context.Cause`, `WithCancelCause` | the error the cancelling call returns (`Timed.TimedOut`, `Budgeted.Exceeded(resource)`) | the reason is a typed value, not a side channel |
+| `ctx.Done()` on shutdown | `task.stopping()`, `task.stop_requested()` | |
+| `context.WithValue`, `ctx.Value` | explicit parameters and capabilities | no hidden, untyped values; what a function needs is in its signature |
 
 ---
 
@@ -3675,6 +3776,27 @@ held by one task makes another task's `lock` wait (deadlocks are
 reported as for a `Mutex`). `fail_next` applies with `Read` (open, copy)
 and `Write` (create, open_append, append, set_mode, symlink, lock).
 
+
+`check_fs(fs, expected)` is Go's `fstest.TestFS` (task #1554): it walks
+`fs` from its root and checks that the ways of listing and reading agree,
+for any `Fs` (MemFs, an attenuated capability, or a type of the program's
+own): `read_dir` twice (names valid, sorted, `path` the joined path),
+`read_dir_entries`, `stat` of each entry against its listing (a link
+through `read_link`, not followed), `glob` of a pattern that only matches
+the directory (and a malformed one refused), and each file read whole,
+through a handle in pieces of one and two bytes to its end, with
+`read_at`, `seek` and the handle's `stat`, and closed twice. `fs` must hold
+at least the `expected` paths (none at all when `expected` is empty);
+when one has a directory, `fs.sub` of the first such directory is checked
+too. The result is every error found, one a line (Go joins them into one
+error). Xo's `Fs` cleans paths, so Go's checks that `a//b` or `/a` fail
+have no counterpart, and a directory with a glob character in its path
+gets no `glob` check (Xo's glob has no escape).
+
+```
+fn check_fs(fs: Fs, expected: List[Str]) -> () ! List[Str] uses fs.read
+```
+
 ### 8.4 FakeEnv, FakeStdio, FakeProc
 
 ```
@@ -3793,6 +3915,31 @@ test "a failed purge is logged" {
 }
 ```
 
+### 8.7 Hostile peers
+
+For a property that compares a module's client with the Go reference
+client against one server (decision 0764 item 9, task #1519).
+`peer_listen` is a loopback listener both clients dial, and `peer_serve`
+answers its n connections in turn through a script that speaks the
+protocol (it reads the request and writes the answer) and returns what
+the test wants kept; the property closes over its own Mutex in the script
+to keep what each connection sent, and the reference's KIND client dials
+the same address, so both meet the same answer and their results (and,
+where the protocol's requests are comparable, their bytes) can be
+compared. The serve task runs beside the clients.
+
+```
+fn peer_listen(net: Net) -> Listener ! NetErr
+fn peer_serve(n: Int, l: Listener, script: fn(ServerConn, Int) -> Bytes uses (net.listen, sync)) -> () ! NetErr
+```
+
+A test that uses a peer declares `uses (net, clock)`; without `--real`
+the fake listener and connections serve it in memory, and the reference
+client needs `--real`. A datagram peer (DNS, UDP) has no in-memory
+socket: its property binds `std/udp` on loopback, declares `uses net`,
+and runs under `--fuzz --real`, which serves its cases in the test's
+serving binary (decision 0764's addendum, task #1505).
+
 ---
 
 ## 9. std/path
@@ -3810,6 +3957,10 @@ pub fn clean(p: Str) -> Str          // removes `.`, `..`, repeated `/`
 pub fn is_abs(p: Str) -> Bool        // starts with "/"
 pub fn rel(base: Str, target: Str) -> Str?   // filepath.Rel, lexical
 pub fn is_local(p: Str) -> Bool      // filepath.IsLocal (Unix rules)
+pub fn split_list(p: Str) -> List[Str]   // filepath.SplitList: ":" off Windows, ";" on it
+pub fn to_slash(p: Str) -> Str       // filepath.ToSlash: "\" to "/" on Windows
+pub fn from_slash(p: Str) -> Str     // filepath.FromSlash: "/" to "\" on Windows
+pub fn abs(fs: Fs, p: Str) -> Str ! FsErr uses fs.read   // filepath.Abs
 pub fn eval_symlinks(fs: Fs, p: Str) -> Str ! FsErr uses fs.read   // filepath.EvalSymlinks
 
 struct PathErr { pattern: Str }      // a pattern `match` cannot parse
@@ -3829,6 +3980,22 @@ could resolve. `is_local(p)` is filepath.IsLocal with the Unix rules:
 false for "", an absolute path, or one whose cleaned form is `..` or
 starts with `../`.
 
+`split_list(p)` is filepath.SplitList with the target's separator (2026-12-04):
+`:` elsewhere and `;` on Windows, where a quoted span keeps its `;` and
+every `"` is then removed; `""` is no path, and the other pieces are kept as
+they are (an empty piece included). `to_slash(p)` is filepath.ToSlash: on
+Windows `\` becomes `/`, elsewhere p is returned unchanged (`\` is an
+ordinary byte of a name, section 3.1). `from_slash(p)` is filepath.FromSlash,
+the reverse, for a path an OS level program takes.
+
+`abs(fs, p)` is filepath.Abs through an Fs, which gives the working
+directory: an absolute p is cleaned (on Windows a drive path `C:/x` or a UNC
+path is absolute, and a path rooted at `/` without a drive is on the working
+directory's drive), and a relative p is joined with `fs.cwd_path()`. A
+Windows drive-relative path (`C:foo`, resolved by Go against that drive's
+working directory, which an Fs does not hold) is joined with `fs.cwd_path()`
+when it names wd's drive and with that drive's root otherwise (`C:/foo`).
+
 `eval_symlinks(fs, p)` is filepath.EvalSymlinks through an Fs: each
 component of p is looked up in turn and a symbolic link replaced by its
 target (relative to the link's directory, or absolute), `..` applied to
@@ -3838,7 +4005,7 @@ components `NotDir`, and more than 255 links an `Io` error with Go's
 text `EvalSymlinks: too many links`.
 
 Go's path package's results on every backend. Every backend runs one
-implementation, std/native/path.xo, and `clean` is Go's algorithm.
+implementation, std/path.xo, and `clean` is Go's algorithm.
 
 ---
 
@@ -5837,9 +6004,18 @@ Rules, in order:
 
 - `--name value`, `--name=value`, `-n value`, `-nvalue`, `-n=value`. A
   bool flag takes no separate value: `--verbose`, `-v`, or
-  `--verbose=true|false|1|0`. Short bool flags combine (`-vq`); a short
+  `--verbose=true|false|1|0` (only those four; Go's flag also takes `t`,
+  `T`, `TRUE`, `F` and the like). An int flag's value is `Int.parse`:
+  decimal with an optional sign (`-5`, `+5`), no `0x`, `0o`, `0b` or `_`
+  (Go's flag takes `0x23` and `0o7`). Short bool flags combine (`-vq`); a short
   flag that takes a value ends the cluster (`-vn5`). A value may start
-  with `-` (`--name -x`). Given twice, the last value wins, except for a
+  with `-` (`--name -x`).
+- A long flag name is lowercase letters, digits and `-`, not first
+  (`dry-run`, `v2`); a short name is one letter or digit, either case; a
+  command name is letters, digits, `.`, `_` and `-`, not first. Any other
+  name faults when the command is parsed (owner, ask #672: Go's flag
+  allows any name). The bool, int and name rules are kept by design
+  (ADR 0160). Given twice, the last value wins, except for a
   `strs_flag`, which collects every value in order.
 - `--` ends the flags: every later argument is positional. `-` alone is
   positional.
@@ -6121,12 +6297,15 @@ pub fn parse(text: Str, sep: Rune = ',', comment: Rune = '\0', fields: Int = -1,
              lazy_quotes: Bool = false, trim_leading_space: Bool = false) -> List[List[Str]] ! CsvErr
 pub fn parse_maps(text: Str, sep: Rune = ',', comment: Rune = '\0', lazy_quotes: Bool = false,
                   trim_leading_space: Bool = false) -> List[Map[Str, Str]] ! CsvErr
+pub fn parse_bytes(data: Bytes, sep: Rune = ',', comment: Rune = '\0', fields: Int = -1,
+                   lazy_quotes: Bool = false, trim_leading_space: Bool = false) -> List[List[Bytes]] ! CsvErr
 pub fn format(rows: List[List[Str]], sep: Rune = ',', crlf: Bool = false) -> Str
 pub fn valid_sep(r: Rune) -> Bool           // a usable `sep`: Go's validDelim
 struct Reader {}                            // records read from a File as they are asked for
 pub fn reader(f: File, sep: Rune = ',', comment: Rune = '\0', fields: Int = -1,
               lazy_quotes: Bool = false, trim_leading_space: Bool = false) -> Reader
 pub fn (var r: Reader) read() -> List[Str]? ! CsvErr uses fs.read   // None at the end of the file
+pub fn (var r: Reader) read_bytes() -> List[Bytes]? ! CsvErr uses fs.read   // fields as the file's bytes
 pub fn (r: Reader) field_pos(i: Int) -> (Int, Int)   // FieldPos: line, 1-based byte column
 pub fn (r: Reader) input_offset() -> Int             // InputOffset: bytes of the file read
 pub fn valid_comment(r: Rune) -> Bool       // a usable `comment`, `'\0'` (none) included
@@ -6143,6 +6322,12 @@ pub fn valid_comment(r: Rune) -> Bool       // a usable `comment`, `'\0'` (none)
   faults on an `i` outside the record. `input_offset()` is InputOffset:
   the byte offset of the end of the last record read, counting skipped
   lines and `\r\n` as two bytes (2026-11-15).
+- `parse_bytes(data)` and `Reader.read_bytes()` read as `parse` and
+  `read` do, each field the bytes the input holds: a byte that is not
+  UTF-8 is kept, as Go's csv.Reader keeps it, where the Str fields of
+  `parse` and `read` have U+FFFD for it (decision 0259, which names a
+  Bytes API as the way to exact bytes; task #1280, 2026-12-04). `read`
+  and `read_bytes` calls may be mixed on one Reader.
 - Go's csv.Reader: `sep` is Comma, `comment` Comment (`'\0'` for none:
   lines starting with it are skipped), `fields` FieldsPerRecord (-1 any
   number, the default here where Go's is 0; 0 the first record's; N
@@ -6657,6 +6842,19 @@ pub fn uvarint(n: Int) -> Bytes                // n as an unsigned 64 bit word (
 pub fn varint(n: Int) -> Bytes                 // zig-zag (binary.AppendVarint)
 pub fn get_uvarint(b: Bytes, at: Int) -> (Int, Int)?   // value and length; None when cut short or past 64 bits
 pub fn get_varint(b: Bytes, at: Int) -> (Int, Int)?
+
+pub fn f32_be(x: Float32) -> Bytes             // binary32 bits, 4 bytes; also f32_le, and f64_be, f64_le (8 bytes)
+pub fn get_f32_be(b: Bytes, at: Int) -> Float32 // also get_f32_le, get_f64_be, get_f64_le (-> Float)
+pub fn bool_byte(x: Bool) -> Bytes             // 1 or 0 (Go's Write of a bool)
+pub fn get_bool(b: Bytes, at: Int) -> Bool     // 0 is false, any other byte true
+
+pub enum BinaryErr { Eof, UnexpectedEof }      // display: `EOF`, `unexpected EOF`
+pub fn ints_be(xs: List[Int], size: Int) -> Bytes   // size 2, 4 or 8 byte words; also ints_le
+pub fn get_uints_be(b: Bytes, at: Int, n: Int, size: Int) -> List[Int] ! BinaryErr  // also get_uints_le, get_ints_be, get_ints_le (sign extended)
+pub fn f64s_be(xs: List[Float]) -> Bytes       // also f64s_le
+pub fn get_f64s_be(b: Bytes, at: Int, n: Int) -> List[Float] ! BinaryErr  // also get_f64s_le
+pub fn bools(xs: List[Bool]) -> Bytes
+pub fn get_bools(b: Bytes, at: Int, n: Int) -> List[Bool] ! BinaryErr
 ```
 
 - An Int is a 64 bit word here: a write keeps its low bits, and
@@ -6667,6 +6865,14 @@ pub fn get_varint(b: Bytes, at: Int) -> (Int, Int)?
   `get_varint` return None instead, as Go's `n <= 0` (also for a
   negative `at`).
 - Build messages with a `BytesBuilder`: `bb.write(binary.u32_be(len))`.
+- The list reads are Go's `binary.Read` into a slice (task #1766): `Eof`
+  when no byte is left at `at`, `UnexpectedEof` when some but too few
+  are; a size other than 2, 4 or 8, or a negative `at` or `n`, faults.
+- Not ported, by design (task #1766, lead 2026-12-08): Go's
+  `binary.Read`, `Write` and `Size` of structs and arrays through
+  reflection (a struct is written field by field with these functions; a
+  `derive Binary` is a parked proposal, #1770), complex numbers (Xo has
+  no complex type), and Go's size cache and allocation counts.
 ## 23. std/mime
 
 Status: implemented on every backend (decision 0282, 2026-10-20): Go's
@@ -7408,7 +7614,9 @@ pub fn parse_prefix(s: Str) -> Prefix ! ParseErr
 pub fn addr_from_bytes(b: Bytes) -> Addr?      // 4 or 16 bytes
 pub fn lookup(n: Net, host: Str) -> List[Addr] ! NetErr uses net.dial   // decision 0406
 fn (a: Addr) is_4() -> Bool                   // also is_6, is_4in6, is_loopback, is_private,
-                                              // is_unspecified, is_link_local_unicast, is_multicast
+                                              // is_unspecified, is_link_local_unicast, is_multicast,
+                                              // is_global_unicast, is_interface_local_multicast,
+                                              // is_link_local_multicast
 fn (a: Addr) unmap() -> Addr
 fn (a: Addr) bytes() -> Bytes                 // 4 or 16 bytes (AsSlice)
 fn (a: Addr) display() -> Str                 // 1.2.3.4, 2001:db8::1, ::ffff:1.2.3.4, fe80::1%eth0
@@ -7424,7 +7632,7 @@ fn (a: Addr) prefix(bits: Int) -> Prefix ! ParseErr     // Addr.Prefix: masked, 
 fn (a: Addr) next() -> Addr?                  // also prev(); None past the family's range
 fn (a: Addr) with_zone(zone: Str) -> Addr     // IPv6 only, as Go
 pub fn prefix_from(addr: Addr, bits: Int) -> Prefix?    // PrefixFrom: not masked; None out of range
-fn (p: Prefix) bits() -> Int                  // also is_single_ip(), overlaps(o)
+fn (p: Prefix) bits() -> Int                  // -1 when invalid; also is_valid(), is_single_ip(), overlaps(o)
 pub struct HardwareAddr { pub bytes: Bytes } derive Ord   // Go's net.HardwareAddr
 pub fn parse_mac(s: Str) -> HardwareAddr ! ParseErr       // Go's net.ParseMAC: 6, 8 or 20 bytes
 fn (a: HardwareAddr) display() -> Str         // 00:00:5e:00:53:01 (Go's HardwareAddr.String)
@@ -7984,7 +8192,7 @@ Every function and method of std/prelude.xo, by type, as declared there
 `static` receiver is a function on the type (`Int.parse(s)`); one with an
 UPPER_SNAKE name and no parameters is a constant, read without a call
 (`Time.UNIX_EPOCH`).
-674 declarations.
+678 declarations.
 
 ### Range
 
@@ -8015,6 +8223,12 @@ fn debug(self) -> Str
 ```
 fn (o: Ordering) reverse() -> Ordering
 fn (o: Ordering) then(next: Ordering) -> Ordering
+```
+
+### CallSite
+
+```
+fn (static: CallSite) caller() -> CallSite
 ```
 
 ### Int
@@ -8971,6 +9185,9 @@ fn pipeline(self, cmds: List[Cmd]) -> ProcOutput ! ProcErr uses proc
 fn kill(self, pid: Int, signal: Str = "TERM") -> () ! ProcErr uses proc
 fn notify(self, signals: List[Signal]) -> Chan[Signal] uses proc
 fn stop_notify(self, c: Chan[Signal]) uses proc
+fn ignore(self, signals: List[Signal]) uses proc
+fn ignored(self, s: Signal) -> Bool uses proc
+fn reset(self, signals: List[Signal]) uses proc
 fn request_stop(self) uses proc
 ```
 
@@ -9440,6 +9657,21 @@ fn (r: Registry) middleware(clock: Clock, label: fn(http.Request) -> Str) -> fn(
   each `(fn(Float) uses sync)?`, None unobserved) gets the seconds from
   the send's start to its event, when send returns. Go's Wait100Continue
   has no event.
+- `runtime(r, heap_counts: false)` (decision 0638 step 3) registers the
+  runtime's metrics, each read at scrape time through
+  `debug.runtime_stat`: the gauges `xo_heap_mapped_bytes`,
+  `xo_heap_peak_bytes`, `xo_memory_total_bytes`, `xo_tasks_live`,
+  `xo_threads_workers`, `xo_heap_chunks`, `xo_heap_cache_bytes`,
+  `xo_fds_open` and `xo_timers_pending`; the counters
+  `xo_sched_spawns_total`, `xo_sched_steals_total`,
+  `xo_sched_wakes_total`, `xo_sched_parks_total`, `xo_lock_slow_total`,
+  `xo_net_reads_total`, `xo_net_writes_total`, `xo_net_again_total`,
+  `xo_poll_returns_total`, `xo_poll_events_total` and
+  `xo_poll_wakes_total`, with a sample only while `XO_RTSTATS` is on;
+  and with `heap_counts` (which turns the heap's counting on) or while
+  the heap counts anyway `xo_heap_allocs_total`, `xo_heap_frees_total`
+  and, when it counted from the start, `xo_heap_live_objects`. A value
+  the target or the settings do not keep has no sample (never a 0).
 - `runtime_collector()` registers `xo_heap_bytes` and
   `xo_heap_peak_bytes` (debug.mem_mapped, mem_peak; Go's NewGoCollector
   for Xo's runtime); `build_info(path, version, checksum)` registers
@@ -9533,10 +9765,22 @@ fn (a: Active) set_attributes(attrs: List[Attr])          // the last value per 
 fn (a: Active) add_event(name: Str, attributes: List[Attr] = []) uses clock
 fn (a: Active) set_status(code: StatusCode, message: Str = "")   // the message is kept for Error only
 fn (a: Active) end() uses clock                           // records into the Ring once
+struct TraceParent { version: Int, trace_id: Str, span_id: Str, flags: Int, trace_state: Str = "" }
+fn parse_traceparent(traceparent: Str, tracestate: Str = "") -> TraceParent?   // Go's TraceContext.Extract rules; None when it rejects the header
+fn format_traceparent(trace_id: Str, span_id: Str, flags: Int) -> Str?         // Go's TraceContext.Inject form; None for an invalid id
+fn parse_tracestate(ts: Str) -> Str?                                           // Go's ParseTraceState: its members as it writes them, None where it errors
 ```
 
   A started span has a random 16 byte trace id (or its parent's) and an 8 byte
   span id, never all zero; its `id` is the trace id.
+
+  The W3C trace context (decision 0539, task #1474) is read and written as
+  OpenTelemetry Go v1.47.0's `propagation.TraceContext` does: lowercase hex
+  only, version 0 exactly 55 characters with no extra fields and no
+  reserved flag bits (a later version may carry extra fields), and both ids
+  non-zero; a tracestate that fails its own rules leaves `trace_state` ""
+  without invalidating the parent. `flags` keeps the sampled (1) and random
+  (2) bits. `Ring.middleware` does not read or write the headers yet.
 
 ## 39. std/html
 
@@ -10121,7 +10365,10 @@ fn (r: Resolver) lookup_host(n: Net, host: Str) -> List[Str] ! NetErr uses net.d
   names lowercased and rooted). `lookup_cname` is Go's: /etc/hosts
   first, then the owner of the A (or AAAA) answer's first address record
   (the canonical name after any CNAME chain), else a CNAME query's
-  target. `lookup_ns` gives the name servers, rooted.
+  target. Under SERVFAIL or REFUSED it keeps the server's reason
+  ("server misbehaving") where Go's LookupCNAME answers "no such host"
+  for every failure; a known difference (ask #702, owner 2026-12-04).
+  `lookup_ns` gives the name servers, rooted.
   `Resolver.lookup_host` is Go's `Resolver.LookupHost` against that
   server: an IP literal comes back as itself, then /etc/hosts, then the A
   and AAAA records, sorted as `Net.lookup_host` sorts (RFC 6724).
@@ -10188,14 +10435,13 @@ layout, so the pixel bytes are what Go's decoder returns and what Go's
 encoder takes. Pure; decode and encode go through std/compress.
 
 ```xo
-struct Config { width: Int, height: Int, model: image.Model }
+struct Config { width: Int, height: Int, model: image.Model, palette: List[Int] = [] }  // palette: Paletted only, with tRNS alpha (Go's ColorModel)
 enum Compression { Default, None, Speed, Best } derive Eq
 open enum PngErr { Format(msg: Str), Unsupported(msg: Str), Truncated, Flate(msg: Str) }
 fn (e: PngErr) display() -> Str
 fn decode(data: Bytes, max_pixels: Int = 100000000) -> image.Image ! PngErr
 fn decode_config(data: Bytes) -> Config ! PngErr
 fn encode(img: image.Image, level: Compression = Compression.Default) -> Bytes ! PngErr
-fn image(width: Int, height: Int, model: image.Model) -> image.Image   // xo:deprecated 0.58, use image.blank; 0.59 removes it
 ```
 
 - `decode` returns the type Go's `png.Decode` does: gray is Gray (8 bit or
@@ -10237,7 +10483,6 @@ returns. Images are std/image's `Image` (decision 0578 step 6, since
 `to_rgba`). Pure.
 
 ```xo
-type Subsample = image.Subsample   // xo:deprecated 0.58, use image.Subsample; 0.59 removes it
 struct Config { width: Int, height: Int, model: image.Model }
 open enum JpegErr { Format(msg: Str), Unsupported(msg: Str), Truncated, Encode(msg: Str) }
 fn (e: JpegErr) display() -> Str
@@ -10427,7 +10672,7 @@ bufio.Reader (ReadBytes, Peek, Read) and io.ReadFull on 700 scripted data and ch
 (`internal/stdtest/testdata/corpus/bufio`, generated by `go run ./scripts/stdcorpus bufio`).
 
 ```xo
-open enum BufErr { Net(err: NetErr), TooLong, UnexpectedEof }   // displays the stream's text, `bufio: record too long`, `bufio: unexpected EOF`
+open enum BufErr { Net(err: NetErr), TooLong, UnexpectedEof, InvalidUnreadByte, InvalidUnreadRune, NegativeCount }   // the stream's text, `bufio: record too long`, `bufio: unexpected EOF`, then Go's ErrInvalidUnreadByte, ErrInvalidUnreadRune, ErrNegativeCount texts
 fn reader(s: Stream, size: Int = 4096) -> Reader           // size at least 16; Reader is move only
 fn (var r: Reader) read(max: Int) -> Bytes? ! NetErr uses net            // up to max bytes; None at the end
 fn (var r: Reader) read_until(delim: UInt8, limit: Int = 1048576) -> Bytes? ! BufErr uses net
@@ -10435,6 +10680,37 @@ fn (var r: Reader) read_line(limit: Int = 1048576) -> Str? ! BufErr uses net
 fn (var r: Reader) read_exact(n: Int) -> Bytes ! BufErr uses net
 fn (var r: Reader) peek(n: Int) -> Bytes ! BufErr uses net
 fn (r: Reader) buffered() -> Int
+// task #1738 (2026-12-08): the rest of Go's Reader, and its Writer
+fn (r: Reader) size() -> Int
+fn (var r: Reader) read_byte() -> UInt8? ! NetErr uses net
+fn (var r: Reader) unread_byte() -> () ! BufErr               // InvalidUnreadByte unless the last call read
+fn (var r: Reader) read_rune() -> (Rune, Int)? ! NetErr uses net   // (U+FFFD, 1) for a bad byte
+fn (var r: Reader) unread_rune() -> () ! BufErr               // InvalidUnreadRune unless the last call was read_rune
+fn (var r: Reader) discard(n: Int) -> Int ! BufErr uses net   // fewer only at the end; NegativeCount below 0
+fn (var r: Reader) write_to(dst: Stream) -> Int ! CopyErr[NetErr, NetErr] uses net
+fn (var r: Reader) reset(s: Stream)
+fn writer(s: Stream, size: Int = 4096) -> Writer             // size under 1 is 4096; Writer is move only
+fn (var w: Writer) write(data: Bytes) -> () ! NetErr uses net
+fn (var w: Writer) write_byte(c: UInt8) -> () ! NetErr uses net
+fn (var w: Writer) write_rune(r: Rune) -> Int ! NetErr uses net
+fn (var w: Writer) write_str(s: Str) -> () ! NetErr uses net
+fn (var w: Writer) flush() -> () ! NetErr uses net
+fn (var w: Writer) read_from(src: Stream) -> Int ! CopyErr[NetErr, NetErr] uses net   // not flushed at the end
+fn (w: Writer) size() -> Int
+fn (w: Writer) buffered() -> Int
+fn (w: Writer) available() -> Int
+fn (var w: Writer) reset(s: Stream)                           // drops the buffer and the error
+// decision 762 (2026-12-07): Go's Scanner, over the same Reader
+fn scanner(s: Stream) -> Scanner                    // Scanner is move only
+fn (var s: Scanner) split(sp: Split)                // before the first scan
+fn (var s: Scanner) max_token(n: Int)               // default 1 MiB (read_line's limit)
+fn (var s: Scanner) scan() -> Bool ! BufErr uses net
+fn (s: Scanner) bytes() -> Bytes
+fn (s: Scanner) text() -> Str                       // lossy, as read_line
+fn (s: Scanner) err() -> BufErr?
+enum Split { Lines, Words, Runes, Bytes, Custom(f: SplitFn) }   // Go's four splitters and a SplitFunc
+type SplitFn = fn(Bytes, Bool) -> (Int, Bytes?, SplitEnd)       // advance, token, end (no error)
+enum SplitEnd { More, Final }                       // Final is Go's ErrFinalToken
 ```
 
 - Any `Stream` (a Conn, a ServerConn, a TLS connection, a test's fake) is read; the Reader keeps the chunk
@@ -10449,17 +10725,40 @@ fn (r: Reader) buffered() -> Int
 - `read_exact(n)` is io.ReadFull: `UnexpectedEof` when the stream ends first (what was read is lost); n 0
   is empty. `peek(n)` does not consume, and returns fewer than n only at the end of the stream.
 - `read(0)`, `peek(0)` and `read_exact(0)` return empty without reading.
+- `scanner` reads through a Reader: `scan` returns the next token (`false` at the end), and `split` is
+  Go's ScanLines, ScanWords, ScanRunes or ScanBytes, or a `Custom` SplitFunc of
+  `(data, at_eof) -> (advance, token, end)`: a `Final` token ends the scan (Go's ErrFinalToken, an empty
+  last token included), and a SplitFunc has no error return (a stream's failures are the Reader's). A
+  token that must buffer past `max_token` bytes, the delimiter included, fails with `TooLong` (Go's
+  ErrTooLong past its buffer). A token longer than one chunk is gathered in the Scanner's buffer, up to
+  `max_token`; an incomplete rune waits for the rest, as Go's ScanRunes, and one bad byte is one U+FFFD
+  token. Checked against Go's ScanLines, ScanWords, ScanRunes, ScanBytes and commaSplit tests
+  (`internal/stdtest/testdata/corpus/bufioscan`, generated by `go run ./scripts/bufioscantests`).
+- `unread_byte` steps back over the last byte of a read (read, read_byte, read_rune, read_until,
+  read_line, read_exact); peek, discard, write_to and the unreads are not reads, as in Go. `unread_rune`
+  steps back only right after `read_rune`. `discard` returns the bytes skipped, fewer at the end of the
+  stream (Go's io.EOF is that short count).
+- A `Writer` gathers writes in its buffer and writes it to the stream when it fills or on `flush`; a write
+  at least as large as the buffer, with nothing buffered, goes straight to the stream. A failed stream
+  write is kept: every later write and flush returns it and the bytes stay buffered, until `reset`. Call
+  `flush` before closing the stream.
+- Not in std/bufio, with reasons (task #1738): Go's ReadWriter (hold a Reader and a Writer over the same
+  Stream); ReadSlice and ErrBufferFull (read_until gathers across chunks); a read that returns bytes and
+  an error together or a write that takes part of its bytes (a Stream's read is bytes or an error and its
+  write is whole or an error), so Go's error-timing, ClearError, short-write and
+  ReadFrom-error tests have no counterpart. Go's tests for the rest run in std/bufio_test.xo.
 
 ## 54. std/charset
 
-Status: implemented on every backend (2026-11-03, decision 0470): one source, `std/native/charset.xo`,
-that the Go backend compiles (std/go_compiled.txt, decision 0312); golang.org/x/text v0.43.0's UTF-16,
-Latin-1 and Windows-1252 and Go's unicode/utf16, on hand picked and seeded random inputs
-(`internal/stdtest/testdata/corpus/charset`, generated by `go run ./scripts/stdcorpus charset` from
-scripts/stdcorpus/charsetoracle). Pure.
+Status: implemented on every backend (2026-11-03, decision 0470; Shift JIS, EUC-KR and GBK
+2026-12-05, task #1457; GB18030 2026-12-05, task #1468): one source, `std/charset.xo`;
+golang.org/x/text v0.42.0's UTF-16, Latin-1, Windows-1252, Shift JIS, EUC-KR, GBK and GB18030 and
+Go's unicode/utf16, on hand picked and seeded
+random inputs (`internal/stdtest/testdata/corpus/charset`, generated by `go run ./scripts/stdcorpus
+charset` from scripts/stdcorpus/charsetoracle) and an x/text reference property. Pure.
 
 ```xo
-enum Charset { Utf8, Utf16Le, Utf16Be, Utf16Bom, Latin1, Windows1252 }   // derive Eq, Display
+enum Charset { Utf8, Utf16Le, Utf16Be, Utf16Bom, Latin1, Windows1252, Sjis, EucKr, Gbk, Gb18030 }   // derive Eq, Display
 struct CharsetErr { offset: Int, msg: Str }       // displays `charset: MSG at byte OFFSET`
 pub fn decode(data: Bytes, cs: Charset, lossy: Bool = false) -> Str ! CharsetErr
 pub fn encode(text: Str, cs: Charset) -> Bytes ! CharsetErr
@@ -10486,16 +10785,37 @@ pub fn utf8_rune_start(b: Int) -> Bool                  // utf8.RuneStart: not a
   U+009D, in both directions (x/text decodes them to U+FFFD and refuses to encode them).
 - `decode` fails with the byte offset of the first invalid input (`invalid UTF-8`, `odd number of
   UTF-16 bytes`, `unpaired UTF-16 surrogate`); `lossy: true` writes U+FFFD for it: one for each
-  invalid UTF-8 byte (Go's range over a string), one for each unpaired UTF-16 surrogate (Go's
+  maximal subpart of an invalid UTF-8 sequence (the WHATWG Encoding Standard, as x/net/html/charset
+  decodes it), one for each unpaired UTF-16 surrogate (Go's
   utf16.Decode; x/text gives one U+FFFD for a lone low surrogate and the surrogate after it) and one
   for an odd last byte. The single byte charsets accept every byte.
 - `encode` fails with the byte offset in `text` of a character the charset cannot hold
   (`character U+20AC is not in latin1`).
+- `Sjis` is Shift JIS (x/text's japanese.ShiftJIS, the WHATWG shift_jis: windows-31j and MS932,
+  with the halfwidth katakana of 0xA1 to 0xDF and 0x5C and 0x7E as the standard's tables have them);
+  `EucKr` is EUC-KR (x/text's korean.EUCKR, the WHATWG euc-kr: windows-949); `Gbk` is GBK (x/text's
+  simplifiedchinese.GBK, the WHATWG gbk: GB2312 with its Windows extension, 0x80 as U+20AC);
+  `Gb18030` is GB18030 (x/text's simplifiedchinese.GB18030, the WHATWG gb18030: GBK and the four
+  byte planes above it, 207 pointer ranges and the linear planes, and U+20AC as A2E3). Their tables
+  are probed from x/text's own encoders by scripts/charsettables (x/text, Copyright The Go Authors,
+  BSD-3-Clause, THIRD_PARTY_NOTICES).
+- A multibyte decode fails at the first byte where x/text's decoder would write U+FFFD;
+  `lossy: true` writes it there instead. The invalid byte rules are x/text's (the WHATWG Encoding
+  Standard): a pair in a lead's trail range that maps to nothing is one U+FFFD for both bytes; a lead
+  followed by a byte that cannot be its trail leaves that byte to be read again, except that shift_jis
+  takes any byte above 0x7F and euc-kr any above 0x7F (its ASCII bytes, in range or not, are read
+  again), while gbk reads again any byte outside its trail ranges. A four byte Gb18030 sequence that
+  is short or malformed fails at its lead byte, one byte read (x/text's rules). A `Sjis`, `EucKr`,
+  `Gbk` or `Gb18030` encode of a character the codec cannot hold fails at its byte offset in `text`
+  (`character U+AC02 is not in euc-kr`).
 - `lookup` reads the Encoding Standard's labels, ASCII case and surrounding space ignored: "utf-8",
   "utf8"; "utf-16" (`Utf16Bom`), "utf-16le", "ucs-2", "unicode" (`Utf16Le`), "utf-16be";
   "windows-1252", "cp1252", "iso-8859-1", "latin1", "ascii" and the other labels browsers read as
   windows-1252 (all `Windows1252`, so a "latin1" label gets the printable characters of 0x80 to 0x9F, as
-  in a browser; ask for `Latin1` by name for the strict ISO table). None for any other label.
+  in a browser; ask for `Latin1` by name for the strict ISO table); "shift_jis", "sjis", "ms932",
+  "windows-31j", "x-sjis" and the other shift_jis labels (`Sjis`); "euc-kr", "korean",
+  "windows-949", "ks_c_5601-1987" and the other euc-kr labels (`EucKr`); "gbk", "gb2312", "x-gbk",
+  "chinese" and the other gbk labels (`Gbk`). None for any other label (so "gb18030" is None).
 
 ## 56. std/heap
 
@@ -10719,9 +11039,14 @@ is `Malformed`. A call without them writes the header it always did.
   signature holds.
 - Claims follow golang-jwt v5: `exp` is valid while `now < exp + leeway`, `nbf` while `now >= nbf - leeway`,
   `iat` only with `check_iat`; a missing `exp` is `Claim` unless `require_exp` is false, a missing `nbf` is
-  `Claim` with `require_nbf` (WithNotBeforeRequired); `aud` is a string or a list; `audience` must be one of
-  its values and each of `all_audiences` must be (WithAllAudiences, 2026-11-15), else `Audience`; `exp`, `nbf`
-  and `iat` are numbers truncated to whole seconds. A claim of the wrong type is `Claim`.
+  `Claim` with `require_nbf` (WithNotBeforeRequired), both reported after the dated checks and an expected
+  `iss`, `aud` or `sub`, as golang-jwt's category names expired and not yet valid first (task #1402); `aud` is
+  a string or a list; `audience` must be one of its values and each of `all_audiences` must be
+  (WithAllAudiences, 2026-11-15), else `Audience`; `exp`, `nbf` and `iat` are numbers truncated to whole
+  seconds. A claim of the wrong type is `Claim`, except a `null` `exp`, `nbf`, `iat`, `iss` or `sub`, which is
+  absent (tasks #1373 and #1391): the reference reads the token into golang-jwt's `RegisteredClaims`, where a
+  `null` decodes into the struct's zero value, so the null rule is Go's struct reading, not `MapClaims`' (task
+  #1402).
 - `sign` writes the header `{"alg":...,"kid":...,"typ":"JWT"}` (keys in that order, as golang-jwt) and the
   claims with `json.encode`; ECDSA signatures are the fixed-width `r || s` of RFC 7518 and RSA-PSS uses a salt
   as long as the hash.
@@ -10813,7 +11138,8 @@ fn to_json(text: Str) -> Str ! YamlErr
 - A Duration is a string in `Duration.parse` syntax (`1h30m`), written as Go's Duration.String (`1h30m0s`); yaml.v3 refuses an
   int or a float there (`cannot unmarshal !!int `5` into time.Duration`), and so does Xo. Bytes is, as yaml.v3's `[]byte`, a
   sequence of ints 0 to 255 (a string or `!!binary` value is an error, `into []uint8`), written as such (`[]` when empty).
-- `parse` and `parse_all` give yaml.v3's Node trees (a Document node holds the root; a scalar's `tag` is the resolved tag such
+- `parse` and `parse_all` give yaml.v3's Node trees (a Document node holds the root, and an empty, whitespace-only or
+  comment-only document is a Document with no content, as yaml.v3's zero Node, which `encode_node` writes as `null`; a scalar's `tag` is the resolved tag such
   as `!!int`; `style` has yaml.v3's bits `TAGGED`, `DOUBLE_QUOTED`, `SINGLE_QUOTED`, `LITERAL`, `FOLDED`, `FLOW`; `line` and
   `column` count from 1); the trees equal yaml.v3's on 466 documents. A Node carries its head, line and foot
   comments (`head_comment`, `line_comment`, `foot_comment`) as yaml.v3 associates them (the scanner's comment folding, the parser's
@@ -10822,12 +11148,16 @@ fn to_json(text: Str) -> Str ! YamlErr
   `parse_all` is all or nothing: on an error it returns the error, where yaml.v3's Decoder has returned the earlier documents.
 - `encode_node` writes a Node as yaml.v3's Marshal of a `yaml.Node` does (a Document node as is, another node as a document
   of its own; a tag is left out when the text resolves to it, except `!!merge`; styles and anchors are kept); equal to yaml.v3 on
-  all 466 documents (a text with no document, which yaml.v3 writes as null for a zero Node, is not compared), comments
+  all 466 documents, and a text with no document (empty, whitespace-only or comment-only, which yaml.v3 writes as null for a
+  zero Node) is a Document with no content, written as `null` (a Document holding a Document is yaml.v3's
+  emitter error, "but got document start"); comments
   included: the head, line and foot comments of a Node are written where yaml.v3 writes them.
 - `to_json` is the first document as JSON text, as yaml.v3 decoded into an `any` and written by encoding/json: keys sorted, aliases
   and merge keys resolved, an empty document `null`, an error for NaN and the infinities. Deviations: `<`, `>` and `&` are
-  written as they are (Go writes `\u003c`, `\u003e`, `\u0026`; both are valid JSON), a timestamp is its text, and compared
-  documents leave out non-string keys, integers above the int64 range and invalid UTF-8.
+  written as they are (Go writes `\u003c`, `\u003e`, `\u0026`; both are valid JSON), a timestamp is its text,
+  a non-string mapping key is its text (`a: {b: c, 1: d}` is `{"a":{"1":"d","b":"c"}}`; yaml.v3 into an
+  `any` makes a map[interface{}]interface{}, which Go's encoding/json refuses, owner question #663), and
+  compared documents leave out integers above the int64 range and invalid UTF-8.
 - Not yet (later stages): Time and Node fields, inline Maps.
 
 ## 64. std/amqp
@@ -11332,6 +11662,30 @@ fn (c: Client) with_keepalive(p: ClientKeepalive) -> Client
 fn (c: Client) with_idle_keepalive(tasks: task.Group, clock: Clock) -> Client uses clock  // PermitWithoutStream true
 struct ServerKeepalive { max_connection_idle: Duration = 0s, time: Duration = 7200s, timeout: Duration = 20s, min_time: Duration = 300s, permit_without_stream: Bool = false, max_connection_age: Duration = 0s, max_connection_age_grace: Duration = 0s }   // min_time, permit_without_stream: grpc-go's EnforcementPolicy (http.H2Config min_ping_interval); max_connection_age and its grace: MaxConnectionAge, MaxConnectionAgeGrace
 fn keepalive_server(h: http.Server, p: ServerKeepalive) -> http.Server
+fn max_header_list_server(h: http.Server, n: Int) -> http.Server   // grpc-go's MaxHeaderListSize: std/http's server header limit
+fn (c: Client) with_max_header_list_size(n: Int) -> Client          // grpc-go's WithMaxHeaderListSize (Client.max_header_list)
+
+// status conversion and details (decision 0802 items 1 and 2)
+fn status(code: Code, message: Str) -> Status                       // status.New
+fn status_err(code: Code, message: Str) -> () ! Status              // status.Error: Ok(()) for Code.Ok
+interface GrpcStatus { fn display(self) -> Str; fn grpc_status(self) -> Status? }   // Status implements it
+fn from_error[E: GrpcStatus](e: E?) -> (Status, Bool)               // None: OK, true; no status: Unknown with the text, false
+fn code_of[E: GrpcStatus](e: E?) -> Code                            // status.Code
+fn convert[E: GrpcStatus](e: E?) -> Status                          // status.Convert
+fn from_deadline() -> Status                                        // FromContextError: DeadlineExceeded "context deadline exceeded"
+fn from_canceled() -> Status                                        // FromContextError: Canceled "context canceled"
+fn (s: Status) with_details(ds: List[protowkt.Any]) -> Status ! Str // an OK status refuses
+fn (s: Status) detail_list() -> List[protowkt.Any] ! Str            // the google.rpc.Status in details, its Anys
+
+// metadata with several values a key (decision 0802 item 3; grpc-go's metadata.MD)
+struct Md { m: Map[Str, List[Str]] }                                // keys lower case; a value: set and append return the new Md
+fn md_pairs(kv: List[Str]) -> Md ! Str                              // Pairs; an odd count is an error
+fn md_join(mds: List[Md]) -> Md                                     // Join
+fn (md: Md) get(k: Str) -> List[Str]                                // also set, append, delete, len, copy, to_map (values joined with ",")
+fn (c: Client) with_outgoing_md(md: Md) -> Client                   // NewOutgoingContext; a call's own metadata wins
+fn (c: Client) append_outgoing_md(kv: List[Str]) -> Client ! Str    // AppendToOutgoingContext
+fn (c: Client) outgoing_md() -> Md                                  // FromOutgoingContext
+fn (c: ClientCall) auth_info() -> AuthInfo ! Status                // the client's AuthInfo ("tls" with the server's TLS state, or insecure), after the head; decision 0802 item 7
 fn (r: Recv) next() -> Bytes? ! Status
 fn (s: Send) send(msg: Bytes) -> () ! Status
 fn (s: Send) set_trailer(name: Str, value: Str)
@@ -11553,6 +11907,8 @@ fn aggregate_items(v: Bytes) -> List[(Str, Bytes)]             // the pairs and 
 // Enum { name, values: List[EnumValue], options, reserved, reserved_names }   EnumValue { name, num, options }
 // Service { name, rpcs, options }   Rpc { name, req, resp, client_stream, server_stream, options, body }
 // Extend { extendee, fields: List[Field] }   options: List[(Str, Bytes)], (name, value as written)
+// option_kinds: List[LitKind] beside each options list (and extension_option_kinds, oneof_option_kinds on
+// Message): how each value was written, enum LitKind { Ident, Str, Number, Aggregate } (task #1544)
 // Field.default_value: Bytes (a string literal's bytes)
 // Token { kind, text, raw: Bytes, line, col, pcol, pend }   Lexed { tokens, comments: List[Comment], eof_line, eof_col }
 // Comment { text, line, col, end_line, end_col, nl, tok, trailing }
@@ -11905,7 +12261,7 @@ enum Model { Gray, Gray16, Paletted, RGBA, NRGBA, RGBA64, NRGBA64, CMYK, YCbCr }
 struct Image { width: Int, height: Int, model: Model, pix: Bytes, stride: Int = 0, palette: List[Int] = [], min_x: Int = 0, min_y: Int = 0,
                y: Bytes = b"", cb: Bytes = b"", cr: Bytes = b"", y_stride: Int = 0, c_stride: Int = 0, subsample: Subsample = S444 }
 enum Subsample { S444, S440, S422, S420, S411, S410 } derive Eq, Display  // Go's YCbCrSubsampleRatio
-fn blank(width: Int, height: Int, model: Model) -> Image   // zeroed tight pixels; faults for a size under 1 or YCbCr
+fn blank(width: Int, height: Int, model: Model) -> Image   // zeroed tight pixels; size 0 is empty; faults for a negative or overflowing size or YCbCr
 fn (m: Model) bytes_per_pixel() -> Int           // 1 Gray, Paletted; 2 Gray16; 4 RGBA, NRGBA, CMYK; 8 RGBA64, NRGBA64; 0 YCbCr
 fn (im: Image) chroma_width() -> Int             // a YCbCr chroma plane's width (the width for other models)
 fn (im: Image) chroma_height() -> Int
@@ -11917,15 +12273,15 @@ fn (im: Image) at(x: Int, y: Int) -> Color  // Go's At(x, y).RGBA(); outside the
 fn (im: Image) nrgba_at(x: Int, y: Int) -> Int  // Go's NRGBAModel.Convert(At(x, y)) as 0xRRGGBBAA: NRGBA pixels and palette entries exactly
 fn web_safe() -> List[Int]                        // palette.WebSafe as 0xRRGGBBAA
 fn plan9() -> List[Int]                           // palette.Plan9 as 0xRRGGBBAA
-fn (var im: Image) set(x: Int, y: Int, c: Color)  // Go's Set: the model's conversion of c; outside the image is ignored; linear in the image (Bytes is immutable)
+fn (var im: Image) set(x: Int, y: Int, c: Color)  // Go's Set: the model's conversion of c; outside the image is ignored; linear in the image (Bytes is immutable): draw many pixels on a Canvas
+fn (im: Image) canvas() -> Canvas              // task #1743: a copy of the pixels to draw on in place
+fn ([var] cv: Canvas) set(x: Int, y: Int, c: Color)  // Image.set, in place: constant time
+fn (cv: Canvas) at(x: Int, y: Int) -> Color    // Image.at of what is set so far
+fn (cv: Canvas) freeze() -> Image              // moves cv; no copy
 fn (im: Image) sub_image(r: Rect) -> Image  // Go's SubImage: clipped, shares the samples, keeps coordinates (min_x, min_y) and strides
 fn (im: Image) crop(r: Rect) -> Image       // sub_image with the rows packed tightly (stride 0)
 fn (im: Image) to_rgba() -> Image                // every pixel through color.RGBAModel: premultiplied 8 bit, tight rows
 fn (im: Image) to_nrgba() -> Image               // color.NRGBAModel (an NRGBA sample or palette entry is kept as it is)
-fn from_png(p: Image) -> Image                   // xo:deprecated 0.58: the image itself (png.decode returns an Image); 0.59 removes it
-fn (im: Image) to_png() -> Image?                // xo:deprecated 0.58: tight rows; None for CMYK and YCbCr; 0.59 removes it
-fn from_jpeg(j: Image) -> Image                  // xo:deprecated 0.58: the image itself; 0.59 removes it
-fn (im: Image) to_jpeg() -> Image?               // xo:deprecated 0.58: None for models JPEG lacks and a YCbCr sub image; 0.59 removes it
 enum Op { Over, Src }                                    // draw.Op
 fn (var dst: Image) draw(r: Rect, src: Image, sp_x: Int, sp_y: Int, op: Op)  // draw.Draw with a nil mask; Go's results per model pair; a YCbCr destination is left alone
 fn (var dst: Image) draw_mask(r: Rect, src: Image, sp_x: Int, sp_y: Int, mask: Image, mp_x: Int, mp_y: Int, op: Op)  // draw.DrawMask; the mask's alpha scales the source
@@ -12556,14 +12912,20 @@ pub struct App[M, E] { pub init: M, pub update: fn(M, E) -> M, pub view: fn(M) -
 pub fn app[M, E](init: M, update: fn(M, E) -> M, view: fn(M) -> Html) -> App[M, E]   // confirm says false
 fn (a: App[M, E]) confirming(confirm: fn(E) -> Bool) -> App[M, E]
 fn (a: App[M, E]) with_url_view(view: fn(M, url.Values) -> Html) -> App[M, E]   // tab state: the view reads the page's query
+fn (a: App[M, E]) with_path_view(view: fn(M, Str, url.Values) -> Html) -> App[M, E]   // the view reads the path under the Host's prefix too (0787)
+fn (a: App[M, E]) with_user_path_view[U: Json, UA: Json](init: U, update: fn(M, U, UA) -> (U, List[E]), view: fn(M, U, Str, url.Values) -> Html) -> App[M, E]   // user state and the path (#1508)
+pub const PATH_KEY = "xo-path"   // the query key the path rides in; a view never sees it
 fn (a: App[M, E]) with_user[U: Json, UA: Json](init: U, update: fn(M, U, UA) -> (U, List[E]), view: fn(M, U, url.Values) -> Html) -> App[M, E]   // user state (needs auth)
 fn (a: App[M, E, ()]) with_server[sx: Effects](serve: fn(M, E) -> M uses sx) -> App[M, E, sx]   // server fields: runs on the server only
 
 pub enum Html { Text(s: Str), El(tag: Str, attrs: List[Attr], kids: List[Html]) }
-pub struct Attr { pub name: Str, pub value: Str }
+pub struct Attr { pub name: Str, pub value: Str, pub off: Bool = false }   // off: not rendered
 pub fn text(s: Str) -> Html
 pub fn el(tag: Str, attrs: List[Attr] = [], kids: List[Html] = []) -> Html
 pub fn attr(name: Str, value: Str) -> Attr
+pub fn not_found(page: Html) -> Html   // a path view's page for an unknown path: the Host answers 404 (#1507)
+pub fn flag(name: Str, on: Bool) -> Attr   // a boolean attribute: name="" when on, left out when not (0787)
+pub fn refusal(attrs: List[Attr] = []) -> Html   // <p data-xo-reason role="alert">: the runtime shows a refusal's reason here (0787)
 pub fn on[E: Json](event: Str, msg: E) -> Attr       // data-xo-EVENT holding msg as JSON
 pub fn on_user[UA: Json](event: Str, act: UA) -> Attr  // data-xo-uEVENT: an act on the principal's own state
 pub fn render(h: Html) -> Str
@@ -12571,10 +12933,11 @@ pub fn page[M: Json, E](app: App[M, E], model: M, ver: Int, title: Str = "", run
 pub fn field(name: Str) -> Str                         // a form value placeholder for a Msg's Str field
 
 pub struct Envelope[E] { pub seq: Int, pub msg: E }                        // derive Json
-pub struct Entry[E] { pub ver: Int, pub client: Str, pub seq: Int, pub msg: E, pub refused: Bool = false }
+pub struct Entry[E] { pub ver: Int, pub client: Str, pub seq: Int, pub msg: E, pub refused: Bool = false, pub reason: Str = "" }
+pub struct Refusal { pub seq: Int, pub reason: Str }   // derive Eq, Json
 pub struct Up[E] { pub client: Str, pub ver: Int, pub msgs: List[Envelope[E]], pub seen: Str = "", pub query: Str = "" }
 pub struct Snapshot[M] { pub ver: Int, pub model: M, pub applied: Int }
-pub struct Down[M, E] { pub acked: Int, pub reset: Snapshot[M]?, pub entries: List[Entry[E]], pub refused: Int = 0, pub forgotten: Bool = false }
+pub struct Down[M, E] { pub acked: Int, pub reset: Snapshot[M]?, pub entries: List[Entry[E]], pub refused: Int = 0, pub refusals: List[Refusal] = [], pub forgotten: Bool = false }
 pub struct PageState[M] { pub ver: Int, pub model: M }
 
 pub fn server[M, E](app: App[M, E], max_batch: Int = 256) -> Server[M, E]
@@ -12583,7 +12946,7 @@ fn (s: Server[M, E]) version() -> Int
 fn (s: Server[M, E]) applied(client: Str) -> Int
 fn (var s: Server[M, E]) receive(up: Up[E]) -> Down[M, E]
 fn (var s: Server[M, E]) apply(msg: E)
-fn (var s: Server[M, E]) receive_as(up: Up[E], principal: Str, allow: fn(M, Str, E) -> Bool) -> Down[M, E]?   // None: another principal's client
+fn (var s: Server[M, E]) receive_as(up: Up[E], principal: Str, allow: fn(M, Str, E) -> Str?) -> Down[M, E]?   // None: another principal's client; allow's Some(reason) refuses (0787)
 fn (s: Server[M, E]) reply(client: Str, ver: Int) -> Down[M, E]
 fn (var s: Server[M, E]) compact(keep: Int)
 fn (var s: Server[M, E]) forget(client: Str)   // drops the id's seq, principal and base seq; never SERVER_CLIENT (task #888)
@@ -12603,7 +12966,7 @@ fn (var r: Replica[M, E]) renew(client: Str) // a new id, pending Msgs numbered 
 
 pub struct Sync[M, E] { pub down: Down[M, E], pub ver: Int, pub html: Str, pub model: M? = None, pub same: Bool = false, pub build: Str = "", pub seen: Str = "" }   // derive Json
 pub fn host[M: Json, E: Json, cx: Effects](app: App[M, E], title: Str = "", css: Str = "", max_batch: Int = 256, client: Bytes = b"",
-    auth: (fn(http.Request) -> Str? uses sync)? = None, allow: (fn(M, Str, E) -> Bool)? = None, redact: (fn(M, Str) -> M)? = None, subset: (fn(M, url.Values) -> M)? = None, signin_url: Str = "", keep: Int = 10000,
+    auth: (fn(http.Request) -> Str? uses sync)? = None, allow: (fn(M, Str, E) -> Str?)? = None, redact: (fn(M, Str) -> M)? = None, subset: (fn(M, url.Values) -> M)? = None, signin_url: Str = "", keep: Int = 10000,
     scope_of: (fn(Str, Str) -> Str?)? = None, max_scopes: Int = 1000, commands: Commands[M, E, cx]? = None) -> Host[M, E, sync, sync, sync, cx]
 pub fn host_with[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Effects](app: App[M, E], store: Store[fx], bus: Bus[bx], scope: Str = "",
     ...same options as host, lease: Lease[lx]? = None) -> Host[M, E, fx, bx, lx, cx] uses bx
@@ -12615,6 +12978,7 @@ fn (h: Host[M, E, fx, bx, lx, cx]) try_apply(msg: E, scope: Str? = None) -> () !
 fn (h: Host[M, E]) commands_running() -> Int            // commands started and not yet finished
 pub const SERVER_CLIENT = "~server"
 fn (h: Host[M, E]) model(scope: Str? = None) -> M
+fn (h: Host[M, E]) forget(client: Str)                 // Server.forget in each held scope and user state; the store keeps it with the scope's next append (task #919)
 fn (h: Host[M, E]) mount(var r: http.Router, prefix: Str = "")
 fn (h: Host[M, E]) live() -> Int                        // open live connections
 fn (h: Host[M, E, fx, bx]) poll() -> Int uses (sync, fx)  // reads the store for each held scope, wakes those with news; answers how many
@@ -12641,7 +13005,7 @@ pub fn scope[M: Json, E: Json, fx: Effects](app: App[M, E], store: Store[fx], ke
 // Scope methods below perform (sync, fx)
 fn (var c: Scope[M, E]) catch_up() -> () ! Str uses sync
 fn (var c: Scope[M, E]) receive(up: Up[E]) -> Down[M, E] ! Str uses sync
-fn (var c: Scope[M, E]) receive_as(up: Up[E], principal: Str, allow: fn(M, Str, E) -> Bool) -> Down[M, E]? ! Str uses sync
+fn (var c: Scope[M, E]) receive_as(up: Up[E], principal: Str, allow: fn(M, Str, E) -> Str?) -> Down[M, E]? ! Str uses sync
 fn (var c: Scope[M, E]) apply(msg: E) -> () ! Str uses sync
 fn (var c: Scope[M, E]) reply(client: Str, ver: Int) -> Down[M, E] ! Str uses sync
 fn (c: Scope[M, E]) model() -> M
@@ -12662,6 +13026,40 @@ pub fn room_frame(last: Bytes, tick: Int, ack: Int, view: Bytes) -> Bytes
 pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
 ```
 
+- A whole program (task #1498: section 86 had none, and no example used
+  `commands`): the App in a module of its own, a server `main` that
+  mounts the Host on a Router and serves it, and an optional wasm client
+  `main` (below). A command performs what update cannot (here an HTTP
+  fetch) and answers a server Msg:
+
+  ```xo
+  use std/http
+  use std/ui
+  use example.com/readlist/app   // App, Model, Msg; plan(m, msg) -> List[Fetch]
+
+  fn main(os: Os) ! {
+    let c = http.client(os.net, timeout: 10s)
+    let fetch = fn(f: app.Fetch) -> app.Msg? {
+      match c.get(f.link) {
+        Ok(resp) => Some(app.Msg.Titled(id: f.id, title: app.page_title(resp.body.to_str_lossy())))
+        Err(_) => None
+      }
+    }
+    var r = http.router()
+    ui.host(app.app(), title: "Reading list", css: app.CSS, commands: ui.commands(os.tasks, app.plan, fetch)).mount(r)
+    http.server(os.net.listen(":8080")?, r).serve()?
+  }
+  ```
+
+  `allow` answers None to apply a Msg and Some(reason) to refuse it
+  (decision 0787; "" refuses without a reason). It works without `auth`
+  (the principal is then ""): a Msg it refuses is logged as refused and
+  counted in the reply, so it is also the place for server-side
+  validation that should show (`data-xo-refused`). The reply's
+  `refusals` name each refused seq and its reason, the log entry keeps
+  it, and the runtime shows the latest reason in each `ui.refusal()`
+  element of the page (and as `data-xo-refused-reason` on the root
+  element) until a later Msg of the page is accepted.
 - `update` and `view` are fn types without `uses`, so the checker
   refuses a clock, randomness or I/O in them; an invalid Msg should leave
   the model as it is, which is also the server's validation.
@@ -12701,7 +13099,11 @@ pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
   The page's root carries `data-xo-live` with its path.
 - The runtime sends the Msg of an `on` event for `click`, `submit` and
   `change` (a `field` placeholder filled from the form's field, or the
-  element's own value; "" when absent), keeps its client id in
+  element's own value; "" when absent; a checkbox's is "on" or ""; a
+  `submit` resets the form once the server acknowledges its Msg and did
+  not refuse it, so a refused submit keeps what was typed (decision
+  0787; a form whose Msg waits offline keeps its input until the sync;
+  an `on_user` submit resets at once), keeps its client id in
   sessionStorage and its next seq and unacknowledged Msgs in localStorage
   under that id (so they survive going offline and reloads; each tab is
   its own client, and a new tab adopts the queue of a tab that closed,
@@ -12894,6 +13296,47 @@ pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
   the page's `location.search` without the "?") and each prediction
   (`ClientIn.query`) render with that query; a query that does not parse
   reads as empty, and an App without `url_view` ignores it.
+- Paths (decision 0787). `with_path_view` gives the App a view of the
+  page's path under the Host's prefix ("/" at the prefix itself,
+  "/item/1" at prefix/item/1) and its query. The Host then serves the
+  page at every path under its prefix (routes registered before `mount`
+  match first), and the page's root carries `data-xo-base` (the prefix).
+  The path rides in the query as `PATH_KEY` (`xo-path=%2Fitem%2F1&...`):
+  the runtime adds it to each sync, live socket and prediction, and the
+  view, `subset` and a `with_user` view never see the key. A link to
+  another path is fetched and morphed by the page layer (0670); a link to
+  the same path with another query renders locally as with
+  `with_url_view`. For a path it does not know, a view answers
+  `not_found(page)` (it marks the root element `data-xo-status="404"`; a
+  text page is wrapped in a div): the Host sends that page with status
+  404 (task #1507), and the page layer loads a 404 link in full.
+  `with_user_path_view` is `with_user` whose view also gets the path
+  (task #1508): per-user state on an App with detail pages, every path
+  served; a plain `with_user` view gets the query only.
+  An App with detail pages and a draft per user (`with_user_path_view`,
+  task #1508):
+
+  ```
+  fn page(m: Model, d: Draft, path: Str, q: url.Values) -> ui.Html {
+    if path == "/" {
+      return ui.el("main", [], [list(m), ui.el("p", [], [ui.text("draft: ${d.text}")])])
+    }
+    let id = Int.parse(path.trim_prefix("/item/")) ?? -1
+    match m.items.find(fn(i) { i.id == id }) {
+      Some(i) => ui.el("main", [], [ui.el("h1", [], [ui.text(i.title)]), ui.el("a", [ui.attr("href", "/")], [ui.text("Back")])])
+      None => ui.not_found(ui.el("main", [], [ui.el("h1", [], [ui.text("Not found")])]))
+    }
+  }
+
+  ui.app(initial(), update, view).with_user_path_view(Draft{text: ""}, draft_update, page)
+  ```
+
+  `/item/3` shows item 3 to every principal; each principal sees its own
+  draft on `/`; `/item/99` is answered 404.
+- `flag(name, on)` (decision 0787) is a boolean attribute (checked,
+  disabled, selected, required, hidden, open): `name=""` when on, left out
+  when not. The runtime's morph keeps a checkbox's, radio's and (outside
+  a focused select) an option's live state in step with the attribute.
 - Server fields (decision 0659 point 5, decision 0719; task #200). A
   model field marked `server` never reaches a client: pages, syncs,
   live pushes, replayed Msgs, event attributes and predict carry the
@@ -12918,7 +13361,7 @@ pub fn room_view(last: Bytes, frame: Bytes) -> (Int, Int, Bytes)?
   another principal. `on_user(event, act)` sends a `UA` to it: the
   runtime queues user acts apart from shared Msgs, with their own seqs,
   and sends them in the sync's `user` part (`UserUp{ver, msgs}`); the
-  reply's `user` (`UserDown{ver, acked, state}`) carries the state as
+  reply's `user` (`UserDown{ver, acked, state, forgotten}`) carries the state as
   JSON text. The server applies each act once, in seq order, with
   `update(shared model, state, act)`; an act that does not decode is
   acknowledged and changes nothing. The Msgs it returns are applied to
@@ -13378,3 +13821,203 @@ fn descendants(p: Proc, pid: Int) -> List[ProcInfo] ! ProcErr uses proc
 - A test's FakeProc records the tree's kill and signals as `Child.kill_group` does ("KILL group") and lists nothing;
   a recording keeps the listing, the walk's result and the job's answers, and a replay signals nothing. On wasm every
   call returns `ProcErr.Io` "process trees are not supported on this system".
+
+## 97. std/ndarray
+
+Shaped N-dimensional tensor views over `Packed` numeric buffers with value
+semantics via copy-on-write (CoW), zero-copy views/transposes, static shape
+contracts (decision 0794), GPU/storage buffer interop, and pure-Xo reference ops.
+
+```xo
+const DYN: Int = -1
+struct NdArray[T: Packed] { ... }
+struct QTensor { pub w: NdArray[UInt32], pub scales: NdArray[UInt16], pub biases: NdArray[UInt16], pub bits: Int, pub group_size: Int, pub logical_shape: List[Int] }
+
+fn zeros[T: Packed](shape: List[Int]) -> NdArray[T]
+fn full[T: Packed](shape: List[Int], val: T) -> NdArray[T]
+fn from_list[T: Packed](xs: List[T], shape: List[Int]) -> NdArray[T] ! Str
+fn from_view[T: Packed](v: View[T], shape: List[Int]) -> NdArray[T] ! Str
+fn from_bytes[T: Packed](b: Bytes, shape: List[Int]) -> NdArray[T] ! Str
+fn from_strided[T: Packed](v: View[T], off: Int, shape: List[Int], str: List[Int]) -> NdArray[T] ! Str
+fn from_region[T: Packed](reg: region.Region, byte_off: Int, shape: List[Int]) -> NdArray[T] ! Str
+fn ones_f32(shape: List[Int]) -> NdArray[Float32]
+fn ones_f64(shape: List[Int]) -> NdArray[Float]
+fn eye_f32(n: Int) -> NdArray[Float32]
+fn eye_f64(n: Int) -> NdArray[Float]
+fn randn_f32(shape: List[Int], seed: UInt64 = 1, std: Float = 1.0) -> NdArray[Float32]
+fn new_qtensor(w: NdArray[UInt32], scales: NdArray[UInt16], biases: NdArray[UInt16], bits: Int, group_size: Int) -> QTensor ! Str
+
+fn (a: NdArray[T]) ndim() -> Int
+fn (a: NdArray[T]) shape() -> List[Int]
+fn (a: NdArray[T]) dim(axis: Int) -> Int
+fn (a: NdArray[T]) strides() -> List[Int]
+fn (a: NdArray[T]) offset() -> Int
+fn (a: NdArray[T]) numel() -> Int
+fn (a: NdArray[T]) is_empty() -> Bool
+fn (a: NdArray[T]) is_contiguous() -> Bool
+fn (a: NdArray[T]) dyn() -> NdArray[T]
+fn (a: NdArray[T]) at(idx: List[Int]) -> T
+fn (a: NdArray[T]) at1(i: Int) -> T
+fn (a: NdArray[T]) at2(r: Int, c: Int) -> T
+fn (a: NdArray[T]) at3(b: Int, r: Int, c: Int) -> T
+fn (a: NdArray[T]) flat_at(i: Int) -> T
+fn (a: NdArray[T]) index_axis(axis: Int, idx: Int) -> NdArray[T]
+fn (a: NdArray[T]) row(i: Int) -> NdArray[T]
+fn (a: NdArray[T]) slice_axis(axis: Int, lo: Int, hi: Int) -> NdArray[T]
+fn (a: NdArray[T]) slice(ranges: List[(Int, Int)]) -> NdArray[T]
+fn (a: NdArray[T]) swap_axes(ax0: Int, ax1: Int) -> NdArray[T]
+fn (a: NdArray[T]) transpose() -> NdArray[T]
+fn (a: NdArray[T]) permute(axes: List[Int]) -> NdArray[T]
+fn (a: NdArray[T]) squeeze(axis: Int) -> NdArray[T]
+fn (a: NdArray[T]) unsqueeze(axis: Int) -> NdArray[T]
+fn (a: NdArray[T]) broadcast_to(target: List[Int]) -> NdArray[T]
+fn (a: NdArray[T]) reshape_view(new_shape: List[Int]) -> NdArray[T] ! Str
+fn (a: NdArray[T]) reshape(new_shape: List[Int]) -> NdArray[T] ! Str
+fn (a: NdArray[T]) contiguous() -> NdArray[T]
+fn (a: NdArray[T]) as_view() -> View[T]
+fn (a: NdArray[T]) as_bytes() -> Bytes
+fn (a: NdArray[T]) to_list() -> List[T]
+
+fn (var a: NdArray[T]) set(idx: List[Int], val: T)
+fn (var a: NdArray[T]) set1(i: Int, val: T)
+fn (var a: NdArray[T]) set2(r: Int, c: Int, val: T)
+fn (var a: NdArray[T]) set3(b: Int, r: Int, c: Int, val: T)
+fn (var a: NdArray[T]) fill(val: T)
+fn (var a: NdArray[T]) copy_from(src: NdArray[T])
+
+fn f16_to_f32(a: NdArray[Float16]) -> NdArray[Float32]
+fn bf16_to_f32(a: NdArray[BFloat16]) -> NdArray[Float32]
+fn (a: NdArray[Float32]) to_f16() -> NdArray[Float16]
+fn (a: NdArray[Float32]) to_bf16() -> NdArray[BFloat16]
+fn (a: NdArray[Float32]) to_f64() -> NdArray[Float]
+fn (a: NdArray[Float]) to_f32() -> NdArray[Float32]
+
+fn matmul(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
+fn matmul_f64(a: NdArray[Float], b: NdArray[Float]) -> NdArray[Float]
+fn add(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
+fn sub(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
+fn mul(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
+fn (a: NdArray[Float32]) scale(s: Float32) -> NdArray[Float32]
+fn (var a: NdArray[Float32]) add_ip(b: NdArray[Float32])
+fn (var a: NdArray[Float32]) scale_ip(s: Float32)
+fn (var a: NdArray[Float32]) axpy_ip(alpha: Float32, x: NdArray[Float32])
+fn (a: NdArray[Float32]) sum() -> Float
+fn (a: NdArray[Float32]) sum_axis(axis: Int, keep_dims: Bool = false) -> NdArray[Float32]
+fn (a: NdArray[Float32]) mean_axis(axis: Int, keep_dims: Bool = false) -> NdArray[Float32]
+fn (a: NdArray[Float32]) max_axis(axis: Int, keep_dims: Bool = false) -> NdArray[Float32]
+fn (a: NdArray[Float32]) sum_last(keep_dims: Bool = false) -> NdArray[Float32]
+fn silu(a: NdArray[Float32]) -> NdArray[Float32]
+fn softmax(a: NdArray[Float32], axis: Int = -1) -> NdArray[Float32]
+fn rmsnorm(x: NdArray[Float32], w: NdArray[Float32], eps: Float32, plus_one: Bool) -> NdArray[Float32]
+```
+
+## 98. std/simd
+
+Explicit 128-bit SIMD vector value types (`Vec4[T]`, `Vec8[T]`, `Vec16[T]`,
+`F32x4`, `I32x4`, `U16x8`, `F16x8`, `BF16x8`, `U8x16`) and hardware-accelerated
+bulk slice kernels over `View[T]`, `NumBuf[T]`, and `Bytes` (NEON on arm64,
+SSE on amd64, vector IR on LLVM, portable Xo on wasm and riscv64; decision 0795).
+Pure.
+
+```xo
+struct Vec4[T: Packed] { x0: T, x1: T, x2: T, x3: T }
+struct Vec8[T: Packed] { lo: Vec4[T], hi: Vec4[T] }
+struct Vec16[T: Packed] { lo: Vec8[T], hi: Vec8[T] }
+struct F32x4 { x0: Float32, x1: Float32, x2: Float32, x3: Float32 }
+struct I32x4 { x0: Int32, x1: Int32, x2: Int32, x3: Int32 }
+struct U16x8 { lo: UInt64, hi: UInt64 }
+struct F16x8 { lo: UInt64, hi: UInt64 }
+struct BF16x8 { lo: UInt64, hi: UInt64 }
+struct U8x16 { lo: UInt64, hi: UInt64 }
+
+// Vec4 / Vec8 / Vec16: splat, new/from_halves, load(src, offset), lane, with_lane, store(var dst, offset), to_list
+// F32x4: splat, new, load, lane, with_lane, store, to_list, add, sub, mul, div, fma, neg, abs, min, max, clamp, sqrt, sum, dot, max_lane, min_lane
+// I32x4: splat, new, load, lane, store, to_list, add, sub, mul, bit_and, bit_or, bit_xor, shl, shr, sum, to_f32x4
+// U16x8 / F16x8 / BF16x8: splat, load, from_f32x4, lane, lo_f32, hi_f32, store, to_list
+// U8x16: splat, load, load_bytes, lane, store, to_bytes, eq_mask, high_mask, any_eq, any_non_ascii
+
+fn dot_f32(a: View[Float32], b: View[Float32]) -> Float
+fn axpy_f32(var y: NumBuf[Float32], a: Float32, x: View[Float32])
+fn blend_f32(w0: Float32, a: View[Float32], w1: Float32, b: View[Float32]) -> View[Float32]
+fn scale_f32(w: Float32, a: View[Float32]) -> View[Float32]
+fn add_f32(a: View[Float32], b: View[Float32]) -> View[Float32]
+fn sub_f32(a: View[Float32], b: View[Float32]) -> View[Float32]
+fn mul_f32(a: View[Float32], b: View[Float32]) -> View[Float32]
+fn max_abs_f32(x: View[Float32]) -> Float32
+fn quantize_q8_sym(x: View[Float32]) -> (View[Int8], Float32)
+fn q4_dequant_row(packed_q4: Bytes, scale: Float32, bias: Float32, n_elems: Int) -> View[Float32]
+fn q4_dequant_groups(packed_q4: View[UInt32], scales: View[BFloat16], biases: View[BFloat16], group_size: Int) -> View[Float32]
+fn find_non_ascii(b: Bytes, start: Int = 0) -> Int
+fn find_byte(b: Bytes, target: UInt8, start: Int = 0) -> Int
+fn find_any_byte2(b: Bytes, a: UInt8, b2: UInt8, start: Int = 0) -> Int
+fn count_byte(b: Bytes, target: UInt8) -> Int
+fn bytes_eq_mask16(b: Bytes, offset: Int, target: UInt8) -> Int
+```
+
+## 99. std/mmap
+
+Safe, effect-tracked (`uses fs.read`), zero-copy memory-mapped file views with
+deterministic `close()` / `defer` release, bounds-checked slicing, typed
+`view[T: Packed]()`, and `NdArray.from_mmap` interop. Pure Xo over the prelude's
+`read_mapped_at` and `maps_files` with automatic buffered fallback on platforms
+without OS file mapping.
+
+```xo
+const CHUNK: Int = 1073741824
+
+struct Mmap
+fn open(fs: Fs, path: Str) -> Mmap ! FsErr uses fs.read
+fn open_range(fs: Fs, path: Str, offset: Int, len: Int) -> Mmap ! FsErr uses fs.read
+
+fn (var m: Mmap) close()
+fn (m: Mmap) is_closed() -> Bool
+fn (m: Mmap) is_mapped() -> Bool
+fn (m: Mmap) path() -> Str
+fn (m: Mmap) offset() -> Int
+fn (m: Mmap) len() -> Int
+fn (m: Mmap) is_empty() -> Bool
+fn (m: Mmap) slice(offset: Int, len: Int) -> Mmap ! Str
+fn (m: Mmap) bytes(offset: Int, len: Int) -> Bytes ! Str
+fn (m: Mmap) all_bytes() -> Bytes ! Str
+fn (m: Mmap) view[T: Packed](offset: Int, count: Int) -> View[T] ! Str
+fn (m: Mmap) u8(offset: Int) -> UInt8 ! Str
+fn (m: Mmap) u32_le(offset: Int) -> UInt32 ! Str
+fn (m: Mmap) u64_le(offset: Int) -> UInt64 ! Str
+fn (m: Mmap) f32_le(offset: Int) -> Float32 ! Str
+```
+
+## 100. std/quant
+
+First-class OCP/IEEE 8-bit floating-point value types (`Float8E4M3`,
+`Float8E5M2`) and SIMD-accelerated packed sub-byte affine group quantization
+(`Q4`, `Q5`, `Q8` with BF16 per-group scales and biases matching MLX,
+Safetensors, and Qwen4 layouts). Pure.
+
+```xo
+struct Float8E4M3 { bits: UInt8 }
+fn e4m3_bits(x: Float) -> UInt8
+fn e4m3_value(b: UInt8) -> Float32
+fn e4m3_to_f32(raw: Bytes) -> List[Float32]
+fn f32_to_e4m3(xs: List[Float32]) -> Bytes
+
+struct Float8E5M2 { bits: UInt8 }
+fn e5m2_bits(x: Float) -> UInt8
+fn e5m2_value(b: UInt8) -> Float32
+fn e5m2_to_f32(raw: Bytes) -> List[Float32]
+fn f32_to_e5m2(xs: List[Float32]) -> Bytes
+
+struct AffineQuantized { weight: Bytes, scales: Bytes, biases: Bytes, d_out: Int, d_in: Int, bits: Int, group_size: Int }
+fn packed_row_bytes(d_in: Int, bits: Int) -> Int ! Str
+fn pack_q4(qs: List[Int]) -> Bytes ! Str
+fn unpack_q4(raw: Bytes, count: Int) -> List[Int] ! Str
+fn pack_q5(qs: List[Int]) -> Bytes ! Str
+fn unpack_q5(raw: Bytes, count: Int) -> List[Int] ! Str
+fn pack_q8(qs: List[Int]) -> Bytes
+fn unpack_q8(raw: Bytes, count: Int) -> List[Int] ! Str
+fn quantize_affine(w: List[Float32], d_out: Int, d_in: Int, bits: Int, group_size: Int = 64) -> AffineQuantized ! Str
+fn dequantize_affine(w_raw: Bytes, s_raw: Bytes, b_raw: Bytes, d_out: Int, d_in: Int, bits: Int, group_size: Int = 64) -> List[Float32] ! Str
+fn quantize_affine_f64(w: List[Float], d_out: Int, d_in: Int, bits: Int, group_size: Int = 64) -> AffineQuantized ! Str
+fn dequantize_affine_f64(w_raw: Bytes, s_raw: Bytes, b_raw: Bytes, d_out: Int, d_in: Int, bits: Int, group_size: Int = 64) -> List[Float] ! Str
+fn quantize_affine_ndarray(w: ndarray.NdArray[Float32], bits: Int, group_size: Int = 64) -> AffineQuantized ! Str
+fn dequantize_affine_ndarray(q: AffineQuantized) -> ndarray.NdArray[Float32] ! Str
+```

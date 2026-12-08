@@ -179,7 +179,7 @@ const SEE = "see https://github.com/pressly/goose#sql-migrations"
 const ALL = 0
 ```
 
-[Source: `std/migrate.xo:987`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L987)
+[Source: `std/migrate.xo:993`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L993)
 
 ### ONE {#ONE}
 
@@ -187,7 +187,7 @@ const ALL = 0
 const ONE = 1
 ```
 
-[Source: `std/migrate.xo:988`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L988)
+[Source: `std/migrate.xo:994`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L994)
 
 ### ONLY {#ONLY}
 
@@ -195,7 +195,7 @@ const ONE = 1
 const ONLY = 2
 ```
 
-[Source: `std/migrate.xo:989`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L989)
+[Source: `std/migrate.xo:995`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L995)
 
 ### SQL_TEMPLATE {#SQL_TEMPLATE}
 
@@ -205,7 +205,7 @@ pub const SQL_TEMPLATE: Str = "-- +goose Up\nSELECT 'up SQL query';\n\n-- +goose
 
 goose's sqlMigrationTemplate: the text `create` writes by default.
 
-[Source: `std/migrate.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1249)
+[Source: `std/migrate.xo:1255`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1255)
 
 ### CS_IDLE {#CS_IDLE}
 
@@ -213,7 +213,7 @@ goose's sqlMigrationTemplate: the text `create` writes by default.
 const CS_IDLE = 0
 ```
 
-[Source: `std/migrate.xo:1252`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1252)
+[Source: `std/migrate.xo:1258`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1258)
 
 ### CS_FIRST {#CS_FIRST}
 
@@ -221,7 +221,7 @@ const CS_IDLE = 0
 const CS_FIRST = 1
 ```
 
-[Source: `std/migrate.xo:1253`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1253)
+[Source: `std/migrate.xo:1259`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1259)
 
 ### CS_ALNUM {#CS_ALNUM}
 
@@ -229,7 +229,7 @@ const CS_FIRST = 1
 const CS_ALNUM = 2
 ```
 
-[Source: `std/migrate.xo:1254`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1254)
+[Source: `std/migrate.xo:1260`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1260)
 
 ### CS_DELIM {#CS_DELIM}
 
@@ -237,7 +237,7 @@ const CS_ALNUM = 2
 const CS_DELIM = 3
 ```
 
-[Source: `std/migrate.xo:1255`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1255)
+[Source: `std/migrate.xo:1261`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1261)
 
 ## Types
 
@@ -414,7 +414,7 @@ struct Sub {
 }
 ```
 
-[Source: `std/migrate.xo:385`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L385)
+[Source: `std/migrate.xo:391`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L391)
 
 ## Functions
 
@@ -475,7 +475,7 @@ the file runs in a transaction.
 fn sub_has(p: Sub, text: Str) -> Bool
 ```
 
-[Source: `std/migrate.xo:392`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L392)
+[Source: `std/migrate.xo:398`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L398)
 
 ### sub_is {#sub_is}
 
@@ -483,7 +483,7 @@ fn sub_has(p: Sub, text: Str) -> Bool
 fn sub_is(p: Sub, r: Rune) -> Bool
 ```
 
-[Source: `std/migrate.xo:396`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L396)
+[Source: `std/migrate.xo:402`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L402)
 
 ### sub_shown {#sub_shown}
 
@@ -493,7 +493,7 @@ fn sub_shown(p: Sub) -> Str
 
 The rune at the position as text, U+FFFD at the end (Go's %c of eof).
 
-[Source: `std/migrate.xo:401`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L401)
+[Source: `std/migrate.xo:407`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L407)
 
 ### sub_until {#sub_until}
 
@@ -503,7 +503,7 @@ fn sub_until(var p: Sub, colon: Bool) -> Str
 
 Text up to `}` (and `:` when `colon`) or the end.
 
-[Source: `std/migrate.xo:409`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L409)
+[Source: `std/migrate.xo:415`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L415)
 
 ### sub_ident {#sub_ident}
 
@@ -511,7 +511,7 @@ Text up to `}` (and `:` when `colon`) or the end.
 fn sub_ident(var p: Sub) -> Str ! Str
 ```
 
-[Source: `std/migrate.xo:421`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L421)
+[Source: `std/migrate.xo:427`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L427)
 
 ### sub_expr {#sub_expr}
 
@@ -523,7 +523,7 @@ An Expression up to the end, or up to `}` when `brace`. `live` is
 whether its value is used: a `${VAR?msg}` error counts only then, as
 interpolate expands a default or message only when it is needed.
 
-[Source: `std/migrate.xo:439`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L439)
+[Source: `std/migrate.xo:445`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L445)
 
 ### sub_expansion {#sub_expansion}
 
@@ -531,7 +531,7 @@ interpolate expands a default or message only when it is needed.
 fn sub_expansion(var p: Sub, env: Map[Str, Str], live: Bool) -> Str ! Str
 ```
 
-[Source: `std/migrate.xo:479`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L479)
+[Source: `std/migrate.xo:485`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L485)
 
 ### substring {#substring}
 
@@ -541,7 +541,7 @@ fn substring(val: Str, offset: Int, length: Int?) -> Str
 
 interpolate's SubstringExpansion, over bytes as Go's string slicing.
 
-[Source: `std/migrate.xo:539`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L539)
+[Source: `std/migrate.xo:545`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L545)
 
 ### envsub {#envsub}
 
@@ -552,7 +552,7 @@ fn envsub(line: Str, env: Map[Str, Str]) -> Str ! Str
 interpolate.Interpolate(env, line): the whole line is parsed before any
 value is used, so a syntax error anywhere wins over a `?` error.
 
-[Source: `std/migrate.xo:563`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L563)
+[Source: `std/migrate.xo:569`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L569)
 
 ### version_of {#version_of}
 
@@ -564,7 +564,7 @@ goose's NumericComponent: the version of a file name `NNN_name.sql`, or
 None for a name without one (such files are skipped, as goose's
 non-strict collect does).
 
-[Source: `std/migrate.xo:581`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L581)
+[Source: `std/migrate.xo:587`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L587)
 
 ### parse {#parse}
 
@@ -577,7 +577,7 @@ transaction mode. `name` gives the version (`version_of`; 0 when it has
 none). Lines after `-- +goose ENVSUB ON` take their variables from
 `env`.
 
-[Source: `std/migrate.xo:604`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L604)
+[Source: `std/migrate.xo:610`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L610)
 
 ### collect {#collect}
 
@@ -593,7 +593,7 @@ checked before duplicates). An excluded version below 1 is
 MigrateErr.BadVersion. `env` holds the variables of `ENVSUB ON` lines
 (`parse`).
 
-[Source: `std/migrate.xo:623`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L623)
+[Source: `std/migrate.xo:629`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L629)
 
 ### isolate_ddl {#isolate_ddl}
 
@@ -606,7 +606,7 @@ statement, as a NO TRANSACTION file is (goose's WithIsolateDDL, for a
 database such as Aurora DSQL that cannot mix DDL and DML in one
 transaction). A failure part way leaves the statements before it.
 
-[Source: `std/migrate.xo:660`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L660)
+[Source: `std/migrate.xo:666`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L666)
 
 ### lock_key {#lock_key}
 
@@ -617,7 +617,7 @@ fn lock_key(table: Str) -> Int
 A key for pg_advisory_lock and GET_LOCK, from the table name (FNV-1a,
 made non-negative), so two version tables never share a lock.
 
-[Source: `std/migrate.xo:673`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L673)
+[Source: `std/migrate.xo:679`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L679)
 
 ### is_ident {#is_ident}
 
@@ -625,7 +625,7 @@ made non-negative), so two version tables never share a lock.
 fn is_ident(s: Str) -> Bool
 ```
 
-[Source: `std/migrate.xo:678`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L678)
+[Source: `std/migrate.xo:684`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L684)
 
 ### check_table {#check_table}
 
@@ -637,7 +637,7 @@ The table name as written in the statements: an identifier, or a
 schema and an identifier. It is not quoted, as the in memory database
 takes no quoted names.
 
-[Source: `std/migrate.xo:696`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L696)
+[Source: `std/migrate.xo:702`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L702)
 
 ### time_type {#time_type}
 
@@ -645,7 +645,7 @@ takes no quoted names.
 fn time_type(d: Dialect) -> Str
 ```
 
-[Source: `std/migrate.xo:704`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L704)
+[Source: `std/migrate.xo:710`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L710)
 
 ### goose_columns {#goose_columns}
 
@@ -656,7 +656,7 @@ fn goose_columns(d: Dialect) -> Str
 goose's CREATE TABLE of its version table for the dialect
 (internal/dialects in pressly/goose v3.27.3).
 
-[Source: `std/migrate.xo:713`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L713)
+[Source: `std/migrate.xo:719`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L719)
 
 ### create_table {#create_table}
 
@@ -664,7 +664,7 @@ goose's CREATE TABLE of its version table for the dialect
 fn create_table[fx: Effects](c: sql.Conn[fx], table: Str, d: Dialect, layout: Layout) -> () ! MigrateErr uses (net.dial, fx)
 ```
 
-[Source: `std/migrate.xo:726`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L726)
+[Source: `std/migrate.xo:732`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L732)
 
 ### goose_applied {#goose_applied}
 
@@ -674,7 +674,7 @@ fn goose_applied(r: sql.Row) -> Bool ! sql.SqlErr
 
 is_applied as goose's drivers store it: a boolean, or 0 and 1 (SQLite).
 
-[Source: `std/migrate.xo:745`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L745)
+[Source: `std/migrate.xo:751`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L751)
 
 ### applied_goose {#applied_goose}
 
@@ -686,7 +686,7 @@ The applied versions of a goose table: the newest row of each version
 decides, version 0 is goose's marker, and a NULL tstamp reads as the
 Unix epoch.
 
-[Source: `std/migrate.xo:755`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L755)
+[Source: `std/migrate.xo:761`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L761)
 
 ### applied {#applied}
 
@@ -696,7 +696,7 @@ fn applied[fx: Effects](c: sql.Conn[fx], table: Str, layout: Layout) -> Map[Int,
 
 The applied versions and their times.
 
-[Source: `std/migrate.xo:775`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L775)
+[Source: `std/migrate.xo:781`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L781)
 
 ### lock {#lock}
 
@@ -704,7 +704,7 @@ The applied versions and their times.
 fn lock[fx: Effects](c: sql.Conn[fx], table: Str, d: Dialect) -> () ! MigrateErr uses (net.dial, fx)
 ```
 
-[Source: `std/migrate.xo:798`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L798)
+[Source: `std/migrate.xo:804`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L804)
 
 ### unlock {#unlock}
 
@@ -712,7 +712,7 @@ fn lock[fx: Effects](c: sql.Conn[fx], table: Str, d: Dialect) -> () ! MigrateErr
 fn unlock[fx: Effects](c: sql.Conn[fx], table: Str, d: Dialect) uses (net.dial, fx)
 ```
 
-[Source: `std/migrate.xo:810`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L810)
+[Source: `std/migrate.xo:816`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L816)
 
 ### goose_insert {#goose_insert}
 
@@ -725,7 +725,7 @@ A row of goose's table: (version_id, is_applied) and, given a third
 value, tstamp. Aurora DSQL's table has no identity column: goose sets
 id to the highest id plus 1.
 
-[Source: `std/migrate.xo:824`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L824)
+[Source: `std/migrate.xo:830`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L830)
 
 ### record_stmt {#record_stmt}
 
@@ -733,7 +733,7 @@ id to the highest id plus 1.
 fn record_stmt(table: Str, d: Dialect, layout: Layout, m: Migration, at: Time) -> (Str, List[sql.SqlValue])
 ```
 
-[Source: `std/migrate.xo:833`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L833)
+[Source: `std/migrate.xo:839`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L839)
 
 ### record {#record}
 
@@ -741,7 +741,7 @@ fn record_stmt(table: Str, d: Dialect, layout: Layout, m: Migration, at: Time) -
 fn record[fx: Effects](c: sql.Conn[fx], table: Str, d: Dialect, layout: Layout, m: Migration, at: Time) -> () ! sql.SqlErr uses (net.dial, fx)
 ```
 
-[Source: `std/migrate.xo:840`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L840)
+[Source: `std/migrate.xo:846`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L846)
 
 ### record_tx {#record_tx}
 
@@ -749,7 +749,7 @@ fn record[fx: Effects](c: sql.Conn[fx], table: Str, d: Dialect, layout: Layout, 
 fn record_tx[fx: Effects](t: sql.Tx[fx], table: Str, d: Dialect, layout: Layout, m: Migration, at: Time) -> () ! sql.SqlErr uses (net.dial, fx)
 ```
 
-[Source: `std/migrate.xo:846`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L846)
+[Source: `std/migrate.xo:852`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L852)
 
 ### apply {#apply}
 
@@ -760,7 +760,7 @@ fn apply[cx: Effects](c: sql.Conn[()], table: Str, d: Dialect, layout: Layout, m
 Runs m's Up statements and records it: in one transaction, or one by
 one for a NO TRANSACTION file.
 
-[Source: `std/migrate.xo:854`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L854)
+[Source: `std/migrate.xo:860`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L860)
 
 ### up_versions {#up_versions}
 
@@ -773,7 +773,7 @@ and the `applied` ones: goose's UpVersions. Each unapplied version at
 or below `to` is applied; one below the newest applied version is
 missing (out of order), MigrateErr.Missing unless `allow_missing`.
 
-[Source: `std/migrate.xo:919`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L919)
+[Source: `std/migrate.xo:925`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L925)
 
 ### prepare {#prepare}
 
@@ -784,7 +784,7 @@ fn prepare(migrations: List[Migration], table: Str) -> List[Migration] ! Migrate
 Checks migrations for a repeated version and table for its name, and
 sorts the migrations by version; none is MigrateErr.NoMigrations.
 
-[Source: `std/migrate.xo:949`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L949)
+[Source: `std/migrate.xo:955`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L955)
 
 ### timed {#timed}
 
@@ -794,7 +794,7 @@ fn timed[cx: Effects](c: sql.Conn[()], table: Str, d: Dialect, layout: Layout, m
 
 Applies m and times it.
 
-[Source: `std/migrate.xo:966`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L966)
+[Source: `std/migrate.xo:972`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L972)
 
 ### kind {#kind}
 
@@ -802,7 +802,7 @@ Applies m and times it.
 fn kind[cx: Effects](step: CodeStep[cx]?) -> Str
 ```
 
-[Source: `std/migrate.xo:976`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L976)
+[Source: `std/migrate.xo:982`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L982)
 
 ### executing {#executing}
 
@@ -810,7 +810,7 @@ fn kind[cx: Effects](step: CodeStep[cx]?) -> Str
 fn executing[cx: Effects](m: Migration, step: CodeStep[cx]?, i: Int) uses log
 ```
 
-[Source: `std/migrate.xo:982`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L982)
+[Source: `std/migrate.xo:988`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L988)
 
 ### up_locked {#up_locked}
 
@@ -822,7 +822,7 @@ Applies, under the lock: with ALL, every version up_versions answers;
 with ONE, the first of them (MigrateErr.NoNext when none); with ONLY,
 the migration of version `to` (MigrateErr.AlreadyApplied when applied).
 
-[Source: `std/migrate.xo:994`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L994)
+[Source: `std/migrate.xo:1000`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1000)
 
 ### run_up {#run_up}
 
@@ -830,7 +830,7 @@ the migration of version `to` (MigrateErr.AlreadyApplied when applied).
 fn run_up[fx: Effects, cx: Effects](db: sql.Db[fx], migrations: List[Migration], code: Map[Int, CodeStep[cx]], clock: Clock, table: Str, d: Dialect, layout: Layout, allow_missing: Bool, to: Int, how: Int) -> List[MigrationResult] ! MigrateErr uses (net.dial, fx, cx, clock, log)
 ```
 
-[Source: `std/migrate.xo:1048`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1048)
+[Source: `std/migrate.xo:1054`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1054)
 
 ### up {#up}
 
@@ -850,7 +850,7 @@ it. A `to` below 1 is MigrateErr.BadVersion. With `to`, as goose's UpTo,
 has_pending over every version comes first: nothing pending is [] for
 any `to`, and a missing version is its error, without the target.
 
-[Source: `std/migrate.xo:1084`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1084)
+[Source: `std/migrate.xo:1090`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1090)
 
 ### up_list {#up_list}
 
@@ -860,7 +860,7 @@ pub fn up_list[fx: Effects](db: sql.Db[fx], migrations: List[Migration], clock: 
 
 `up` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1089)
+[Source: `std/migrate.xo:1095`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1095)
 
 ### up_results {#up_results}
 
@@ -872,7 +872,7 @@ pub fn up_results[fx: Effects](db: sql.Db[fx], files: embed.Dir, clock: Clock, t
 its duration and whether it was empty (goose's Provider.Up results).
 Each result's display is goose's log line, for the caller to log.
 
-[Source: `std/migrate.xo:1096`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1096)
+[Source: `std/migrate.xo:1102`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1102)
 
 ### up_results_list {#up_results_list}
 
@@ -882,7 +882,7 @@ pub fn up_results_list[fx: Effects](db: sql.Db[fx], migrations: List[Migration],
 
 `up_results` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1101`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1101)
+[Source: `std/migrate.xo:1107`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1107)
 
 ### up_unversioned {#up_unversioned}
 
@@ -896,7 +896,7 @@ WithDisableVersioning, for seed data that is loaded again into a fresh
 database): nothing records what ran, so `status`, `db_version` and
 `has_pending` know nothing of it. A failure stops at that migration.
 
-[Source: `std/migrate.xo:1110`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1110)
+[Source: `std/migrate.xo:1116`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1116)
 
 ### up_unversioned_list {#up_unversioned_list}
 
@@ -906,7 +906,7 @@ pub fn up_unversioned_list[fx: Effects](db: sql.Db[fx], migrations: List[Migrati
 
 `up_unversioned` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1115`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1115)
+[Source: `std/migrate.xo:1121`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1121)
 
 ### up_code {#up_code}
 
@@ -919,7 +919,7 @@ version order, as `up_results_list` does (goose's Provider with
 WithGoMigrations): one version may not be both. A code migration's
 step runs where its statements would.
 
-[Source: `std/migrate.xo:1131`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1131)
+[Source: `std/migrate.xo:1137`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1137)
 
 ### up_code_by_one {#up_code_by_one}
 
@@ -930,7 +930,7 @@ pub fn up_code_by_one[fx: Effects](db: sql.Db[fx], migrations: List[Migration], 
 `up_code` applying only the next pending migration (goose's UpByOne):
 MigrateErr.NoNext when none is pending.
 
-[Source: `std/migrate.xo:1138`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1138)
+[Source: `std/migrate.xo:1144`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1144)
 
 ### with_code {#with_code}
 
@@ -941,7 +941,7 @@ fn with_code[fx: Effects](migrations: List[Migration], code: List[CodeMigration[
 The SQL migrations with the code ones added as statement-less
 migrations, and each code migration's step by version.
 
-[Source: `std/migrate.xo:1146`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1146)
+[Source: `std/migrate.xo:1152`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1152)
 
 ### up_by_one {#up_by_one}
 
@@ -952,7 +952,7 @@ pub fn up_by_one[fx: Effects](db: sql.Db[fx], files: embed.Dir, clock: Clock, ta
 Applies the first pending migration of files as `up` would, and answers
 its version (goose's UpByOne); MigrateErr.NoNext when none is pending.
 
-[Source: `std/migrate.xo:1158`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1158)
+[Source: `std/migrate.xo:1164`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1164)
 
 ### up_by_one_list {#up_by_one_list}
 
@@ -962,7 +962,7 @@ pub fn up_by_one_list[fx: Effects](db: sql.Db[fx], migrations: List[Migration], 
 
 `up_by_one` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1163`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1163)
+[Source: `std/migrate.xo:1169`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1169)
 
 ### apply_version {#apply_version}
 
@@ -975,7 +975,7 @@ Applies the migration of `version` alone, whatever else is pending
 MigrateErr.NotFound when no migration has it, MigrateErr.AlreadyApplied
 when it is applied.
 
-[Source: `std/migrate.xo:1172`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1172)
+[Source: `std/migrate.xo:1178`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1178)
 
 ### apply_version_list {#apply_version_list}
 
@@ -985,7 +985,7 @@ pub fn apply_version_list[fx: Effects](db: sql.Db[fx], migrations: List[Migratio
 
 `apply_version` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1177`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1177)
+[Source: `std/migrate.xo:1183`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1183)
 
 ### db_version {#db_version}
 
@@ -996,7 +996,7 @@ pub fn db_version[fx: Effects](db: sql.Db[fx], table: Str = "xo_migrations", dia
 The newest applied version, whatever order the versions were applied
 in, or 0 when none is (goose's GetDBVersion). Takes no lock.
 
-[Source: `std/migrate.xo:1184`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1184)
+[Source: `std/migrate.xo:1190`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1190)
 
 ### has_pending {#has_pending}
 
@@ -1009,7 +1009,7 @@ Whether `up` would apply anything (goose's HasPending). A missing
 for `up`. Takes no lock, so it neither waits for nor blocks a running
 `up`.
 
-[Source: `std/migrate.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1205)
+[Source: `std/migrate.xo:1211`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1211)
 
 ### has_pending_list {#has_pending_list}
 
@@ -1019,7 +1019,7 @@ pub fn has_pending_list[fx: Effects](db: sql.Db[fx], migrations: List[Migration]
 
 `has_pending` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1210`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1210)
+[Source: `std/migrate.xo:1216`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1216)
 
 ### status {#status}
 
@@ -1031,7 +1031,7 @@ Each migration of files in version order with the time it was applied
 (None while pending). A database whose version table does not exist yet
 has every migration pending.
 
-[Source: `std/migrate.xo:1226`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1226)
+[Source: `std/migrate.xo:1232`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1232)
 
 ### status_list {#status_list}
 
@@ -1041,7 +1041,7 @@ pub fn status_list[fx: Effects](db: sql.Db[fx], migrations: List[Migration], tab
 
 `status` over migrations already collected or parsed.
 
-[Source: `std/migrate.xo:1231`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1231)
+[Source: `std/migrate.xo:1237`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1237)
 
 ### cs_next {#cs_next}
 
@@ -1049,7 +1049,7 @@ pub fn status_list[fx: Effects](db: sql.Db[fx], migrations: List[Migration], tab
 fn cs_next(s: Int, r: Rune) -> Int
 ```
 
-[Source: `std/migrate.xo:1257`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1257)
+[Source: `std/migrate.xo:1263`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1263)
 
 ### camel_case {#camel_case}
 
@@ -1061,7 +1061,7 @@ goose's camelCase: each word's first letter upper case, the rest lower
 case, everything but letters and numbers dropped ("Add updated_at" is
 "AddUpdatedAt").
 
-[Source: `std/migrate.xo:1273`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1273)
+[Source: `std/migrate.xo:1279`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1279)
 
 ### snake_case {#snake_case}
 
@@ -1072,7 +1072,7 @@ fn snake_case(str: Str) -> Str
 goose's snakeCase: the words lower case joined by `_`
 ("Add updated_at" is "add_updated_at").
 
-[Source: `std/migrate.xo:1289`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1289)
+[Source: `std/migrate.xo:1295`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1295)
 
 ### days_in {#days_in}
 
@@ -1080,7 +1080,7 @@ goose's snakeCase: the words lower case joined by `_`
 fn days_in(year: Int, month: Int) -> Int
 ```
 
-[Source: `std/migrate.xo:1304`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1304)
+[Source: `std/migrate.xo:1310`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1310)
 
 ### is_timestamp {#is_timestamp}
 
@@ -1091,7 +1091,7 @@ fn is_timestamp(v: Int) -> Bool
 goose's timestamped test: the version read as `20060102150405` is a
 valid time after the Unix epoch. The other versions are sequential.
 
-[Source: `std/migrate.xo:1316`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1316)
+[Source: `std/migrate.xo:1322`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1322)
 
 ### dir_versions {#dir_versions}
 
@@ -1101,7 +1101,7 @@ fn dir_versions(dir: Fs) -> List[(Int, Str)] ! MigrateErr uses fs.read
 
 The `NNN_name.sql` files at the top of dir, by version.
 
-[Source: `std/migrate.xo:1334`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1334)
+[Source: `std/migrate.xo:1340`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1340)
 
 ### next_sequential {#next_sequential}
 
@@ -1112,7 +1112,7 @@ fn next_sequential(vs: List[(Int, Str)]) -> Int
 The version a new file gets: 1 past the newest sequential version (a
 timestamp version is not counted), or 1.
 
-[Source: `std/migrate.xo:1356`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1356)
+[Source: `std/migrate.xo:1362`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1362)
 
 ### seq_text {#seq_text}
 
@@ -1120,7 +1120,7 @@ timestamp version is not counted), or 1.
 fn seq_text(v: Int) -> Str
 ```
 
-[Source: `std/migrate.xo:1366`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1366)
+[Source: `std/migrate.xo:1372`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1372)
 
 ### create {#create}
 
@@ -1136,7 +1136,7 @@ next sequential version, five digits (`00001`; SetSequential and
 replaced by the version and `name` in camel case. A file of that name
 already there is `File(FsErr.Exists)`.
 
-[Source: `std/migrate.xo:1378`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1378)
+[Source: `std/migrate.xo:1384`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1384)
 
 ### fix {#fix}
 
@@ -1150,4 +1150,4 @@ is `00003_users.sql`), and answers each (old, new) name in order
 (goose logs them as `RENAMED old => new`). No migration file is
 `NoMigrations`.
 
-[Source: `std/migrate.xo:1402`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1402)
+[Source: `std/migrate.xo:1408`](https://github.com/xo-lang/xo/blob/main/std/migrate.xo#L1408)

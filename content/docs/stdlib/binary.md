@@ -9,6 +9,8 @@ generated: "scripts/sync-content.py from `xo doc std/binary`; edit the doc comme
 ---
 ## Index
 
+- type [`BinaryErr`](#BinaryErr)
+  - method [`BinaryErr.display`](#BinaryErr.display)
 - fn [`u16_be`](#u16_be)
 - fn [`u32_be`](#u32_be)
 - fn [`u64_be`](#u64_be)
@@ -29,6 +31,31 @@ generated: "scripts/sync-content.py from `xo doc std/binary`; edit the doc comme
 - fn [`varint`](#varint)
 - fn [`get_uvarint`](#get_uvarint)
 - fn [`get_varint`](#get_varint)
+- fn [`f32_be`](#f32_be)
+- fn [`f32_le`](#f32_le)
+- fn [`f64_be`](#f64_be)
+- fn [`f64_le`](#f64_le)
+- fn [`get_f32_be`](#get_f32_be)
+- fn [`get_f32_le`](#get_f32_le)
+- fn [`get_f64_be`](#get_f64_be)
+- fn [`get_f64_le`](#get_f64_le)
+- fn [`bool_byte`](#bool_byte)
+- fn [`get_bool`](#get_bool)
+- fn [`ints_be`](#ints_be)
+- fn [`ints_le`](#ints_le)
+- fn [`get_uints_be`](#get_uints_be)
+- fn [`get_uints_le`](#get_uints_le)
+- fn [`get_ints_be`](#get_ints_be)
+- fn [`get_ints_le`](#get_ints_le)
+- fn [`f64s_be`](#f64s_be)
+- fn [`f64s_le`](#f64s_le)
+- fn [`get_f64s_be`](#get_f64s_be)
+- fn [`get_f64s_le`](#get_f64s_le)
+- fn [`bools`](#bools)
+- fn [`get_bools`](#get_bools)
+- fn [`words`](#words)
+- fn [`short`](#short)
+- fn [`check_size`](#check_size)
 - fn [`check_at`](#check_at)
 - fn [`swap16`](#swap16)
 - fn [`swap32`](#swap32)
@@ -36,6 +63,30 @@ generated: "scripts/sync-content.py from `xo doc std/binary`; edit the doc comme
 - fn [`le`](#le)
 - fn [`be`](#be)
 - fn [`signed`](#signed)
+
+## Types
+
+### BinaryErr {#BinaryErr}
+
+```xo
+pub enum BinaryErr {
+  Eof
+  UnexpectedEof
+}
+```
+
+A list read that ran out of bytes (Go's binary.Read): Eof when no byte
+was left at the start, UnexpectedEof when some but too few were.
+
+[Source: `std/binary.xo:156`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L156)
+
+#### BinaryErr.display {#BinaryErr.display}
+
+```xo
+pub fn (e: BinaryErr) display() -> Str
+```
+
+[Source: `std/binary.xo:161`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L161)
 
 ## Functions
 
@@ -214,13 +265,244 @@ pub fn get_varint(b: Bytes, at: Int) -> (Int, Int)?
 
 [Source: `std/binary.xo:109`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L109)
 
+### f32_be {#f32_be}
+
+```xo
+pub fn f32_be(x: Float32) -> Bytes
+```
+
+x's binary32 bits, big endian (4 bytes); also f32_le, and f64_be and
+f64_le for a Float's binary64 bits (8 bytes).
+
+[Source: `std/binary.xo:126`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L126)
+
+### f32_le {#f32_le}
+
+```xo
+pub fn f32_le(x: Float32) -> Bytes
+```
+
+[Source: `std/binary.xo:128`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L128)
+
+### f64_be {#f64_be}
+
+```xo
+pub fn f64_be(x: Float) -> Bytes
+```
+
+[Source: `std/binary.xo:130`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L130)
+
+### f64_le {#f64_le}
+
+```xo
+pub fn f64_le(x: Float) -> Bytes
+```
+
+[Source: `std/binary.xo:132`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L132)
+
+### get_f32_be {#get_f32_be}
+
+```xo
+pub fn get_f32_be(b: Bytes, at: Int) -> Float32
+```
+
+The Float32 at byte at, big endian; faults as get_u32_be does. Also
+get_f32_le, get_f64_be and get_f64_le.
+
+[Source: `std/binary.xo:136`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L136)
+
+### get_f32_le {#get_f32_le}
+
+```xo
+pub fn get_f32_le(b: Bytes, at: Int) -> Float32
+```
+
+[Source: `std/binary.xo:138`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L138)
+
+### get_f64_be {#get_f64_be}
+
+```xo
+pub fn get_f64_be(b: Bytes, at: Int) -> Float
+```
+
+[Source: `std/binary.xo:140`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L140)
+
+### get_f64_le {#get_f64_le}
+
+```xo
+pub fn get_f64_le(b: Bytes, at: Int) -> Float
+```
+
+[Source: `std/binary.xo:142`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L142)
+
+### bool_byte {#bool_byte}
+
+```xo
+pub fn bool_byte(x: Bool) -> Bytes
+```
+
+One byte, 1 for true and 0 for false (Go's Write of a bool).
+
+[Source: `std/binary.xo:145`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L145)
+
+### get_bool {#get_bool}
+
+```xo
+pub fn get_bool(b: Bytes, at: Int) -> Bool
+```
+
+The byte at at as a Bool: 0 is false, any other value true (Go's Read
+of a bool); faults past the end.
+
+[Source: `std/binary.xo:149`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L149)
+
+### ints_be {#ints_be}
+
+```xo
+pub fn ints_be(xs: List[Int], size: Int) -> Bytes
+```
+
+xs as size byte words (2, 4 or 8), each its low bits, big endian; also
+ints_le. Go's Write of a []int16, []uint32, []int64 and the like.
+
+[Source: `std/binary.xo:170`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L170)
+
+### ints_le {#ints_le}
+
+```xo
+pub fn ints_le(xs: List[Int], size: Int) -> Bytes
+```
+
+[Source: `std/binary.xo:179`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L179)
+
+### get_uints_be {#get_uints_be}
+
+```xo
+pub fn get_uints_be(b: Bytes, at: Int, n: Int, size: Int) -> List[Int] ! BinaryErr
+```
+
+n unsigned size byte words from byte at, big endian; also
+get_uints_le, and get_ints_be and get_ints_le sign extended (an 8 byte
+word is an Int either way). Go's Read into a slice: an Err when the
+bytes run out (see BinaryErr), and at may be the end.
+
+[Source: `std/binary.xo:192`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L192)
+
+### get_uints_le {#get_uints_le}
+
+```xo
+pub fn get_uints_le(b: Bytes, at: Int, n: Int, size: Int) -> List[Int] ! BinaryErr
+```
+
+[Source: `std/binary.xo:196`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L196)
+
+### get_ints_be {#get_ints_be}
+
+```xo
+pub fn get_ints_be(b: Bytes, at: Int, n: Int, size: Int) -> List[Int] ! BinaryErr
+```
+
+[Source: `std/binary.xo:200`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L200)
+
+### get_ints_le {#get_ints_le}
+
+```xo
+pub fn get_ints_le(b: Bytes, at: Int, n: Int, size: Int) -> List[Int] ! BinaryErr
+```
+
+[Source: `std/binary.xo:204`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L204)
+
+### f64s_be {#f64s_be}
+
+```xo
+pub fn f64s_be(xs: List[Float]) -> Bytes
+```
+
+xs as binary64 words, big endian; also f64s_le.
+
+[Source: `std/binary.xo:209`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L209)
+
+### f64s_le {#f64s_le}
+
+```xo
+pub fn f64s_le(xs: List[Float]) -> Bytes
+```
+
+[Source: `std/binary.xo:211`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L211)
+
+### get_f64s_be {#get_f64s_be}
+
+```xo
+pub fn get_f64s_be(b: Bytes, at: Int, n: Int) -> List[Float] ! BinaryErr
+```
+
+n Floats from byte at, big endian; also get_f64s_le. Errs as
+get_uints_be.
+
+[Source: `std/binary.xo:215`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L215)
+
+### get_f64s_le {#get_f64s_le}
+
+```xo
+pub fn get_f64s_le(b: Bytes, at: Int, n: Int) -> List[Float] ! BinaryErr
+```
+
+[Source: `std/binary.xo:219`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L219)
+
+### bools {#bools}
+
+```xo
+pub fn bools(xs: List[Bool]) -> Bytes
+```
+
+xs one byte each (bool_byte).
+
+[Source: `std/binary.xo:224`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L224)
+
+### get_bools {#get_bools}
+
+```xo
+pub fn get_bools(b: Bytes, at: Int, n: Int) -> List[Bool] ! BinaryErr
+```
+
+n Bools from byte at (get_bool's rule); errs as get_uints_be.
+
+[Source: `std/binary.xo:233`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L233)
+
+### words {#words}
+
+```xo
+fn words(b: Bytes, at: Int, n: Int, size: Int, big: Bool, sign: Bool) -> List[Int] ! BinaryErr
+```
+
+[Source: `std/binary.xo:242`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L242)
+
+### short {#short}
+
+```xo
+fn short(b: Bytes, at: Int, need: Int) -> () ! BinaryErr
+```
+
+Eof when no byte is left at at, UnexpectedEof when fewer than need
+are (a negative at or n is a fault, as a get_ past the start).
+
+[Source: `std/binary.xo:263`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L263)
+
+### check_size {#check_size}
+
+```xo
+fn check_size(size: Int)
+```
+
+[Source: `std/binary.xo:275`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L275)
+
 ### check_at {#check_at}
 
 ```xo
 fn check_at(b: Bytes, at: Int, size: Int)
 ```
 
-[Source: `std/binary.xo:118`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L118)
+[Source: `std/binary.xo:281`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L281)
 
 ### swap16 {#swap16}
 
@@ -228,7 +510,7 @@ fn check_at(b: Bytes, at: Int, size: Int)
 fn swap16(n: Int) -> Int
 ```
 
-[Source: `std/binary.xo:124`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L124)
+[Source: `std/binary.xo:287`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L287)
 
 ### swap32 {#swap32}
 
@@ -236,7 +518,7 @@ fn swap16(n: Int) -> Int
 fn swap32(n: Int) -> Int
 ```
 
-[Source: `std/binary.xo:126`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L126)
+[Source: `std/binary.xo:289`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L289)
 
 ### swap64 {#swap64}
 
@@ -244,7 +526,7 @@ fn swap32(n: Int) -> Int
 fn swap64(n: Int) -> Int
 ```
 
-[Source: `std/binary.xo:128`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L128)
+[Source: `std/binary.xo:291`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L291)
 
 ### le {#le}
 
@@ -252,7 +534,7 @@ fn swap64(n: Int) -> Int
 fn le(n: Int, size: Int) -> Bytes
 ```
 
-[Source: `std/binary.xo:130`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L130)
+[Source: `std/binary.xo:293`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L293)
 
 ### be {#be}
 
@@ -260,7 +542,7 @@ fn le(n: Int, size: Int) -> Bytes
 fn be(n: Int, size: Int) -> Bytes
 ```
 
-[Source: `std/binary.xo:136`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L136)
+[Source: `std/binary.xo:299`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L299)
 
 ### signed {#signed}
 
@@ -268,4 +550,4 @@ fn be(n: Int, size: Int) -> Bytes
 fn signed(v: Int, bits: Int) -> Int
 ```
 
-[Source: `std/binary.xo:142`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L142)
+[Source: `std/binary.xo:305`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L305)

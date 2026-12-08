@@ -466,7 +466,7 @@ struct Db[fx: Effects] {}
 fn (d: Db) query(q: Str, args: List[SqlValue] = []) -> List[Row] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:379`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L379)
+[Source: `std/sql.xo:380`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L380)
 
 #### Db.rows {#Db.rows}
 
@@ -480,7 +480,7 @@ read the result whole), so a result larger than memory can be walked.
 The connection stays taken until `next` returns None or an error, or
 `close`; use `each` or `defer rows.close()`.
 
-[Source: `std/sql.xo:385`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L385)
+[Source: `std/sql.xo:386`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L386)
 
 #### Db.each {#Db.each}
 
@@ -491,7 +491,7 @@ fn (d: Db) each(q: Str, args: List[SqlValue], f: fn(Row) -> () ! SqlErr uses syn
 `rows`, calling f on each row and closing in every path; an error from
 f ends the walk and is returned.
 
-[Source: `std/sql.xo:388`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L388)
+[Source: `std/sql.xo:389`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L389)
 
 #### Db.copy_from {#Db.copy_from}
 
@@ -508,7 +508,7 @@ the driver (`quote_ident`); values are never interpolated. The in
 memory database inserts the rows one by one; a driver without COPY
 returns Driver.
 
-[Source: `std/sql.xo:397`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L397)
+[Source: `std/sql.xo:398`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L398)
 
 #### Db.copy_to {#Db.copy_to}
 
@@ -524,7 +524,7 @@ the connection is closed then, as pgconn does, since the server is
 still sending. A driver without COPY TO, and the in memory database,
 returns Driver.
 
-[Source: `std/sql.xo:405`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L405)
+[Source: `std/sql.xo:406`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L406)
 
 #### Db.query_one {#Db.query_one}
 
@@ -532,7 +532,7 @@ returns Driver.
 fn (d: Db) query_one(q: Str, args: List[SqlValue] = []) -> Row ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:406`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L406)
+[Source: `std/sql.xo:407`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L407)
 
 #### Db.exec {#Db.exec}
 
@@ -540,7 +540,7 @@ fn (d: Db) query_one(q: Str, args: List[SqlValue] = []) -> Row ! SqlErr uses net
 fn (d: Db) exec(q: Str, args: List[SqlValue] = []) -> ExecResult ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:407`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L407)
+[Source: `std/sql.xo:408`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L408)
 
 #### Db.query_as {#Db.query_as}
 
@@ -550,7 +550,7 @@ fn (d: Db) query_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> List[T] ! S
 
 `query` with every row decoded into `T` (`derive SqlRow`, std.md 10.4).
 
-[Source: `std/sql.xo:409`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L409)
+[Source: `std/sql.xo:410`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L410)
 
 #### Db.query_one_as {#Db.query_one_as}
 
@@ -560,7 +560,7 @@ fn (d: Db) query_one_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> T ! Sql
 
 `query_one` with the row decoded into `T`.
 
-[Source: `std/sql.xo:411`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L411)
+[Source: `std/sql.xo:412`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L412)
 
 #### Db.begin {#Db.begin}
 
@@ -577,7 +577,7 @@ read only transaction with Server("25006", ...), as Postgres does.
 uses it for a serializable read only transaction, MySQL's server
 refuses it; the in memory database ignores it).
 
-[Source: `std/sql.xo:420`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L420)
+[Source: `std/sql.xo:421`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L421)
 
 #### Db.prepare {#Db.prepare}
 
@@ -590,7 +590,7 @@ error is the call's, and on each other connection the statement first
 runs on. A driver whose `DriverConn.prepare` returns None, and the in
 memory database, run the text each time.
 
-[Source: `std/sql.xo:425`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L425)
+[Source: `std/sql.xo:426`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L426)
 
 #### Db.query_all {#Db.query_all}
 
@@ -604,7 +604,7 @@ database's statements) gives one set per statement that returns rows;
 statements without rows run and give none. The first error is the
 call's.
 
-[Source: `std/sql.xo:431`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L431)
+[Source: `std/sql.xo:432`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L432)
 
 #### Db.batch {#Db.batch}
 
@@ -622,7 +622,7 @@ BEGIN and COMMIT on a driver that runs the queries one by one, a copy
 of the tables on the in memory database), so an error rolls back the queries before it, and the
 first error is the call's. An empty batch sends nothing.
 
-[Source: `std/sql.xo:441`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L441)
+[Source: `std/sql.xo:442`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L442)
 
 #### Db.pipeline {#Db.pipeline}
 
@@ -635,7 +635,7 @@ after each batch): each is atomic as `batch`, and a failed one does not
 stop the ones after it. The result per batch is its sets or its first
 error; the call's own error is a connection failure or Canceled.
 
-[Source: `std/sql.xo:446`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L446)
+[Source: `std/sql.xo:447`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L447)
 
 #### Db.ping {#Db.ping}
 
@@ -643,7 +643,7 @@ error; the call's own error is a connection failure or Canceled.
 fn (d: Db) ping() -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:447`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L447)
+[Source: `std/sql.xo:448`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L448)
 
 #### Db.close {#Db.close}
 
@@ -651,7 +651,7 @@ fn (d: Db) ping() -> () ! SqlErr uses net.dial
 fn (d: Db) close() -> () ! SqlErr
 ```
 
-[Source: `std/sql.xo:448`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L448)
+[Source: `std/sql.xo:449`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L449)
 
 #### Db.stats {#Db.stats}
 
@@ -661,7 +661,7 @@ fn (d: Db) stats() -> PoolStats
 
 The pool's counts now (Go's DB.Stats, pgxpool's Pool.Stat).
 
-[Source: `std/sql.xo:450`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L450)
+[Source: `std/sql.xo:451`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L451)
 
 #### Db.conn {#Db.conn}
 
@@ -672,7 +672,7 @@ fn (d: Db) conn() -> Conn ! SqlErr uses net.dial
 Takes one connection from the pool and holds it (Go's DB.Conn, pgxpool's
 Acquire); waiting for a permit is a cancellation point.
 
-[Source: `std/sql.xo:453`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L453)
+[Source: `std/sql.xo:454`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L454)
 
 ### Tx {#Tx}
 
@@ -688,7 +688,7 @@ struct Tx[fx: Effects] {}
 fn (t: Tx) query(q: Str, args: List[SqlValue] = []) -> List[Row] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:496`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L496)
+[Source: `std/sql.xo:497`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L497)
 
 #### Tx.rows {#Tx.rows}
 
@@ -699,7 +699,7 @@ fn (t: Tx) rows(q: Str, args: List[SqlValue] = []) -> Rows ! SqlErr uses net.dia
 `Db.rows` inside the transaction: the transaction's connection is
 busy until the cursor ends or is closed.
 
-[Source: `std/sql.xo:499`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L499)
+[Source: `std/sql.xo:500`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L500)
 
 #### Tx.each {#Tx.each}
 
@@ -707,7 +707,7 @@ busy until the cursor ends or is closed.
 fn (t: Tx) each(q: Str, args: List[SqlValue], f: fn(Row) -> () ! SqlErr uses sync) -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:500`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L500)
+[Source: `std/sql.xo:501`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L501)
 
 #### Tx.copy_from {#Tx.copy_from}
 
@@ -715,7 +715,7 @@ fn (t: Tx) each(q: Str, args: List[SqlValue], f: fn(Row) -> () ! SqlErr uses syn
 fn (t: Tx) copy_from(table: Str, columns: List[Str], rows: fn() -> List[SqlValue]? ! SqlErr uses sync) -> Int ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:501`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L501)
+[Source: `std/sql.xo:502`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L502)
 
 #### Tx.copy_to {#Tx.copy_to}
 
@@ -723,7 +723,7 @@ fn (t: Tx) copy_from(table: Str, columns: List[Str], rows: fn() -> List[SqlValue
 fn (t: Tx) copy_to(q: Str, out: fn(Bytes) -> () ! SqlErr uses sync) -> Int ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:502`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L502)
+[Source: `std/sql.xo:503`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L503)
 
 #### Tx.query_one {#Tx.query_one}
 
@@ -731,7 +731,7 @@ fn (t: Tx) copy_to(q: Str, out: fn(Bytes) -> () ! SqlErr uses sync) -> Int ! Sql
 fn (t: Tx) query_one(q: Str, args: List[SqlValue] = []) -> Row ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:503`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L503)
+[Source: `std/sql.xo:504`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L504)
 
 #### Tx.exec {#Tx.exec}
 
@@ -739,7 +739,7 @@ fn (t: Tx) query_one(q: Str, args: List[SqlValue] = []) -> Row ! SqlErr uses net
 fn (t: Tx) exec(q: Str, args: List[SqlValue] = []) -> ExecResult ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:504`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L504)
+[Source: `std/sql.xo:505`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L505)
 
 #### Tx.query_as {#Tx.query_as}
 
@@ -747,7 +747,7 @@ fn (t: Tx) exec(q: Str, args: List[SqlValue] = []) -> ExecResult ! SqlErr uses n
 fn (t: Tx) query_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> List[T] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:505`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L505)
+[Source: `std/sql.xo:506`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L506)
 
 #### Tx.query_one_as {#Tx.query_one_as}
 
@@ -755,7 +755,7 @@ fn (t: Tx) query_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> List[T] ! S
 fn (t: Tx) query_one_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> T ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:506`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L506)
+[Source: `std/sql.xo:507`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L507)
 
 #### Tx.prepare {#Tx.prepare}
 
@@ -767,7 +767,7 @@ Prepares q on the transaction's connection (Go's Tx.Prepare); the
 statement is closed when the transaction ends, and later runs return
 TxDone.
 
-[Source: `std/sql.xo:510`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L510)
+[Source: `std/sql.xo:511`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L511)
 
 #### Tx.query_all {#Tx.query_all}
 
@@ -775,7 +775,7 @@ TxDone.
 fn (t: Tx) query_all(q: Str, args: List[SqlValue] = []) -> List[ResultSet] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:511`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L511)
+[Source: `std/sql.xo:512`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L512)
 
 #### Tx.batch {#Tx.batch}
 
@@ -788,7 +788,7 @@ before a failing one stay in the transaction, which Postgres then
 refuses to go on with (SQLSTATE 25P02) until a rollback; on the in
 memory database a failed batch changes nothing.
 
-[Source: `std/sql.xo:516`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L516)
+[Source: `std/sql.xo:517`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L517)
 
 #### Tx.begin {#Tx.begin}
 
@@ -804,7 +804,7 @@ transaction's. On the in memory database it works on a copy of the
 outer transaction's tables that its commit writes back. Once an outer
 transaction ends, the nested one returns TxDone.
 
-[Source: `std/sql.xo:524`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L524)
+[Source: `std/sql.xo:525`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L525)
 
 #### Tx.commit {#Tx.commit}
 
@@ -812,7 +812,7 @@ transaction ends, the nested one returns TxDone.
 fn (t: Tx) commit() -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:525`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L525)
+[Source: `std/sql.xo:526`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L526)
 
 #### Tx.rollback {#Tx.rollback}
 
@@ -820,7 +820,7 @@ fn (t: Tx) commit() -> () ! SqlErr uses net.dial
 fn (t: Tx) rollback() -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:526`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L526)
+[Source: `std/sql.xo:527`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L527)
 
 #### Tx.lo_create {#Tx.lo_create}
 
@@ -833,7 +833,7 @@ Postgres large objects in a transaction (pgx's LargeObjects, decision
 oid; an open one by its descriptor, valid until the transaction ends.
 lo_create(0) lets the server pick the oid.
 
-[Source: `std/sql.xo:532`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L532)
+[Source: `std/sql.xo:533`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L533)
 
 #### Tx.lo_open {#Tx.lo_open}
 
@@ -841,7 +841,7 @@ lo_create(0) lets the server pick the oid.
 fn (t: Tx) lo_open(oid: Int, mode: LoMode = LoMode.ReadWrite) -> LargeObject ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:533`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L533)
+[Source: `std/sql.xo:534`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L534)
 
 #### Tx.lo_unlink {#Tx.lo_unlink}
 
@@ -852,7 +852,7 @@ fn (t: Tx) lo_unlink(oid: Int) -> () ! SqlErr uses net.dial
 Driver error `failed to remove large object` when the server reports
 no removal.
 
-[Source: `std/sql.xo:536`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L536)
+[Source: `std/sql.xo:537`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L537)
 
 #### Tx.lo_write {#Tx.lo_write}
 
@@ -863,7 +863,7 @@ fn (t: Tx) lo_write(o: LargeObject, b: Bytes) -> Int ! SqlErr uses net.dial
 Writes all of b at the object's position in calls of up to 1 GiB
 less 1 KiB (pgx's Write); a short write is a Driver error.
 
-[Source: `std/sql.xo:539`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L539)
+[Source: `std/sql.xo:540`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L540)
 
 #### Tx.lo_read {#Tx.lo_read}
 
@@ -874,7 +874,7 @@ fn (t: Tx) lo_read(o: LargeObject, n: Int) -> Bytes ! SqlErr uses net.dial
 Up to n bytes from the object's position; fewer at the end of the
 object (pgx's Read with io.EOF).
 
-[Source: `std/sql.xo:542`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L542)
+[Source: `std/sql.xo:543`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L543)
 
 #### Tx.lo_seek {#Tx.lo_seek}
 
@@ -885,7 +885,7 @@ fn (t: Tx) lo_seek(o: LargeObject, offset: Int, whence: Int = 0) -> Int ! SqlErr
 Moves the position (whence 0 from the start, 1 from the current
 position, 2 from the end; lo_lseek64) and returns the new one.
 
-[Source: `std/sql.xo:545`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L545)
+[Source: `std/sql.xo:546`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L546)
 
 #### Tx.lo_tell {#Tx.lo_tell}
 
@@ -893,7 +893,7 @@ position, 2 from the end; lo_lseek64) and returns the new one.
 fn (t: Tx) lo_tell(o: LargeObject) -> Int ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:546`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L546)
+[Source: `std/sql.xo:547`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L547)
 
 #### Tx.lo_truncate {#Tx.lo_truncate}
 
@@ -901,7 +901,7 @@ fn (t: Tx) lo_tell(o: LargeObject) -> Int ! SqlErr uses net.dial
 fn (t: Tx) lo_truncate(o: LargeObject, size: Int) -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:547`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L547)
+[Source: `std/sql.xo:548`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L548)
 
 #### Tx.lo_close {#Tx.lo_close}
 
@@ -909,7 +909,7 @@ fn (t: Tx) lo_truncate(o: LargeObject, size: Int) -> () ! SqlErr uses net.dial
 fn (t: Tx) lo_close(o: LargeObject) -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:548`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L548)
+[Source: `std/sql.xo:549`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L549)
 
 ### Row {#Row}
 
@@ -925,7 +925,7 @@ struct Row {}
 fn (r: Row) columns() -> List[Str]
 ```
 
-[Source: `std/sql.xo:597`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L597)
+[Source: `std/sql.xo:598`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L598)
 
 #### Row.values {#Row.values}
 
@@ -938,7 +938,7 @@ pgx's Rows.Values): the one way to every column when two share a name
 (`SELECT a.id, b.id ...`), which `value` and the other accessors read
 the first of.
 
-[Source: `std/sql.xo:602`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L602)
+[Source: `std/sql.xo:603`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L603)
 
 #### Row.column_types {#Row.column_types}
 
@@ -948,7 +948,7 @@ fn (r: Row) column_types() -> List[ColumnType]
 
 The result's column types, as Rows.column_types.
 
-[Source: `std/sql.xo:604`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L604)
+[Source: `std/sql.xo:605`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L605)
 
 #### Row.decode {#Row.decode}
 
@@ -959,7 +959,7 @@ fn (r: Row) decode[T: SqlRow]() -> T ! SqlErr
 Decodes the row into a struct with `derive SqlRow`: each field from the
 column of the same name (std.md 10.4).
 
-[Source: `std/sql.xo:607`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L607)
+[Source: `std/sql.xo:608`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L608)
 
 #### Row.value {#Row.value}
 
@@ -970,7 +970,7 @@ fn (r: Row) value(name: Str) -> SqlValue ! SqlErr
 The column's value as the driver read it (pgx's Rows.Values, one
 column; NoColumn for an unknown name).
 
-[Source: `std/sql.xo:610`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L610)
+[Source: `std/sql.xo:611`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L611)
 
 #### Row.is_null {#Row.is_null}
 
@@ -978,7 +978,7 @@ column; NoColumn for an unknown name).
 fn (r: Row) is_null(name: Str) -> Bool ! SqlErr
 ```
 
-[Source: `std/sql.xo:611`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L611)
+[Source: `std/sql.xo:612`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L612)
 
 #### Row.int {#Row.int}
 
@@ -986,7 +986,7 @@ fn (r: Row) is_null(name: Str) -> Bool ! SqlErr
 fn (r: Row) int(name: Str) -> Int ! SqlErr
 ```
 
-[Source: `std/sql.xo:612`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L612)
+[Source: `std/sql.xo:613`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L613)
 
 #### Row.str {#Row.str}
 
@@ -994,7 +994,7 @@ fn (r: Row) int(name: Str) -> Int ! SqlErr
 fn (r: Row) str(name: Str) -> Str ! SqlErr
 ```
 
-[Source: `std/sql.xo:613`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L613)
+[Source: `std/sql.xo:614`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L614)
 
 #### Row.float {#Row.float}
 
@@ -1002,7 +1002,7 @@ fn (r: Row) str(name: Str) -> Str ! SqlErr
 fn (r: Row) float(name: Str) -> Float ! SqlErr
 ```
 
-[Source: `std/sql.xo:614`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L614)
+[Source: `std/sql.xo:615`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L615)
 
 #### Row.bool {#Row.bool}
 
@@ -1010,7 +1010,7 @@ fn (r: Row) float(name: Str) -> Float ! SqlErr
 fn (r: Row) bool(name: Str) -> Bool ! SqlErr
 ```
 
-[Source: `std/sql.xo:615`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L615)
+[Source: `std/sql.xo:616`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L616)
 
 #### Row.time {#Row.time}
 
@@ -1018,7 +1018,7 @@ fn (r: Row) bool(name: Str) -> Bool ! SqlErr
 fn (r: Row) time(name: Str) -> Time ! SqlErr
 ```
 
-[Source: `std/sql.xo:616`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L616)
+[Source: `std/sql.xo:617`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L617)
 
 #### Row.int_opt {#Row.int_opt}
 
@@ -1026,7 +1026,7 @@ fn (r: Row) time(name: Str) -> Time ! SqlErr
 fn (r: Row) int_opt(name: Str) -> Int? ! SqlErr
 ```
 
-[Source: `std/sql.xo:617`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L617)
+[Source: `std/sql.xo:618`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L618)
 
 #### Row.str_opt {#Row.str_opt}
 
@@ -1034,7 +1034,7 @@ fn (r: Row) int_opt(name: Str) -> Int? ! SqlErr
 fn (r: Row) str_opt(name: Str) -> Str? ! SqlErr
 ```
 
-[Source: `std/sql.xo:618`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L618)
+[Source: `std/sql.xo:619`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L619)
 
 #### Row.float_opt {#Row.float_opt}
 
@@ -1042,7 +1042,7 @@ fn (r: Row) str_opt(name: Str) -> Str? ! SqlErr
 fn (r: Row) float_opt(name: Str) -> Float? ! SqlErr
 ```
 
-[Source: `std/sql.xo:619`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L619)
+[Source: `std/sql.xo:620`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L620)
 
 #### Row.bool_opt {#Row.bool_opt}
 
@@ -1050,7 +1050,7 @@ fn (r: Row) float_opt(name: Str) -> Float? ! SqlErr
 fn (r: Row) bool_opt(name: Str) -> Bool? ! SqlErr
 ```
 
-[Source: `std/sql.xo:620`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L620)
+[Source: `std/sql.xo:621`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L621)
 
 #### Row.time_opt {#Row.time_opt}
 
@@ -1058,7 +1058,7 @@ fn (r: Row) bool_opt(name: Str) -> Bool? ! SqlErr
 fn (r: Row) time_opt(name: Str) -> Time? ! SqlErr
 ```
 
-[Source: `std/sql.xo:621`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L621)
+[Source: `std/sql.xo:622`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L622)
 
 #### Row.bytes {#Row.bytes}
 
@@ -1066,7 +1066,7 @@ fn (r: Row) time_opt(name: Str) -> Time? ! SqlErr
 fn (r: Row) bytes(name: Str) -> Bytes ! SqlErr
 ```
 
-[Source: `std/sql.xo:622`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L622)
+[Source: `std/sql.xo:623`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L623)
 
 #### Row.bytes_opt {#Row.bytes_opt}
 
@@ -1074,7 +1074,7 @@ fn (r: Row) bytes(name: Str) -> Bytes ! SqlErr
 fn (r: Row) bytes_opt(name: Str) -> Bytes? ! SqlErr
 ```
 
-[Source: `std/sql.xo:623`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L623)
+[Source: `std/sql.xo:624`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L624)
 
 #### Row.uuid {#Row.uuid}
 
@@ -1089,7 +1089,7 @@ time (`24:00:00` is hour 24); an interval in the default IntervalStyle
 (`1 year 2 mons 3 days 04:05:06.5`); an inet or cidr (an inet with no
 mask is the address's full length). Another value is Mismatch.
 
-[Source: `std/sql.xo:630`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L630)
+[Source: `std/sql.xo:631`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L631)
 
 #### Row.uuid_opt {#Row.uuid_opt}
 
@@ -1097,7 +1097,7 @@ mask is the address's full length). Another value is Mismatch.
 fn (r: Row) uuid_opt(name: Str) -> uuid.Uuid? ! SqlErr
 ```
 
-[Source: `std/sql.xo:631`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L631)
+[Source: `std/sql.xo:632`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L632)
 
 #### Row.date {#Row.date}
 
@@ -1105,7 +1105,7 @@ fn (r: Row) uuid_opt(name: Str) -> uuid.Uuid? ! SqlErr
 fn (r: Row) date(name: Str) -> time.Date ! SqlErr
 ```
 
-[Source: `std/sql.xo:632`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L632)
+[Source: `std/sql.xo:633`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L633)
 
 #### Row.date_opt {#Row.date_opt}
 
@@ -1113,7 +1113,7 @@ fn (r: Row) date(name: Str) -> time.Date ! SqlErr
 fn (r: Row) date_opt(name: Str) -> time.Date? ! SqlErr
 ```
 
-[Source: `std/sql.xo:633`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L633)
+[Source: `std/sql.xo:634`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L634)
 
 #### Row.time_of_day {#Row.time_of_day}
 
@@ -1121,7 +1121,7 @@ fn (r: Row) date_opt(name: Str) -> time.Date? ! SqlErr
 fn (r: Row) time_of_day(name: Str) -> time.ClockTime ! SqlErr
 ```
 
-[Source: `std/sql.xo:634`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L634)
+[Source: `std/sql.xo:635`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L635)
 
 #### Row.time_of_day_opt {#Row.time_of_day_opt}
 
@@ -1129,7 +1129,7 @@ fn (r: Row) time_of_day(name: Str) -> time.ClockTime ! SqlErr
 fn (r: Row) time_of_day_opt(name: Str) -> time.ClockTime? ! SqlErr
 ```
 
-[Source: `std/sql.xo:635`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L635)
+[Source: `std/sql.xo:636`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L636)
 
 #### Row.interval {#Row.interval}
 
@@ -1137,7 +1137,7 @@ fn (r: Row) time_of_day_opt(name: Str) -> time.ClockTime? ! SqlErr
 fn (r: Row) interval(name: Str) -> Interval ! SqlErr
 ```
 
-[Source: `std/sql.xo:636`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L636)
+[Source: `std/sql.xo:637`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L637)
 
 #### Row.interval_opt {#Row.interval_opt}
 
@@ -1145,7 +1145,7 @@ fn (r: Row) interval(name: Str) -> Interval ! SqlErr
 fn (r: Row) interval_opt(name: Str) -> Interval? ! SqlErr
 ```
 
-[Source: `std/sql.xo:637`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L637)
+[Source: `std/sql.xo:638`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L638)
 
 #### Row.prefix {#Row.prefix}
 
@@ -1153,7 +1153,7 @@ fn (r: Row) interval_opt(name: Str) -> Interval? ! SqlErr
 fn (r: Row) prefix(name: Str) -> netip.Prefix ! SqlErr
 ```
 
-[Source: `std/sql.xo:638`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L638)
+[Source: `std/sql.xo:639`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L639)
 
 #### Row.prefix_opt {#Row.prefix_opt}
 
@@ -1161,7 +1161,7 @@ fn (r: Row) prefix(name: Str) -> netip.Prefix ! SqlErr
 fn (r: Row) prefix_opt(name: Str) -> netip.Prefix? ! SqlErr
 ```
 
-[Source: `std/sql.xo:639`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L639)
+[Source: `std/sql.xo:640`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L640)
 
 #### Row.date_bound {#Row.date_bound}
 
@@ -1172,7 +1172,7 @@ fn (r: Row) date_bound(name: Str) -> Bound[time.Date] ! SqlErr
 A date, timestamp or timestamptz column that may be `infinity` or
 `-infinity` (decision 0679).
 
-[Source: `std/sql.xo:642`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L642)
+[Source: `std/sql.xo:643`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L643)
 
 #### Row.date_bound_opt {#Row.date_bound_opt}
 
@@ -1180,7 +1180,7 @@ A date, timestamp or timestamptz column that may be `infinity` or
 fn (r: Row) date_bound_opt(name: Str) -> Bound[time.Date]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:643`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L643)
+[Source: `std/sql.xo:644`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L644)
 
 #### Row.time_bound {#Row.time_bound}
 
@@ -1188,7 +1188,7 @@ fn (r: Row) date_bound_opt(name: Str) -> Bound[time.Date]? ! SqlErr
 fn (r: Row) time_bound(name: Str) -> Bound[Time] ! SqlErr
 ```
 
-[Source: `std/sql.xo:644`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L644)
+[Source: `std/sql.xo:645`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L645)
 
 #### Row.time_bound_opt {#Row.time_bound_opt}
 
@@ -1196,7 +1196,7 @@ fn (r: Row) time_bound(name: Str) -> Bound[Time] ! SqlErr
 fn (r: Row) time_bound_opt(name: Str) -> Bound[Time]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:645`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L645)
+[Source: `std/sql.xo:646`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L646)
 
 #### Row.civil {#Row.civil}
 
@@ -1212,7 +1212,7 @@ is parsed and moved to UTC by its offset; text with no offset is read
 as UTC. infinity and -infinity are Mismatch in civil and Bound
 variants in civil_bound; MySQL's zero date is Mismatch.
 
-[Source: `std/sql.xo:653`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L653)
+[Source: `std/sql.xo:654`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L654)
 
 #### Row.civil_opt {#Row.civil_opt}
 
@@ -1220,7 +1220,7 @@ variants in civil_bound; MySQL's zero date is Mismatch.
 fn (r: Row) civil_opt(name: Str) -> time.Civil? ! SqlErr
 ```
 
-[Source: `std/sql.xo:654`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L654)
+[Source: `std/sql.xo:655`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L655)
 
 #### Row.civil_bound {#Row.civil_bound}
 
@@ -1228,7 +1228,7 @@ fn (r: Row) civil_opt(name: Str) -> time.Civil? ! SqlErr
 fn (r: Row) civil_bound(name: Str) -> Bound[time.Civil] ! SqlErr
 ```
 
-[Source: `std/sql.xo:655`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L655)
+[Source: `std/sql.xo:656`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L656)
 
 #### Row.civil_bound_opt {#Row.civil_bound_opt}
 
@@ -1236,7 +1236,7 @@ fn (r: Row) civil_bound(name: Str) -> Bound[time.Civil] ! SqlErr
 fn (r: Row) civil_bound_opt(name: Str) -> Bound[time.Civil]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:656`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L656)
+[Source: `std/sql.xo:657`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L657)
 
 #### Row.mac {#Row.mac}
 
@@ -1247,7 +1247,7 @@ fn (r: Row) mac(name: Str) -> Bytes ! SqlErr
 A macaddr (6 bytes) or macaddr8 (8 bytes) column (pgx reads both into
 net.HardwareAddr).
 
-[Source: `std/sql.xo:659`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L659)
+[Source: `std/sql.xo:660`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L660)
 
 #### Row.mac_opt {#Row.mac_opt}
 
@@ -1255,7 +1255,7 @@ net.HardwareAddr).
 fn (r: Row) mac_opt(name: Str) -> Bytes? ! SqlErr
 ```
 
-[Source: `std/sql.xo:660`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L660)
+[Source: `std/sql.xo:661`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L661)
 
 #### Row.hstore {#Row.hstore}
 
@@ -1266,7 +1266,7 @@ fn (r: Row) hstore(name: Str) -> Map[Str, Str?] ! SqlErr
 An hstore column (pgx's Hstore): each key and its value, None for a
 NULL value, in the server's order.
 
-[Source: `std/sql.xo:663`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L663)
+[Source: `std/sql.xo:664`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L664)
 
 #### Row.hstore_opt {#Row.hstore_opt}
 
@@ -1274,7 +1274,7 @@ NULL value, in the server's order.
 fn (r: Row) hstore_opt(name: Str) -> Map[Str, Str?]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:664`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L664)
+[Source: `std/sql.xo:665`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L665)
 
 #### Row.range_int {#Row.range_int}
 
@@ -1284,7 +1284,7 @@ fn (r: Row) range_int(name: Str) -> Range[Int] ! SqlErr
 
 An int4range or int8range column (pgx's Range[Int8]).
 
-[Source: `std/sql.xo:666`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L666)
+[Source: `std/sql.xo:667`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L667)
 
 #### Row.range_int_opt {#Row.range_int_opt}
 
@@ -1292,7 +1292,7 @@ An int4range or int8range column (pgx's Range[Int8]).
 fn (r: Row) range_int_opt(name: Str) -> Range[Int]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:667`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L667)
+[Source: `std/sql.xo:668`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L668)
 
 #### Row.range_date {#Row.range_date}
 
@@ -1302,7 +1302,7 @@ fn (r: Row) range_date(name: Str) -> Range[time.Date] ! SqlErr
 
 A daterange column; an infinite bound is a Mismatch (read it with str).
 
-[Source: `std/sql.xo:669`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L669)
+[Source: `std/sql.xo:670`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L670)
 
 #### Row.range_date_opt {#Row.range_date_opt}
 
@@ -1310,7 +1310,7 @@ A daterange column; an infinite bound is a Mismatch (read it with str).
 fn (r: Row) range_date_opt(name: Str) -> Range[time.Date]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:670`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L670)
+[Source: `std/sql.xo:671`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L671)
 
 #### Row.range_time {#Row.range_time}
 
@@ -1321,7 +1321,7 @@ fn (r: Row) range_time(name: Str) -> Range[Time] ! SqlErr
 A tsrange (read as UTC, as a timestamp column is) or tstzrange column;
 an infinite bound is a Mismatch.
 
-[Source: `std/sql.xo:673`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L673)
+[Source: `std/sql.xo:674`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L674)
 
 #### Row.range_time_opt {#Row.range_time_opt}
 
@@ -1329,7 +1329,7 @@ an infinite bound is a Mismatch.
 fn (r: Row) range_time_opt(name: Str) -> Range[Time]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:674`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L674)
+[Source: `std/sql.xo:675`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L675)
 
 #### Row.multirange_int {#Row.multirange_int}
 
@@ -1340,7 +1340,7 @@ fn (r: Row) multirange_int(name: Str) -> List[Range[Int]] ! SqlErr
 A multirange column (int4multirange, int8multirange, datemultirange,
 tsmultirange, tstzmultirange; pgx's Multirange): its ranges in order.
 
-[Source: `std/sql.xo:677`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L677)
+[Source: `std/sql.xo:678`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L678)
 
 #### Row.multirange_int_opt {#Row.multirange_int_opt}
 
@@ -1348,7 +1348,7 @@ tsmultirange, tstzmultirange; pgx's Multirange): its ranges in order.
 fn (r: Row) multirange_int_opt(name: Str) -> List[Range[Int]]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:678`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L678)
+[Source: `std/sql.xo:679`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L679)
 
 #### Row.multirange_date {#Row.multirange_date}
 
@@ -1356,7 +1356,7 @@ fn (r: Row) multirange_int_opt(name: Str) -> List[Range[Int]]? ! SqlErr
 fn (r: Row) multirange_date(name: Str) -> List[Range[time.Date]] ! SqlErr
 ```
 
-[Source: `std/sql.xo:679`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L679)
+[Source: `std/sql.xo:680`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L680)
 
 #### Row.multirange_date_opt {#Row.multirange_date_opt}
 
@@ -1364,7 +1364,7 @@ fn (r: Row) multirange_date(name: Str) -> List[Range[time.Date]] ! SqlErr
 fn (r: Row) multirange_date_opt(name: Str) -> List[Range[time.Date]]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:680`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L680)
+[Source: `std/sql.xo:681`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L681)
 
 #### Row.multirange_time {#Row.multirange_time}
 
@@ -1372,7 +1372,7 @@ fn (r: Row) multirange_date_opt(name: Str) -> List[Range[time.Date]]? ! SqlErr
 fn (r: Row) multirange_time(name: Str) -> List[Range[Time]] ! SqlErr
 ```
 
-[Source: `std/sql.xo:681`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L681)
+[Source: `std/sql.xo:682`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L682)
 
 #### Row.multirange_time_opt {#Row.multirange_time_opt}
 
@@ -1380,7 +1380,7 @@ fn (r: Row) multirange_time(name: Str) -> List[Range[Time]] ! SqlErr
 fn (r: Row) multirange_time_opt(name: Str) -> List[Range[Time]]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:682`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L682)
+[Source: `std/sql.xo:683`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L683)
 
 #### Row.fields {#Row.fields}
 
@@ -1393,7 +1393,7 @@ type): its fields' texts in order, None for a NULL field; read each
 with its type's parser (Int.parse, sql.parse_composite for a nested
 one).
 
-[Source: `std/sql.xo:687`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L687)
+[Source: `std/sql.xo:688`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L688)
 
 #### Row.fields_opt {#Row.fields_opt}
 
@@ -1401,7 +1401,7 @@ one).
 fn (r: Row) fields_opt(name: Str) -> List[Str?]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:688`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L688)
+[Source: `std/sql.xo:689`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L689)
 
 #### Row.numeric {#Row.numeric}
 
@@ -1412,7 +1412,7 @@ fn (r: Row) numeric(name: Str) -> Numeric ! SqlErr
 A numeric column (decision 0681); an integer column reads as its
 value with exponent 0 (pgx's ScanInt64), a float column is a Mismatch.
 
-[Source: `std/sql.xo:691`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L691)
+[Source: `std/sql.xo:692`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L692)
 
 #### Row.numeric_opt {#Row.numeric_opt}
 
@@ -1420,7 +1420,7 @@ value with exponent 0 (pgx's ScanInt64), a float column is a Mismatch.
 fn (r: Row) numeric_opt(name: Str) -> Numeric? ! SqlErr
 ```
 
-[Source: `std/sql.xo:692`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L692)
+[Source: `std/sql.xo:693`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L693)
 
 #### Row.range_num {#Row.range_num}
 
@@ -1430,7 +1430,7 @@ fn (r: Row) range_num(name: Str) -> Range[Numeric] ! SqlErr
 
 A numrange or nummultirange column.
 
-[Source: `std/sql.xo:694`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L694)
+[Source: `std/sql.xo:695`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L695)
 
 #### Row.range_num_opt {#Row.range_num_opt}
 
@@ -1438,7 +1438,7 @@ A numrange or nummultirange column.
 fn (r: Row) range_num_opt(name: Str) -> Range[Numeric]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:695`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L695)
+[Source: `std/sql.xo:696`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L696)
 
 #### Row.multirange_num {#Row.multirange_num}
 
@@ -1446,7 +1446,7 @@ fn (r: Row) range_num_opt(name: Str) -> Range[Numeric]? ! SqlErr
 fn (r: Row) multirange_num(name: Str) -> List[Range[Numeric]] ! SqlErr
 ```
 
-[Source: `std/sql.xo:696`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L696)
+[Source: `std/sql.xo:697`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L697)
 
 #### Row.multirange_num_opt {#Row.multirange_num_opt}
 
@@ -1454,7 +1454,7 @@ fn (r: Row) multirange_num(name: Str) -> List[Range[Numeric]] ! SqlErr
 fn (r: Row) multirange_num_opt(name: Str) -> List[Range[Numeric]]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:697`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L697)
+[Source: `std/sql.xo:698`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L698)
 
 #### Row.json {#Row.json}
 
@@ -1465,7 +1465,7 @@ fn (r: Row) json[T: Json](name: Str) -> T ! SqlErr
 A json or jsonb column (or text) decoded into T; a decode error is
 Mismatch(column, msg).
 
-[Source: `std/sql.xo:700`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L700)
+[Source: `std/sql.xo:701`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L701)
 
 #### Row.ints {#Row.ints}
 
@@ -1475,7 +1475,7 @@ fn (r: Row) ints(name: Str) -> List[Int] ! SqlErr
 
 An array of integers; a NULL element is Mismatch.
 
-[Source: `std/sql.xo:702`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L702)
+[Source: `std/sql.xo:703`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L703)
 
 #### Row.strs {#Row.strs}
 
@@ -1483,7 +1483,7 @@ An array of integers; a NULL element is Mismatch.
 fn (r: Row) strs(name: Str) -> List[Str] ! SqlErr
 ```
 
-[Source: `std/sql.xo:703`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L703)
+[Source: `std/sql.xo:704`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L704)
 
 #### Row.items {#Row.items}
 
@@ -1493,7 +1493,7 @@ fn (r: Row) items(name: Str) -> List[SqlValue] ! SqlErr
 
 An array's elements as values.
 
-[Source: `std/sql.xo:705`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L705)
+[Source: `std/sql.xo:706`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L706)
 
 #### Row.elements {#Row.elements}
 
@@ -1508,7 +1508,7 @@ uuid[] (NULL elements None). An array the driver sent as text (uuid[],
 numeric[], date[], ranges' arrays, ...) is split as Postgres writes
 it; several dimensions or explicit bounds are Mismatch.
 
-[Source: `std/sql.xo:712`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L712)
+[Source: `std/sql.xo:713`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L713)
 
 #### Row.elements_opt {#Row.elements_opt}
 
@@ -1516,7 +1516,7 @@ it; several dimensions or explicit bounds are Mismatch.
 fn (r: Row) elements_opt(name: Str) -> List[Row]? ! SqlErr
 ```
 
-[Source: `std/sql.xo:713`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L713)
+[Source: `std/sql.xo:714`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L714)
 
 ### Rows {#Rows}
 
@@ -1535,7 +1535,7 @@ connection from `rows` to the last row or `close`.
 fn (r: Rows) columns() -> List[Str]
 ```
 
-[Source: `std/sql.xo:577`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L577)
+[Source: `std/sql.xo:578`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L578)
 
 #### Rows.column_types {#Rows.column_types}
 
@@ -1546,7 +1546,7 @@ fn (r: Rows) column_types() -> List[ColumnType]
 Each column's type (Go's Rows.ColumnTypes, decision 0609):
 `ColumnType{name}` per column when the driver does not say.
 
-[Source: `std/sql.xo:580`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L580)
+[Source: `std/sql.xo:581`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L581)
 
 #### Rows.next {#Rows.next}
 
@@ -1556,7 +1556,7 @@ fn (r: Rows) next() -> Row? ! SqlErr uses net.dial
 
 The next row, None after the last (the connection is then released).
 
-[Source: `std/sql.xo:582`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L582)
+[Source: `std/sql.xo:583`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L583)
 
 #### Rows.next_as {#Rows.next_as}
 
@@ -1566,7 +1566,7 @@ fn (r: Rows) next_as[T: SqlRow]() -> T? ! SqlErr uses net.dial
 
 `next` decoded into `T` (`derive SqlRow`).
 
-[Source: `std/sql.xo:584`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L584)
+[Source: `std/sql.xo:585`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L585)
 
 #### Rows.close {#Rows.close}
 
@@ -1577,7 +1577,7 @@ fn (r: Rows) close() uses net.dial
 Reads and discards the rest of the result and releases the connection;
 idempotent.
 
-[Source: `std/sql.xo:587`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L587)
+[Source: `std/sql.xo:588`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L588)
 
 ### Stmt {#Stmt}
 
@@ -1597,7 +1597,7 @@ A Db's statement prepares again on each pool connection it runs on.
 fn (s: Stmt) query(args: List[SqlValue] = []) -> List[Row] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:562`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L562)
+[Source: `std/sql.xo:563`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L563)
 
 #### Stmt.query_one {#Stmt.query_one}
 
@@ -1605,7 +1605,7 @@ fn (s: Stmt) query(args: List[SqlValue] = []) -> List[Row] ! SqlErr uses net.dia
 fn (s: Stmt) query_one(args: List[SqlValue] = []) -> Row ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:563`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L563)
+[Source: `std/sql.xo:564`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L564)
 
 #### Stmt.exec {#Stmt.exec}
 
@@ -1613,7 +1613,7 @@ fn (s: Stmt) query_one(args: List[SqlValue] = []) -> Row ! SqlErr uses net.dial
 fn (s: Stmt) exec(args: List[SqlValue] = []) -> ExecResult ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:564`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L564)
+[Source: `std/sql.xo:565`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L565)
 
 #### Stmt.rows {#Stmt.rows}
 
@@ -1624,7 +1624,7 @@ fn (s: Stmt) rows(args: List[SqlValue] = []) -> Rows ! SqlErr uses net.dial
 `Db.rows` of the statement: the connection is held until the cursor
 ends or is closed.
 
-[Source: `std/sql.xo:567`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L567)
+[Source: `std/sql.xo:568`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L568)
 
 #### Stmt.query_as {#Stmt.query_as}
 
@@ -1632,7 +1632,7 @@ ends or is closed.
 fn (s: Stmt) query_as[T: SqlRow](args: List[SqlValue] = []) -> List[T] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:568`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L568)
+[Source: `std/sql.xo:569`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L569)
 
 #### Stmt.query_one_as {#Stmt.query_one_as}
 
@@ -1640,7 +1640,7 @@ fn (s: Stmt) query_as[T: SqlRow](args: List[SqlValue] = []) -> List[T] ! SqlErr 
 fn (s: Stmt) query_one_as[T: SqlRow](args: List[SqlValue] = []) -> T ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:569`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L569)
+[Source: `std/sql.xo:570`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L570)
 
 #### Stmt.text {#Stmt.text}
 
@@ -1650,7 +1650,7 @@ fn (s: Stmt) text() -> Str
 
 The statement's text.
 
-[Source: `std/sql.xo:571`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L571)
+[Source: `std/sql.xo:572`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L572)
 
 #### Stmt.close {#Stmt.close}
 
@@ -1662,7 +1662,7 @@ Closes the statement on every connection (on an idle one now, on one in
 use when it comes back to the pool); later runs return Closed.
 Idempotent.
 
-[Source: `std/sql.xo:575`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L575)
+[Source: `std/sql.xo:576`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L576)
 
 ### ResultSet {#ResultSet}
 
@@ -1681,7 +1681,7 @@ query's result in a `batch` or `pipeline`.
 fn (s: ResultSet) columns() -> List[Str]
 ```
 
-[Source: `std/sql.xo:589`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L589)
+[Source: `std/sql.xo:590`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L590)
 
 #### ResultSet.column_types {#ResultSet.column_types}
 
@@ -1691,7 +1691,7 @@ fn (s: ResultSet) column_types() -> List[ColumnType]
 
 As Rows.column_types.
 
-[Source: `std/sql.xo:591`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L591)
+[Source: `std/sql.xo:592`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L592)
 
 #### ResultSet.rows {#ResultSet.rows}
 
@@ -1699,7 +1699,7 @@ As Rows.column_types.
 fn (s: ResultSet) rows() -> List[Row]
 ```
 
-[Source: `std/sql.xo:592`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L592)
+[Source: `std/sql.xo:593`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L593)
 
 #### ResultSet.rows_affected {#ResultSet.rows_affected}
 
@@ -1710,7 +1710,7 @@ fn (s: ResultSet) rows_affected() -> Int
 The statement's count (pgconn's CommandTag.RowsAffected): the rows
 written, or read by a SELECT; 0 from `query_all`'s sets.
 
-[Source: `std/sql.xo:595`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L595)
+[Source: `std/sql.xo:596`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L596)
 
 ### BatchQuery {#BatchQuery}
 
@@ -1747,7 +1747,7 @@ Conn runs on the Db. Used by one task at a time, as pgx's Conn.
 fn (c: Conn) query(q: Str, args: List[SqlValue] = []) -> List[Row] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:455`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L455)
+[Source: `std/sql.xo:456`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L456)
 
 #### Conn.rows {#Conn.rows}
 
@@ -1758,7 +1758,7 @@ fn (c: Conn) rows(q: Str, args: List[SqlValue] = []) -> Rows ! SqlErr uses net.d
 `Db.rows` on the connection: it is busy until the cursor ends or is
 closed.
 
-[Source: `std/sql.xo:458`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L458)
+[Source: `std/sql.xo:459`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L459)
 
 #### Conn.each {#Conn.each}
 
@@ -1766,7 +1766,7 @@ closed.
 fn (c: Conn) each(q: Str, args: List[SqlValue], f: fn(Row) -> () ! SqlErr uses sync) -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:459`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L459)
+[Source: `std/sql.xo:460`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L460)
 
 #### Conn.copy_from {#Conn.copy_from}
 
@@ -1774,7 +1774,7 @@ fn (c: Conn) each(q: Str, args: List[SqlValue], f: fn(Row) -> () ! SqlErr uses s
 fn (c: Conn) copy_from(table: Str, columns: List[Str], rows: fn() -> List[SqlValue]? ! SqlErr uses sync) -> Int ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:460`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L460)
+[Source: `std/sql.xo:461`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L461)
 
 #### Conn.copy_to {#Conn.copy_to}
 
@@ -1782,7 +1782,7 @@ fn (c: Conn) copy_from(table: Str, columns: List[Str], rows: fn() -> List[SqlVal
 fn (c: Conn) copy_to(q: Str, out: fn(Bytes) -> () ! SqlErr uses sync) -> Int ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:461`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L461)
+[Source: `std/sql.xo:462`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L462)
 
 #### Conn.query_one {#Conn.query_one}
 
@@ -1790,7 +1790,7 @@ fn (c: Conn) copy_to(q: Str, out: fn(Bytes) -> () ! SqlErr uses sync) -> Int ! S
 fn (c: Conn) query_one(q: Str, args: List[SqlValue] = []) -> Row ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:462`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L462)
+[Source: `std/sql.xo:463`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L463)
 
 #### Conn.exec {#Conn.exec}
 
@@ -1798,7 +1798,7 @@ fn (c: Conn) query_one(q: Str, args: List[SqlValue] = []) -> Row ! SqlErr uses n
 fn (c: Conn) exec(q: Str, args: List[SqlValue] = []) -> ExecResult ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:463`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L463)
+[Source: `std/sql.xo:464`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L464)
 
 #### Conn.query_as {#Conn.query_as}
 
@@ -1806,7 +1806,7 @@ fn (c: Conn) exec(q: Str, args: List[SqlValue] = []) -> ExecResult ! SqlErr uses
 fn (c: Conn) query_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> List[T] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:464`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L464)
+[Source: `std/sql.xo:465`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L465)
 
 #### Conn.query_one_as {#Conn.query_one_as}
 
@@ -1814,7 +1814,7 @@ fn (c: Conn) query_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> List[T] !
 fn (c: Conn) query_one_as[T: SqlRow](q: Str, args: List[SqlValue] = []) -> T ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:465`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L465)
+[Source: `std/sql.xo:466`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L466)
 
 #### Conn.begin {#Conn.begin}
 
@@ -1825,7 +1825,7 @@ fn (c: Conn) begin(isolation: Isolation = Isolation.Default, read_only: Bool = f
 A transaction on the connection (Db.begin's options); the connection
 stays the Conn's when it ends.
 
-[Source: `std/sql.xo:468`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L468)
+[Source: `std/sql.xo:469`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L469)
 
 #### Conn.prepare {#Conn.prepare}
 
@@ -1836,7 +1836,7 @@ fn (c: Conn) prepare(q: Str) -> Stmt ! SqlErr uses net.dial
 Prepares q on the connection (Go's Conn.PrepareContext); the statement
 is closed when the Conn is.
 
-[Source: `std/sql.xo:471`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L471)
+[Source: `std/sql.xo:472`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L472)
 
 #### Conn.query_all {#Conn.query_all}
 
@@ -1844,7 +1844,7 @@ is closed when the Conn is.
 fn (c: Conn) query_all(q: Str, args: List[SqlValue] = []) -> List[ResultSet] ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:472`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L472)
+[Source: `std/sql.xo:473`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L473)
 
 #### Conn.batch {#Conn.batch}
 
@@ -1854,7 +1854,7 @@ fn (c: Conn) batch(queries: List[BatchQuery]) -> List[ResultSet] ! SqlErr uses n
 
 `Db.batch` on the connection.
 
-[Source: `std/sql.xo:474`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L474)
+[Source: `std/sql.xo:475`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L475)
 
 #### Conn.pipeline {#Conn.pipeline}
 
@@ -1864,7 +1864,7 @@ fn (c: Conn) pipeline(batches: List[List[BatchQuery]]) -> List[Result[List[Resul
 
 `Db.pipeline` on the connection.
 
-[Source: `std/sql.xo:476`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L476)
+[Source: `std/sql.xo:477`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L477)
 
 #### Conn.ping {#Conn.ping}
 
@@ -1872,7 +1872,7 @@ fn (c: Conn) pipeline(batches: List[List[BatchQuery]]) -> List[Result[List[Resul
 fn (c: Conn) ping() -> () ! SqlErr uses net.dial
 ```
 
-[Source: `std/sql.xo:477`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L477)
+[Source: `std/sql.xo:478`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L478)
 
 #### Conn.listen {#Conn.listen}
 
@@ -1883,7 +1883,7 @@ fn (c: Conn) listen(channel: Str) -> () ! SqlErr uses net.dial
 `LISTEN channel` with the name quoted (quote_ident): NOTIFYs on it are
 kept on the connection for `wait_notification`.
 
-[Source: `std/sql.xo:480`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L480)
+[Source: `std/sql.xo:481`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L481)
 
 #### Conn.unlisten {#Conn.unlisten}
 
@@ -1893,7 +1893,7 @@ fn (c: Conn) unlisten(channel: Str) -> () ! SqlErr uses net.dial
 
 `UNLISTEN channel`, quoted as `listen`.
 
-[Source: `std/sql.xo:482`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L482)
+[Source: `std/sql.xo:483`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L483)
 
 #### Conn.wait_notification {#Conn.wait_notification}
 
@@ -1907,7 +1907,7 @@ cancellation point that leaves the connection usable; a timeout is the
 caller's (`task.with_timeout`). Driver for a driver without
 LISTEN/NOTIFY and on the in memory database.
 
-[Source: `std/sql.xo:488`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L488)
+[Source: `std/sql.xo:489`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L489)
 
 #### Conn.close {#Conn.close}
 
@@ -1921,7 +1921,7 @@ ErrConnDone; as a closed Stmt's, not a new variant that would break an
 exhaustive match).
 Idempotent.
 
-[Source: `std/sql.xo:494`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L494)
+[Source: `std/sql.xo:495`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L495)
 
 ### Notification {#Notification}
 
@@ -2002,7 +2002,7 @@ What a TraceRecord is of (decision 0648 item 16; pgx's QueryTracer,
 BatchTracer, CopyFromTracer, PrepareTracer and ConnectTracer,
 pgxpool's AcquireTracer and ReleaseTracer).
 
-[Source: `std/sql.xo:319`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L319)
+[Source: `std/sql.xo:320`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L320)
 
 ### TraceRecord {#TraceRecord}
 
@@ -2025,7 +2025,7 @@ rows read for a Query), `err` its error. `start_ns` is when it started
 (Unix nanoseconds, std/trace's Span.start_ns) and `elapsed` how long it
 took.
 
-[Source: `std/sql.xo:349`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L349)
+[Source: `std/sql.xo:350`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L350)
 
 ### LoMode {#LoMode}
 
@@ -2039,7 +2039,7 @@ enum LoMode {
 
 pgx's LargeObjectMode: INV_READ, INV_WRITE, or both.
 
-[Source: `std/sql.xo:551`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L551)
+[Source: `std/sql.xo:552`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L552)
 
 ### LargeObject {#LargeObject}
 
@@ -2051,7 +2051,7 @@ struct LargeObject {
 
 An open large object: the server's descriptor (pgx's LargeObject).
 
-[Source: `std/sql.xo:558`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L558)
+[Source: `std/sql.xo:559`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L559)
 
 ### Driver {#Driver}
 
@@ -2065,7 +2065,7 @@ A database driver written in Xo (decision 0278): opened with
 `open_driver`, which gives it std/sql's pool, transactions, and
 cancellation. It dials through the Net it is given.
 
-[Source: `std/sql.xo:718`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L718)
+[Source: `std/sql.xo:719`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L719)
 
 ### DriverConn {#DriverConn}
 
@@ -2091,7 +2091,7 @@ interface DriverConn[fx: Effects] {
 One connection of a Driver, used by one task at a time. Its waits are
 cancellation points that return Canceled.
 
-[Source: `std/sql.xo:724`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L724)
+[Source: `std/sql.xo:725`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L725)
 
 ### DriverRows {#DriverRows}
 
@@ -2109,7 +2109,7 @@ The result of DriverConn.query: column names and rows of values. A
 driver may return a few rows (or none) and a cursor for the rest
 (decision 0479): Db.rows reads them as asked, Db.query reads them all.
 
-[Source: `std/sql.xo:769`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L769)
+[Source: `std/sql.xo:770`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L770)
 
 ### DriverResult {#DriverResult}
 
@@ -2125,7 +2125,7 @@ struct DriverResult {
 A later result set of DriverRows, or one query's result of
 DriverConn.pipeline.
 
-[Source: `std/sql.xo:785`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L785)
+[Source: `std/sql.xo:786`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L786)
 
 ### DriverStmt {#DriverStmt}
 
@@ -2140,7 +2140,7 @@ interface DriverStmt[fx: Effects] {
 A statement prepared on one connection (DriverConn.prepare), used by
 one task at a time with that connection.
 
-[Source: `std/sql.xo:795`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L795)
+[Source: `std/sql.xo:796`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L796)
 
 ### ColumnType {#ColumnType}
 
@@ -2159,7 +2159,7 @@ struct ColumnType {
 A result column's type as the driver reports it (Go's
 sql.ColumnType, decision 0609).
 
-[Source: `std/sql.xo:804`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L804)
+[Source: `std/sql.xo:805`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L805)
 
 ### DriverCursor {#DriverCursor}
 
@@ -2174,7 +2174,7 @@ interface DriverCursor[fx: Effects] {
 The rest of a result still on the connection. The connection is not
 used again until the cursor is read to the end or closed.
 
-[Source: `std/sql.xo:823`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L823)
+[Source: `std/sql.xo:824`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L824)
 
 ## Functions
 
@@ -2545,7 +2545,7 @@ received it (pgconn's OnNotice; a driver's `DriverConn.notices`).
 (pgx's tracers; decision 0648 item 16); like on_notice it is pure and
 keeps records through a Mutex or a Chan.
 
-[Source: `std/sql.xo:374`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L374)
+[Source: `std/sql.xo:375`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L375)
 
 ### memory {#memory}
 
@@ -2556,7 +2556,7 @@ fn memory(schema: Str = "") -> Db ! SqlErr
 An in memory database, optionally created with `schema` (`;` separated
 statements). Needs no capability.
 
-[Source: `std/sql.xo:377`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L377)
+[Source: `std/sql.xo:378`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L378)
 
 ### open_driver {#open_driver}
 
@@ -2569,4 +2569,4 @@ transactions; waiting is a cancellation point), `max_idle` kept open
 when unused, each closed after `max_lifetime`. Connects once before it
 returns, so a wrong password or host fails here. `on_notice` as open's.
 
-[Source: `std/sql.xo:836`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L836)
+[Source: `std/sql.xo:837`](https://github.com/xo-lang/xo/blob/main/std/sql.xo#L837)

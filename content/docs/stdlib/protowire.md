@@ -11,6 +11,7 @@ generated: "scripts/sync-content.py from `xo doc std/protowire`; edit the doc co
 
 - type [`Fld`](#Fld)
 - fn [`walk`](#walk)
+- fn [`group_end_tag`](#group_end_tag)
 - fn [`fields`](#fields)
 - fn [`text`](#text)
 - fn [`is_s`](#is_s)
@@ -56,6 +57,20 @@ pub fn walk(b: Bytes) -> List[Fld] ! protobuf.ProtoErr
 
 [Source: `std/protowire.xo:16`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L16)
 
+### group_end_tag {#group_end_tag}
+
+```xo
+fn group_end_tag(b: Bytes, next: Int, at: Int, num: Int) -> Int
+```
+
+The start of a group's END_GROUP tag: the closest tag ending exactly at `at`
+that is field `num`'s and wire type 4. Its varint may be longer than the
+shortest encoding, so the start is not `at` minus the canonical length
+(protobuf-go's ConsumeGroup reads the same body; task #1261). Ten bytes
+bound a tag varint.
+
+[Source: `std/protowire.xo:57`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L57)
+
 ### fields {#fields}
 
 ```xo
@@ -66,7 +81,7 @@ A message's fields as proto.Unmarshal reads them: walk's, with every number at m
 (protowire.MaxValidNumber; walk, as protowire.ConsumeField, reads numbers up to 2^31-1, and
 protobuf-go's decoder fails a larger one with errDecode).
 
-[Source: `std/protowire.xo:61`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L61)
+[Source: `std/protowire.xo:74`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L74)
 
 ### text {#text}
 
@@ -74,7 +89,7 @@ protobuf-go's decoder fails a larger one with errDecode).
 pub fn text(f: Fld) -> Str ! protobuf.ProtoErr
 ```
 
-[Source: `std/protowire.xo:71`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L71)
+[Source: `std/protowire.xo:84`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L84)
 
 ### is_s {#is_s}
 
@@ -84,7 +99,7 @@ pub fn is_s(f: Fld) -> Bool
 
 Whether f has the wire type its field number is declared with.
 
-[Source: `std/protowire.xo:79`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L79)
+[Source: `std/protowire.xo:92`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L92)
 
 ### is_v {#is_v}
 
@@ -92,7 +107,7 @@ Whether f has the wire type its field number is declared with.
 pub fn is_v(f: Fld) -> Bool
 ```
 
-[Source: `std/protowire.xo:80`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L80)
+[Source: `std/protowire.xo:93`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L93)
 
 ### cat {#cat}
 
@@ -100,7 +115,7 @@ pub fn is_v(f: Fld) -> Bool
 pub fn cat(a: Bytes, b: Bytes) -> Bytes
 ```
 
-[Source: `std/protowire.xo:82`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L82)
+[Source: `std/protowire.xo:95`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L95)
 
 ### wv {#wv}
 
@@ -108,7 +123,7 @@ pub fn cat(a: Bytes, b: Bytes) -> Bytes
 pub fn wv(var o: BytesBuilder, v: Int)
 ```
 
-[Source: `std/protowire.xo:94`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L94)
+[Source: `std/protowire.xo:107`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L107)
 
 ### wtag {#wtag}
 
@@ -116,7 +131,7 @@ pub fn wv(var o: BytesBuilder, v: Int)
 pub fn wtag(var o: BytesBuilder, num: Int, wire: Int)
 ```
 
-[Source: `std/protowire.xo:103`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L103)
+[Source: `std/protowire.xo:116`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L116)
 
 ### ws {#ws}
 
@@ -124,7 +139,7 @@ pub fn wtag(var o: BytesBuilder, num: Int, wire: Int)
 pub fn ws(var o: BytesBuilder, num: Int, s: Str)
 ```
 
-[Source: `std/protowire.xo:105`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L105)
+[Source: `std/protowire.xo:118`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L118)
 
 ### wsa {#wsa}
 
@@ -132,7 +147,7 @@ pub fn ws(var o: BytesBuilder, num: Int, s: Str)
 pub fn wsa(var o: BytesBuilder, num: Int, s: Str)
 ```
 
-[Source: `std/protowire.xo:113`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L113)
+[Source: `std/protowire.xo:126`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L126)
 
 ### wi {#wi}
 
@@ -140,7 +155,7 @@ pub fn wsa(var o: BytesBuilder, num: Int, s: Str)
 pub fn wi(var o: BytesBuilder, num: Int, v: Int)
 ```
 
-[Source: `std/protowire.xo:119`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L119)
+[Source: `std/protowire.xo:132`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L132)
 
 ### wia {#wia}
 
@@ -148,7 +163,7 @@ pub fn wi(var o: BytesBuilder, num: Int, v: Int)
 pub fn wia(var o: BytesBuilder, num: Int, v: Int)
 ```
 
-[Source: `std/protowire.xo:126`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L126)
+[Source: `std/protowire.xo:139`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L139)
 
 ### wbp {#wbp}
 
@@ -158,7 +173,7 @@ pub fn wbp(var o: BytesBuilder, num: Int, v: Bool, seen: Bool)
 
 A bool written when true or when it was present on the wire (`seen`).
 
-[Source: `std/protowire.xo:132`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L132)
+[Source: `std/protowire.xo:145`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L145)
 
 ### wm {#wm}
 
@@ -168,7 +183,7 @@ pub fn wm(var o: BytesBuilder, num: Int, m: Bytes)
 
 A message-valued field (always written, even when empty).
 
-[Source: `std/protowire.xo:140`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L140)
+[Source: `std/protowire.xo:153`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L153)
 
 ### wop {#wop}
 
@@ -179,7 +194,7 @@ pub fn wop(var o: BytesBuilder, num: Int, m: Bytes, seen: Bool)
 Opaque bytes: an options message is written when it has any bytes.
 An options message, written when non empty or when it was present on the wire (`seen`).
 
-[Source: `std/protowire.xo:148`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L148)
+[Source: `std/protowire.xo:161`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L161)
 
 ### wo {#wo}
 
@@ -187,4 +202,4 @@ An options message, written when non empty or when it was present on the wire (`
 pub fn wo(var o: BytesBuilder, num: Int, m: Bytes)
 ```
 
-[Source: `std/protowire.xo:154`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L154)
+[Source: `std/protowire.xo:167`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L167)

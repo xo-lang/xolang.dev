@@ -20,6 +20,7 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 - type [`Lexed`](#Lexed)
 - type [`Pc`](#Pc)
 - type [`Field`](#Field)
+- type [`LitKind`](#LitKind)
 - type [`Extend`](#Extend)
 - type [`EnumValue`](#EnumValue)
 - type [`Enum`](#Enum)
@@ -35,6 +36,7 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 - fn [`hex_val`](#hex_val)
 - fn [`str_escape`](#str_escape)
 - fn [`attribute_comments`](#attribute_comments)
+- fn [`check_extend_ranges`](#check_extend_ranges)
 - fn [`parse`](#parse)
 - fn [`gen`](#gen)
 - fn [`gen_set`](#gen_set)
@@ -66,6 +68,9 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 - fn [`p_opts`](#p_opts)
 - fn [`p_ranges`](#p_ranges)
 - fn [`p_ranges_opts`](#p_ranges_opts)
+- fn [`json_name_of`](#json_name_of)
+- fn [`const_kind`](#const_kind)
+- fn [`default_tok`](#default_tok)
 - fn [`check_fields`](#check_fields)
 - fn [`is_identifier`](#is_identifier)
 - fn [`range_order`](#range_order)
@@ -73,6 +78,9 @@ generated: "scripts/sync-content.py from `xo doc std/protoparse`; edit the doc c
 - fn [`check_ext_reserved`](#check_ext_reserved)
 - fn [`p_enum`](#p_enum)
 - fn [`p_field`](#p_field)
+- fn [`default_kind_bad`](#default_kind_bad)
+- fn [`json_name_str`](#json_name_str)
+- fn [`field_kinds`](#field_kinds)
 - fn [`field_opts`](#field_opts)
 - fn [`p_message`](#p_message)
 - fn [`p_message_body`](#p_message_body)
@@ -110,7 +118,7 @@ it); an aggregate holding another one is `{}`.
 protocompile's keywords: its errors quote one (`unexpected "enum"`)
 where another identifier is `identifier`.
 
-[Source: `std/protoparse.xo:764`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L764)
+[Source: `std/protoparse.xo:826`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L826)
 
 ### MAP_KEYS {#MAP_KEYS}
 
@@ -120,7 +128,7 @@ const MAP_KEYS = ["int32", "int64", "uint32", "uint64", "sint32", "sint64", "fix
 
 The types a map's key may have (protoc's mapKeyType).
 
-[Source: `std/protoparse.xo:767`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L767)
+[Source: `std/protoparse.xo:829`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L829)
 
 ### XO_KEYWORDS {#XO_KEYWORDS}
 
@@ -131,7 +139,7 @@ const XO_KEYWORDS = ["as", "break", "const", "continue", "defer", "else", "ensur
 Xo's keywords (core 1.4): a .proto field or oneof with one of these
 names cannot keep it as an Xo field name.
 
-[Source: `std/protoparse.xo:1790`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1790)
+[Source: `std/protoparse.xo:2057`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2057)
 
 ## Types
 
@@ -259,6 +267,7 @@ pub struct Field {
   pub default_value: Bytes = b""
   pub json_name: Str = ""
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
 }
 ```
 
@@ -267,18 +276,33 @@ value type and `key` the key type. `oneof` names the oneof it belongs to, or is 
 
 [Source: `std/protoparse.xo:312`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L312)
 
+### LitKind {#LitKind}
+
+```xo
+pub enum LitKind { Ident, Str, Number, Aggregate }
+```
+
+How an option's value was written (owner, xw ask #723 answered A): an
+identifier (`true`, an enum value, `inf`), a string literal, a number
+(a sign included), or an aggregate `{ ... }`. Each options list has a
+parallel list of kinds, so protodesc can refuse `java_package = 1` or
+`deprecated = "true"` as protocompile does.
+
+[Source: `std/protoparse.xo:340`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L340)
+
 ### Extend {#Extend}
 
 ```xo
 pub struct Extend {
   pub extendee: Str
   pub fields: List[Field]
+  pub tag_at: List[Int] = []
 }
 ```
 
 An `extend NAME { ... }` block: the extended message as written and the extension fields.
 
-[Source: `std/protoparse.xo:334`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L334)
+[Source: `std/protoparse.xo:343`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L343)
 
 ### EnumValue {#EnumValue}
 
@@ -287,10 +311,11 @@ pub struct EnumValue {
   pub name: Str
   pub num: Int
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
 }
 ```
 
-[Source: `std/protoparse.xo:339`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L339)
+[Source: `std/protoparse.xo:350`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L350)
 
 ### Enum {#Enum}
 
@@ -299,12 +324,13 @@ pub struct Enum {
   pub name: Str
   pub values: List[EnumValue]
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
   pub reserved: List[(Int, Int)] = []
   pub reserved_names: List[Str] = []
 }
 ```
 
-[Source: `std/protoparse.xo:345`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L345)
+[Source: `std/protoparse.xo:357`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L357)
 
 ### Message {#Message}
 
@@ -316,17 +342,20 @@ pub struct Message {
   pub nested: List[Message]
   pub enums: List[Enum]
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
   pub reserved: List[(Int, Int)] = []
   pub reserved_names: List[Str] = []
   pub extensions: List[(Int, Int)] = []
   pub extension_options: List[List[(Str, Bytes)]] = []
+  pub extension_option_kinds: List[List[LitKind]] = []
   pub map_at: List[Int] = []
   pub extends: List[Extend] = []
   pub oneof_options: List[List[(Str, Bytes)]] = []
+  pub oneof_option_kinds: List[List[LitKind]] = []
 }
 ```
 
-[Source: `std/protoparse.xo:354`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L354)
+[Source: `std/protoparse.xo:367`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L367)
 
 ### Rpc {#Rpc}
 
@@ -338,11 +367,12 @@ pub struct Rpc {
   pub client_stream: Bool
   pub server_stream: Bool
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
   pub body: Bool = false
 }
 ```
 
-[Source: `std/protoparse.xo:377`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L377)
+[Source: `std/protoparse.xo:393`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L393)
 
 ### Service {#Service}
 
@@ -351,10 +381,11 @@ pub struct Service {
   pub name: Str
   pub rpcs: List[Rpc]
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
 }
 ```
 
-[Source: `std/protoparse.xo:388`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L388)
+[Source: `std/protoparse.xo:405`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L405)
 
 ### File {#File}
 
@@ -368,13 +399,14 @@ pub struct File {
   pub enums: List[Enum]
   pub services: List[Service]
   pub options: List[(Str, Bytes)] = []
+  pub option_kinds: List[LitKind] = []
   pub weak_imports: List[Str] = []
   pub extends: List[Extend] = []
   pub edition: Str = ""
 }
 ```
 
-[Source: `std/protoparse.xo:394`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L394)
+[Source: `std/protoparse.xo:412`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L412)
 
 ### P {#P}
 
@@ -384,12 +416,16 @@ struct P {
   at: Int
   proto2: Bool
   editions: Bool = false
-  fat: List[(Int, Int)] = []
+  fat: List[(Int, Int, Int, Int)] = []
   names_at: List[Int] = []
+  def_at: List[Int] = []
+  def_kind: List[Str] = []
+  lit: LitKind = LitKind.Ident
+  lits: List[LitKind] = []
 }
 ```
 
-[Source: `std/protoparse.xo:574`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L574)
+[Source: `std/protoparse.xo:619`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L619)
 
 ### GenPack {#GenPack}
 
@@ -407,7 +443,7 @@ struct GenPack {
 What gen needs to write a repeated field unpacked as protoc does: the file's syntax and the generated
 names of its enums.
 
-[Source: `std/protoparse.xo:1728`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1728)
+[Source: `std/protoparse.xo:1995`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1995)
 
 ## Functions
 
@@ -477,6 +513,17 @@ comment ending before the later token's line. The rest lead the later token.
 
 [Source: `std/protoparse.xo:288`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L288)
 
+### check_extend_ranges {#check_extend_ranges}
+
+```xo
+fn check_extend_ranges(var p: P, f: File) ! ParseErr
+```
+
+protocompile's link check for an extension whose tag is outside the
+extended type's ranges (resolve.go), for an extended type in this file.
+
+[Source: `std/protoparse.xo:433`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L433)
+
 ### parse {#parse}
 
 ```xo
@@ -490,7 +537,7 @@ names are kept; `extend` blocks are read and dropped. In proto2 every field outs
 label (`required`, `optional` or `repeated`); a `group` becomes a nested message and a field of
 that type named in lower case. A proto3 file rejects `required` and `group`.
 
-[Source: `std/protoparse.xo:418`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L418)
+[Source: `std/protoparse.xo:461`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L461)
 
 ### gen {#gen}
 
@@ -503,7 +550,7 @@ a nested type `Inner` of `Outer` becomes `OuterInner`, a oneof `kind` of `Msg` t
 `MsgKind` held in an optional field marked `proto "oneof"`, an enum an open `Int` enum with a
 catch-all `Other(v: Int)`. Fields keep their proto names. Services are not generated here.
 
-[Source: `std/protoparse.xo:499`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L499)
+[Source: `std/protoparse.xo:544`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L544)
 
 ### gen_set {#gen_set}
 
@@ -520,7 +567,7 @@ enum of another file is taken as derive Proto takes it (decision 0683 item 4). A
 google/protobuf is std/protowkt's (`google.protobuf.Timestamp` is `protowkt.Timestamp`, and the
 source starts `use std/protowkt`); any other type outside the set is an error.
 
-[Source: `std/protoparse.xo:512`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L512)
+[Source: `std/protoparse.xo:557`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L557)
 
 ### g_names {#g_names}
 
@@ -532,7 +579,7 @@ The declared names of `f`'s types, fully qualified by its package, with their ge
 same for an imported file's: the set's sources share one Xo package, and derive Proto takes an enum
 of another file of it, decision 0683 item 4).
 
-[Source: `std/protoparse.xo:562`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L562)
+[Source: `std/protoparse.xo:607`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L607)
 
 ### is_letter {#is_letter}
 
@@ -540,7 +587,7 @@ of another file of it, decision 0683 item 4).
 fn is_letter(c: Int) -> Bool
 ```
 
-[Source: `std/protoparse.xo:570`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L570)
+[Source: `std/protoparse.xo:615`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L615)
 
 ### is_digit {#is_digit}
 
@@ -548,7 +595,7 @@ fn is_letter(c: Int) -> Bool
 fn is_digit(c: Int) -> Bool
 ```
 
-[Source: `std/protoparse.xo:572`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L572)
+[Source: `std/protoparse.xo:617`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L617)
 
 ### p_err {#p_err}
 
@@ -556,7 +603,7 @@ fn is_digit(c: Int) -> Bool
 fn p_err(p: P, msg: Str) -> ParseErr
 ```
 
-[Source: `std/protoparse.xo:586`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L586)
+[Source: `std/protoparse.xo:642`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L642)
 
 ### p_peek {#p_peek}
 
@@ -564,7 +611,7 @@ fn p_err(p: P, msg: Str) -> ParseErr
 fn p_peek(p: P) -> Str
 ```
 
-[Source: `std/protoparse.xo:598`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L598)
+[Source: `std/protoparse.xo:654`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L654)
 
 ### p_is {#p_is}
 
@@ -572,7 +619,7 @@ fn p_peek(p: P) -> Str
 fn p_is(p: P, s: Str) -> Bool
 ```
 
-[Source: `std/protoparse.xo:600`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L600)
+[Source: `std/protoparse.xo:656`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L656)
 
 ### p_expect {#p_expect}
 
@@ -580,7 +627,7 @@ fn p_is(p: P, s: Str) -> Bool
 fn p_expect(var p: P, s: Str) ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:604`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L604)
+[Source: `std/protoparse.xo:660`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L660)
 
 ### p_ident {#p_ident}
 
@@ -588,7 +635,7 @@ fn p_expect(var p: P, s: Str) ! ParseErr
 fn p_ident(var p: P) -> Str ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:610`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L610)
+[Source: `std/protoparse.xo:666`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L666)
 
 ### p_name {#p_name}
 
@@ -599,7 +646,7 @@ fn p_name(var p: P, expecting: Str) -> Str ! ParseErr
 A declared name (message, enum, value, field, oneof, service, rpc): one identifier, where protoc's
 grammar has no dotted name (`message M.`: syntax error at the `.`, expecting what follows the name).
 
-[Source: `std/protoparse.xo:620`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L620)
+[Source: `std/protoparse.xo:676`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L676)
 
 ### bool_value_ok {#bool_value_ok}
 
@@ -610,7 +657,7 @@ fn bool_value_ok(p: P, at: Int) -> Bool
 protocompile's check of allow_alias and message_set_wire_format (parser/validate.go, result.go): the
 value, the token at `at`, is the identifier `true` or `false` (`"true"`, `1`, `true0x10` are errors).
 
-[Source: `std/protoparse.xo:631`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L631)
+[Source: `std/protoparse.xo:687`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L687)
 
 ### p_type {#p_type}
 
@@ -621,7 +668,7 @@ fn p_type(var p: P) -> Str ! ParseErr
 A type name, possibly starting with a dot. Its parts may be apart (`foo . Bar`, a comment or a line
 between them), as protoc reads it.
 
-[Source: `std/protoparse.xo:637`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L637)
+[Source: `std/protoparse.xo:693`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L693)
 
 ### p_int {#p_int}
 
@@ -629,7 +676,7 @@ between them), as protoc reads it.
 fn p_int(var p: P) -> Int ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:657`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L657)
+[Source: `std/protoparse.xo:713`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L713)
 
 ### p_str {#p_str}
 
@@ -637,7 +684,7 @@ fn p_int(var p: P) -> Int ! ParseErr
 fn p_str(var p: P) -> Str ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:677`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L677)
+[Source: `std/protoparse.xo:733`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L733)
 
 ### p_str_bytes {#p_str_bytes}
 
@@ -648,7 +695,7 @@ fn p_str_bytes(var p: P) -> Bytes ! ParseErr
 A string literal's bytes, adjacent literals concatenated: escapes that give invalid UTF-8 (`"\377"`)
 keep their bytes, as protoc reads them.
 
-[Source: `std/protoparse.xo:683`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L683)
+[Source: `std/protoparse.xo:739`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L739)
 
 ### p_skip_stmt {#p_skip_stmt}
 
@@ -658,7 +705,7 @@ fn p_skip_stmt(var p: P) ! ParseErr
 
 Skips tokens up to and including the next `;` outside brackets and braces.
 
-[Source: `std/protoparse.xo:698`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L698)
+[Source: `std/protoparse.xo:754`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L754)
 
 ### p_extend {#p_extend}
 
@@ -669,7 +716,7 @@ fn p_extend(var p: P) -> (Extend, List[Message]) ! ParseErr
 `extend NAME { fields }` after `extend`: the fields as a message's, and the messages of its groups
 (protoc puts them among the messages of the scope the `extend` is in, where it is).
 
-[Source: `std/protoparse.xo:718`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L718)
+[Source: `std/protoparse.xo:774`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L774)
 
 ### p_option_stmt {#p_option_stmt}
 
@@ -679,7 +726,7 @@ fn p_option_stmt(var p: P) -> (Str, Bytes) ! ParseErr
 
 `option NAME = VALUE;`: (NAME, VALUE as written; an aggregate `{ ... }` is `{}`).
 
-[Source: `std/protoparse.xo:751`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L751)
+[Source: `std/protoparse.xo:813`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L813)
 
 ### tok_desc {#tok_desc}
 
@@ -689,7 +736,7 @@ fn tok_desc(p: P) -> Str
 
 The token at p as protocompile's syntax errors name it.
 
-[Source: `std/protoparse.xo:770`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L770)
+[Source: `std/protoparse.xo:832`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L832)
 
 ### p_unexpected {#p_unexpected}
 
@@ -700,7 +747,7 @@ fn p_unexpected(p: P, expecting: Str = "") -> ParseErr
 protocompile's syntax error at p: `syntax error: unexpected X`, and
 `, expecting Y` when one token would do.
 
-[Source: `std/protoparse.xo:786`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L786)
+[Source: `std/protoparse.xo:848`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L848)
 
 ### p_ident_tok {#p_ident_tok}
 
@@ -708,7 +755,7 @@ protocompile's syntax error at p: `syntax error: unexpected X`, and
 fn p_ident_tok(p: P) -> Bool
 ```
 
-[Source: `std/protoparse.xo:790`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L790)
+[Source: `std/protoparse.xo:852`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L852)
 
 ### p_option {#p_option}
 
@@ -716,7 +763,7 @@ fn p_ident_tok(p: P) -> Bool
 fn p_option(var p: P, compact: Bool = false) -> (Str, Bytes) ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:792`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L792)
+[Source: `std/protoparse.xo:854`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L854)
 
 ### p_aggregate {#p_aggregate}
 
@@ -727,7 +774,7 @@ fn p_aggregate(var p: P, prefix: Str, var pairs: List[Bytes]) -> () ! ParseErr
 An aggregate option value `{ key: value ... }` from its `{`: each scalar as `KEY\u{1f}VALUE` in
 pairs, a nested message's keys joined to its own with a dot (`limits.min`), in the order written.
 
-[Source: `std/protoparse.xo:862`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L862)
+[Source: `std/protoparse.xo:932`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L932)
 
 ### aggregate_pairs {#aggregate_pairs}
 
@@ -737,7 +784,7 @@ pub fn aggregate_pairs(v: Bytes) -> List[(Str, Bytes)]
 
 The (key, value) pairs of an aggregate option value as `p_option` keeps it.
 
-[Source: `std/protoparse.xo:916`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L916)
+[Source: `std/protoparse.xo:986`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L986)
 
 ### aggregate_items {#aggregate_items}
 
@@ -748,7 +795,7 @@ pub fn aggregate_items(v: Bytes) -> List[(Str, Bytes)]
 aggregate_pairs with an item (`KEY{`, "") where each nested message starts (`m { k: 1 } m { k: 2 }` is
 `m{`, `m.k`, `m{`, `m.k`), so a repeated message field's elements stay apart.
 
-[Source: `std/protoparse.xo:922`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L922)
+[Source: `std/protoparse.xo:992`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L992)
 
 ### p_constant {#p_constant}
 
@@ -758,7 +805,7 @@ fn p_constant(var p: P) -> Bytes ! ParseErr
 
 A constant: a string (adjacent ones joined, unquoted), or one token with an optional sign.
 
-[Source: `std/protoparse.xo:933`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L933)
+[Source: `std/protoparse.xo:1003`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1003)
 
 ### p_opts {#p_opts}
 
@@ -768,7 +815,7 @@ fn p_opts(var p: P) -> List[(Str, Bytes)] ! ParseErr
 
 A `[ ... ]` option list when present.
 
-[Source: `std/protoparse.xo:953`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L953)
+[Source: `std/protoparse.xo:1023`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1023)
 
 ### p_ranges {#p_ranges}
 
@@ -778,7 +825,7 @@ fn p_ranges(var p: P, max: Int, signed: Bool = false) -> (List[(Int, Int)], List
 
 `reserved` or `extensions` ranges (`1, 5 to 9, 20 to max`), or reserved names (`"a", "b"`), up to `;`.
 
-[Source: `std/protoparse.xo:970`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L970)
+[Source: `std/protoparse.xo:1044`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1044)
 
 ### p_ranges_opts {#p_ranges_opts}
 
@@ -789,18 +836,50 @@ fn p_ranges_opts(var p: P, max: Int, signed: Bool = false, names: Bool = false) 
 p_ranges, and the statement's `[ ... ]` options.
 signed: an enum's ranges (a message's have no sign in protoc's grammar); names: `reserved`, not `extensions`.
 
-[Source: `std/protoparse.xo:977`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L977)
+[Source: `std/protoparse.xo:1051`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1051)
+
+### json_name_of {#json_name_of}
+
+```xo
+fn json_name_of(s: Str) -> Str
+```
+
+protobuf's default JSON name: `_` is dropped and the next letter is
+uppercased, the first letter keeps its case (protocompile's JSONName).
+
+[Source: `std/protoparse.xo:1113`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1113)
+
+### const_kind {#const_kind}
+
+```xo
+fn const_kind(t: Token) -> Str
+```
+
+protocompile's options.valueKind for a default's first token.
+
+[Source: `std/protoparse.xo:1132`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1132)
+
+### default_tok {#default_tok}
+
+```xo
+fn default_tok(p: P, from: Int) -> (Int, Str)
+```
+
+The default option's value token in the option list starting at `from`
+(the `[`), and its kind; (-1, "") when there is none.
+
+[Source: `std/protoparse.xo:1144`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1144)
 
 ### check_fields {#check_fields}
 
 ```xo
-fn check_fields(var p: P, scope: Str, m: Message, fat: List[(Int, Int)], rn_at: List[Int]) ! ParseErr
+fn check_fields(var p: P, scope: Str, m: Message, fat: List[(Int, Int, Int, Int)], rn_at: List[Int], def_at: List[Int], def_kind: List[Str]) ! ParseErr
 ```
 
 protocompile's validateMessage, its field loop: reserved names are identifiers, then each field in order
 (a reserved name, a number another field has, a number in a reserved range, then in an extension range).
 
-[Source: `std/protoparse.xo:1039`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1039)
+[Source: `std/protoparse.xo:1167`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1167)
 
 ### is_identifier {#is_identifier}
 
@@ -810,7 +889,7 @@ fn is_identifier(s: Str) -> Bool
 
 protocompile's isIdentifier: letters, digits and `_`, not starting with a digit.
 
-[Source: `std/protoparse.xo:1076`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1076)
+[Source: `std/protoparse.xo:1251`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1251)
 
 ### range_order {#range_order}
 
@@ -820,7 +899,7 @@ fn range_order(rs: List[(Int, Int)]) -> List[Int]
 
 The indexes of rs sorted by start, then end (protocompile's tagRanges).
 
-[Source: `std/protoparse.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1089)
+[Source: `std/protoparse.xo:1264`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1264)
 
 ### check_overlap {#check_overlap}
 
@@ -831,7 +910,7 @@ fn check_overlap(var p: P, scope: Str, what: Str, rs: List[(Int, Int)], at: List
 protocompile's validate.go: ranges (end included) that overlap, sorted,
 fail at the later one's statement (at, a token index per range).
 
-[Source: `std/protoparse.xo:1105`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1105)
+[Source: `std/protoparse.xo:1280`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1280)
 
 ### check_ext_reserved {#check_ext_reserved}
 
@@ -842,7 +921,7 @@ fn check_ext_reserved(var p: P, scope: Str, rs: List[(Int, Int)], rat: List[Int]
 protocompile's check that no extension range overlaps a reserved one
 (its merge of the two sorted lists).
 
-[Source: `std/protoparse.xo:1120`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1120)
+[Source: `std/protoparse.xo:1295`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1295)
 
 ### p_enum {#p_enum}
 
@@ -850,7 +929,7 @@ protocompile's check that no extension range overlaps a reserved one
 fn p_enum(var p: P) -> Enum ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1138`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1138)
+[Source: `std/protoparse.xo:1313`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1313)
 
 ### p_field {#p_field}
 
@@ -858,7 +937,42 @@ fn p_enum(var p: P) -> Enum ! ParseErr
 fn p_field(var p: P, oneof: Str, var m: Message) -> Message ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1249`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1249)
+[Source: `std/protoparse.xo:1426`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1426)
+
+### default_kind_bad {#default_kind_bad}
+
+```xo
+fn default_kind_bad(typ: Str, k: Str, text: Str) -> Str?
+```
+
+The type a default of kind k ("string", "integer", "float",
+"boolean", "identifier") cannot be for a field of scalar type typ, or
+None (an enum or message field is checked by protodesc).
+
+[Source: `std/protoparse.xo:1536`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1536)
+
+### json_name_str {#json_name_str}
+
+```xo
+fn json_name_str(p: P, all: List[(Str, Bytes)], at: Int) -> () ! ParseErr
+```
+
+protocompile's check that a field's json_name is a string literal
+(`[json_name = 1]` is an error; task #1544, from the corpus fuzz's
+token mutation).
+
+[Source: `std/protoparse.xo:1555`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1555)
+
+### field_kinds {#field_kinds}
+
+```xo
+fn field_kinds(all: List[(Str, Bytes)], lits: List[LitKind]) -> List[LitKind]
+```
+
+The kinds of a field's options without the `default` and `json_name`
+pseudo options, as field_opts leaves them.
+
+[Source: `std/protoparse.xo:1577`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1577)
 
 ### field_opts {#field_opts}
 
@@ -868,7 +982,7 @@ fn field_opts(all: List[(Str, Bytes)]) -> (List[(Str, Bytes)], Bytes, Str)
 
 A field's options without the `default` and `json_name` pseudo options, and those two.
 
-[Source: `std/protoparse.xo:1339`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1339)
+[Source: `std/protoparse.xo:1588`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1588)
 
 ### p_message {#p_message}
 
@@ -876,7 +990,7 @@ A field's options without the `default` and `json_name` pseudo options, and thos
 fn p_message(var p: P) -> Message ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1355`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1355)
+[Source: `std/protoparse.xo:1604`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1604)
 
 ### p_message_body {#p_message_body}
 
@@ -884,7 +998,7 @@ fn p_message(var p: P) -> Message ! ParseErr
 fn p_message_body(var p: P, name: Str) -> Message ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1360`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1360)
+[Source: `std/protoparse.xo:1609`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1609)
 
 ### p_service {#p_service}
 
@@ -892,7 +1006,7 @@ fn p_message_body(var p: P, name: Str) -> Message ! ParseErr
 fn p_service(var p: P) -> Service ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1460`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1460)
+[Source: `std/protoparse.xo:1723`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1723)
 
 ### g_snake {#g_snake}
 
@@ -903,7 +1017,7 @@ fn g_snake(s: Str) -> Str
 `SayHello` as `say_hello`: an underscore before an upper case letter that follows a lower case letter or a
 digit, or that starts a word after an acronym (`HTTPServer` is `http_server`).
 
-[Source: `std/protoparse.xo:1519`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1519)
+[Source: `std/protoparse.xo:1786`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1786)
 
 ### g_service {#g_service}
 
@@ -916,7 +1030,7 @@ method per rpc, typed stream, receive and send wrappers, and a `handle_` functio
 handler on a grpc.Server. Only std/grpc's public calls are used (Client.unary and call, Server.unary and
 stream), so a client's interceptors, credentials and retries apply.
 
-[Source: `std/protoparse.xo:1543`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1543)
+[Source: `std/protoparse.xo:1810`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1810)
 
 ### g_camel {#g_camel}
 
@@ -924,7 +1038,7 @@ stream), so a client's interceptors, credentials and retries apply.
 fn g_camel(s: Str) -> Str
 ```
 
-[Source: `std/protoparse.xo:1621`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1621)
+[Source: `std/protoparse.xo:1888`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1888)
 
 ### g_tname {#g_tname}
 
@@ -937,7 +1051,7 @@ with a capital letter, else its parts in UpperCamel (`lower_case` is
 `LowerCase`, `type` is `Type`): an Xo type name is UpperCamel (XO0101)
 and never a keyword (task #883).
 
-[Source: `std/protoparse.xo:1634`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1634)
+[Source: `std/protoparse.xo:1901`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1901)
 
 ### g_wkt {#g_wkt}
 
@@ -948,7 +1062,7 @@ fn g_wkt(typ: Str) -> Str?
 std/protowkt's type for a well-known type of google/protobuf (`google.protobuf.Timestamp`), None
 for any other name.
 
-[Source: `std/protoparse.xo:1647`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1647)
+[Source: `std/protoparse.xo:1914`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1914)
 
 ### g_scalar {#g_scalar}
 
@@ -958,7 +1072,7 @@ fn g_scalar(t: Str) -> (Str, Str)?
 
 The Xo type name of a scalar proto type, with the field option it needs.
 
-[Source: `std/protoparse.xo:1658`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1658)
+[Source: `std/protoparse.xo:1925`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1925)
 
 ### g_collect {#g_collect}
 
@@ -968,7 +1082,7 @@ fn g_collect(prefix_dot: Str, prefix_gen: Str, m: Message, out: List[(Str, Str)]
 
 Every type name declared in the file as (full dotted name inside the package, generated name).
 
-[Source: `std/protoparse.xo:1680`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1680)
+[Source: `std/protoparse.xo:1947`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1947)
 
 ### g_resolve {#g_resolve}
 
@@ -979,7 +1093,7 @@ fn g_resolve(typ: Str, scope: Str, names: List[(Str, Str)]) -> Str?
 Resolves a type name used in the scope `scope` (the dotted name of the enclosing message)
 the way protoc does: the innermost scope that declares the first component wins.
 
-[Source: `std/protoparse.xo:1692`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1692)
+[Source: `std/protoparse.xo:1959`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1959)
 
 ### g_enum {#g_enum}
 
@@ -987,7 +1101,7 @@ the way protoc does: the innermost scope that declares the first component wins.
 fn g_enum(e: Enum, gname: Str, out: List[Str]) -> List[Str]
 ```
 
-[Source: `std/protoparse.xo:1710`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1710)
+[Source: `std/protoparse.xo:1977`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1977)
 
 ### g_feature {#g_feature}
 
@@ -997,7 +1111,7 @@ fn g_feature(opts: List[(Str, Bytes)], name: Str) -> Str?
 
 The value of the `features.NAME` option in opts, None when not set.
 
-[Source: `std/protoparse.xo:1740`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1740)
+[Source: `std/protoparse.xo:2007`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2007)
 
 ### g_enum_gens {#g_enum_gens}
 
@@ -1007,7 +1121,7 @@ fn g_enum_gens(prefix_gen: Str, m: Message, out: List[Str]) -> List[Str]
 
 The generated names of the enums nested in m, appended to out.
 
-[Source: `std/protoparse.xo:1749`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1749)
+[Source: `std/protoparse.xo:2016`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2016)
 
 ### g_unpacked {#g_unpacked}
 
@@ -1019,7 +1133,7 @@ True when a repeated field of type typ (generated as gtyp) goes on the wire unpa
 key: a number, Bool or enum in a proto2 file unless `[packed = true]`, or in proto3 with
 `[packed = false]` (protoc's encoding; `derive Proto` packs by default).
 
-[Source: `std/protoparse.xo:1760`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1760)
+[Source: `std/protoparse.xo:2027`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2027)
 
 ### g_delimited {#g_delimited}
 
@@ -1031,7 +1145,7 @@ Whether fl's message is written as a group: proto2's `group`, or editions'
 `features.message_encoding = DELIMITED` on the field or the file. A scalar,
 enum or map field ignores the feature, as protoc does.
 
-[Source: `std/protoparse.xo:1779`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1779)
+[Source: `std/protoparse.xo:2046`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2046)
 
 ### g_is_msg {#g_is_msg}
 
@@ -1041,7 +1155,7 @@ fn g_is_msg(fl: Field, gtyp: Str, pk: GenPack) -> Bool
 
 Whether field fl, generated as gtyp, holds a message (not a scalar or an enum).
 
-[Source: `std/protoparse.xo:1784`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1784)
+[Source: `std/protoparse.xo:2051`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2051)
 
 ### g_field_name {#g_field_name}
 
@@ -1056,7 +1170,7 @@ generator does), more while another field of the message has that
 name, and derive Proto keeps the .proto name for the descriptor and
 protojson (task #883: the keyword went out as written, XO0160).
 
-[Source: `std/protoparse.xo:1798`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1798)
+[Source: `std/protoparse.xo:2065`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2065)
 
 ### g_message {#g_message}
 
@@ -1064,7 +1178,7 @@ protojson (task #883: the keyword went out as written, XO0160).
 fn g_message(m: Message, scope: Str, gprefix: Str, names: List[(Str, Str)], pk: GenPack, out: List[Str]) -> List[Str] ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1818`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1818)
+[Source: `std/protoparse.xo:2085`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2085)
 
 ### g_type {#g_type}
 
@@ -1072,4 +1186,4 @@ fn g_message(m: Message, scope: Str, gprefix: Str, names: List[(Str, Str)], pk: 
 fn g_type(typ: Str, scope: Str, names: List[(Str, Str)]) -> (Str, Str) ! ParseErr
 ```
 
-[Source: `std/protoparse.xo:1887`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L1887)
+[Source: `std/protoparse.xo:2154`](https://github.com/xo-lang/xo/blob/main/std/protoparse.xo#L2154)

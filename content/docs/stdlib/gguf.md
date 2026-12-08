@@ -16,6 +16,7 @@ generated: "scripts/sync-content.py from `xo doc std/gguf`; edit the doc comment
   - method [`Tensor.count`](#Tensor.count)
 - type [`File`](#File)
   - method [`File.get`](#File.get)
+  - method [`File.data_start`](#File.data_start)
   - method [`File.region`](#File.region)
   - method [`File.str`](#File.str)
   - method [`File.int`](#File.int)
@@ -104,6 +105,7 @@ pub struct File {
   pub tensors: List[Tensor]
   index: Map[Str, Int]
   data: region.Region
+  start: Int
 }
 ```
 
@@ -119,7 +121,21 @@ pub fn (f: File) get(name: Str) -> Tensor?
 
 The tensor named name, or None.
 
-[Source: `std/gguf.xo:309`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L309)
+[Source: `std/gguf.xo:310`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L310)
+
+#### File.data_start {#File.data_start}
+
+```xo
+pub fn (f: File) data_start() -> Int
+```
+
+The byte offset in the file where the tensor data starts: the end of
+the tensor table rounded up to the alignment (the file's length when it
+has no tensors). A tensor's bytes are at data_start() + its offset, for
+a reader that reads them from the file rather than through region
+(task #942).
+
+[Source: `std/gguf.xo:320`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L320)
 
 #### File.region {#File.region}
 
@@ -129,7 +145,7 @@ pub fn (f: File) region(t: Tensor) -> region.Region
 
 A tensor's bytes, in place.
 
-[Source: `std/gguf.xo:315`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L315)
+[Source: `std/gguf.xo:323`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L323)
 
 #### File.str {#File.str}
 
@@ -139,7 +155,7 @@ pub fn (f: File) str(key: Str) -> Str?
 
 A metadata string, or None when the key is missing or not a string.
 
-[Source: `std/gguf.xo:318`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L318)
+[Source: `std/gguf.xo:326`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L326)
 
 #### File.int {#File.int}
 
@@ -149,7 +165,7 @@ pub fn (f: File) int(key: Str) -> Int?
 
 A metadata integer, or None.
 
-[Source: `std/gguf.xo:326`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L326)
+[Source: `std/gguf.xo:334`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L334)
 
 ### Cur {#Cur}
 
@@ -160,7 +176,7 @@ struct Cur {
 }
 ```
 
-[Source: `std/gguf.xo:111`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L111)
+[Source: `std/gguf.xo:112`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L112)
 
 #### Cur.int {#Cur.int}
 
@@ -168,7 +184,7 @@ struct Cur {
 fn (var c: Cur) int(n: Int, what: Str) -> Int ! GgufErr
 ```
 
-[Source: `std/gguf.xo:120`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L120)
+[Source: `std/gguf.xo:121`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L121)
 
 #### Cur.text {#Cur.text}
 
@@ -176,7 +192,7 @@ fn (var c: Cur) int(n: Int, what: Str) -> Int ! GgufErr
 fn (var c: Cur) text(what: Str) -> Str ! GgufErr
 ```
 
-[Source: `std/gguf.xo:129`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L129)
+[Source: `std/gguf.xo:130`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L130)
 
 #### Cur.value {#Cur.value}
 
@@ -184,7 +200,7 @@ fn (var c: Cur) text(what: Str) -> Str ! GgufErr
 fn (var c: Cur) value(kind: Int) -> Value ! GgufErr
 ```
 
-[Source: `std/gguf.xo:144`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L144)
+[Source: `std/gguf.xo:145`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L145)
 
 ## Functions
 
@@ -198,7 +214,7 @@ A tensor type's name, the elements in one block and the bytes of one
 block (ggml's table: Q4_K is 256 elements in 144 bytes), or None for
 a number this module does not know.
 
-[Source: `std/gguf.xo:70`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L70)
+[Source: `std/gguf.xo:71`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L71)
 
 ### short {#short}
 
@@ -206,7 +222,7 @@ a number this module does not know.
 fn short(what: Str) -> GgufErr
 ```
 
-[Source: `std/gguf.xo:116`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L116)
+[Source: `std/gguf.xo:117`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L117)
 
 ### signed {#signed}
 
@@ -214,7 +230,7 @@ fn short(what: Str) -> GgufErr
 fn signed(v: Int, bits: Int) -> Int
 ```
 
-[Source: `std/gguf.xo:139`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L139)
+[Source: `std/gguf.xo:140`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L140)
 
 ### load {#load}
 
@@ -225,4 +241,4 @@ pub fn load(fs: Fs, path: Str) -> File ! GgufErr uses fs.read
 Opens the file at path: header, metadata and tensor table read and
 checked (every tensor's bytes inside the file), no tensor read.
 
-[Source: `std/gguf.xo:180`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L180)
+[Source: `std/gguf.xo:181`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L181)

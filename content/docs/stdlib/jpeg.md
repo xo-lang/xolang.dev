@@ -38,7 +38,6 @@ generated: "scripts/sync-content.py from `xo doc std/jpeg`; edit the doc comment
 - const [`ENC_CHR_AC_COUNT`](#ENC_CHR_AC_COUNT)
 - const [`ENC_CHR_AC_VALUE`](#ENC_CHR_AC_VALUE)
 - const [`ENC_BITCOUNT`](#ENC_BITCOUNT)
-- type [`Subsample`](#Subsample)
 - type [`Config`](#Config)
 - type [`JpegErr`](#JpegErr)
   - method [`JpegErr.display`](#JpegErr.display)
@@ -181,7 +180,7 @@ const UNZIG: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:339`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L339)
+[Source: `std/jpeg.xo:337`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L337)
 
 ### ERRV {#ERRV}
 
@@ -191,7 +190,7 @@ const ERRV: Int = -1099511627776
 
 The value receive_extend returns when it fails (d.ec has the code).
 
-[Source: `std/jpeg.xo:407`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L407)
+[Source: `std/jpeg.xo:405`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L405)
 
 ### ZCHUNK {#ZCHUNK}
 
@@ -201,7 +200,7 @@ const ZCHUNK: Int = 65536
 
 Zero bytes and coefficients a store grows by at a time.
 
-[Source: `std/jpeg.xo:1036`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1036)
+[Source: `std/jpeg.xo:1034`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1034)
 
 ### EAGER_COEFS_PER_BYTE {#EAGER_COEFS_PER_BYTE}
 
@@ -214,7 +213,7 @@ image's store is made whole at its first write instead of doubling:
 Go's jpeg test images hold 2 to 12 coefficients a byte, the
 F1 file (a 20 KB file asking for 10000x10000) about 14,500.
 
-[Source: `std/jpeg.xo:1042`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1042)
+[Source: `std/jpeg.xo:1040`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1040)
 
 ### FD_COS3_18 {#FD_COS3_18}
 
@@ -222,7 +221,7 @@ F1 file (a 20 KB file asking for 10000x10000) about 14,500.
 const FD_COS3_18: Int = 217965
 ```
 
-[Source: `std/jpeg.xo:2042`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2042)
+[Source: `std/jpeg.xo:2040`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2040)
 
 ### FD_SIN3_18 {#FD_SIN3_18}
 
@@ -230,7 +229,7 @@ const FD_COS3_18: Int = 217965
 const FD_SIN3_18: Int = 145639
 ```
 
-[Source: `std/jpeg.xo:2044`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2044)
+[Source: `std/jpeg.xo:2042`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2042)
 
 ### FD_COS1_18 {#FD_COS1_18}
 
@@ -238,7 +237,7 @@ const FD_SIN3_18: Int = 145639
 const FD_COS1_18: Int = 257107
 ```
 
-[Source: `std/jpeg.xo:2046`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2046)
+[Source: `std/jpeg.xo:2044`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2044)
 
 ### FD_SIN1_18 {#FD_SIN1_18}
 
@@ -246,7 +245,7 @@ const FD_COS1_18: Int = 257107
 const FD_SIN1_18: Int = 51142
 ```
 
-[Source: `std/jpeg.xo:2048`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2048)
+[Source: `std/jpeg.xo:2046`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2046)
 
 ### FD_S2C6_18 {#FD_S2C6_18}
 
@@ -254,7 +253,7 @@ const FD_SIN1_18: Int = 51142
 const FD_S2C6_18: Int = 141871
 ```
 
-[Source: `std/jpeg.xo:2050`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2050)
+[Source: `std/jpeg.xo:2048`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2048)
 
 ### FD_S2S6_18 {#FD_S2S6_18}
 
@@ -262,7 +261,7 @@ const FD_S2C6_18: Int = 141871
 const FD_S2S6_18: Int = 342508
 ```
 
-[Source: `std/jpeg.xo:2052`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2052)
+[Source: `std/jpeg.xo:2050`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2050)
 
 ### FD_SQRT2_12 {#FD_SQRT2_12}
 
@@ -270,7 +269,7 @@ const FD_S2S6_18: Int = 342508
 const FD_SQRT2_12: Int = 5793
 ```
 
-[Source: `std/jpeg.xo:2054`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2054)
+[Source: `std/jpeg.xo:2052`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2052)
 
 ### FD_COS3_14 {#FD_COS3_14}
 
@@ -278,7 +277,7 @@ const FD_SQRT2_12: Int = 5793
 const FD_COS3_14: Int = 13623
 ```
 
-[Source: `std/jpeg.xo:2056`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2056)
+[Source: `std/jpeg.xo:2054`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2054)
 
 ### FD_SIN3_14 {#FD_SIN3_14}
 
@@ -286,7 +285,7 @@ const FD_COS3_14: Int = 13623
 const FD_SIN3_14: Int = 9102
 ```
 
-[Source: `std/jpeg.xo:2058`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2058)
+[Source: `std/jpeg.xo:2056`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2056)
 
 ### FD_COS1_14 {#FD_COS1_14}
 
@@ -294,7 +293,7 @@ const FD_SIN3_14: Int = 9102
 const FD_COS1_14: Int = 16069
 ```
 
-[Source: `std/jpeg.xo:2060`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2060)
+[Source: `std/jpeg.xo:2058`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2058)
 
 ### FD_SIN1_14 {#FD_SIN1_14}
 
@@ -302,7 +301,7 @@ const FD_COS1_14: Int = 16069
 const FD_SIN1_14: Int = 3196
 ```
 
-[Source: `std/jpeg.xo:2062`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2062)
+[Source: `std/jpeg.xo:2060`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2060)
 
 ### FD_S2C6_14 {#FD_S2C6_14}
 
@@ -310,7 +309,7 @@ const FD_SIN1_14: Int = 3196
 const FD_S2C6_14: Int = 8867
 ```
 
-[Source: `std/jpeg.xo:2064`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2064)
+[Source: `std/jpeg.xo:2062`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2062)
 
 ### FD_S2S6_14 {#FD_S2S6_14}
 
@@ -318,7 +317,7 @@ const FD_S2C6_14: Int = 8867
 const FD_S2S6_14: Int = 21407
 ```
 
-[Source: `std/jpeg.xo:2066`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2066)
+[Source: `std/jpeg.xo:2064`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2064)
 
 ### FD_SQRT2_14 {#FD_SQRT2_14}
 
@@ -326,7 +325,7 @@ const FD_S2S6_14: Int = 21407
 const FD_SQRT2_14: Int = 23170
 ```
 
-[Source: `std/jpeg.xo:2068`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2068)
+[Source: `std/jpeg.xo:2066`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2066)
 
 ### ENC_QUANT_LUMA {#ENC_QUANT_LUMA}
 
@@ -399,7 +398,7 @@ const ENC_QUANT_LUMA: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2070`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2070)
+[Source: `std/jpeg.xo:2068`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2068)
 
 ### ENC_QUANT_CHROMA {#ENC_QUANT_CHROMA}
 
@@ -472,7 +471,7 @@ const ENC_QUANT_CHROMA: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2137`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2137)
+[Source: `std/jpeg.xo:2135`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2135)
 
 ### ENC_LUM_DC_COUNT {#ENC_LUM_DC_COUNT}
 
@@ -497,7 +496,7 @@ const ENC_LUM_DC_COUNT: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2204`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2204)
+[Source: `std/jpeg.xo:2202`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2202)
 
 ### ENC_LUM_DC_VALUE {#ENC_LUM_DC_VALUE}
 
@@ -518,7 +517,7 @@ const ENC_LUM_DC_VALUE: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2223`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2223)
+[Source: `std/jpeg.xo:2221`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2221)
 
 ### ENC_LUM_AC_COUNT {#ENC_LUM_AC_COUNT}
 
@@ -543,7 +542,7 @@ const ENC_LUM_AC_COUNT: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2238`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2238)
+[Source: `std/jpeg.xo:2236`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2236)
 
 ### ENC_LUM_AC_VALUE {#ENC_LUM_AC_VALUE}
 
@@ -714,7 +713,7 @@ const ENC_LUM_AC_VALUE: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2257`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2257)
+[Source: `std/jpeg.xo:2255`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2255)
 
 ### ENC_CHR_DC_COUNT {#ENC_CHR_DC_COUNT}
 
@@ -739,7 +738,7 @@ const ENC_CHR_DC_COUNT: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2422`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2422)
+[Source: `std/jpeg.xo:2420`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2420)
 
 ### ENC_CHR_DC_VALUE {#ENC_CHR_DC_VALUE}
 
@@ -760,7 +759,7 @@ const ENC_CHR_DC_VALUE: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2441`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2441)
+[Source: `std/jpeg.xo:2439`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2439)
 
 ### ENC_CHR_AC_COUNT {#ENC_CHR_AC_COUNT}
 
@@ -785,7 +784,7 @@ const ENC_CHR_AC_COUNT: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2456`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2456)
+[Source: `std/jpeg.xo:2454`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2454)
 
 ### ENC_CHR_AC_VALUE {#ENC_CHR_AC_VALUE}
 
@@ -956,7 +955,7 @@ const ENC_CHR_AC_VALUE: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2475`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2475)
+[Source: `std/jpeg.xo:2473`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2473)
 
 ### ENC_BITCOUNT {#ENC_BITCOUNT}
 
@@ -1221,19 +1220,9 @@ const ENC_BITCOUNT: List[Int] = [
 ]
 ```
 
-[Source: `std/jpeg.xo:2640`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2640)
+[Source: `std/jpeg.xo:2638`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2638)
 
 ## Types
-
-### Subsample {#Subsample}
-
-```xo
-pub type Subsample = image.Subsample
-```
-
-Deprecated since 0.58: use image.Subsample: the same variants (0.59 removes it)
-
-[Source: `std/jpeg.xo:23`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L23)
 
 ### Config {#Config}
 
@@ -1247,7 +1236,7 @@ pub struct Config {
 
 The size and image type of a JPEG (Go's image.Config).
 
-[Source: `std/jpeg.xo:26`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L26)
+[Source: `std/jpeg.xo:24`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L24)
 
 ### JpegErr {#JpegErr}
 
@@ -1266,7 +1255,7 @@ Go's `jpeg: image is too large to encode` (decision 0510); also Format
 for a JPEG whose frame header asks for more than max_pixels pixels,
 `image too large`.
 
-[Source: `std/jpeg.xo:37`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L37)
+[Source: `std/jpeg.xo:35`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L35)
 
 #### JpegErr.display {#JpegErr.display}
 
@@ -1274,7 +1263,7 @@ for a JPEG whose frame header asks for more than max_pixels pixels,
 pub fn (e: JpegErr) display() -> Str
 ```
 
-[Source: `std/jpeg.xo:44`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L44)
+[Source: `std/jpeg.xo:42`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L42)
 
 ### Dec {#Dec}
 
@@ -1336,7 +1325,7 @@ th) has its codes count in hn[t], its look-up table in hlut[t * 256 ..],
 its values in hvals[t * 256 ..] and its minCodes, maxCodes and
 valsIndices in hmin, hmax and hidx[t * 16 ..].
 
-[Source: `std/jpeg.xo:442`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L442)
+[Source: `std/jpeg.xo:440`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L440)
 
 ### Enc {#Enc}
 
@@ -1348,7 +1337,7 @@ struct Enc {
 }
 ```
 
-[Source: `std/jpeg.xo:2899`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2899)
+[Source: `std/jpeg.xo:2897`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2897)
 
 ## Functions
 
@@ -1361,7 +1350,7 @@ pub fn decode(data: Bytes, max_pixels: Int = 100000000) -> image.Image ! JpegErr
 Go's jpeg.Decode. A header over max_pixels pixels is refused before
 anything is allocated (Go allocates from the header).
 
-[Source: `std/jpeg.xo:55`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L55)
+[Source: `std/jpeg.xo:53`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L53)
 
 ### decode_config {#decode_config}
 
@@ -1371,7 +1360,7 @@ pub fn decode_config(data: Bytes) -> Config ! JpegErr
 
 Go's jpeg.DecodeConfig: the size and image type without the pixels.
 
-[Source: `std/jpeg.xo:62`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L62)
+[Source: `std/jpeg.xo:60`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L60)
 
 ### encode {#encode}
 
@@ -1387,7 +1376,7 @@ fast path: premultiplied, alpha ignored) and CMYK inputs; `quality` is
 clamped to 1..100. A width or height of 65,536 or more is
 `JpegErr.Encode`; planes that do not match the size are a fault.
 
-[Source: `std/jpeg.xo:90`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L90)
+[Source: `std/jpeg.xo:88`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L88)
 
 ### fmt_err {#fmt_err}
 
@@ -1395,7 +1384,7 @@ clamped to 1..100. A width or height of 65,536 or more is
 fn fmt_err(msg: Str) -> JpegErr
 ```
 
-[Source: `std/jpeg.xo:409`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L409)
+[Source: `std/jpeg.xo:407`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L407)
 
 ### unsup {#unsup}
 
@@ -1403,7 +1392,7 @@ fn fmt_err(msg: Str) -> JpegErr
 fn unsup(msg: Str) -> JpegErr
 ```
 
-[Source: `std/jpeg.xo:411`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L411)
+[Source: `std/jpeg.xo:409`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L409)
 
 ### bit_err {#bit_err}
 
@@ -1414,7 +1403,7 @@ fn bit_err(code: Int) -> JpegErr
 The error of a failed bit reader (the codes decode_huffman, decode_bit,
 decode_bits and receive_extend leave).
 
-[Source: `std/jpeg.xo:415`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L415)
+[Source: `std/jpeg.xo:413`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L413)
 
 ### w32 {#w32}
 
@@ -1422,7 +1411,7 @@ decode_bits and receive_extend leave).
 fn w32(x: Int) -> Int
 ```
 
-[Source: `std/jpeg.xo:428`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L428)
+[Source: `std/jpeg.xo:426`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L426)
 
 ### zlist {#zlist}
 
@@ -1430,7 +1419,7 @@ fn w32(x: Int) -> Int
 fn zlist(n: Int) -> List[Int]
 ```
 
-[Source: `std/jpeg.xo:430`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L430)
+[Source: `std/jpeg.xo:428`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L428)
 
 ### dec_new {#dec_new}
 
@@ -1438,7 +1427,7 @@ fn zlist(n: Int) -> List[Int]
 fn dec_new(data: Bytes) -> Dec
 ```
 
-[Source: `std/jpeg.xo:500`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L500)
+[Source: `std/jpeg.xo:498`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L498)
 
 ### read_byte {#read_byte}
 
@@ -1448,7 +1437,7 @@ fn read_byte(var d: Dec) -> Int
 
 The next byte, or -1 at the end of the data (Go's io.ErrUnexpectedEOF).
 
-[Source: `std/jpeg.xo:519`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L519)
+[Source: `std/jpeg.xo:517`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L517)
 
 ### unread_stuffed {#unread_stuffed}
 
@@ -1459,7 +1448,7 @@ fn unread_stuffed(var d: Dec)
 Undoes the most recent read_byte_stuffed: gives a byte of data back from
 the bits to the data (Go's unreadByteStuffedByte).
 
-[Source: `std/jpeg.xo:531`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L531)
+[Source: `std/jpeg.xo:529`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L529)
 
 ### read_byte_stuffed {#read_byte_stuffed}
 
@@ -1470,7 +1459,7 @@ fn read_byte_stuffed(var d: Dec) -> Int
 The next byte of Huffman data: the byte, -1 at the end of the data, or -2
 for a 0xff not followed by 0x00 (Go's errMissingFF00).
 
-[Source: `std/jpeg.xo:543`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L543)
+[Source: `std/jpeg.xo:541`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L541)
 
 ### unread_overshoot {#unread_overshoot}
 
@@ -1480,7 +1469,7 @@ fn unread_overshoot(var d: Dec)
 
 The overshot bytes given back before a read that ignores byte stuffing.
 
-[Source: `std/jpeg.xo:579`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L579)
+[Source: `std/jpeg.xo:577`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L577)
 
 ### read_full {#read_full}
 
@@ -1491,7 +1480,7 @@ fn read_full(var d: Dec, n: Int) -> Int
 Reads n bytes without regard to byte stuffing: the offset of the first,
 or -1 when the data ends first.
 
-[Source: `std/jpeg.xo:590`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L590)
+[Source: `std/jpeg.xo:588`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L588)
 
 ### ignore {#ignore}
 
@@ -1499,7 +1488,7 @@ or -1 when the data ends first.
 fn ignore(var d: Dec, n: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:601`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L601)
+[Source: `std/jpeg.xo:599`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L599)
 
 ### ensure_nbits {#ensure_nbits}
 
@@ -1510,7 +1499,7 @@ fn ensure_nbits(var d: Dec, n: Int) -> Int
 Reads bytes until the bits hold n: 0, or the code of the failure (-1
 short Huffman data, -2 missing 0xff00).
 
-[Source: `std/jpeg.xo:612`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L612)
+[Source: `std/jpeg.xo:610`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L610)
 
 ### receive_extend {#receive_extend}
 
@@ -1520,7 +1509,7 @@ fn receive_extend(var d: Dec, t: Int) -> Int
 
 RECEIVE and EXTEND of section F.2.2.1; ERRV on failure.
 
-[Source: `std/jpeg.xo:633`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L633)
+[Source: `std/jpeg.xo:631`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L631)
 
 ### decode_huffman {#decode_huffman}
 
@@ -1531,7 +1520,7 @@ fn decode_huffman(var d: Dec, t: Int) -> Int
 The next Huffman coded value of table t, or a negative code (-1, -2 as
 ensure_nbits, -3 uninitialized table, -4 bad code).
 
-[Source: `std/jpeg.xo:652`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L652)
+[Source: `std/jpeg.xo:650`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L650)
 
 ### decode_bit {#decode_bit}
 
@@ -1541,7 +1530,7 @@ fn decode_bit(var d: Dec) -> Int
 
 One bit (0 or 1), or -1 with the code in d.ec.
 
-[Source: `std/jpeg.xo:699`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L699)
+[Source: `std/jpeg.xo:697`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L697)
 
 ### decode_bits {#decode_bits}
 
@@ -1551,7 +1540,7 @@ fn decode_bits(var d: Dec, n: Int) -> Int
 
 n bits, or -1 with the code in d.ec.
 
-[Source: `std/jpeg.xo:714`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L714)
+[Source: `std/jpeg.xo:712`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L712)
 
 ### byte_at {#byte_at}
 
@@ -1559,7 +1548,7 @@ n bits, or -1 with the code in d.ec.
 fn byte_at(d: Dec, at: Int) -> Int
 ```
 
-[Source: `std/jpeg.xo:728`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L728)
+[Source: `std/jpeg.xo:726`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L726)
 
 ### process_dht {#process_dht}
 
@@ -1567,7 +1556,7 @@ fn byte_at(d: Dec, at: Int) -> Int
 fn process_dht(var d: Dec, n0: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:730`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L730)
+[Source: `std/jpeg.xo:728`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L728)
 
 ### process_dqt {#process_dqt}
 
@@ -1575,7 +1564,7 @@ fn process_dht(var d: Dec, n0: Int) -> () ! JpegErr
 fn process_dqt(var d: Dec, n0: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:815`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L815)
+[Source: `std/jpeg.xo:813`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L813)
 
 ### process_dri {#process_dri}
 
@@ -1583,7 +1572,7 @@ fn process_dqt(var d: Dec, n0: Int) -> () ! JpegErr
 fn process_dri(var d: Dec, n: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:864`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L864)
+[Source: `std/jpeg.xo:862`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L862)
 
 ### process_app0 {#process_app0}
 
@@ -1591,7 +1580,7 @@ fn process_dri(var d: Dec, n: Int) -> () ! JpegErr
 fn process_app0(var d: Dec, n0: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:875`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L875)
+[Source: `std/jpeg.xo:873`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L873)
 
 ### process_app14 {#process_app14}
 
@@ -1599,7 +1588,7 @@ fn process_app0(var d: Dec, n0: Int) -> () ! JpegErr
 fn process_app14(var d: Dec, n0: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:891`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L891)
+[Source: `std/jpeg.xo:889`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L889)
 
 ### process_sof {#process_sof}
 
@@ -1607,7 +1596,7 @@ fn process_app14(var d: Dec, n0: Int) -> () ! JpegErr
 fn process_sof(var d: Dec, n: Int) -> () ! JpegErr
 ```
 
-[Source: `std/jpeg.xo:910`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L910)
+[Source: `std/jpeg.xo:908`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L908)
 
 ### make_img {#make_img}
 
@@ -1622,7 +1611,7 @@ scans decode; the planes and coefficients here grow to the blocks the
 scans reach (ensure_plane, ensure_coef), and a decode that fails early
 touches no more.
 
-[Source: `std/jpeg.xo:998`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L998)
+[Source: `std/jpeg.xo:996`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L996)
 
 ### ensure_plane {#ensure_plane}
 
@@ -1634,7 +1623,7 @@ Writes zero bytes to p until it holds need bytes (at most full): the
 rows before a block are zero until a scan stores them, as in Go's
 fresh planes.
 
-[Source: `std/jpeg.xo:1047`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1047)
+[Source: `std/jpeg.xo:1045`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1045)
 
 ### coef_at {#coef_at}
 
@@ -1645,7 +1634,7 @@ fn coef_at(d: Dec, ci: Int, bx: Int, by: Int) -> Int
 The index of the first coefficient of block (bx, by) of component ci
 in the MCU ordered store: block (bx, by) is in MCU (bx / h, by / v).
 
-[Source: `std/jpeg.xo:1067`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1067)
+[Source: `std/jpeg.xo:1065`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1065)
 
 ### coef_get {#coef_get}
 
@@ -1655,7 +1644,7 @@ fn coef_get(d: Dec, u: Int) -> Int
 
 Coefficient u: 0 past the store's end (a block no scan has written).
 
-[Source: `std/jpeg.xo:1075`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1075)
+[Source: `std/jpeg.xo:1073`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1073)
 
 ### coef_set {#coef_set}
 
@@ -1667,7 +1656,7 @@ Sets coefficient u to v, growing the store to u's block first: only a
 scan that writes a block grows the store (an end-of-band run skips
 blocks without a write, so it touches none).
 
-[Source: `std/jpeg.xo:1082`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1082)
+[Source: `std/jpeg.xo:1080`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1080)
 
 ### ensure_coef {#ensure_coef}
 
@@ -1678,7 +1667,7 @@ fn ensure_coef(var d: Dec, need: Int)
 Grows the coefficient store to need entries (doubling, at most the
 frame's), with zeros.
 
-[Source: `std/jpeg.xo:1091`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1091)
+[Source: `std/jpeg.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1089)
 
 ### reconstruct_block {#reconstruct_block}
 
@@ -1689,7 +1678,7 @@ fn reconstruct_block(var d: Dec, var b: List[Int], bx: Int, by: Int, ci: Int)
 Dequantizes, runs the inverse DCT and stores the block (Go's
 reconstructBlock).
 
-[Source: `std/jpeg.xo:1132`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1132)
+[Source: `std/jpeg.xo:1130`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1130)
 
 ### reconstruct_dc {#reconstruct_dc}
 
@@ -1703,7 +1692,7 @@ rows zero, and idct_cols then gives every pixel (that + 524288,
 wrapped) >> 20, so the 64 values are one (Go's idct computes the same
 through its all AC zero row shortcut and its column pass).
 
-[Source: `std/jpeg.xo:1147`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1147)
+[Source: `std/jpeg.xo:1145`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1145)
 
 ### store_block {#store_block}
 
@@ -1714,7 +1703,7 @@ fn store_block(var d: Dec, b: List[Int], bx: Int, by: Int, ci: Int)
 Stores block b, already through the inverse DCT, at (bx, by) of
 component ci's plane.
 
-[Source: `std/jpeg.xo:1158`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1158)
+[Source: `std/jpeg.xo:1156`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1156)
 
 ### refine_nonzeroes {#refine_nonzeroes}
 
@@ -1726,7 +1715,7 @@ Refines non-zero entries of b in zig-zag order, skipping the first nz zero
 entries when nz >= 0; the position it stopped at, or a negative bit error
 code.
 
-[Source: `std/jpeg.xo:1210`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1210)
+[Source: `std/jpeg.xo:1208`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1208)
 
 ### refine {#refine}
 
@@ -1736,7 +1725,7 @@ fn refine(var d: Dec, pb: Int, ta: Int, zig_start: Int, zig_end: Int, delta: Int
 
 A successive approximation refinement block (Go's refine, section G.1.2).
 
-[Source: `std/jpeg.xo:1241`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1241)
+[Source: `std/jpeg.xo:1239`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1239)
 
 ### find_rst {#find_rst}
 
@@ -1747,7 +1736,7 @@ fn find_rst(var d: Dec, expected: Int, t0_in: Int, t1_in: Int) -> () ! JpegErr
 Advances past the next RST marker that matches expected, given the two
 bytes t0 and t1 read where it should be (Go's findRST).
 
-[Source: `std/jpeg.xo:1314`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1314)
+[Source: `std/jpeg.xo:1312`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1312)
 
 ### load_block {#load_block}
 
@@ -1755,7 +1744,7 @@ bytes t0 and t1 read where it should be (Go's findRST).
 fn load_block(d: Dec, base: Int, var b: List[Int])
 ```
 
-[Source: `std/jpeg.xo:1345`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1345)
+[Source: `std/jpeg.xo:1343`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1343)
 
 ### process_sos {#process_sos}
 
@@ -1765,7 +1754,7 @@ fn process_sos(var d: Dec, n: Int, max_pixels: Int) -> () ! JpegErr
 
 A scan (Go's processSOS, section B.2.3).
 
-[Source: `std/jpeg.xo:1359`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1359)
+[Source: `std/jpeg.xo:1357`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1357)
 
 ### reconstruct_progressive {#reconstruct_progressive}
 
@@ -1776,7 +1765,7 @@ fn reconstruct_progressive(var d: Dec)
 Dequantizes and stores every block a progressive image gathered (Go's
 reconstructProgressiveImage).
 
-[Source: `std/jpeg.xo:1593`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1593)
+[Source: `std/jpeg.xo:1591`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1591)
 
 ### is_rgb {#is_rgb}
 
@@ -1786,7 +1775,7 @@ fn is_rgb(d: Dec) -> Bool
 
 Whether the 3 component image is RGB, not YCbCr (Go's isRGB).
 
-[Source: `std/jpeg.xo:1625`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1625)
+[Source: `std/jpeg.xo:1623`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1623)
 
 ### subsample_of {#subsample_of}
 
@@ -1794,7 +1783,7 @@ Whether the 3 component image is RGB, not YCbCr (Go's isRGB).
 fn subsample_of(d: Dec) -> image.Subsample
 ```
 
-[Source: `std/jpeg.xo:1635`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1635)
+[Source: `std/jpeg.xo:1633`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1633)
 
 ### crop {#crop}
 
@@ -1805,7 +1794,7 @@ fn crop(plane: Bytes, stride: Int, w: Int, h: Int) -> Bytes
 The part of a plane that is the image: rows of w bytes out of rows of
 stride bytes.
 
-[Source: `std/jpeg.xo:1657`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1657)
+[Source: `std/jpeg.xo:1655`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1655)
 
 ### ycbcr_rgb {#ycbcr_rgb}
 
@@ -1815,7 +1804,7 @@ fn ycbcr_rgb(y: Int, cb: Int, cr: Int) -> Int
 
 color.YCbCrToRGB: three bytes packed as r \<\< 16 | g \<\< 8 | b.
 
-[Source: `std/jpeg.xo:1669`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1669)
+[Source: `std/jpeg.xo:1667`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1667)
 
 ### chroma_dims {#chroma_dims}
 
@@ -1823,7 +1812,7 @@ color.YCbCrToRGB: three bytes packed as r \<\< 16 | g \<\< 8 | b.
 fn chroma_dims(sub: image.Subsample, w: Int, h: Int) -> (Int, Int)
 ```
 
-[Source: `std/jpeg.xo:1686`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1686)
+[Source: `std/jpeg.xo:1684`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1684)
 
 ### ratios {#ratios}
 
@@ -1831,7 +1820,7 @@ fn chroma_dims(sub: image.Subsample, w: Int, h: Int) -> (Int, Int)
 fn ratios(sub: image.Subsample) -> (Int, Int)
 ```
 
-[Source: `std/jpeg.xo:1697`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1697)
+[Source: `std/jpeg.xo:1695`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1695)
 
 ### finish {#finish}
 
@@ -1841,7 +1830,7 @@ fn finish(var d: Dec) -> image.Image ! JpegErr
 
 The result once the segments are read (the end of Go's decode).
 
-[Source: `std/jpeg.xo:1709`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1709)
+[Source: `std/jpeg.xo:1707`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1707)
 
 ### segments {#segments}
 
@@ -1853,7 +1842,7 @@ Reads the segments; with config_only stops at the first scan (or after
 the frame header of a JFIF file), as Go's decode does. Ok(true) means the
 image is complete (EOI seen).
 
-[Source: `std/jpeg.xo:1794`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1794)
+[Source: `std/jpeg.xo:1792`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1792)
 
 ### idct_rows {#idct_rows}
 
@@ -1861,7 +1850,7 @@ image is complete (EOI seen).
 fn idct_rows(var b: List[Int])
 ```
 
-[Source: `std/jpeg.xo:1889`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1889)
+[Source: `std/jpeg.xo:1887`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1887)
 
 ### idct_cols {#idct_cols}
 
@@ -1869,7 +1858,7 @@ fn idct_rows(var b: List[Int])
 fn idct_cols(var b: List[Int])
 ```
 
-[Source: `std/jpeg.xo:1966`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1966)
+[Source: `std/jpeg.xo:1964`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L1964)
 
 ### enc_emit {#enc_emit}
 
@@ -1877,7 +1866,7 @@ fn idct_cols(var b: List[Int])
 fn enc_emit(var e: Enc, bits: Int, nb: Int)
 ```
 
-[Source: `std/jpeg.xo:2905`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2905)
+[Source: `std/jpeg.xo:2903`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2903)
 
 ### enc_lut {#enc_lut}
 
@@ -1888,7 +1877,7 @@ fn enc_lut(count: List[Int], value: List[Int]) -> List[Int]
 A look-up table of a Huffman specification: the codeword size in the high
 bits (shifted by 24) and the codeword in the low 24 (Go's huffmanLUT).
 
-[Source: `std/jpeg.xo:2921`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2921)
+[Source: `std/jpeg.xo:2919`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2919)
 
 ### enc_huff {#enc_huff}
 
@@ -1896,7 +1885,7 @@ bits (shifted by 24) and the codeword in the low 24 (Go's huffmanLUT).
 fn enc_huff(var e: Enc, lut: List[Int], value: Int)
 ```
 
-[Source: `std/jpeg.xo:2937`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2937)
+[Source: `std/jpeg.xo:2935`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2935)
 
 ### enc_huff_rle {#enc_huff_rle}
 
@@ -1904,7 +1893,7 @@ fn enc_huff(var e: Enc, lut: List[Int], value: Int)
 fn enc_huff_rle(var e: Enc, lut: List[Int], run: Int, value: Int)
 ```
 
-[Source: `std/jpeg.xo:2942`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2942)
+[Source: `std/jpeg.xo:2940`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2940)
 
 ### enc_div {#enc_div}
 
@@ -1916,7 +1905,7 @@ Go's div: a / d rounded to the nearest integer, not toward zero, as a
 multiply by m = ceil(2^31 / d) (exact for |a| below 2^20, d below 2^11
 here; the coefficients are below 2^15).
 
-[Source: `std/jpeg.xo:2967`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2967)
+[Source: `std/jpeg.xo:2965`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2965)
 
 ### enc_divs {#enc_divs}
 
@@ -1926,7 +1915,7 @@ fn enc_divs(quant: List[Int]) -> List[Int]
 
 The divisors 8 * quant and their multipliers for enc_div.
 
-[Source: `std/jpeg.xo:2975`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2975)
+[Source: `std/jpeg.xo:2973`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2973)
 
 ### fdct {#fdct}
 
@@ -1936,7 +1925,7 @@ fn fdct(var b: List[Int], off: Int)
 
 The forward DCT of Go's dct.go on the 64 values of b at off, in place.
 
-[Source: `std/jpeg.xo:2987`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2987)
+[Source: `std/jpeg.xo:2985`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L2985)
 
 ### enc_block {#enc_block}
 
@@ -1947,7 +1936,7 @@ fn enc_block(var e: Enc, var b: List[Int], off: Int, dv: List[Int], dc_lut: List
 Go's writeBlock: the block at off (natural order), quantized with q and
 written; the DC value (post quantization) is returned.
 
-[Source: `std/jpeg.xo:3120`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3120)
+[Source: `std/jpeg.xo:3118`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3118)
 
 ### rgb_ycc {#rgb_ycc}
 
@@ -1957,7 +1946,7 @@ fn rgb_ycc(r: Int, g: Int, b: Int) -> (Int, Int, Int)
 
 color.RGBToYCbCr.
 
-[Source: `std/jpeg.xo:3147`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3147)
+[Source: `std/jpeg.xo:3145`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3145)
 
 ### min2 {#min2}
 
@@ -1965,7 +1954,7 @@ color.RGBToYCbCr.
 fn min2(a: Int, b: Int) -> Int
 ```
 
-[Source: `std/jpeg.xo:3170`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3170)
+[Source: `std/jpeg.xo:3168`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3168)
 
 ### enc_scale {#enc_scale}
 
@@ -1976,4 +1965,4 @@ fn enc_scale(var dst: List[Int], src: List[Int])
 Go's scale: the 16x16 region of the four blocks at 256 of src to the 8x8
 block at 0 of dst.
 
-[Source: `std/jpeg.xo:3174`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3174)
+[Source: `std/jpeg.xo:3172`](https://github.com/xo-lang/xo/blob/main/std/jpeg.xo#L3172)

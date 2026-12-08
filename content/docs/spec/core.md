@@ -6,12 +6,12 @@ description: "Syntax and semantics of Xo: types, errors, concurrency, effects, m
 toc: true
 hideTitle: true
 source: "https://github.com/xo-lang/xo/blob/main/spec/core.md"
-status: "draft 0.59 (2026-12-03; 0.58 tagged as toolchain v0.58.0, decision 0089)"
+status: "draft 0.61 (2026-12-08; 0.60 tagged as toolchain v0.60.0, decision 0089)"
 generated: "scripts/sync-content.py from spec/core.md; edit the source, not this file"
 ---
 # Xo Language Specification (Core)
 
-Status: draft 0.59 (2026-12-03; 0.58 tagged as toolchain v0.58.0, decision 0089)
+Status: draft 0.61 (2026-12-08; 0.60 tagged as toolchain v0.60.0, decision 0089)
 Edition: preview (the only edition before 1.0, decision 0155)
 Companion: `spec/std.md` (prelude methods and standard library surface)
 
@@ -21,9 +21,20 @@ fast builds, static binaries, a strong standard library, a compatibility
 promise) and is designed so that an AI agent can write, check, build, and debug
 programs for any OS with fast, structured, unambiguous feedback.
 
-## Changes in 0.59
+## Changes in 0.61
 
 None yet.
+
+## Changes in 0.60
+
+- 2.1: `Float16` and `BFloat16` gain exact single-rounding arithmetic (`+`, `-`, `*`, `/`, `%`, compound assignment, unary `-`) and typed float literals (decision 0795, amending 0755).
+- 4.6: ADR 0770 GPU kernel signature checking extends to GLSL (`.comp`) and compiled SPIR-V (`.spv`) compute shaders, alongside Metal `.metal`.
+- 6.6, 10.6: caller location at compile time: `uses caller` marks a function that receives its call site, `CallSite.caller()` reads it, and marked wrappers pass the outer site on (`XO1406`, `XO1407`; decision 0800).
+- 4.6, 10.6: `@shape` static and symbolic shape checking for `std/ndarray` (`XO1530` to `XO1532`, decision 0794).
+
+## Changes in 0.59
+
+- 10.6: the 0.58 image bridges are removed (decision 0775, task #1234): `png.image` (write `image.blank`), `jpeg.Subsample` (write `image.Subsample`), `image.from_png`, `Image.to_png`, `image.from_jpeg` and `Image.to_jpeg` (drop the call: png and jpeg decode to and encode `image.Image`). Each name keeps a `// xo:removed 0.59` tombstone, so a use fails with `XO0601` and a note naming what to write.
 
 ## Changes in 0.58
 
@@ -882,12 +893,16 @@ Operators on `Duration` and `Time`:
 Methods (`d.seconds() -> Float`, `d.scale(f: Float) -> Duration`, and more) are
 listed in `spec/std.md`.
 
-`Float16` and `BFloat16` (decision 0755) are 16 bit float storage types:
+`Float16` and `BFloat16` (decisions 0755, 0795) are 16 bit float types:
 IEEE 754 binary16, and the high 16 bits of a binary32. A value is held,
 packed in 2 bytes in a `List` or a `View`, compared and ordered by its
-widened value (the float rules above), converted and printed. They have
-no arithmetic and no literals: `a + b` on two of them is a compile error
-that names the conversion, and `Float16(1.5)` folds at compile time.
+widened value (the float rules above), converted, formatted and printed.
+Typed float literals (`let h: Float16 = 1.5`) infer the target half type,
+unary `-` flips the sign bit (`-Float16(0.0)` is negative zero), and
+binary `+`, `-`, `*`, `/`, `%` (and compound assignments) widen both
+operands to `Float`, compute in IEEE binary64, and round once to nearest,
+ties to even (zero double rounding on `+`, `-`, `*`, `/`; mixed
+half/float operands remain a compile error `XO0406`).
 `Float32(h)` and `Float(h)` widen exactly. `Float16(x)` and `BFloat16(x)`
 from a `Float32` or a `Float` round once to nearest, ties to even; a
 magnitude past the largest finite value becomes an infinity (as
@@ -2692,13 +2707,38 @@ or by the std module's per-backend implementation file.
     is a float's bits, any other read an integer. The other kind is
     `XO1529`. A word read both ways or not at all, an untagged
     expression, and a tagged call of the literal 0 are not compared.
-  A kernel is read from Metal Shading Language source: `kernel void
-  NAME(...)`, an explicit template instantiation with a `host_name`,
-  and a function-like macro whose first parameter names the kernel it
-  defines. A one parameter macro that stands for buffer parameters in a
-  parameter list (`POOL(0)`, its text `device const uint *c0
-  [[buffer(n0)]], ... [[buffer(n0 + 1)]]`) is expanded where it is
-  used, so its slots are read.
+  A kernel is read from Metal Shading Language source (`.metal`:
+  `kernel void NAME(...)`, an explicit template instantiation with a
+  `host_name`, and a function-like macro whose first parameter names the
+  kernel it defines; a one parameter macro `POOL(0)` in a parameter list
+  is expanded where used), from GLSL compute shader source (`.comp`,
+  `.glsl`: `layout(set = ..., binding = N) [readonly|writeonly] buffer`,
+  `layout(push_constant)` fields, `uintBitsToFloat`/`intBitsToFloat`, and
+  `// xo:kernel NAME` defaulting to `"main"`), and from compiled SPIR-V
+  binaries (`Bytes` constants embedding `.spv`: `OpEntryPoint GLCompute`,
+  `Binding`/`NonWritable` decorations, storage buffer element types,
+  push constant struct members, and float `OpBitcast` usage). Direct-embed
+  `@kernel_new` calls passing an embedded `.comp`/`.glsl`/`.spv`
+  constant also resolve each field directly without listing every shader
+  in `@kernel_source:`.
+- **Tensor shape markers** (decision 0794). Doc comments on functions,
+  methods, and struct fields may declare static or symbolic tensor shape
+  contracts checked across `std/ndarray` constructors, zero-copy views
+  (`transpose`, `permute`, `swap_axes`, `reshape`, `slice_axis`,
+  `squeeze`, `unsqueeze`, `broadcast_to`), assignments, struct literals,
+  and function returns:
+  - `@shape PARAM: [D0, D1, ...]` and `@shape return: [D0, ...]` on
+    functions/methods (`@shape self: [...]` for a receiver).
+  - `@shape: [D0, ...]` on struct fields, or trailing shape brackets on
+    `@kernel_buf: [const] TYPE[D0, ...]`.
+  - Each dimension is a non-negative integer (`4`), a symbolic name
+    (`M`, `R`, `I`, `T`, `D`), or the dynamic escape hatch (`_`, `?`,
+    `DYN`, matching any dimension at compile time; `.dyn()` erases static
+    constraints on an expression). A leading `...` matches zero or more
+    leading dimensions (`[..., D]`).
+  - Mismatches report `XO1530` (shape/dimension mismatch), `XO1531`
+    (rank mismatch), and `XO1532` (invalid static reshape, permute, or
+    axis).
 - Generated binding files are rewritten by `xo bind --c` and are never
   edited.
 
@@ -3347,6 +3387,49 @@ native runtime:
 
 The Go backend checks the rules and the loop bounds; it has no sections.
 
+### 6.6 Caller location
+
+```
+fn note(msg: Str) -> Str uses caller {
+  let at = CallSite.caller()
+  "${at.file}:${at.line} in ${at.function}: ${msg}"
+}
+
+fn load() -> Str {
+  note("missing key")   // "main.xo:7 in load: missing key"
+}
+```
+
+`uses caller` on a function or method declaration marks it as
+**tracking its caller** (decision 0800). Like `realtime` it is written in
+the uses clause but is not an effect: callers do not declare it.
+
+- Every call of a marked function passes it the call site, fixed at
+  compile time: the prelude struct `CallSite { function: Str, file: Str,
+  line: Int }`. `function` is the declared function the call is written
+  in (`load`, `Server.handle`; a call inside a closure names the function
+  the closure is written in), `file` is the source file's path relative
+  to its module's root (`/`-separated, so two machines build the same
+  text; a std file is `std/NAME.xo`), and `line` is the line the call
+  starts on.
+- `CallSite.caller()` gives the call site of the marked function it is
+  written in. It is `XO1406` anywhere else: in an unmarked function, at
+  the top level, or in a closure (a closure has no call site of its
+  own).
+- A marked function that calls another marked function passes its own
+  call site on, so a wrapper reports where it was called rather than the
+  line inside it (Go's `runtime.Caller(skip)` with the wrapper's frames
+  skipped; Rust's `#[track_caller]`). A wrapper that should report its own
+  line is left unmarked.
+- A marked function is only called directly: naming it as a value (a
+  function value or a method value) is `XO1407`, and a marked method does
+  not satisfy an interface's method (the type does not implement the
+  interface).
+- Nothing is walked at run time and no debug information is read: a call
+  costs one constant argument, the same on every backend (arm64, amd64,
+  LLVM and wasm), in stripped builds too, and inlining does not change
+  the answer.
+
 ---
 
 ## 7. Concurrency [P1 basic, P2 deterministic]
@@ -3849,6 +3932,15 @@ test "retries after 503" {
   Without `--real` such a test is skipped, and the summary line names every
   skip's reason (`ok: 1 passed, 0 failed, 1 skipped (1 uses net: run with
   --real)`; decision 0437).
+- `xo test --fuzz` fuzzes a property test whose declared effects are only
+  `rand` and `clock` (`test "x" for v: T uses rand { ... }`) on the fakes,
+  with or without `--real`; one declaring another effect is not fuzzed
+  (decision 0786). In every property case `os.rand`'s methods draw from the
+  case's generator, as choices like the inputs': they differ by case
+  seed, replay from the case's seed or corpus file, and shrink. The clock
+  is virtual, at the same start in each case. A failing case with typed
+  inputs whose body drew from `os.rand` reports `(os.rand drew N
+  choices)` after its inputs.
 - The summary line counts the written tests (test blocks and property
   tests); the generated contract checks (`contract fuzz: MODULE.F`) are
   counted apart, in a note on the same line, with or without `-v`:
@@ -3886,11 +3978,11 @@ test "retries after 503" {
 
 | Command | Purpose |
 |---|---|
-| `xo build [--targets=all\|os/arch,...] [--no-gc] [--tzdata=embedded\|system] [--ci] [--release] [--debug-contracts\|--dbg\|--error-args\|--profile-support\|--trace-support=on\|off] [--debug-info=on\|off\|split] [--opt=O0..O3 (native: O0)] [--stamp NAME=VALUE]...` | Build static binaries; `--stamp` (repeatable, also `xo run`) sets a `const NAME: Str = "..."` of the main module to VALUE for this build, else `XO1501`, and is recorded in the build information so `xo replay` rebuilds the same program (decision 0165); `--no-gc` on a native backend without a garbage collector (below); `--tzdata=system` reads time zones from the host instead of embedding the ones the program uses (std.md 13); `--ci` fails before building on an unformatted file (10.5) or a `dbg` left in code (11.4); `--release` is the release preset (8, decision 0354): `requires(debug)` and `ensures(debug)` compiled out, `dbg` off, no debug information, the native runtime's profiler and execution trace recorder left out, `--opt=O2`; each of those settings has its own flag, in any build, that wins over the preset; `--error-args=off` drops parameter values from error frames (11.1); `-s` leaves debug information and local symbols out of a native binary. Builds are debug builds otherwise, and `xo run` and `xo test` always are |
+| `xo build [--targets=all\|os/arch,...] [--no-gc] [--tzdata=embedded\|system] [--ci] [--release] [--debug-contracts\|--dbg\|--error-args\|--profile-support\|--trace-support=on\|off] [--debug-info=on\|off\|split] [--opt=O0..O3 (native: O0)] [--stamp NAME=VALUE]...` | Build static binaries; `--stamp` (repeatable, also `xo run`) sets a `const NAME: Str = "..."` of the main module to VALUE for this build, else `XO1501`, and is recorded in the build information so `xo replay` rebuilds the same program (decision 0165); `--no-gc` on a native backend without a garbage collector (below); `--tzdata=system` reads time zones from the host instead of embedding the ones the program uses (std.md 13); `--ci` fails before building on an unformatted file (10.5) or a `dbg` left in code (11.4); `--release` is the release preset (8, decision 0354): `requires(debug)` and `ensures(debug)` compiled out, `dbg` off, no debug information, the native runtime's profiler and execution trace recorder left out, `--opt=O2`; each of those settings has its own flag, in any build, that wins over the preset; `--error-args=off` drops parameter values from error frames (11.1); `-s` leaves debug information and local symbols out of a native binary. Builds are debug builds otherwise, and `xo run` and `xo test` always are; `--cover=func` (or `XO_COVER=func`, decision 0790) gives every function, std's and the runtime's included, a hit byte set on entry, and the program writes the functions that ran at exit (normal end, `process.exit`, fault) to `XO_COVERPROFILE` (`%p` is the process id; default `xo-cover-%p.out`, `xo-cover.out` under WASI): a `mode: func` line, then one sorted `PATH FUNCTION` line per function that ran, PATH as the repository names it (`std/native/llrt/entry.xo entry.main`); `--cover=block` (task #1628) gives each block of the root module's own code (std's and the `_test.xo` files left out, every function counted, called or not) a hit byte instead and writes Go's `mode: set` profile, a `PATH:LINE.COL,LINE.COL STMTS COUNT` line a block, COUNT 0 or 1 |
 | `xo run [DIR]` | Build and run for the host the program in exactly DIR (default `.`), never one below it (decision 0345); `--profile=cpu\|heap\|cpu,heap` (XO_PROF, decision 0238) and `--trace=FILE` (XO_TRACE, decision 0240) on a native backend; `--check=free,guard,leak\|all` the memory checks (5.5, decision 0638); `--watch [--grace=D]` rebuilds after a source change and restarts the program only when the built binary changed (its builds record no source digests in the build information, so an edit that changes no code, such as a comment that moves no line, leaves it running; `xo version -m` of such a binary shows `-` for each source; a restart sends SIGTERM, up to `--grace`, default 5s, then SIGKILL; decision 0267). The signals that end `xo run` are sent on to the program, so it does not outlive `xo run`: SIGHUP as SIGHUP, SIGTERM as SIGTERM, and SIGINT as SIGTERM when standard input is not a terminal; on a terminal, Ctrl-C reaches the program through the process group (SIGALRM and SIGKILL still end `xo run` alone) |
 | `xo trace FILE [--json OUT] [--text]` | The execution trace a native program wrote under XO_TRACE as Chrome trace event JSON (Perfetto) and a summary (decision 0240) |
 | `xo check [--support[=false]] [--support-all] [--fix]` | Parse and type check all targets, no codegen, by the rules of the native backends (`use c` is valid); when the check finds no error, the native backends' support check (XO1201) follows by default, lowering every function of the named directories' modules, a library's too (decision 0523); a walk (`DIR/...`) runs it only with `--support` (then on every walked module), `--support=false` skips it, `--support-all` runs it on every module of the workspace; `--fix` first applies the machine fixes (below) |
-| `xo test [--seed=N] [--explore=N] [--cases=N] [--fuzz[=PATTERN]] [--fuzztime=D] [--ref] [--timeout=D] [--max-mem=SIZE] [--real] [--watch]` | Tests, contract fuzzing, property tests (`--cases` per property test and fuzzed function, default 100; `--timeout` the real time each test may take, default 60s, 0 for none, 9.2; `--max-mem` each test process's memory budget, default 4G (4 GiB) or XO_MAX_MEM, `off` for none, decision 0782); deterministic scheduling. `--fuzz` runs only the property tests whose name matches PATTERN (all without one), each for `--fuzztime` (default 1m) or `--cases` cases, and saves each one's first failure, shrunk, to `testdata/fuzz/NAME/` beside the module, which plain `xo test` replays (decision 0764); `--ref` also checks the tests' `testing.Gen.expect` answers with their Go reference programs and stores Go's answers in the saved file (std 8.5); a `--fuzz` run is never cached, and the test result cache keys on the corpus files. `--watch` reruns, after each change, only the tests the change reaches (decision 0267). Doc comment examples are [P2] (1.2) |
+| `xo test [--seed=N] [--explore=N] [--cases=N] [--fuzz[=PATTERN]] [--fuzztime=D] [--ref] [--timeout=D] [--max-mem=SIZE] [--real] [--watch]` | Tests, contract fuzzing, property tests (`--cases` per property test and fuzzed function, default 100; `--timeout` the real time each test may take, default 60s, 0 for none, 9.2; `--max-mem` each test process's memory budget, default 4G (4 GiB) or XO_MAX_MEM, `off` for none, decision 0782); deterministic scheduling. `--fuzz` runs only the property tests whose name matches PATTERN (all without one), each for `--fuzztime` (default 1m) or `--cases` cases, and saves each one's first failure, shrunk, to `testdata/fuzz/NAME/` beside the module, which plain `xo test` replays (decision 0764); `--ref` also checks the tests' `testing.Gen.expect` answers with their Go reference programs and stores Go's answers in the saved file (std 8.5); a `--fuzz` run is never cached, and the test result cache keys on the corpus files. `--watch` reruns, after each change, only the tests the change reaches (decision 0267). `--cover=func` (or `XO_COVER=func`, decision 0790) records the functions the test processes ran, merged into `--coverprofile` (or `XO_COVERPROFILE`, default `xo-cover.out`; a path with `%p` keeps one profile a process): a `mode: func` line, then one sorted `PATH FUNCTION` line per function that ran, std's and the runtime's included; `--cover=block` merges Go's `mode: set` block profile instead and prints each directory's `DIR: coverage: N% of statements`. Doc comment examples are [P2] (1.2) |
 | `xo dump <pid>` | Task tree of a running program (11.4) |
 | `xo mcp` | Model Context Protocol server over stdio: `check` (with an optional `fix`), `query`, `edit`, `explain`, `fmt`, `test`, `build` tools returning compact JSON |
 | `xo lsp` | Language Server Protocol server over stdio for editors: diagnostics with quick fixes, hover, definition, references, rename, document symbols, semantic tokens, formatting |
@@ -3922,13 +4014,15 @@ terminal, JSON is the default for `query`.
 **What a build checks** (decision 0517). `xo build` and `xo run` check
 every declaration of every module, and every function body of the
 modules they are given (the root modules); a dependency's function body
-is parsed and checked when the build reaches it. A dependency function
+is parsed and checked when the build reaches it, its effects included
+(a reached body's XO0701 fails the build). A dependency function
 the program never calls is not checked by the build, so a type error in
 it does not fail the build. Its declared effects and capabilities are
 checked at every call, and a dependency's non-`pub` method that another
 module may call (a prelude interface's `display` or `debug`, 2.4) is
 always checked. `xo check`, `xo test`, and `xo vet` of a module check all
-of its bodies, and `xo get` checks each newly required version in full
+of its bodies; a dependency's `_test.xo` files are its own, checked only
+when it is itself the module given. `xo get` checks each newly required version in full
 once (above). `XO_DEP_LAZY=0` makes a build check every body.
 
 **Help and usage errors.** `xo help` lists every command with a one line
@@ -4295,6 +4389,7 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO0415` | error | checker | a top-level constant's initializer performs an effect (core 3.1, decision 0332) |
 | `XO0416` | error | checker | a constant's value holds a handle (`Mutex`, `Chan`, `Atomic`, `Task`, a file) (core 3.1, decision 0332) |
 | `XO0420` | error | checker | constant std/time layout is invalid: unknown field, bad field form, or stray brace (std.md 13.3) |
+| `XO0443` | error | checker | a constant byte argument has the wrong length for a std function that needs exactly N bytes (`random.seeded`'s 32 byte seed); the run time check stays |
 | `XO0421` | error | checker | integer literal does not fit the integer type it takes in context (1.6) |
 | `XO0422` | error | checker | unknown or repeated wire name option; the options are `omitempty` and `string` (core 2.2, decisions 0309, 0555); for `derive Proto`, a bad field number, a repeated number or an unknown option (decision 0530); for `derive Cbor(tag:)`, a tag number CBOR fixes (0 to 3, 55799; decision 0665) |
 | `XO0423` | error | checker | a field has two wire strings for one format (`json "a" json "b"`) (core 2.2, decision 0315) |
@@ -4420,6 +4515,8 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO1403` | error | checker | call in a real-time function of a function that is not real-time, a function value, or an interface method |
 | `XO1404` | error | checker | recursion among real-time functions |
 | `XO1405` | error | checker | blocking operation (channel, Mutex, scope, select, task) or capability effect in a real-time function |
+| `XO1406` | error | checker | `CallSite.caller()` outside a function marked `uses caller` (in an unmarked function, at the top level, or in a closure; core 6.6, decision 0800) |
+| `XO1407` | error | checker | a function marked `uses caller` named as a value (a function or method value): it is only called directly (core 6.6, decision 0800) |
 | `XO1501` | error | build | `--stamp NAME=VALUE` names no `const NAME: Str = "..."` (a plain string literal) of the main module (decision 0165) |
 | `XO1502` | error | build | the go command the Go backend runs (`$XO_GO`, else `go` on PATH) is older than Go 1.24, the oldest Go that builds generated programs and the runtime (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
 | `XO1503` | error | build | the Go backend finds no go command: `$XO_GO` is not an executable file, or there is no `go` on PATH; the native backends need none (decision 0176) Retired with the Go backend (decision 0746 stage 4): no build reports it. |
@@ -4447,6 +4544,9 @@ decision 0215); a test (internal/repotest) keeps this table equal to it.
 | `XO1528` | error | checker | a buffer whose field is tagged `@kernel_buf: const ...` is passed to a kernel slot the source declares without `const` (decision 0770) |
 | `XO1527` | error | checker | a kernel name that two of a struct's `@kernel_source` files declare with different buffers or parameter words (decision 0770) |
 | `XO1526` | error | checker | a buffer whose field is tagged `@kernel_buf: TYPE` is passed to a kernel slot of another element type (decision 0770 stage 2) |
+| `XO1530` | error | checker | a tensor expression's static or symbolic dimension disagrees with the expected shape contract (`@shape`, `matmul`, `rmsnorm`, broadcast; decision 0794) |
+| `XO1531` | error | checker | a tensor expression's rank differs from what a `@shape` contract or fixed-rank `std/ndarray` operation requires (decision 0794) |
+| `XO1532` | error | checker | invalid static `reshape`, `permute`, axis index, or element count on a `std/ndarray` operation (decision 0794) |
 | `XO1521` | error | build | a Linux program linked with no C library (no `use c`, decision 0206), built with the LLVM backend and `$XO_CLANG`, whose link adds an object (a clang wrapper's) that calls a symbol such a link does not define; found before the compile by a probe link through that clang, and names the object and the symbol (`XO_NOLIBC=0` links the C library) |
 
 `XO1001` is reserved: no `std/sys/<os>` module exists yet (14), so it is
@@ -4939,7 +5039,9 @@ that is not a command), and `ok`. With `ok` false the object has `error`
   status 70); `"exited"` with `status`; `"signaled"` with `signal`;
   `"timeout"` with `ms` (`--timeout`: no stop within it, the program
   ended or, attached, detached and left running);
-  `"ended"` (an attached program's end).
+  `"ended"` (an attached program's end); `"gone"` (Linux and FreeBSD:
+  the program is no longer there to wait for and its end was not seen,
+  so no status).
 - `attach`: `stop` `"attached"` with `pid`, `slide` (`"0x..."`),
   `threads` (their count), `thread` and `frame`.
 - `backtrace`: `frames`, each `{index, pc, function, inlined, file, path,

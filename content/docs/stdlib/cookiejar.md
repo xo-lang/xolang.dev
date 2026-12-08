@@ -116,7 +116,7 @@ The cookies to send with a request for url (Jar.Cookies): name, value
 and quoted only, the longest path first, then the earliest created.
 Expired cookies are dropped.
 
-[Source: `std/cookiejar.xo:127`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L127)
+[Source: `std/cookiejar.xo:125`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L125)
 
 #### Jar.clear {#Jar.clear}
 
@@ -126,7 +126,7 @@ pub fn (j: Jar) clear()
 
 Forgets every cookie.
 
-[Source: `std/cookiejar.xo:224`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L224)
+[Source: `std/cookiejar.xo:219`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L219)
 
 ## Functions
 
@@ -166,7 +166,7 @@ fn has_dot_suffix(s: Str, suffix: Str) -> Bool
 
 hasDotSuffix: s ends in ".suffix".
 
-[Source: `std/cookiejar.xo:231`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L231)
+[Source: `std/cookiejar.xo:226`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L226)
 
 ### is_ascii {#is_ascii}
 
@@ -174,7 +174,7 @@ hasDotSuffix: s ends in ".suffix".
 fn is_ascii(s: Str) -> Bool
 ```
 
-[Source: `std/cookiejar.xo:235`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L235)
+[Source: `std/cookiejar.xo:230`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L230)
 
 ### ipv4_chars {#ipv4_chars}
 
@@ -186,7 +186,7 @@ Whether s has only digits and dots, as an IPv4 address does: a host
 name fails here without a parse and its error (Go's ParseIP fails
 without one).
 
-[Source: `std/cookiejar.xo:247`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L247)
+[Source: `std/cookiejar.xo:242`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L242)
 
 ### is_ip {#is_ip}
 
@@ -197,7 +197,7 @@ fn is_ip(host: Str) -> Bool
 isIP: a host with a colon or a percent is an IPv6 address, else an
 address that parses.
 
-[Source: `std/cookiejar.xo:258`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L258)
+[Source: `std/cookiejar.xo:253`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L253)
 
 ### canonical_host {#canonical_host}
 
@@ -209,7 +209,7 @@ canonicalHost: the host without a trailing dot, lower case; None for a
 host that is not ASCII. Go strips the brackets of an IPv6 host only with
 a port (SplitHostPort), so does this when the Url has one.
 
-[Source: `std/cookiejar.xo:274`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L274)
+[Source: `std/cookiejar.xo:269`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L269)
 
 ### to_ascii {#to_ascii}
 
@@ -221,7 +221,7 @@ toASCII (Go's cookiejar punycode.go): each label that is not ASCII
 punycode encoded with the "xn--" prefix, as written (no IDNA mapping);
 None for a label too long to encode.
 
-[Source: `std/cookiejar.xo:287`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L287)
+[Source: `std/cookiejar.xo:282`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L282)
 
 ### puny_encode {#puny_encode}
 
@@ -233,7 +233,7 @@ Go's cookiejar encode (RFC 3492 punycode): prefix, the label's ASCII
 runes, a "-" when there are any, then the deltas of the others; None
 where Go's int32 delta overflows.
 
-[Source: `std/cookiejar.xo:305`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L305)
+[Source: `std/cookiejar.xo:300`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L300)
 
 ### puny_digit {#puny_digit}
 
@@ -241,7 +241,7 @@ where Go's int32 delta overflows.
 fn puny_digit(d: Int) -> UInt8
 ```
 
-[Source: `std/cookiejar.xo:377`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L377)
+[Source: `std/cookiejar.xo:372`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L372)
 
 ### puny_adapt {#puny_adapt}
 
@@ -249,7 +249,7 @@ fn puny_digit(d: Int) -> UInt8
 fn puny_adapt(delta0: Int, num_points: Int, first: Bool) -> Int
 ```
 
-[Source: `std/cookiejar.xo:381`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L381)
+[Source: `std/cookiejar.xo:376`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L376)
 
 ### jar_key {#jar_key}
 
@@ -260,7 +260,7 @@ fn jar_key(host: Str, psl: Bool) -> Str
 jarKey: the registrable domain with the public suffix list (psl),
 else the last two labels; the host when there is none.
 
-[Source: `std/cookiejar.xo:394`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L394)
+[Source: `std/cookiejar.xo:389`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L389)
 
 ### default_path {#default_path}
 
@@ -268,7 +268,7 @@ else the last two labels; the host when there is none.
 fn default_path(path: Str) -> Str
 ```
 
-[Source: `std/cookiejar.xo:419`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L419)
+[Source: `std/cookiejar.xo:414`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L414)
 
 ### entry_id {#entry_id}
 
@@ -276,7 +276,7 @@ fn default_path(path: Str) -> Str
 fn entry_id(domain: Str, path: Str, name: Str) -> Str
 ```
 
-[Source: `std/cookiejar.xo:430`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L430)
+[Source: `std/cookiejar.xo:425`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L425)
 
 ### domain_match {#domain_match}
 
@@ -284,7 +284,7 @@ fn entry_id(domain: Str, path: Str, name: Str) -> Str
 fn domain_match(e: Entry, host: Str) -> Bool
 ```
 
-[Source: `std/cookiejar.xo:432`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L432)
+[Source: `std/cookiejar.xo:427`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L427)
 
 ### path_match {#path_match}
 
@@ -292,7 +292,7 @@ fn domain_match(e: Entry, host: Str) -> Bool
 fn path_match(e: Entry, request_path: Str) -> Bool
 ```
 
-[Source: `std/cookiejar.xo:439`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L439)
+[Source: `std/cookiejar.xo:434`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L434)
 
 ### is_localhost {#is_localhost}
 
@@ -302,7 +302,7 @@ fn is_localhost(host0: Str) -> Bool
 
 isLocalhost: the last label of host is "localhost" (any case).
 
-[Source: `std/cookiejar.xo:455`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L455)
+[Source: `std/cookiejar.xo:450`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L450)
 
 ### secure_match {#secure_match}
 
@@ -313,7 +313,7 @@ fn secure_match(e: Entry, https: Bool) -> Bool
 secureMatch: a Secure cookie goes to https, and to localhost and loopback
 addresses over any scheme (as browsers do).
 
-[Source: `std/cookiejar.xo:466`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L466)
+[Source: `std/cookiejar.xo:461`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L461)
 
 ### should_send {#should_send}
 
@@ -321,7 +321,7 @@ addresses over any scheme (as browsers do).
 fn should_send(e: Entry, https: Bool, host: Str, path: Str) -> Bool
 ```
 
-[Source: `std/cookiejar.xo:479`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L479)
+[Source: `std/cookiejar.xo:474`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L474)
 
 ### url_host {#url_host}
 
@@ -335,7 +335,7 @@ canonicalHost strips them only with a port, so "[::1]" is a host name
 and "[::1]:8080" the IP ::1; parse_url strips them always, so they are
 put back for an IPv6 host without a port (task #871 b89).
 
-[Source: `std/cookiejar.xo:488`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L488)
+[Source: `std/cookiejar.xo:483`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L483)
 
 ### sends_before {#sends_before}
 
@@ -346,7 +346,7 @@ fn sends_before(a: Entry, b: Entry) -> Bool
 Whether a goes before b: the greater path first, then the earlier
 creation, then the lower sequence number.
 
-[Source: `std/cookiejar.xo:498`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L498)
+[Source: `std/cookiejar.xo:493`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L493)
 
 ### domain_and_type {#domain_and_type}
 
@@ -357,7 +357,7 @@ fn domain_and_type(host: Str, domain0: Str, psl: Bool) -> (Str, Bool)?
 domainAndType: the cookie's domain and whether it is host only, or None
 when the Domain attribute is not allowed.
 
-[Source: `std/cookiejar.xo:510`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L510)
+[Source: `std/cookiejar.xo:505`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L505)
 
 ### new_entry {#new_entry}
 
@@ -368,4 +368,4 @@ fn new_entry(c: http.Cookie, now: Time, def_path: Str, host: Str, psl: Bool) -> 
 newEntry: the entry of a cookie, or (when remove is true) a request to
 delete it; None for an illegal Domain.
 
-[Source: `std/cookiejar.xo:553`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L553)
+[Source: `std/cookiejar.xo:548`](https://github.com/xo-lang/xo/blob/main/std/cookiejar.xo#L548)

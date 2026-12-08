@@ -56,7 +56,6 @@ generated: "scripts/sync-content.py from `xo doc std/png`; edit the doc comments
   - method [`FlBits.get`](#FlBits.get)
   - method [`FlBits.sym`](#FlBits.sym)
 - type [`FlCode`](#FlCode)
-- fn [`image`](#image)
 - fn [`decode`](#decode)
 - fn [`decode_config`](#decode_config)
 - fn [`encode`](#encode)
@@ -109,7 +108,7 @@ generated: "scripts/sync-content.py from `xo doc std/png`; edit the doc comments
 const CT_GRAY: Int = 0
 ```
 
-[Source: `std/png.xo:226`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L226)
+[Source: `std/png.xo:227`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L227)
 
 ### CT_TRUE {#CT_TRUE}
 
@@ -117,7 +116,7 @@ const CT_GRAY: Int = 0
 const CT_TRUE: Int = 2
 ```
 
-[Source: `std/png.xo:228`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L228)
+[Source: `std/png.xo:229`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L229)
 
 ### CT_PAL {#CT_PAL}
 
@@ -125,7 +124,7 @@ const CT_TRUE: Int = 2
 const CT_PAL: Int = 3
 ```
 
-[Source: `std/png.xo:230`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L230)
+[Source: `std/png.xo:231`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L231)
 
 ### CT_GRAYA {#CT_GRAYA}
 
@@ -133,7 +132,7 @@ const CT_PAL: Int = 3
 const CT_GRAYA: Int = 4
 ```
 
-[Source: `std/png.xo:232`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L232)
+[Source: `std/png.xo:233`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L233)
 
 ### CT_TRUEA {#CT_TRUEA}
 
@@ -141,7 +140,7 @@ const CT_GRAYA: Int = 4
 const CT_TRUEA: Int = 6
 ```
 
-[Source: `std/png.xo:234`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L234)
+[Source: `std/png.xo:235`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L235)
 
 ### CB_G1 {#CB_G1}
 
@@ -149,7 +148,7 @@ const CT_TRUEA: Int = 6
 const CB_G1: Int = 1
 ```
 
-[Source: `std/png.xo:236`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L236)
+[Source: `std/png.xo:237`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L237)
 
 ### CB_G2 {#CB_G2}
 
@@ -157,7 +156,7 @@ const CB_G1: Int = 1
 const CB_G2: Int = 2
 ```
 
-[Source: `std/png.xo:238`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L238)
+[Source: `std/png.xo:239`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L239)
 
 ### CB_G4 {#CB_G4}
 
@@ -165,7 +164,7 @@ const CB_G2: Int = 2
 const CB_G4: Int = 3
 ```
 
-[Source: `std/png.xo:240`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L240)
+[Source: `std/png.xo:241`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L241)
 
 ### CB_G8 {#CB_G8}
 
@@ -173,7 +172,7 @@ const CB_G4: Int = 3
 const CB_G8: Int = 4
 ```
 
-[Source: `std/png.xo:242`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L242)
+[Source: `std/png.xo:243`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L243)
 
 ### CB_GA8 {#CB_GA8}
 
@@ -181,7 +180,7 @@ const CB_G8: Int = 4
 const CB_GA8: Int = 5
 ```
 
-[Source: `std/png.xo:244`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L244)
+[Source: `std/png.xo:245`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L245)
 
 ### CB_TC8 {#CB_TC8}
 
@@ -189,7 +188,7 @@ const CB_GA8: Int = 5
 const CB_TC8: Int = 6
 ```
 
-[Source: `std/png.xo:246`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L246)
+[Source: `std/png.xo:247`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L247)
 
 ### CB_P1 {#CB_P1}
 
@@ -197,7 +196,7 @@ const CB_TC8: Int = 6
 const CB_P1: Int = 7
 ```
 
-[Source: `std/png.xo:248`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L248)
+[Source: `std/png.xo:249`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L249)
 
 ### CB_P2 {#CB_P2}
 
@@ -205,7 +204,7 @@ const CB_P1: Int = 7
 const CB_P2: Int = 8
 ```
 
-[Source: `std/png.xo:250`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L250)
+[Source: `std/png.xo:251`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L251)
 
 ### CB_P4 {#CB_P4}
 
@@ -213,7 +212,7 @@ const CB_P2: Int = 8
 const CB_P4: Int = 9
 ```
 
-[Source: `std/png.xo:252`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L252)
+[Source: `std/png.xo:253`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L253)
 
 ### CB_P8 {#CB_P8}
 
@@ -221,7 +220,7 @@ const CB_P4: Int = 9
 const CB_P8: Int = 10
 ```
 
-[Source: `std/png.xo:254`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L254)
+[Source: `std/png.xo:255`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L255)
 
 ### CB_TCA8 {#CB_TCA8}
 
@@ -229,7 +228,7 @@ const CB_P8: Int = 10
 const CB_TCA8: Int = 11
 ```
 
-[Source: `std/png.xo:256`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L256)
+[Source: `std/png.xo:257`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L257)
 
 ### CB_G16 {#CB_G16}
 
@@ -237,7 +236,7 @@ const CB_TCA8: Int = 11
 const CB_G16: Int = 12
 ```
 
-[Source: `std/png.xo:258`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L258)
+[Source: `std/png.xo:259`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L259)
 
 ### CB_GA16 {#CB_GA16}
 
@@ -245,7 +244,7 @@ const CB_G16: Int = 12
 const CB_GA16: Int = 13
 ```
 
-[Source: `std/png.xo:260`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L260)
+[Source: `std/png.xo:261`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L261)
 
 ### CB_TC16 {#CB_TC16}
 
@@ -253,7 +252,7 @@ const CB_GA16: Int = 13
 const CB_TC16: Int = 14
 ```
 
-[Source: `std/png.xo:262`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L262)
+[Source: `std/png.xo:263`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L263)
 
 ### CB_TCA16 {#CB_TCA16}
 
@@ -261,7 +260,7 @@ const CB_TC16: Int = 14
 const CB_TCA16: Int = 15
 ```
 
-[Source: `std/png.xo:264`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L264)
+[Source: `std/png.xo:265`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L265)
 
 ### FT_NONE {#FT_NONE}
 
@@ -269,7 +268,7 @@ const CB_TCA16: Int = 15
 const FT_NONE: Int = 0
 ```
 
-[Source: `std/png.xo:266`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L266)
+[Source: `std/png.xo:267`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L267)
 
 ### FT_SUB {#FT_SUB}
 
@@ -277,7 +276,7 @@ const FT_NONE: Int = 0
 const FT_SUB: Int = 1
 ```
 
-[Source: `std/png.xo:268`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L268)
+[Source: `std/png.xo:269`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L269)
 
 ### FT_UP {#FT_UP}
 
@@ -285,7 +284,7 @@ const FT_SUB: Int = 1
 const FT_UP: Int = 2
 ```
 
-[Source: `std/png.xo:270`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L270)
+[Source: `std/png.xo:271`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L271)
 
 ### FT_AVERAGE {#FT_AVERAGE}
 
@@ -293,7 +292,7 @@ const FT_UP: Int = 2
 const FT_AVERAGE: Int = 3
 ```
 
-[Source: `std/png.xo:272`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L272)
+[Source: `std/png.xo:273`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L273)
 
 ### FT_PAETH {#FT_PAETH}
 
@@ -301,7 +300,7 @@ const FT_AVERAGE: Int = 3
 const FT_PAETH: Int = 4
 ```
 
-[Source: `std/png.xo:274`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L274)
+[Source: `std/png.xo:275`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L275)
 
 ### DS_START {#DS_START}
 
@@ -311,7 +310,7 @@ const DS_START: Int = 0
 
 The decoding stages (the order the chunks may come in).
 
-[Source: `std/png.xo:277`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L277)
+[Source: `std/png.xo:278`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L278)
 
 ### DS_IHDR {#DS_IHDR}
 
@@ -319,7 +318,7 @@ The decoding stages (the order the chunks may come in).
 const DS_IHDR: Int = 1
 ```
 
-[Source: `std/png.xo:279`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L279)
+[Source: `std/png.xo:280`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L280)
 
 ### DS_PLTE {#DS_PLTE}
 
@@ -327,7 +326,7 @@ const DS_IHDR: Int = 1
 const DS_PLTE: Int = 2
 ```
 
-[Source: `std/png.xo:281`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L281)
+[Source: `std/png.xo:282`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L282)
 
 ### DS_TRNS {#DS_TRNS}
 
@@ -335,7 +334,7 @@ const DS_PLTE: Int = 2
 const DS_TRNS: Int = 3
 ```
 
-[Source: `std/png.xo:283`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L283)
+[Source: `std/png.xo:284`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L284)
 
 ### DS_IDAT {#DS_IDAT}
 
@@ -343,7 +342,7 @@ const DS_TRNS: Int = 3
 const DS_IDAT: Int = 4
 ```
 
-[Source: `std/png.xo:285`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L285)
+[Source: `std/png.xo:286`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L286)
 
 ### DS_IEND {#DS_IEND}
 
@@ -351,7 +350,7 @@ const DS_IDAT: Int = 4
 const DS_IEND: Int = 5
 ```
 
-[Source: `std/png.xo:287`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L287)
+[Source: `std/png.xo:288`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L288)
 
 ### FL_LBASE {#FL_LBASE}
 
@@ -359,7 +358,7 @@ const DS_IEND: Int = 5
 const FL_LBASE: List[Int] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258]
 ```
 
-[Source: `std/png.xo:1063`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1063)
+[Source: `std/png.xo:1061`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1061)
 
 ### FL_LEXT {#FL_LEXT}
 
@@ -367,7 +366,7 @@ const FL_LBASE: List[Int] = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27
 const FL_LEXT: List[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
 ```
 
-[Source: `std/png.xo:1064`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1064)
+[Source: `std/png.xo:1062`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1062)
 
 ### FL_DBASE {#FL_DBASE}
 
@@ -375,7 +374,7 @@ const FL_LEXT: List[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3
 const FL_DBASE: List[Int] = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577]
 ```
 
-[Source: `std/png.xo:1065`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1065)
+[Source: `std/png.xo:1063`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1063)
 
 ### FL_DEXT {#FL_DEXT}
 
@@ -383,7 +382,7 @@ const FL_DBASE: List[Int] = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 12
 const FL_DEXT: List[Int] = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
 ```
 
-[Source: `std/png.xo:1066`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1066)
+[Source: `std/png.xo:1064`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1064)
 
 ### FL_ORDER {#FL_ORDER}
 
@@ -391,7 +390,7 @@ const FL_DEXT: List[Int] = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7
 const FL_ORDER: List[Int] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
 ```
 
-[Source: `std/png.xo:1067`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1067)
+[Source: `std/png.xo:1065`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1065)
 
 ### HEADER {#HEADER}
 
@@ -399,7 +398,7 @@ const FL_ORDER: List[Int] = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13,
 const HEADER: Bytes = b"\x89PNG\r\n\x1a\n"
 ```
 
-[Source: `std/png.xo:1357`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1357)
+[Source: `std/png.xo:1355`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1355)
 
 ## Types
 
@@ -410,13 +409,16 @@ pub struct Config {
   pub width: Int
   pub height: Int
   pub model: image.Model
+  pub palette: List[Int] = []
 }
 ```
 
-The size and image type of a PNG (Go's image.Config; the palette is
-not read).
+The size and image type of a PNG (Go's image.Config). `palette` is
+Go's ColorModel for a Paletted image: the PLTE chunk's entries (or as
+many as a longer tRNS chunk names), one `0xRRGGBBAA` (not premultiplied)
+each with the tRNS chunk's alpha; empty for any other model.
 
-[Source: `std/png.xo:23`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L23)
+[Source: `std/png.xo:25`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L25)
 
 ### Compression {#Compression}
 
@@ -432,7 +434,7 @@ pub enum Compression {
 Go's png.CompressionLevel: Default (std/compress's default level), None,
 Speed (compress level 1) or Best (level 9).
 
-[Source: `std/png.xo:31`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L31)
+[Source: `std/png.xo:34`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L34)
 
 ### PngErr {#PngErr}
 
@@ -451,7 +453,7 @@ zlib reader's own errors, such as `zlib: invalid header` or `flate:
 corrupt input before offset 12` (Flate); also Format for a PNG whose
 header asks for more than max_pixels pixels, `image too large`.
 
-[Source: `std/png.xo:43`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L43)
+[Source: `std/png.xo:46`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L46)
 
 #### PngErr.display {#PngErr.display}
 
@@ -459,7 +461,7 @@ header asks for more than max_pixels pixels, `image too large`.
 pub fn (e: PngErr) display() -> Str
 ```
 
-[Source: `std/png.xo:50`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L50)
+[Source: `std/png.xo:53`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L53)
 
 ### Dec {#Dec}
 
@@ -480,7 +482,7 @@ struct Dec {
 
 The decoder's state while the chunks are read.
 
-[Source: `std/png.xo:362`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L362)
+[Source: `std/png.xo:363`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L363)
 
 ### Pass {#Pass}
 
@@ -494,7 +496,7 @@ struct Pass {
 One decoded pass: its size, pix bytes, and the highest palette index
 it used plus one.
 
-[Source: `std/png.xo:628`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L628)
+[Source: `std/png.xo:626`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L626)
 
 ### FlBits {#FlBits}
 
@@ -510,7 +512,7 @@ struct FlBits {
 The bits of a deflate stream, least significant first, for
 go_clean_flush: get gives -1 once the data runs out.
 
-[Source: `std/png.xo:984`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L984)
+[Source: `std/png.xo:982`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L982)
 
 #### FlBits.get {#FlBits.get}
 
@@ -518,7 +520,7 @@ go_clean_flush: get gives -1 once the data runs out.
 fn (var r: FlBits) get(n: Int) -> Int
 ```
 
-[Source: `std/png.xo:991`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L991)
+[Source: `std/png.xo:989`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L989)
 
 #### FlBits.sym {#FlBits.sym}
 
@@ -529,7 +531,7 @@ fn (var r: FlBits) sym(c: FlCode) -> Int
 The next symbol of code c, a bit at a time; -1 when the data runs out
 or the bits are no code.
 
-[Source: `std/png.xo:1042`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1042)
+[Source: `std/png.xo:1040`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1040)
 
 ### FlCode {#FlCode}
 
@@ -543,19 +545,9 @@ struct FlCode {
 A canonical Huffman code: how many codes of each length, and the
 symbols in code order (RFC 1951 3.2.2).
 
-[Source: `std/png.xo:1009`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1009)
+[Source: `std/png.xo:1007`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1007)
 
 ## Functions
-
-### image {#image}
-
-```xo
-pub fn image(width: Int, height: Int, model: image.Model) -> image.Image
-```
-
-Deprecated since 0.58: use image.blank: the same arguments (0.59 removes it)
-
-[Source: `std/png.xo:62`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L62)
 
 ### decode {#decode}
 
@@ -598,7 +590,7 @@ other than (0, 0)) is cropped first; CMYK and YCbCr are Unsupported (no
 PNG layout). Faults when `pix` is not the size the width, height and
 model say; Format for a size under 1 or a bad palette length.
 
-[Source: `std/png.xo:90`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L90)
+[Source: `std/png.xo:91`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L91)
 
 ### cb_paletted {#cb_paletted}
 
@@ -606,7 +598,7 @@ model say; Format for a size under 1 or a bad palette length.
 fn cb_paletted(cb: Int) -> Bool
 ```
 
-[Source: `std/png.xo:289`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L289)
+[Source: `std/png.xo:290`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L290)
 
 ### cb_true_color {#cb_true_color}
 
@@ -614,7 +606,7 @@ fn cb_paletted(cb: Int) -> Bool
 fn cb_true_color(cb: Int) -> Bool
 ```
 
-[Source: `std/png.xo:291`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L291)
+[Source: `std/png.xo:292`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L292)
 
 ### bits_per_pixel {#bits_per_pixel}
 
@@ -622,7 +614,7 @@ fn cb_true_color(cb: Int) -> Bool
 fn bits_per_pixel(cb: Int, depth: Int) -> Int
 ```
 
-[Source: `std/png.xo:293`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L293)
+[Source: `std/png.xo:294`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L294)
 
 ### format_err {#format_err}
 
@@ -630,7 +622,7 @@ fn bits_per_pixel(cb: Int, depth: Int) -> Int
 fn format_err(msg: Str) -> PngErr
 ```
 
-[Source: `std/png.xo:315`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L315)
+[Source: `std/png.xo:316`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L316)
 
 ### unsupported {#unsupported}
 
@@ -638,7 +630,7 @@ fn format_err(msg: Str) -> PngErr
 fn unsupported(msg: Str) -> PngErr
 ```
 
-[Source: `std/png.xo:317`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L317)
+[Source: `std/png.xo:318`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L318)
 
 ### model_bytes {#model_bytes}
 
@@ -646,7 +638,7 @@ fn unsupported(msg: Str) -> PngErr
 fn model_bytes(m: image.Model) -> Int
 ```
 
-[Source: `std/png.xo:319`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L319)
+[Source: `std/png.xo:320`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L320)
 
 ### zeros {#zeros}
 
@@ -654,7 +646,7 @@ fn model_bytes(m: image.Model) -> Int
 fn zeros(n: Int) -> Bytes
 ```
 
-[Source: `std/png.xo:332`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L332)
+[Source: `std/png.xo:333`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L333)
 
 ### min_int {#min_int}
 
@@ -662,7 +654,7 @@ fn zeros(n: Int) -> Bytes
 fn min_int(a: Int, b: Int) -> Int
 ```
 
-[Source: `std/png.xo:334`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L334)
+[Source: `std/png.xo:335`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L335)
 
 ### abs_int {#abs_int}
 
@@ -670,7 +662,7 @@ fn min_int(a: Int, b: Int) -> Int
 fn abs_int(x: Int) -> Int
 ```
 
-[Source: `std/png.xo:336`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L336)
+[Source: `std/png.xo:337`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L337)
 
 ### paeth {#paeth}
 
@@ -678,7 +670,7 @@ fn abs_int(x: Int) -> Int
 fn paeth(a: Int, b: Int, c: Int) -> Int
 ```
 
-[Source: `std/png.xo:338`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L338)
+[Source: `std/png.xo:339`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L339)
 
 ### be32 {#be32}
 
@@ -686,7 +678,7 @@ fn paeth(a: Int, b: Int, c: Int) -> Int
 fn be32(b: Bytes, at: Int) -> Int
 ```
 
-[Source: `std/png.xo:377`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L377)
+[Source: `std/png.xo:378`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L378)
 
 ### have {#have}
 
@@ -696,7 +688,7 @@ fn have(data: Bytes, at: Int, n: Int) -> Bool
 
 Whether n bytes are there from at on.
 
-[Source: `std/png.xo:380`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L380)
+[Source: `std/png.xo:381`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L381)
 
 ### check_crc {#check_crc}
 
@@ -707,15 +699,15 @@ fn check_crc(data: Bytes, ts: Int, length: Int) -> () ! PngErr
 The checksum of the chunk whose type starts at ts and whose data is
 length bytes long, against the four bytes after it.
 
-[Source: `std/png.xo:384`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L384)
+[Source: `std/png.xo:385`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L385)
 
 ### parse_ihdr {#parse_ihdr}
 
 ```xo
-fn parse_ihdr(var d: Dec, data: Bytes, at: Int, length: Int, max_pixels: Int) -> () ! PngErr
+fn parse_ihdr(var d: Dec, data: Bytes, at: Int, length: Int) -> () ! PngErr
 ```
 
-[Source: `std/png.xo:393`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L393)
+[Source: `std/png.xo:394`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L394)
 
 ### parse_plte {#parse_plte}
 
@@ -723,7 +715,7 @@ fn parse_ihdr(var d: Dec, data: Bytes, at: Int, length: Int, max_pixels: Int) ->
 fn parse_plte(var d: Dec, data: Bytes, at: Int, length: Int) -> () ! PngErr
 ```
 
-[Source: `std/png.xo:485`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L485)
+[Source: `std/png.xo:483`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L483)
 
 ### parse_trns {#parse_trns}
 
@@ -731,7 +723,7 @@ fn parse_plte(var d: Dec, data: Bytes, at: Int, length: Int) -> () ! PngErr
 fn parse_trns(var d: Dec, data: Bytes, at: Int, length: Int) -> () ! PngErr
 ```
 
-[Source: `std/png.xo:509`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L509)
+[Source: `std/png.xo:507`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L507)
 
 ### pass_geometry {#pass_geometry}
 
@@ -741,7 +733,7 @@ fn pass_geometry(pass: Int) -> (Int, Int, Int, Int)
 
 The Adam7 passes: x factor, y factor, x offset, y offset.
 
-[Source: `std/png.xo:559`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L559)
+[Source: `std/png.xo:557`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L557)
 
 ### pass_size {#pass_size}
 
@@ -752,7 +744,7 @@ fn pass_size(d: Dec, pass: Int) -> (Int, Int)
 The size of pass `pass` of an image (the whole image when it is not
 interlaced; pass 0 then).
 
-[Source: `std/png.xo:578`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L578)
+[Source: `std/png.xo:576`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L576)
 
 ### model_of {#model_of}
 
@@ -762,7 +754,7 @@ fn model_of(cb: Int, use_t: Bool) -> image.Model
 
 The image type a decoded color type gives.
 
-[Source: `std/png.xo:587`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L587)
+[Source: `std/png.xo:585`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L585)
 
 ### expected_size {#expected_size}
 
@@ -773,7 +765,7 @@ fn expected_size(d: Dec) -> Int
 What the decompressed data of the image has to come to: a filter byte
 and the packed pixels of each row of each pass.
 
-[Source: `std/png.xo:611`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L611)
+[Source: `std/png.xo:609`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L609)
 
 ### read_pass {#read_pass}
 
@@ -785,7 +777,7 @@ Reads one pass from raw at off: row after row, unfiltered and converted
 to the pix layout of the model (readImagePass). Returns the pass and the
 offset after it.
 
-[Source: `std/png.xo:636`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L636)
+[Source: `std/png.xo:634`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L634)
 
 ### convert_row {#convert_row}
 
@@ -797,7 +789,7 @@ Converts one unfiltered row to the pix layout of the decoded model and
 appends it; returns the highest palette index plus one it used (0 for
 other types).
 
-[Source: `std/png.xo:734`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L734)
+[Source: `std/png.xo:732`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L732)
 
 ### merge_pass {#merge_pass}
 
@@ -807,7 +799,7 @@ fn merge_pass(var dst: BytesBuilder, w: Int, mbytes: Int, src: Bytes, pass: Int,
 
 Copies the pixels of pass `pass` into the full size image.
 
-[Source: `std/png.xo:900`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L900)
+[Source: `std/png.xo:898`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L898)
 
 ### palette_of {#palette_of}
 
@@ -815,7 +807,7 @@ Copies the pixels of pass `pass` into the full size image.
 fn palette_of(d: Dec, len: Int) -> List[Int]
 ```
 
-[Source: `std/png.xo:921`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L921)
+[Source: `std/png.xo:919`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L919)
 
 ### partial_inflate {#partial_inflate}
 
@@ -826,7 +818,7 @@ fn partial_inflate(zdata: Bytes, max: Int) -> Bytes
 What zdata inflates to before its first error, read in growing pieces
 (the whole buffer at once gives nothing for a stream that fails late).
 
-[Source: `std/png.xo:931`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L931)
+[Source: `std/png.xo:929`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L929)
 
 ### fl_code {#fl_code}
 
@@ -834,7 +826,7 @@ What zdata inflates to before its first error, read in growing pieces
 fn fl_code(lens: List[Int]) -> FlCode
 ```
 
-[Source: `std/png.xo:1014`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1014)
+[Source: `std/png.xo:1012`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1012)
 
 ### go_clean_flush {#go_clean_flush}
 
@@ -850,7 +842,7 @@ header) as Go reads it and gives the output count at the last clean
 flush before the stream stops (the data runs out or is not deflate).
 Only decode_image's rare one-byte-past case calls it.
 
-[Source: `std/png.xo:1076`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1076)
+[Source: `std/png.xo:1074`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1074)
 
 ### decode_image {#decode_image}
 
@@ -863,7 +855,7 @@ as the data inflates, so a bad row comes before a later flate error;
 the whole buffer is inflated at once and only a stream that fails is
 read again for the rows before its error.
 
-[Source: `std/png.xo:1244`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1244)
+[Source: `std/png.xo:1242`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1242)
 
 ### stream_ran_out {#stream_ran_out}
 
@@ -874,7 +866,7 @@ fn stream_ran_out(zdata: Bytes, max: Int) -> Bool
 Whether the zlib stream zdata runs out of data before its end (Go's
 inflater would ask for more), not ends or fails on its own.
 
-[Source: `std/png.xo:1295`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1295)
+[Source: `std/png.xo:1293`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1293)
 
 ### decode_rows {#decode_rows}
 
@@ -882,7 +874,7 @@ inflater would ask for more), not ends or fails on its own.
 fn decode_rows(d: Dec, raw: Bytes) -> image.Image ! PngErr
 ```
 
-[Source: `std/png.xo:1302`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1302)
+[Source: `std/png.xo:1300`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1300)
 
 ### dec_new {#dec_new}
 
@@ -890,7 +882,7 @@ fn decode_rows(d: Dec, raw: Bytes) -> image.Image ! PngErr
 fn dec_new() -> Dec
 ```
 
-[Source: `std/png.xo:1349`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1349)
+[Source: `std/png.xo:1347`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1347)
 
 ### walk {#walk}
 
@@ -901,7 +893,7 @@ fn walk(data: Bytes, config_only: Bool, max_pixels: Int) -> (Dec, image.Image?) 
 The chunks (parseChunk): returns the decoder state and, when decoding,
 the image.
 
-[Source: `std/png.xo:1361`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1361)
+[Source: `std/png.xo:1359`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1359)
 
 ### put_u32 {#put_u32}
 
@@ -909,7 +901,7 @@ the image.
 fn put_u32(var b: BytesBuilder, v: Int)
 ```
 
-[Source: `std/png.xo:1540`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1540)
+[Source: `std/png.xo:1552`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1552)
 
 ### write_chunk {#write_chunk}
 
@@ -919,7 +911,7 @@ fn write_chunk(var out: BytesBuilder, name: Bytes, payload: Bytes)
 
 One chunk: length, type, data and the checksum of type and data.
 
-[Source: `std/png.xo:1543`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1543)
+[Source: `std/png.xo:1555`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1555)
 
 ### abs8 {#abs8}
 
@@ -927,7 +919,7 @@ One chunk: length, type, data and the checksum of type and data.
 fn abs8(d: Int) -> Int
 ```
 
-[Source: `std/png.xo:1550`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1550)
+[Source: `std/png.xo:1562`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1562)
 
 ### model_cb {#model_cb}
 
@@ -935,7 +927,7 @@ fn abs8(d: Int) -> Int
 fn model_cb(img: image.Image, opaque: Bool) -> Int
 ```
 
-[Source: `std/png.xo:1552`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1552)
+[Source: `std/png.xo:1564`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1564)
 
 ### is_opaque {#is_opaque}
 
@@ -945,7 +937,7 @@ fn is_opaque(img: image.Image) -> Bool
 
 Whether every pixel is opaque (writer.go opaque).
 
-[Source: `std/png.xo:1577`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1577)
+[Source: `std/png.xo:1589`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1589)
 
 ### level_of {#level_of}
 
@@ -953,7 +945,7 @@ Whether every pixel is opaque (writer.go opaque).
 fn level_of(l: Compression) -> compress.Level
 ```
 
-[Source: `std/png.xo:1606`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1606)
+[Source: `std/png.xo:1618`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1618)
 
 ### choose_filter {#choose_filter}
 
@@ -965,7 +957,7 @@ Chooses the filter of the current row and leaves the filtered rows in
 c (five rows of n bytes, in c[t * n + i]); the row at 0 is the
 unfiltered one. Returns the filter (writer.go filter).
 
-[Source: `std/png.xo:1618`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1618)
+[Source: `std/png.xo:1630`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1630)
 
 ### fill_row {#fill_row}
 
@@ -975,4 +967,4 @@ fn fill_row(img: image.Image, cb: Int, y: Int, var c: List[UInt8], n: Int)
 
 Row y of the image as the bytes of its color type, into c[0..n).
 
-[Source: `std/png.xo:1707`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1707)
+[Source: `std/png.xo:1719`](https://github.com/xo-lang/xo/blob/main/std/png.xo#L1719)

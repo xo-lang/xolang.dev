@@ -130,6 +130,9 @@ generated: "scripts/sync-content.py from `xo doc std/testing`; edit the doc comm
   - method [`FakeProc.kill`](#FakeProc.kill)
   - method [`FakeProc.notify`](#FakeProc.notify)
   - method [`FakeProc.stop_notify`](#FakeProc.stop_notify)
+  - method [`FakeProc.ignore`](#FakeProc.ignore)
+  - method [`FakeProc.ignored`](#FakeProc.ignored)
+  - method [`FakeProc.reset`](#FakeProc.reset)
   - method [`FakeProc.request_stop`](#FakeProc.request_stop)
   - method [`FakeProc.pid`](#FakeProc.pid)
   - method [`FakeProc.ppid`](#FakeProc.ppid)
@@ -151,7 +154,10 @@ generated: "scripts/sync-content.py from `xo doc std/testing`; edit the doc comm
 - fn [`hostile_nest`](#hostile_nest)
 - fn [`logs`](#logs)
 - fn [`fake_db`](#fake_db)
+- fn [`check_fs`](#check_fs)
 - fn [`run_main`](#run_main)
+- fn [`peer_listen`](#peer_listen)
+- fn [`peer_serve`](#peer_serve)
 
 ## Types
 
@@ -486,7 +492,7 @@ enum FsOp {
 struct MemFs {}
 ```
 
-[Source: `std/testing.xo:145`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L145)
+[Source: `std/testing.xo:153`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L153)
 
 #### MemFs.sub {#MemFs.sub}
 
@@ -494,7 +500,7 @@ struct MemFs {}
 fn (f: MemFs) sub(dir: Str) -> Fs
 ```
 
-[Source: `std/testing.xo:146`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L146)
+[Source: `std/testing.xo:154`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L154)
 
 #### MemFs.cwd {#MemFs.cwd}
 
@@ -502,7 +508,7 @@ fn (f: MemFs) sub(dir: Str) -> Fs
 fn (f: MemFs) cwd() -> Fs
 ```
 
-[Source: `std/testing.xo:147`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L147)
+[Source: `std/testing.xo:155`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L155)
 
 #### MemFs.cwd_path {#MemFs.cwd_path}
 
@@ -510,7 +516,7 @@ fn (f: MemFs) cwd() -> Fs
 fn (f: MemFs) cwd_path() -> Str ! FsErr
 ```
 
-[Source: `std/testing.xo:148`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L148)
+[Source: `std/testing.xo:156`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L156)
 
 #### MemFs.read_only {#MemFs.read_only}
 
@@ -518,7 +524,7 @@ fn (f: MemFs) cwd_path() -> Str ! FsErr
 fn (f: MemFs) read_only() -> Fs
 ```
 
-[Source: `std/testing.xo:149`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L149)
+[Source: `std/testing.xo:157`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L157)
 
 #### MemFs.write_only {#MemFs.write_only}
 
@@ -526,7 +532,7 @@ fn (f: MemFs) read_only() -> Fs
 fn (f: MemFs) write_only() -> Fs
 ```
 
-[Source: `std/testing.xo:150`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L150)
+[Source: `std/testing.xo:158`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L158)
 
 #### MemFs.case_sensitive {#MemFs.case_sensitive}
 
@@ -534,7 +540,7 @@ fn (f: MemFs) write_only() -> Fs
 fn (f: MemFs) case_sensitive() -> Bool
 ```
 
-[Source: `std/testing.xo:151`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L151)
+[Source: `std/testing.xo:159`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L159)
 
 #### MemFs.stat {#MemFs.stat}
 
@@ -542,7 +548,7 @@ fn (f: MemFs) case_sensitive() -> Bool
 fn (f: MemFs) stat(path: Str) -> FileInfo? ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:152`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L152)
+[Source: `std/testing.xo:160`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L160)
 
 #### MemFs.exists {#MemFs.exists}
 
@@ -550,7 +556,7 @@ fn (f: MemFs) stat(path: Str) -> FileInfo? ! FsErr uses fs.read
 fn (f: MemFs) exists(path: Str) -> Bool ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:153`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L153)
+[Source: `std/testing.xo:161`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L161)
 
 #### MemFs.disk_usage {#MemFs.disk_usage}
 
@@ -558,7 +564,7 @@ fn (f: MemFs) exists(path: Str) -> Bool ! FsErr uses fs.read
 fn (f: MemFs) disk_usage(path: Str) -> DiskUsage ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:154`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L154)
+[Source: `std/testing.xo:162`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L162)
 
 #### MemFs.read {#MemFs.read}
 
@@ -566,7 +572,7 @@ fn (f: MemFs) disk_usage(path: Str) -> DiskUsage ! FsErr uses fs.read
 fn (f: MemFs) read(path: Str) -> Bytes ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:155`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L155)
+[Source: `std/testing.xo:163`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L163)
 
 #### MemFs.read_text {#MemFs.read_text}
 
@@ -574,7 +580,7 @@ fn (f: MemFs) read(path: Str) -> Bytes ! FsErr uses fs.read
 fn (f: MemFs) read_text(path: Str) -> Str ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:156`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L156)
+[Source: `std/testing.xo:164`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L164)
 
 #### MemFs.read_dir {#MemFs.read_dir}
 
@@ -582,7 +588,7 @@ fn (f: MemFs) read_text(path: Str) -> Str ! FsErr uses fs.read
 fn (f: MemFs) read_dir(dir: Str) -> List[FileInfo] ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:157`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L157)
+[Source: `std/testing.xo:165`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L165)
 
 #### MemFs.walk {#MemFs.walk}
 
@@ -590,7 +596,7 @@ fn (f: MemFs) read_dir(dir: Str) -> List[FileInfo] ! FsErr uses fs.read
 fn (f: MemFs) walk(dir: Str) -> List[FileInfo] ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:158`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L158)
+[Source: `std/testing.xo:166`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L166)
 
 #### MemFs.write {#MemFs.write}
 
@@ -598,7 +604,7 @@ fn (f: MemFs) walk(dir: Str) -> List[FileInfo] ! FsErr uses fs.read
 fn (f: MemFs) write(path: Str, data: Bytes) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:159`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L159)
+[Source: `std/testing.xo:167`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L167)
 
 #### MemFs.create_temp {#MemFs.create_temp}
 
@@ -606,7 +612,7 @@ fn (f: MemFs) write(path: Str, data: Bytes) -> () ! FsErr uses fs.write
 fn (f: MemFs) create_temp(dir: Str, prefix: Str) -> Str ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:160`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L160)
+[Source: `std/testing.xo:168`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L168)
 
 #### MemFs.rename {#MemFs.rename}
 
@@ -614,7 +620,7 @@ fn (f: MemFs) create_temp(dir: Str, prefix: Str) -> Str ! FsErr uses fs.write
 fn (f: MemFs) rename(from: Str, to: Str) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:161`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L161)
+[Source: `std/testing.xo:169`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L169)
 
 #### MemFs.remove {#MemFs.remove}
 
@@ -622,7 +628,7 @@ fn (f: MemFs) rename(from: Str, to: Str) -> () ! FsErr uses fs.write
 fn (f: MemFs) remove(path: Str) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:162`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L162)
+[Source: `std/testing.xo:170`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L170)
 
 #### MemFs.remove_all {#MemFs.remove_all}
 
@@ -630,7 +636,7 @@ fn (f: MemFs) remove(path: Str) -> () ! FsErr uses fs.write
 fn (f: MemFs) remove_all(path: Str) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:163`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L163)
+[Source: `std/testing.xo:171`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L171)
 
 #### MemFs.create_dir_all {#MemFs.create_dir_all}
 
@@ -638,7 +644,7 @@ fn (f: MemFs) remove_all(path: Str) -> () ! FsErr uses fs.write
 fn (f: MemFs) create_dir_all(dir: Str) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:164`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L164)
+[Source: `std/testing.xo:172`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L172)
 
 #### MemFs.set_modified {#MemFs.set_modified}
 
@@ -646,7 +652,7 @@ fn (f: MemFs) create_dir_all(dir: Str) -> () ! FsErr uses fs.write
 fn (f: MemFs) set_modified(path: Str, t: Time) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:165`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L165)
+[Source: `std/testing.xo:173`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L173)
 
 #### MemFs.open {#MemFs.open}
 
@@ -654,7 +660,7 @@ fn (f: MemFs) set_modified(path: Str, t: Time) -> () ! FsErr uses fs.write
 fn (f: MemFs) open(path: Str) -> File ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:166`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L166)
+[Source: `std/testing.xo:174`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L174)
 
 #### MemFs.create {#MemFs.create}
 
@@ -662,7 +668,7 @@ fn (f: MemFs) open(path: Str) -> File ! FsErr uses fs.read
 fn (f: MemFs) create(path: Str) -> File ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:167`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L167)
+[Source: `std/testing.xo:175`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L175)
 
 #### MemFs.open_append {#MemFs.open_append}
 
@@ -670,7 +676,7 @@ fn (f: MemFs) create(path: Str) -> File ! FsErr uses fs.write
 fn (f: MemFs) open_append(path: Str) -> File ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:168`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L168)
+[Source: `std/testing.xo:176`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L176)
 
 #### MemFs.open_rw {#MemFs.open_rw}
 
@@ -680,7 +686,7 @@ fn (f: MemFs) open_rw(path: Str) -> File ! FsErr uses fs.write
 
 Like `Fs.open_rw`.
 
-[Source: `std/testing.xo:170`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L170)
+[Source: `std/testing.xo:178`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L178)
 
 #### MemFs.create_new {#MemFs.create_new}
 
@@ -688,7 +694,7 @@ Like `Fs.open_rw`.
 fn (f: MemFs) create_new(path: Str) -> File ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:171`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L171)
+[Source: `std/testing.xo:179`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L179)
 
 #### MemFs.append {#MemFs.append}
 
@@ -696,7 +702,7 @@ fn (f: MemFs) create_new(path: Str) -> File ! FsErr uses fs.write
 fn (f: MemFs) append(path: Str, data: Bytes) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:172`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L172)
+[Source: `std/testing.xo:180`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L180)
 
 #### MemFs.copy {#MemFs.copy}
 
@@ -704,7 +710,7 @@ fn (f: MemFs) append(path: Str, data: Bytes) -> () ! FsErr uses fs.write
 fn (f: MemFs) copy(from: Str, to: Str) -> () ! FsErr uses fs
 ```
 
-[Source: `std/testing.xo:173`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L173)
+[Source: `std/testing.xo:181`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L181)
 
 #### MemFs.mode {#MemFs.mode}
 
@@ -712,7 +718,7 @@ fn (f: MemFs) copy(from: Str, to: Str) -> () ! FsErr uses fs
 fn (f: MemFs) mode(path: Str) -> Int ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:174`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L174)
+[Source: `std/testing.xo:182`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L182)
 
 #### MemFs.set_mode {#MemFs.set_mode}
 
@@ -720,7 +726,7 @@ fn (f: MemFs) mode(path: Str) -> Int ! FsErr uses fs.read
 fn (f: MemFs) set_mode(path: Str, mode: Int) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:175`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L175)
+[Source: `std/testing.xo:183`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L183)
 
 #### MemFs.symlink {#MemFs.symlink}
 
@@ -728,7 +734,7 @@ fn (f: MemFs) set_mode(path: Str, mode: Int) -> () ! FsErr uses fs.write
 fn (f: MemFs) symlink(target: Str, link: Str) -> () ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:176`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L176)
+[Source: `std/testing.xo:184`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L184)
 
 #### MemFs.read_link {#MemFs.read_link}
 
@@ -736,7 +742,7 @@ fn (f: MemFs) symlink(target: Str, link: Str) -> () ! FsErr uses fs.write
 fn (f: MemFs) read_link(path: Str) -> Str? ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:177`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L177)
+[Source: `std/testing.xo:185`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L185)
 
 #### MemFs.glob {#MemFs.glob}
 
@@ -744,7 +750,7 @@ fn (f: MemFs) read_link(path: Str) -> Str? ! FsErr uses fs.read
 fn (f: MemFs) glob(pattern: Str) -> List[Str] ! FsErr uses fs.read
 ```
 
-[Source: `std/testing.xo:178`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L178)
+[Source: `std/testing.xo:186`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L186)
 
 #### MemFs.lock {#MemFs.lock}
 
@@ -752,7 +758,7 @@ fn (f: MemFs) glob(pattern: Str) -> List[Str] ! FsErr uses fs.read
 fn (f: MemFs) lock(path: Str) -> FileLock ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:179`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L179)
+[Source: `std/testing.xo:187`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L187)
 
 #### MemFs.try_lock {#MemFs.try_lock}
 
@@ -760,7 +766,7 @@ fn (f: MemFs) lock(path: Str) -> FileLock ! FsErr uses fs.write
 fn (f: MemFs) try_lock(path: Str) -> FileLock? ! FsErr uses fs.write
 ```
 
-[Source: `std/testing.xo:180`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L180)
+[Source: `std/testing.xo:188`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L188)
 
 #### MemFs.fail_next {#MemFs.fail_next}
 
@@ -768,7 +774,7 @@ fn (f: MemFs) try_lock(path: Str) -> FileLock? ! FsErr uses fs.write
 fn (f: MemFs) fail_next(op: FsOp, path: Str, err: FsErr)
 ```
 
-[Source: `std/testing.xo:181`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L181)
+[Source: `std/testing.xo:189`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L189)
 
 #### MemFs.set_case_sensitive {#MemFs.set_case_sensitive}
 
@@ -776,7 +782,7 @@ fn (f: MemFs) fail_next(op: FsOp, path: Str, err: FsErr)
 fn (f: MemFs) set_case_sensitive(on: Bool)
 ```
 
-[Source: `std/testing.xo:182`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L182)
+[Source: `std/testing.xo:190`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L190)
 
 #### MemFs.set_disk_usage {#MemFs.set_disk_usage}
 
@@ -786,7 +792,7 @@ fn (f: MemFs) set_disk_usage(u: DiskUsage)
 
 What disk_usage answers for every path that exists (decision 0426).
 
-[Source: `std/testing.xo:184`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L184)
+[Source: `std/testing.xo:192`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L192)
 
 #### MemFs.files {#MemFs.files}
 
@@ -794,7 +800,7 @@ What disk_usage answers for every path that exists (decision 0426).
 fn (f: MemFs) files() -> Map[Str, Bytes]
 ```
 
-[Source: `std/testing.xo:185`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L185)
+[Source: `std/testing.xo:193`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L193)
 
 ### FakeEnv {#FakeEnv}
 
@@ -802,7 +808,7 @@ fn (f: MemFs) files() -> Map[Str, Bytes]
 struct FakeEnv {}
 ```
 
-[Source: `std/testing.xo:188`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L188)
+[Source: `std/testing.xo:196`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L196)
 
 #### FakeEnv.get {#FakeEnv.get}
 
@@ -810,7 +816,7 @@ struct FakeEnv {}
 fn (e: FakeEnv) get(name: Str) -> Str? uses env
 ```
 
-[Source: `std/testing.xo:189`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L189)
+[Source: `std/testing.xo:197`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L197)
 
 #### FakeEnv.vars {#FakeEnv.vars}
 
@@ -818,7 +824,7 @@ fn (e: FakeEnv) get(name: Str) -> Str? uses env
 fn (e: FakeEnv) vars() -> Map[Str, Str] uses env
 ```
 
-[Source: `std/testing.xo:190`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L190)
+[Source: `std/testing.xo:198`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L198)
 
 #### FakeEnv.args {#FakeEnv.args}
 
@@ -826,7 +832,7 @@ fn (e: FakeEnv) vars() -> Map[Str, Str] uses env
 fn (e: FakeEnv) args() -> List[Str] uses env
 ```
 
-[Source: `std/testing.xo:191`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L191)
+[Source: `std/testing.xo:199`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L199)
 
 #### FakeEnv.program {#FakeEnv.program}
 
@@ -834,7 +840,7 @@ fn (e: FakeEnv) args() -> List[Str] uses env
 fn (e: FakeEnv) program() -> Str uses env
 ```
 
-[Source: `std/testing.xo:192`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L192)
+[Source: `std/testing.xo:200`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L200)
 
 #### FakeEnv.home {#FakeEnv.home}
 
@@ -842,7 +848,7 @@ fn (e: FakeEnv) program() -> Str uses env
 fn (e: FakeEnv) home() -> Str ! EnvErr uses env
 ```
 
-[Source: `std/testing.xo:193`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L193)
+[Source: `std/testing.xo:201`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L201)
 
 #### FakeEnv.only {#FakeEnv.only}
 
@@ -850,7 +856,7 @@ fn (e: FakeEnv) home() -> Str ! EnvErr uses env
 fn (e: FakeEnv) only(names: List[Str]) -> Env
 ```
 
-[Source: `std/testing.xo:194`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L194)
+[Source: `std/testing.xo:202`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L202)
 
 #### FakeEnv.config_dir {#FakeEnv.config_dir}
 
@@ -858,7 +864,7 @@ fn (e: FakeEnv) only(names: List[Str]) -> Env
 fn (e: FakeEnv) config_dir() -> Str ! EnvErr uses env
 ```
 
-[Source: `std/testing.xo:195`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L195)
+[Source: `std/testing.xo:203`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L203)
 
 #### FakeEnv.cache_dir {#FakeEnv.cache_dir}
 
@@ -866,7 +872,7 @@ fn (e: FakeEnv) config_dir() -> Str ! EnvErr uses env
 fn (e: FakeEnv) cache_dir() -> Str ! EnvErr uses env
 ```
 
-[Source: `std/testing.xo:196`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L196)
+[Source: `std/testing.xo:204`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L204)
 
 #### FakeEnv.hostname {#FakeEnv.hostname}
 
@@ -876,7 +882,7 @@ fn (e: FakeEnv) hostname() -> Str uses env
 
 "test", or the value of HOSTNAME when the FakeEnv has one.
 
-[Source: `std/testing.xo:198`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L198)
+[Source: `std/testing.xo:206`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L206)
 
 #### FakeEnv.local_app_data {#FakeEnv.local_app_data}
 
@@ -887,7 +893,7 @@ fn (e: FakeEnv) local_app_data() -> Str ! EnvErr uses env
 The value of LOCALAPPDATA when the FakeEnv has one, else
 `Missing("LocalAppData")`.
 
-[Source: `std/testing.xo:201`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L201)
+[Source: `std/testing.xo:209`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L209)
 
 #### FakeEnv.set {#FakeEnv.set}
 
@@ -895,7 +901,7 @@ The value of LOCALAPPDATA when the FakeEnv has one, else
 fn (e: FakeEnv) set(name: Str, value: Str)
 ```
 
-[Source: `std/testing.xo:202`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L202)
+[Source: `std/testing.xo:210`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L210)
 
 #### FakeEnv.set_args {#FakeEnv.set_args}
 
@@ -903,7 +909,7 @@ fn (e: FakeEnv) set(name: Str, value: Str)
 fn (e: FakeEnv) set_args(args: List[Str])
 ```
 
-[Source: `std/testing.xo:203`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L203)
+[Source: `std/testing.xo:211`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L211)
 
 ### FakeStdio {#FakeStdio}
 
@@ -911,7 +917,7 @@ fn (e: FakeEnv) set_args(args: List[Str])
 struct FakeStdio {}
 ```
 
-[Source: `std/testing.xo:205`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L205)
+[Source: `std/testing.xo:213`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L213)
 
 #### FakeStdio.print {#FakeStdio.print}
 
@@ -919,7 +925,7 @@ struct FakeStdio {}
 fn (s: FakeStdio) print(text: Str) uses stdio
 ```
 
-[Source: `std/testing.xo:206`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L206)
+[Source: `std/testing.xo:214`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L214)
 
 #### FakeStdio.println {#FakeStdio.println}
 
@@ -927,7 +933,7 @@ fn (s: FakeStdio) print(text: Str) uses stdio
 fn (s: FakeStdio) println(text: Str) uses stdio
 ```
 
-[Source: `std/testing.xo:207`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L207)
+[Source: `std/testing.xo:215`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L215)
 
 #### FakeStdio.eprint {#FakeStdio.eprint}
 
@@ -935,7 +941,7 @@ fn (s: FakeStdio) println(text: Str) uses stdio
 fn (s: FakeStdio) eprint(text: Str) uses stdio
 ```
 
-[Source: `std/testing.xo:208`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L208)
+[Source: `std/testing.xo:216`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L216)
 
 #### FakeStdio.eprintln {#FakeStdio.eprintln}
 
@@ -943,7 +949,7 @@ fn (s: FakeStdio) eprint(text: Str) uses stdio
 fn (s: FakeStdio) eprintln(text: Str) uses stdio
 ```
 
-[Source: `std/testing.xo:209`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L209)
+[Source: `std/testing.xo:217`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L217)
 
 #### FakeStdio.write {#FakeStdio.write}
 
@@ -951,7 +957,7 @@ fn (s: FakeStdio) eprintln(text: Str) uses stdio
 fn (s: FakeStdio) write(data: Bytes) -> () ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:210`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L210)
+[Source: `std/testing.xo:218`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L218)
 
 #### FakeStdio.read_line {#FakeStdio.read_line}
 
@@ -959,7 +965,7 @@ fn (s: FakeStdio) write(data: Bytes) -> () ! IoErr uses stdio
 fn (s: FakeStdio) read_line() -> Str? ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:211`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L211)
+[Source: `std/testing.xo:219`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L219)
 
 #### FakeStdio.read_all {#FakeStdio.read_all}
 
@@ -967,7 +973,7 @@ fn (s: FakeStdio) read_line() -> Str? ! IoErr uses stdio
 fn (s: FakeStdio) read_all() -> Str ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:212`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L212)
+[Source: `std/testing.xo:220`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L220)
 
 #### FakeStdio.lines {#FakeStdio.lines}
 
@@ -975,7 +981,7 @@ fn (s: FakeStdio) read_all() -> Str ! IoErr uses stdio
 fn (s: FakeStdio) lines() -> List[Str] ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:213`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L213)
+[Source: `std/testing.xo:221`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L221)
 
 #### FakeStdio.stdin_is_tty {#FakeStdio.stdin_is_tty}
 
@@ -983,7 +989,7 @@ fn (s: FakeStdio) lines() -> List[Str] ! IoErr uses stdio
 fn (s: FakeStdio) stdin_is_tty() -> Bool uses stdio
 ```
 
-[Source: `std/testing.xo:214`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L214)
+[Source: `std/testing.xo:222`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L222)
 
 #### FakeStdio.stdout_is_tty {#FakeStdio.stdout_is_tty}
 
@@ -991,7 +997,7 @@ fn (s: FakeStdio) stdin_is_tty() -> Bool uses stdio
 fn (s: FakeStdio) stdout_is_tty() -> Bool uses stdio
 ```
 
-[Source: `std/testing.xo:215`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L215)
+[Source: `std/testing.xo:223`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L223)
 
 #### FakeStdio.stderr_is_tty {#FakeStdio.stderr_is_tty}
 
@@ -999,7 +1005,7 @@ fn (s: FakeStdio) stdout_is_tty() -> Bool uses stdio
 fn (s: FakeStdio) stderr_is_tty() -> Bool uses stdio
 ```
 
-[Source: `std/testing.xo:216`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L216)
+[Source: `std/testing.xo:224`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L224)
 
 #### FakeStdio.width {#FakeStdio.width}
 
@@ -1007,7 +1013,7 @@ fn (s: FakeStdio) stderr_is_tty() -> Bool uses stdio
 fn (s: FakeStdio) width() -> Int? uses stdio
 ```
 
-[Source: `std/testing.xo:217`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L217)
+[Source: `std/testing.xo:225`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L225)
 
 #### FakeStdio.read_secret {#FakeStdio.read_secret}
 
@@ -1015,7 +1021,7 @@ fn (s: FakeStdio) width() -> Int? uses stdio
 fn (s: FakeStdio) read_secret(prompt: Str) -> Str? ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:218`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L218)
+[Source: `std/testing.xo:226`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L226)
 
 #### FakeStdio.raw_input {#FakeStdio.raw_input}
 
@@ -1023,7 +1029,7 @@ fn (s: FakeStdio) read_secret(prompt: Str) -> Str? ! IoErr uses stdio
 fn (s: FakeStdio) raw_input(on: Bool) -> Bool uses stdio
 ```
 
-[Source: `std/testing.xo:219`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L219)
+[Source: `std/testing.xo:227`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L227)
 
 #### FakeStdio.read_bytes {#FakeStdio.read_bytes}
 
@@ -1031,7 +1037,7 @@ fn (s: FakeStdio) raw_input(on: Bool) -> Bool uses stdio
 fn (s: FakeStdio) read_bytes(max: Int) -> Bytes? ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:220`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L220)
+[Source: `std/testing.xo:228`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L228)
 
 #### FakeStdio.read_all_bytes {#FakeStdio.read_all_bytes}
 
@@ -1039,7 +1045,7 @@ fn (s: FakeStdio) read_bytes(max: Int) -> Bytes? ! IoErr uses stdio
 fn (s: FakeStdio) read_all_bytes() -> Bytes ! IoErr uses stdio
 ```
 
-[Source: `std/testing.xo:221`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L221)
+[Source: `std/testing.xo:229`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L229)
 
 #### FakeStdio.set_input {#FakeStdio.set_input}
 
@@ -1047,7 +1053,7 @@ fn (s: FakeStdio) read_all_bytes() -> Bytes ! IoErr uses stdio
 fn (s: FakeStdio) set_input(text: Str)
 ```
 
-[Source: `std/testing.xo:222`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L222)
+[Source: `std/testing.xo:230`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L230)
 
 #### FakeStdio.set_tty {#FakeStdio.set_tty}
 
@@ -1058,7 +1064,7 @@ fn (s: FakeStdio) set_tty(width: Int)
 The streams are terminals of `width` columns (0: not terminals, the
 default), for code that checks `stdout_is_tty` or `width`.
 
-[Source: `std/testing.xo:225`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L225)
+[Source: `std/testing.xo:233`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L233)
 
 #### FakeStdio.set_input_bytes {#FakeStdio.set_input_bytes}
 
@@ -1068,7 +1074,7 @@ fn (s: FakeStdio) set_input_bytes(data: Bytes)
 
 Standard input holds these bytes (any bytes, for `read_bytes`).
 
-[Source: `std/testing.xo:227`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L227)
+[Source: `std/testing.xo:235`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L235)
 
 #### FakeStdio.output {#FakeStdio.output}
 
@@ -1076,7 +1082,7 @@ Standard input holds these bytes (any bytes, for `read_bytes`).
 fn (s: FakeStdio) output() -> Str
 ```
 
-[Source: `std/testing.xo:228`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L228)
+[Source: `std/testing.xo:236`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L236)
 
 #### FakeStdio.errors {#FakeStdio.errors}
 
@@ -1084,7 +1090,7 @@ fn (s: FakeStdio) output() -> Str
 fn (s: FakeStdio) errors() -> Str
 ```
 
-[Source: `std/testing.xo:229`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L229)
+[Source: `std/testing.xo:237`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L237)
 
 ### FakeProc {#FakeProc}
 
@@ -1092,7 +1098,7 @@ fn (s: FakeStdio) errors() -> Str
 struct FakeProc {}
 ```
 
-[Source: `std/testing.xo:231`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L231)
+[Source: `std/testing.xo:239`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L239)
 
 #### FakeProc.exit {#FakeProc.exit}
 
@@ -1100,7 +1106,7 @@ struct FakeProc {}
 fn (p: FakeProc) exit(code: Int) -> Never uses proc
 ```
 
-[Source: `std/testing.xo:232`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L232)
+[Source: `std/testing.xo:240`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L240)
 
 #### FakeProc.set_grace {#FakeProc.set_grace}
 
@@ -1108,7 +1114,7 @@ fn (p: FakeProc) exit(code: Int) -> Never uses proc
 fn (p: FakeProc) set_grace(d: Duration) uses proc
 ```
 
-[Source: `std/testing.xo:233`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L233)
+[Source: `std/testing.xo:241`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L241)
 
 #### FakeProc.run {#FakeProc.run}
 
@@ -1116,7 +1122,7 @@ fn (p: FakeProc) set_grace(d: Duration) uses proc
 fn (p: FakeProc) run(cmd: Str, args: List[Str]) -> ProcOutput ! ProcErr uses proc
 ```
 
-[Source: `std/testing.xo:234`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L234)
+[Source: `std/testing.xo:242`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L242)
 
 #### FakeProc.only {#FakeProc.only}
 
@@ -1124,7 +1130,7 @@ fn (p: FakeProc) run(cmd: Str, args: List[Str]) -> ProcOutput ! ProcErr uses pro
 fn (p: FakeProc) only(cmds: List[Str]) -> Proc
 ```
 
-[Source: `std/testing.xo:235`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L235)
+[Source: `std/testing.xo:243`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L243)
 
 #### FakeProc.cmd {#FakeProc.cmd}
 
@@ -1132,7 +1138,7 @@ fn (p: FakeProc) only(cmds: List[Str]) -> Proc
 fn (p: FakeProc) cmd(name: Str, args: List[Str] = []) -> Cmd
 ```
 
-[Source: `std/testing.xo:236`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L236)
+[Source: `std/testing.xo:244`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L244)
 
 #### FakeProc.pipeline {#FakeProc.pipeline}
 
@@ -1140,7 +1146,7 @@ fn (p: FakeProc) cmd(name: Str, args: List[Str] = []) -> Cmd
 fn (p: FakeProc) pipeline(cmds: List[Cmd]) -> ProcOutput ! ProcErr uses proc
 ```
 
-[Source: `std/testing.xo:237`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L237)
+[Source: `std/testing.xo:245`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L245)
 
 #### FakeProc.exit_code {#FakeProc.exit_code}
 
@@ -1148,7 +1154,7 @@ fn (p: FakeProc) pipeline(cmds: List[Cmd]) -> ProcOutput ! ProcErr uses proc
 fn (p: FakeProc) exit_code() -> Int?
 ```
 
-[Source: `std/testing.xo:238`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L238)
+[Source: `std/testing.xo:246`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L246)
 
 #### FakeProc.signal_after {#FakeProc.signal_after}
 
@@ -1156,7 +1162,7 @@ fn (p: FakeProc) exit_code() -> Int?
 fn (p: FakeProc) signal_after(d: Duration)
 ```
 
-[Source: `std/testing.xo:239`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L239)
+[Source: `std/testing.xo:247`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L247)
 
 #### FakeProc.on_run {#FakeProc.on_run}
 
@@ -1164,7 +1170,7 @@ fn (p: FakeProc) signal_after(d: Duration)
 fn (p: FakeProc) on_run(cmd: Str, out: ProcOutput)
 ```
 
-[Source: `std/testing.xo:240`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L240)
+[Source: `std/testing.xo:248`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L248)
 
 #### FakeProc.kill {#FakeProc.kill}
 
@@ -1174,7 +1180,7 @@ fn (p: FakeProc) kill(pid: Int, signal: Str = "TERM") -> () ! ProcErr uses proc
 
 Records the signal; nothing is sent (decision 0190).
 
-[Source: `std/testing.xo:242`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L242)
+[Source: `std/testing.xo:250`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L250)
 
 #### FakeProc.notify {#FakeProc.notify}
 
@@ -1182,7 +1188,7 @@ Records the signal; nothing is sent (decision 0190).
 fn (p: FakeProc) notify(signals: List[Signal]) -> Chan[Signal] uses proc
 ```
 
-[Source: `std/testing.xo:243`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L243)
+[Source: `std/testing.xo:251`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L251)
 
 #### FakeProc.stop_notify {#FakeProc.stop_notify}
 
@@ -1190,7 +1196,31 @@ fn (p: FakeProc) notify(signals: List[Signal]) -> Chan[Signal] uses proc
 fn (p: FakeProc) stop_notify(c: Chan[Signal]) uses proc
 ```
 
-[Source: `std/testing.xo:244`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L244)
+[Source: `std/testing.xo:252`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L252)
+
+#### FakeProc.ignore {#FakeProc.ignore}
+
+```xo
+fn (p: FakeProc) ignore(signals: List[Signal]) uses proc
+```
+
+[Source: `std/testing.xo:253`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L253)
+
+#### FakeProc.ignored {#FakeProc.ignored}
+
+```xo
+fn (p: FakeProc) ignored(s: Signal) -> Bool uses proc
+```
+
+[Source: `std/testing.xo:254`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L254)
+
+#### FakeProc.reset {#FakeProc.reset}
+
+```xo
+fn (p: FakeProc) reset(signals: List[Signal]) uses proc
+```
+
+[Source: `std/testing.xo:255`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L255)
 
 #### FakeProc.request_stop {#FakeProc.request_stop}
 
@@ -1198,7 +1228,7 @@ fn (p: FakeProc) stop_notify(c: Chan[Signal]) uses proc
 fn (p: FakeProc) request_stop() uses proc
 ```
 
-[Source: `std/testing.xo:245`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L245)
+[Source: `std/testing.xo:256`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L256)
 
 #### FakeProc.pid {#FakeProc.pid}
 
@@ -1206,7 +1236,7 @@ fn (p: FakeProc) request_stop() uses proc
 fn (p: FakeProc) pid() -> Int uses proc
 ```
 
-[Source: `std/testing.xo:246`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L246)
+[Source: `std/testing.xo:257`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L257)
 
 #### FakeProc.ppid {#FakeProc.ppid}
 
@@ -1214,7 +1244,7 @@ fn (p: FakeProc) pid() -> Int uses proc
 fn (p: FakeProc) ppid() -> Int uses proc
 ```
 
-[Source: `std/testing.xo:247`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L247)
+[Source: `std/testing.xo:258`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L258)
 
 #### FakeProc.usage {#FakeProc.usage}
 
@@ -1222,7 +1252,7 @@ fn (p: FakeProc) ppid() -> Int uses proc
 fn (p: FakeProc) usage() -> ProcUsage uses proc
 ```
 
-[Source: `std/testing.xo:248`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L248)
+[Source: `std/testing.xo:259`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L259)
 
 #### FakeProc.children_usage {#FakeProc.children_usage}
 
@@ -1230,7 +1260,7 @@ fn (p: FakeProc) usage() -> ProcUsage uses proc
 fn (p: FakeProc) children_usage() -> ProcUsage uses proc
 ```
 
-[Source: `std/testing.xo:249`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L249)
+[Source: `std/testing.xo:260`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L260)
 
 #### FakeProc.killed {#FakeProc.killed}
 
@@ -1240,7 +1270,7 @@ fn (p: FakeProc) killed() -> List[Str]
 
 The signals kill recorded, as "NAME PID", oldest first.
 
-[Source: `std/testing.xo:251`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L251)
+[Source: `std/testing.xo:262`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L262)
 
 #### FakeProc.runs {#FakeProc.runs}
 
@@ -1252,7 +1282,7 @@ The commands the test's code asked to run (`run`, a `Cmd`, a pipeline), oldest f
 is listed and answers NotFound). Each entry is the program and then each argument after a space; an empty program or argument,
 or one with a space or that Go's strconv.Quote writes differently, is written as strconv.Quote does (`"my sub"`, `"a\"b"`).
 
-[Source: `std/testing.xo:255`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L255)
+[Source: `std/testing.xo:266`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L266)
 
 ## Functions
 
@@ -1400,6 +1430,21 @@ An in memory database created from `schema` (std.md 10.6); same as `sql.memory`.
 
 [Source: `std/testing.xo:101`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L101)
 
+### check_fs {#check_fs}
+
+```xo
+fn check_fs(fs: Fs, expected: List[Str]) -> () ! List[Str] uses fs.read
+```
+
+Go's testing/fstest.TestFS (task #1554): walks fs from its root and
+checks that read_dir (twice), read_dir_entries, stat, glob, read, and a
+handle's reads, read_at, seek and stat agree, and that fs holds at least
+the expected paths (none at all when expected is empty). When an expected
+path has a directory, fs.sub of the first one is checked the same way.
+The errors found, one a line, in the order found.
+
+[Source: `std/testing.xo:151`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L151)
+
 ### run_main {#run_main}
 
 ```xo
@@ -1412,4 +1457,31 @@ std.md writes `main: fn(Os) -> () ! Error` without effects; a main
 performs effects on its `os`, so the effects pass through an effect
 variable here (a pure function type would reject every real main).
 
-[Source: `std/testing.xo:262`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L262)
+[Source: `std/testing.xo:273`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L273)
+
+### peer_listen {#peer_listen}
+
+```xo
+fn peer_listen(net: Net) -> Listener ! NetErr uses net.listen
+```
+
+A loopback listener for a peer-reference property (decision 0764 item
+9, task #1519): 127.0.0.1:0, the address the module's client and the Go
+reference client (the reference's KIND client dials it) both connect
+to. The test keeps what the connections sent, by closing over its own
+Mutex in the serve script.
+
+[Source: `std/testing.xo:280`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L280)
+
+### peer_serve {#peer_serve}
+
+```xo
+fn peer_serve(n: Int, l: Listener, script: fn(ServerConn, Int) -> Bytes uses (net.listen, sync)) -> () ! NetErr uses net.listen
+```
+
+Serves n connections of l in turn, each through script: the script
+talks the connection's protocol (it reads the request and writes the
+answer) and returns what the test wants kept. Blocking: run it in a
+scope task beside the clients; closing l ends a task still in accept.
+
+[Source: `std/testing.xo:286`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L286)

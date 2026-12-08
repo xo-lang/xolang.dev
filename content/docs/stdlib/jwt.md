@@ -84,7 +84,7 @@ generated: "scripts/sync-content.py from `xo doc std/jwt`; edit the doc comments
 const NS: Int = 1000000000
 ```
 
-[Source: `std/jwt.xo:437`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L437)
+[Source: `std/jwt.xo:440`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L440)
 
 ### DATE_MAX {#DATE_MAX}
 
@@ -100,7 +100,7 @@ wraps past 2^63 seconds); before's sums stay under Int's largest there
 with any leeway a Duration holds. It was 1e11 (year 5138), so a date of
 2^53 was a Claim error where golang-jwt says not valid yet (task #352).
 
-[Source: `std/jwt.xo:446`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L446)
+[Source: `std/jwt.xo:449`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L449)
 
 ### KEY_ALGS {#KEY_ALGS}
 
@@ -108,7 +108,7 @@ with any leeway a Duration holds. It was 1e11 (year 5138), so a date of
 const KEY_ALGS: List[KeyAlg] = [KeyAlg.Dir, KeyAlg.A128KW, KeyAlg.A192KW, KeyAlg.A256KW, KeyAlg.A128GCMKW, KeyAlg.A192GCMKW, KeyAlg.A256GCMKW, KeyAlg.RsaOaep, KeyAlg.RsaOaep256, KeyAlg.Pbes2Hs256A128KW, KeyAlg.Pbes2Hs384A192KW, KeyAlg.Pbes2Hs512A256KW, KeyAlg.EcdhEs, KeyAlg.EcdhEsA128KW, KeyAlg.EcdhEsA192KW, KeyAlg.EcdhEsA256KW]
 ```
 
-[Source: `std/jwt.xo:1119`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1119)
+[Source: `std/jwt.xo:1147`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1147)
 
 ### ENCS {#ENCS}
 
@@ -116,7 +116,7 @@ const KEY_ALGS: List[KeyAlg] = [KeyAlg.Dir, KeyAlg.A128KW, KeyAlg.A192KW, KeyAlg
 const ENCS: List[Enc] = [Enc.A128CbcHs256, Enc.A192CbcHs384, Enc.A256CbcHs512, Enc.A128Gcm, Enc.A192Gcm, Enc.A256Gcm]
 ```
 
-[Source: `std/jwt.xo:1123`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1123)
+[Source: `std/jwt.xo:1151`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1151)
 
 ### KW_IV {#KW_IV}
 
@@ -124,7 +124,7 @@ const ENCS: List[Enc] = [Enc.A128CbcHs256, Enc.A192CbcHs384, Enc.A256CbcHs512, E
 const KW_IV: Bytes = b"\xa6\xa6\xa6\xa6\xa6\xa6\xa6\xa6"
 ```
 
-[Source: `std/jwt.xo:1251`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1251)
+[Source: `std/jwt.xo:1279`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1279)
 
 ## Types
 
@@ -228,7 +228,7 @@ pub open enum JwtErr {
 }
 ```
 
-[Source: `std/jwt.xo:77`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L77)
+[Source: `std/jwt.xo:78`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L78)
 
 #### JwtErr.display {#JwtErr.display}
 
@@ -236,7 +236,7 @@ pub open enum JwtErr {
 pub fn (e: JwtErr) display() -> Str
 ```
 
-[Source: `std/jwt.xo:99`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L99)
+[Source: `std/jwt.xo:102`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L102)
 
 ### KeyAlg {#KeyAlg}
 
@@ -266,7 +266,7 @@ AES key wrap; AES-GCM key wrap; RSA-OAEP with SHA-1 or SHA-256;
 PBES2 from a password; ECDH-ES on P-256, P-384 or P-521, alone or
 with AES key wrap.
 
-[Source: `std/jwt.xo:632`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L632)
+[Source: `std/jwt.xo:660`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L660)
 
 ### Enc {#Enc}
 
@@ -283,7 +283,7 @@ pub enum Enc {
 
 The content encryption (RFC 7518 5.1).
 
-[Source: `std/jwt.xo:652`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L652)
+[Source: `std/jwt.xo:680`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L680)
 
 ### JweKey {#JweKey}
 
@@ -302,7 +302,7 @@ or 32 bytes as the algorithm says; Dir: the content key's size);
 decrypt for RSA-OAEP (RSA) and ECDH-ES (an ECDSA key of P-256, P-384
 or P-521).
 
-[Source: `std/jwt.xo:666`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L666)
+[Source: `std/jwt.xo:694`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L694)
 
 ### JweOptions {#JweOptions}
 
@@ -318,7 +318,7 @@ pub struct JweOptions {
 
 What `encrypt` adds to the protected header and how it keys PBES2.
 
-[Source: `std/jwt.xo:674`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L674)
+[Source: `std/jwt.xo:702`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L702)
 
 ### JweHeader {#JweHeader}
 
@@ -335,7 +335,7 @@ pub struct JweHeader {
 
 The protected header of a JWE, unverified.
 
-[Source: `std/jwt.xo:687`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L687)
+[Source: `std/jwt.xo:715`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L715)
 
 ## Functions
 
@@ -352,7 +352,7 @@ Azure client assertion) and `x5c` its certificate chain; they follow
 `alg`, `kid` and `typ` in order of name, and a name of those, `x5c` in
 `header`, or `crit` is JwtErr.Malformed.
 
-[Source: `std/jwt.xo:121`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L121)
+[Source: `std/jwt.xo:124`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L124)
 
 ### verify_with {#verify_with}
 
@@ -363,7 +363,7 @@ pub fn verify_with[T: Json](token: Str, key: Key, opts: Options) -> T ! JwtErr
 Verifies token with one key and returns its claims decoded as T, after
 checking the registered claims against opts.
 
-[Source: `std/jwt.xo:187`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L187)
+[Source: `std/jwt.xo:190`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L190)
 
 ### verify {#verify}
 
@@ -375,7 +375,7 @@ The same with the key chosen from the verified-so-far header (its
 `kid`), for key rotation; the function returns JwtErr.Key for an
 unknown kid.
 
-[Source: `std/jwt.xo:194`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L194)
+[Source: `std/jwt.xo:197`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L197)
 
 ### peek_header {#peek_header}
 
@@ -385,7 +385,7 @@ pub fn peek_header(token: Str) -> Header ! JwtErr
 
 The header of token, unverified: for routing by `kid`, never to decide anything.
 
-[Source: `std/jwt.xo:235`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L235)
+[Source: `std/jwt.xo:238`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L238)
 
 ### jwks {#jwks}
 
@@ -395,7 +395,7 @@ pub fn jwks(set: Str) -> Map[Str, Key] ! JwtErr
 
 The keys of an RFC 7517 key set by `kid` (public keys only).
 
-[Source: `std/jwt.xo:244`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L244)
+[Source: `std/jwt.xo:247`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L247)
 
 ### alg_name {#alg_name}
 
@@ -403,7 +403,7 @@ The keys of an RFC 7517 key set by `kid` (public keys only).
 fn alg_name(a: Alg) -> Str
 ```
 
-[Source: `std/jwt.xo:270`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L270)
+[Source: `std/jwt.xo:273`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L273)
 
 ### alg_of {#alg_of}
 
@@ -411,7 +411,7 @@ fn alg_name(a: Alg) -> Str
 fn alg_of(s: Str) -> Alg?
 ```
 
-[Source: `std/jwt.xo:288`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L288)
+[Source: `std/jwt.xo:291`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L291)
 
 ### hash_of {#hash_of}
 
@@ -419,7 +419,7 @@ fn alg_of(s: Str) -> Alg?
 fn hash_of(a: Alg) -> crypto.Hash
 ```
 
-[Source: `std/jwt.xo:307`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L307)
+[Source: `std/jwt.xo:310`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L310)
 
 ### key_misfit {#key_misfit}
 
@@ -429,7 +429,7 @@ fn key_misfit(alg: Alg, key: Key) -> Str
 
 Why key cannot be used with alg (golang-jwt's ErrInvalidKeyType), or "".
 
-[Source: `std/jwt.xo:316`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L316)
+[Source: `std/jwt.xo:319`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L319)
 
 ### b64 {#b64}
 
@@ -437,7 +437,7 @@ Why key cannot be used with alg (golang-jwt's ErrInvalidKeyType), or "".
 fn b64(b: Bytes) -> Str
 ```
 
-[Source: `std/jwt.xo:339`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L339)
+[Source: `std/jwt.xo:342`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L342)
 
 ### public_of {#public_of}
 
@@ -445,7 +445,7 @@ fn b64(b: Bytes) -> Str
 fn public_of(key: Key) -> crypto.PublicKey?
 ```
 
-[Source: `std/jwt.xo:341`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L341)
+[Source: `std/jwt.xo:344`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L344)
 
 ### b64url_ok {#b64url_ok}
 
@@ -453,7 +453,7 @@ fn public_of(key: Key) -> crypto.PublicKey?
 fn b64url_ok(s: Str) -> Bool
 ```
 
-[Source: `std/jwt.xo:349`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L349)
+[Source: `std/jwt.xo:352`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L352)
 
 ### malformed {#malformed}
 
@@ -461,7 +461,7 @@ fn b64url_ok(s: Str) -> Bool
 fn malformed(msg: Str) -> JwtErr
 ```
 
-[Source: `std/jwt.xo:362`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L362)
+[Source: `std/jwt.xo:365`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L365)
 
 ### segment_object {#segment_object}
 
@@ -471,7 +471,7 @@ fn segment_object(seg: Str, what: Str) -> json.Value ! JwtErr
 
 The JSON object a segment decodes to.
 
-[Source: `std/jwt.xo:365`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L365)
+[Source: `std/jwt.xo:368`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L368)
 
 ### header_of {#header_of}
 
@@ -479,7 +479,7 @@ The JSON object a segment decodes to.
 fn header_of(h: json.Value) -> Header ! JwtErr
 ```
 
-[Source: `std/jwt.xo:387`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L387)
+[Source: `std/jwt.xo:390`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L390)
 
 ### numeric_date {#numeric_date}
 
@@ -487,7 +487,7 @@ fn header_of(h: json.Value) -> Header ! JwtErr
 fn numeric_date(v: json.Value, name: Str) -> Int ! JwtErr
 ```
 
-[Source: `std/jwt.xo:448`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L448)
+[Source: `std/jwt.xo:451`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L451)
 
 ### date_time {#date_time}
 
@@ -498,7 +498,7 @@ fn date_time(secs: Int) -> Time
 secs as a Time for an error's `at`: dates past what a Time holds (about
 2262) report the latest or earliest Time.
 
-[Source: `std/jwt.xo:468`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L468)
+[Source: `std/jwt.xo:471`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L471)
 
 ### before {#before}
 
@@ -510,7 +510,7 @@ now \< the date secs plus a and b, with no overflow: the difference is
 taken in whole seconds, the nanosecond remainders only when it is within
 a few seconds.
 
-[Source: `std/jwt.xo:477`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L477)
+[Source: `std/jwt.xo:480`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L480)
 
 ### string_claim {#string_claim}
 
@@ -518,7 +518,11 @@ a few seconds.
 fn string_claim(v: json.Value, name: Str) -> Str? ! JwtErr
 ```
 
-[Source: `std/jwt.xo:498`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L498)
+The Str claim name of v, None when the member is missing or null (a
+null is absent, as golang-jwt v5's registered claims read it; task
+#1373). Another type is a Claim error.
+
+[Source: `std/jwt.xo:504`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L504)
 
 ### check_claims {#check_claims}
 
@@ -526,7 +530,7 @@ fn string_claim(v: json.Value, name: Str) -> Str? ! JwtErr
 fn check_claims(v: json.Value, opts: Options) -> () ! JwtErr
 ```
 
-[Source: `std/jwt.xo:506`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L506)
+[Source: `std/jwt.xo:513`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L513)
 
 ### signature_ok {#signature_ok}
 
@@ -534,7 +538,7 @@ fn check_claims(v: json.Value, opts: Options) -> () ! JwtErr
 fn signature_ok(alg: Alg, key: Key, msg: Bytes, sig: Bytes) -> Bool
 ```
 
-[Source: `std/jwt.xo:598`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L598)
+[Source: `std/jwt.xo:626`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L626)
 
 ### encrypt {#encrypt}
 
@@ -548,7 +552,7 @@ ECDH-ES, whose key is agreed), carried by alg, then payload sealed by
 enc with a new IV. A key that does not fit alg (kind or size) is
 JwtErr.Alg.
 
-[Source: `std/jwt.xo:701`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L701)
+[Source: `std/jwt.xo:729`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L729)
 
 ### decrypt {#decrypt}
 
@@ -563,7 +567,7 @@ the content, whatever it was, is JwtErr.Decrypt. A `zip: DEF` payload
 is inflated to at most max(250000, 10 times its size) bytes, as
 go-jose does.
 
-[Source: `std/jwt.xo:825`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L825)
+[Source: `std/jwt.xo:853`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L853)
 
 ### peek_jwe_header {#peek_jwe_header}
 
@@ -573,7 +577,7 @@ pub fn peek_jwe_header(token: Str) -> JweHeader ! JwtErr
 
 The protected header of a compact JWE, not decrypted: to choose a key.
 
-[Source: `std/jwt.xo:883`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L883)
+[Source: `std/jwt.xo:911`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L911)
 
 ### jwe_header_of {#jwe_header_of}
 
@@ -581,7 +585,7 @@ The protected header of a compact JWE, not decrypted: to choose a key.
 fn jwe_header_of(v: json.Value) -> JweHeader ! JwtErr
 ```
 
-[Source: `std/jwt.xo:898`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L898)
+[Source: `std/jwt.xo:926`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L926)
 
 ### str_field {#str_field}
 
@@ -589,7 +593,7 @@ fn jwe_header_of(v: json.Value) -> JweHeader ! JwtErr
 fn str_field(v: json.Value, name: Str) -> Str? ! JwtErr
 ```
 
-[Source: `std/jwt.xo:926`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L926)
+[Source: `std/jwt.xo:954`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L954)
 
 ### unwrap_cek {#unwrap_cek}
 
@@ -599,7 +603,7 @@ fn unwrap_cek(h: JweHeader, hv: json.Value, key: JweKey, ek: Bytes) -> Bytes ! J
 
 The content key, by the token's alg: any error but Alg becomes Decrypt.
 
-[Source: `std/jwt.xo:935`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L935)
+[Source: `std/jwt.xo:963`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L963)
 
 ### b64_field {#b64_field}
 
@@ -609,7 +613,7 @@ fn b64_field(v: json.Value, name: Str) -> Bytes ! JwtErr
 
 A base64url header field, empty when absent; a bad one is Decrypt.
 
-[Source: `std/jwt.xo:1051`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1051)
+[Source: `std/jwt.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1079)
 
 ### symmetric_of {#symmetric_of}
 
@@ -617,7 +621,7 @@ A base64url header field, empty when absent; a bad one is Decrypt.
 fn symmetric_of(key: JweKey, what: Str) -> Bytes ! JwtErr
 ```
 
-[Source: `std/jwt.xo:1067`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1067)
+[Source: `std/jwt.xo:1095`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1095)
 
 ### wrap_size {#wrap_size}
 
@@ -625,7 +629,7 @@ fn symmetric_of(key: JweKey, what: Str) -> Bytes ! JwtErr
 fn wrap_size(alg: KeyAlg) -> Int
 ```
 
-[Source: `std/jwt.xo:1074`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1074)
+[Source: `std/jwt.xo:1102`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1102)
 
 ### check_size {#check_size}
 
@@ -633,7 +637,7 @@ fn wrap_size(alg: KeyAlg) -> Int
 fn check_size(alg: KeyAlg, k: Bytes) -> () ! JwtErr
 ```
 
-[Source: `std/jwt.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1083)
+[Source: `std/jwt.xo:1111`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1111)
 
 ### ec_curve_of {#ec_curve_of}
 
@@ -641,7 +645,7 @@ fn check_size(alg: KeyAlg, k: Bytes) -> () ! JwtErr
 fn ec_curve_of(k: crypto.PublicKey) -> (crypto.EcdhCurve, Str) ! JwtErr
 ```
 
-[Source: `std/jwt.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1089)
+[Source: `std/jwt.xo:1117`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1117)
 
 ### key_alg_name {#key_alg_name}
 
@@ -649,7 +653,7 @@ fn ec_curve_of(k: crypto.PublicKey) -> (crypto.EcdhCurve, Str) ! JwtErr
 fn key_alg_name(a: KeyAlg) -> Str
 ```
 
-[Source: `std/jwt.xo:1098`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1098)
+[Source: `std/jwt.xo:1126`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1126)
 
 ### key_alg_of {#key_alg_of}
 
@@ -657,7 +661,7 @@ fn key_alg_name(a: KeyAlg) -> Str
 fn key_alg_of(s: Str) -> KeyAlg?
 ```
 
-[Source: `std/jwt.xo:1125`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1125)
+[Source: `std/jwt.xo:1153`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1153)
 
 ### enc_name {#enc_name}
 
@@ -665,7 +669,7 @@ fn key_alg_of(s: Str) -> KeyAlg?
 fn enc_name(e: Enc) -> Str
 ```
 
-[Source: `std/jwt.xo:1134`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1134)
+[Source: `std/jwt.xo:1162`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1162)
 
 ### enc_of {#enc_of}
 
@@ -673,7 +677,7 @@ fn enc_name(e: Enc) -> Str
 fn enc_of(s: Str) -> Enc?
 ```
 
-[Source: `std/jwt.xo:1145`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1145)
+[Source: `std/jwt.xo:1173`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1173)
 
 ### enc_key_size {#enc_key_size}
 
@@ -681,7 +685,7 @@ fn enc_of(s: Str) -> Enc?
 fn enc_key_size(e: Enc) -> Int
 ```
 
-[Source: `std/jwt.xo:1154`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1154)
+[Source: `std/jwt.xo:1182`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1182)
 
 ### is_gcm {#is_gcm}
 
@@ -689,7 +693,7 @@ fn enc_key_size(e: Enc) -> Int
 fn is_gcm(e: Enc) -> Bool
 ```
 
-[Source: `std/jwt.xo:1165`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1165)
+[Source: `std/jwt.xo:1193`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1193)
 
 ### gcm_key {#gcm_key}
 
@@ -697,7 +701,7 @@ fn is_gcm(e: Enc) -> Bool
 fn gcm_key(k: Bytes) -> crypto.AeadKey
 ```
 
-[Source: `std/jwt.xo:1167`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1167)
+[Source: `std/jwt.xo:1195`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1195)
 
 ### obj {#obj}
 
@@ -705,7 +709,7 @@ fn gcm_key(k: Bytes) -> crypto.AeadKey
 fn obj(fields: List[(Str, json.Value)]) -> json.Value
 ```
 
-[Source: `std/jwt.xo:1171`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1171)
+[Source: `std/jwt.xo:1199`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1199)
 
 ### sorted_obj {#sorted_obj}
 
@@ -713,7 +717,7 @@ fn obj(fields: List[(Str, json.Value)]) -> json.Value
 fn sorted_obj(fields: List[(Str, json.Value)]) -> json.Value
 ```
 
-[Source: `std/jwt.xo:1173`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1173)
+[Source: `std/jwt.xo:1201`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1201)
 
 ### content_seal {#content_seal}
 
@@ -723,7 +727,7 @@ fn content_seal(enc: Enc, cek: Bytes, iv: Bytes, plain: Bytes, aad: Bytes) -> (B
 
 The ciphertext and tag of plain under enc (go-jose's aeadContentCipher).
 
-[Source: `std/jwt.xo:1178`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1178)
+[Source: `std/jwt.xo:1206`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1206)
 
 ### cbc_tag {#cbc_tag}
 
@@ -731,7 +735,7 @@ The ciphertext and tag of plain under enc (go-jose's aeadContentCipher).
 fn cbc_tag(enc: Enc, mac_key: Bytes, aad: Bytes, iv: Bytes, ct: Bytes) -> Bytes
 ```
 
-[Source: `std/jwt.xo:1198`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1198)
+[Source: `std/jwt.xo:1226`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1226)
 
 ### content_open {#content_open}
 
@@ -742,7 +746,7 @@ fn content_open(enc: Enc, cek: Bytes, iv: Bytes, ct: Bytes, tag: Bytes, aad: Byt
 The plaintext, or None for any failure (go-jose's checks: the tag
 first, then whole blocks and the padding).
 
-[Source: `std/jwt.xo:1217`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1217)
+[Source: `std/jwt.xo:1245`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1245)
 
 ### key_wrap {#key_wrap}
 
@@ -752,7 +756,7 @@ fn key_wrap(kek: Bytes, cek: Bytes) -> Bytes
 
 RFC 3394 AES key wrap (go-jose's cipher.KeyWrap); cek is 8 byte blocks.
 
-[Source: `std/jwt.xo:1254`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1254)
+[Source: `std/jwt.xo:1282`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1282)
 
 ### key_unwrap {#key_unwrap}
 
@@ -762,7 +766,7 @@ fn key_unwrap(kek: Bytes, ct: Bytes) -> Bytes ! JwtErr
 
 RFC 3394 unwrap; Decrypt for a bad length or integrity value.
 
-[Source: `std/jwt.xo:1280`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1280)
+[Source: `std/jwt.xo:1308`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1308)
 
 ### xor_count {#xor_count}
 
@@ -772,7 +776,7 @@ fn xor_count(a: Bytes, t: Int) -> Bytes
 
 a xored with t as 8 big endian bytes.
 
-[Source: `std/jwt.xo:1314`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1314)
+[Source: `std/jwt.xo:1342`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1342)
 
 ### pbes2_key {#pbes2_key}
 
@@ -782,7 +786,7 @@ fn pbes2_key(alg: KeyAlg, pw: Str, p2s: Bytes, p2c: Int) -> Bytes
 
 PBES2's key: PBKDF2 over the password with salt = alg name, 0, p2s.
 
-[Source: `std/jwt.xo:1325`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1325)
+[Source: `std/jwt.xo:1353`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1353)
 
 ### concat_kdf {#concat_kdf}
 
@@ -792,7 +796,7 @@ fn concat_kdf(z: Bytes, alg_id: Str, apu: Bytes, apv: Bytes, size: Int) -> Bytes
 
 NIST SP 800-56A Concat KDF with SHA-256 (go-jose's DeriveECDHES).
 
-[Source: `std/jwt.xo:1336`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1336)
+[Source: `std/jwt.xo:1364`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1364)
 
 ### be32 {#be32}
 
@@ -800,4 +804,4 @@ NIST SP 800-56A Concat KDF with SHA-256 (go-jose's DeriveECDHES).
 fn be32(n: Int) -> Bytes
 ```
 
-[Source: `std/jwt.xo:1355`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1355)
+[Source: `std/jwt.xo:1383`](https://github.com/xo-lang/xo/blob/main/std/jwt.xo#L1383)

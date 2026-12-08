@@ -11,6 +11,11 @@ generated: "scripts/sync-content.py from `xo doc std/log`; edit the doc comments
 
 - type [`Handler`](#Handler)
 - type [`Sink`](#Sink)
+- type [`LevelVar`](#LevelVar)
+  - method [`LevelVar.level`](#LevelVar.level)
+  - method [`LevelVar.set`](#LevelVar.set)
+  - method [`LevelVar.text`](#LevelVar.text)
+  - method [`LevelVar.parse_set`](#LevelVar.parse_set)
 - type [`Logger`](#Logger)
   - method [`Logger.with`](#Logger.with)
   - method [`Logger.with_group`](#Logger.with_group)
@@ -19,12 +24,25 @@ generated: "scripts/sync-content.py from `xo doc std/log`; edit the doc comments
   - method [`Logger.warn`](#Logger.warn)
   - method [`Logger.error`](#Logger.error)
 - type [`Level`](#Level)
+  - method [`Level.text`](#Level.text)
+  - method [`Level.display`](#Level.display)
+  - method [`Level.parse`](#Level.parse)
+- type [`LevelErr`](#LevelErr)
+  - method [`LevelErr.display`](#LevelErr.display)
 - type [`Format`](#Format)
 - type [`Record`](#Record)
+  - method [`Record.with_fields`](#Record.with_fields)
 - type [`Value`](#Value)
+  - method [`Value.text`](#Value.text)
+  - method [`Value.kind`](#Value.kind)
+  - method [`Value.equal`](#Value.equal)
 - type [`Group`](#Group)
   - method [`Group.debug`](#Group.debug)
   - method [`Group.display`](#Group.display)
+- type [`LogValuer`](#LogValuer)
+- type [`Valued`](#Valued)
+  - method [`Valued.debug`](#Valued.debug)
+  - method [`Valued.display`](#Valued.display)
 - fn [`debug`](#debug)
 - fn [`info`](#info)
 - fn [`warn`](#warn)
@@ -39,11 +57,14 @@ generated: "scripts/sync-content.py from `xo doc std/log`; edit the doc comments
 - fn [`func_sink`](#func_sink)
 - fn [`text_handler`](#text_handler)
 - fn [`json_handler`](#json_handler)
+- fn [`level_var`](#level_var)
 - fn [`multi`](#multi)
 - fn [`level_range`](#level_range)
+- fn [`discard`](#discard)
 - fn [`dropped`](#dropped)
 - fn [`with`](#with)
 - fn [`group`](#group)
+- fn [`valuer`](#valuer)
 
 ## Types
 
@@ -78,6 +99,58 @@ C). An error is not raised: the line is dropped and counted
 
 [Source: `std/log.xo:37`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L37)
 
+### LevelVar {#LevelVar}
+
+```xo
+struct LevelVar {}
+```
+
+A level a running program changes (log/slog's LevelVar; decision 0799):
+an admin endpoint or a signal sets it, and every handler made with it
+reads it per record. Copies share one atomic cell, as a Chan's do.
+
+[Source: `std/log.xo:63`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L63)
+
+#### LevelVar.level {#LevelVar.level}
+
+```xo
+fn (v: LevelVar) level() -> Level
+```
+
+The level it holds now.
+
+[Source: `std/log.xo:67`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L67)
+
+#### LevelVar.set {#LevelVar.set}
+
+```xo
+fn (v: LevelVar) set(l: Level)
+```
+
+Sets the level every handler made with it reads from now on.
+
+[Source: `std/log.xo:69`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L69)
+
+#### LevelVar.text {#LevelVar.text}
+
+```xo
+fn (v: LevelVar) text() -> Str
+```
+
+Its level's text (LevelVar.String's level part, MarshalText).
+
+[Source: `std/log.xo:71`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L71)
+
+#### LevelVar.parse_set {#LevelVar.parse_set}
+
+```xo
+fn (v: LevelVar) parse_set(s: Str) -> () ! LevelErr
+```
+
+Sets the level parsed from s (UnmarshalText), unchanged on an error.
+
+[Source: `std/log.xo:73`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L73)
+
 ### Logger {#Logger}
 
 ```xo
@@ -90,7 +163,7 @@ request and pass it on. A record's own fields override a logger's of
 the same name. A logger made in a dependency's code keeps that
 dependency as its records' module (decision 0173).
 
-[Source: `std/log.xo:61`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L61)
+[Source: `std/log.xo:90`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L90)
 
 #### Logger.with {#Logger.with}
 
@@ -98,7 +171,7 @@ dependency as its records' module (decision 0173).
 fn (l: Logger) with(fields: Map[Str, Debug]) -> Logger
 ```
 
-[Source: `std/log.xo:63`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L63)
+[Source: `std/log.xo:92`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L92)
 
 #### Logger.with_group {#Logger.with_group}
 
@@ -111,7 +184,7 @@ own) go under the group name (log/slog's Logger.WithGroup, decision
 0678); the fields it has keep their place. Nested calls nest; an
 empty name changes nothing, and a group no field reaches is left out.
 
-[Source: `std/log.xo:68`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L68)
+[Source: `std/log.xo:97`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L97)
 
 #### Logger.debug {#Logger.debug}
 
@@ -119,7 +192,7 @@ empty name changes nothing, and a group no field reaches is left out.
 fn (l: Logger) debug(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ```
 
-[Source: `std/log.xo:69`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L69)
+[Source: `std/log.xo:98`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L98)
 
 #### Logger.info {#Logger.info}
 
@@ -127,7 +200,7 @@ fn (l: Logger) debug(msg: Str, fields: Map[Str, Debug] = {}) uses log
 fn (l: Logger) info(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ```
 
-[Source: `std/log.xo:70`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L70)
+[Source: `std/log.xo:99`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L99)
 
 #### Logger.warn {#Logger.warn}
 
@@ -135,7 +208,7 @@ fn (l: Logger) info(msg: Str, fields: Map[Str, Debug] = {}) uses log
 fn (l: Logger) warn(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ```
 
-[Source: `std/log.xo:71`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L71)
+[Source: `std/log.xo:100`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L100)
 
 #### Logger.error {#Logger.error}
 
@@ -143,7 +216,7 @@ fn (l: Logger) warn(msg: Str, fields: Map[Str, Debug] = {}) uses log
 fn (l: Logger) error(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ```
 
-[Source: `std/log.xo:72`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L72)
+[Source: `std/log.xo:101`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L101)
 
 ### Level {#Level}
 
@@ -156,7 +229,60 @@ enum Level {
 }
 ```
 
-[Source: `std/log.xo:74`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L74)
+[Source: `std/log.xo:103`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L103)
+
+#### Level.text {#Level.text}
+
+```xo
+fn (l: Level) text() -> Str
+```
+
+The level's text as the handlers write it: DEBUG, INFO, WARN, ERROR
+(log/slog's Level.String; decision 0799). Its Display is the same.
+
+[Source: `std/log.xo:111`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L111)
+
+#### Level.display {#Level.display}
+
+```xo
+fn (l: Level) display() -> Str
+```
+
+[Source: `std/log.xo:112`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L112)
+
+#### Level.parse {#Level.parse}
+
+```xo
+fn (static: Level) parse(s: Str) -> Level ! LevelErr
+```
+
+The level named s, case blind (log/slog's Level.UnmarshalText;
+decision 0799): debug, info, warn or error. Level is a four-value
+enum (owner, xw #780), so an offset such as INFO+2 is an error, as is
+any other text.
+
+[Source: `std/log.xo:117`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L117)
+
+### LevelErr {#LevelErr}
+
+```xo
+struct LevelErr {
+  msg: Str
+}
+```
+
+Why Level.parse refused its text (log/slog's
+`slog: level string "X": unknown name`).
+
+[Source: `std/log.xo:120`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L120)
+
+#### LevelErr.display {#LevelErr.display}
+
+```xo
+fn (e: LevelErr) display() -> Str
+```
+
+[Source: `std/log.xo:123`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L123)
 
 ### Format {#Format}
 
@@ -167,7 +293,7 @@ enum Format {
 }
 ```
 
-[Source: `std/log.xo:81`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L81)
+[Source: `std/log.xo:125`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L125)
 
 ### Record {#Record}
 
@@ -186,7 +312,20 @@ One log record as captured in tests (std.md 6, 8.6). Field values are
 their text form. module is the dependency that wrote the record
 ("\<module path>@\<version>", decision 0173), "" for the main module.
 
-[Source: `std/log.xo:89`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L89)
+[Source: `std/log.xo:133`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L133)
+
+#### Record.with_fields {#Record.with_fields}
+
+```xo
+fn (r: Record) with_fields(fields: Map[Str, Debug]) -> Record
+```
+
+The record with fields added after its own (log/slog's Record.AddAttrs;
+decision 0799), a field of the same name replaced: for a handler that
+adds fields before it passes a record on. A Record is a value, so the
+original keeps its fields (Record.Clone's purpose).
+
+[Source: `std/log.xo:149`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L149)
 
 ### Value {#Value}
 
@@ -210,7 +349,40 @@ themselves, strings as text, any other type as its Display text (else
 its Debug text). configure's JSON writes Int, UInt, Float and Bool
 as JSON numbers and booleans, the others as strings.
 
-[Source: `std/log.xo:107`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L107)
+[Source: `std/log.xo:156`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L156)
+
+#### Value.text {#Value.text}
+
+```xo
+fn (v: Value) text() -> Str
+```
+
+The value's text as the text handler writes it (log/slog's
+Value.String; decision 0799): a group's members dotted.
+
+[Source: `std/log.xo:171`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L171)
+
+#### Value.kind {#Value.kind}
+
+```xo
+fn (v: Value) kind() -> Str
+```
+
+The value's kind as log/slog's Kind.String names it: Any, Bool,
+Duration, Float64, Int64, String, Time, Uint64, Group.
+
+[Source: `std/log.xo:174`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L174)
+
+#### Value.equal {#Value.equal}
+
+```xo
+fn (v: Value) equal(other: Value) -> Bool
+```
+
+Whether two values are equal (log/slog's Value.Equal): the same kind
+and value, a group's members compared in order.
+
+[Source: `std/log.xo:177`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L177)
 
 ### Group {#Group}
 
@@ -226,7 +398,7 @@ group is left out. Its Debug text is the dotted form (`method=GET`);
 its Display text is the encoding the log functions read back, not
 meant for people.
 
-[Source: `std/log.xo:128`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L128)
+[Source: `std/log.xo:186`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L186)
 
 #### Group.debug {#Group.debug}
 
@@ -234,7 +406,7 @@ meant for people.
 fn (g: Group) debug() -> Str
 ```
 
-[Source: `std/log.xo:130`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L130)
+[Source: `std/log.xo:204`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L204)
 
 #### Group.display {#Group.display}
 
@@ -242,7 +414,51 @@ fn (g: Group) debug() -> Str
 fn (g: Group) display() -> Str
 ```
 
-[Source: `std/log.xo:131`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L131)
+[Source: `std/log.xo:205`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L205)
+
+### LogValuer {#LogValuer}
+
+```xo
+interface LogValuer {
+  fn log_value(self) -> Value
+}
+```
+
+A type's own logged form (log/slog's LogValuer; decision 0799): a
+secret's redaction, a struct's chosen fields as a group.
+
+[Source: `std/log.xo:191`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L191)
+
+### Valued {#Valued}
+
+```xo
+struct Valued {}
+```
+
+A field value logged as v's log_value() (log/slog's LogValuer,
+resolved at the call): `log.info("login", {"user": log.valuer(u)})`.
+The call is explicit because a field's Debug value does not carry
+whether its type implements LogValuer (decision 0799's note); like
+every argument, it is evaluated only when the level is enabled
+(decision 0558).
+
+[Source: `std/log.xo:200`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L200)
+
+#### Valued.debug {#Valued.debug}
+
+```xo
+fn (x: Valued) debug() -> Str
+```
+
+[Source: `std/log.xo:202`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L202)
+
+#### Valued.display {#Valued.display}
+
+```xo
+fn (x: Valued) display() -> Str
+```
+
+[Source: `std/log.xo:203`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L203)
 
 ## Functions
 
@@ -359,20 +575,41 @@ fn func_sink[fx: Effects](f: fn(Str) uses fx) -> Sink[fx]
 ### text_handler {#text_handler}
 
 ```xo
-fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info) -> Handler[fx]
+fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None) -> Handler[fx]
 ```
 
-configure's text and JSON lines, at level and above, to out.
+configure's text and JSON lines, at level and above, to out; with
+level_var, at its level as it is when each record is written (log/slog's
+HandlerOptions.Level given a *LevelVar; decision 0799).
 
-[Source: `std/log.xo:47`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L47)
+replace (log/slog's HandlerOptions.ReplaceAttr; decision 0799) is
+called with the enclosing group names, the key and the value of each
+attribute the handler writes: the built-in time, level and msg first
+(no groups; level and msg as Str values), then the record's fields in
+order, a group's members with the group's name appended (a group
+itself is not passed). It returns the key and value to write, or None
+to drop the attribute. A built-in given a new key is written as a
+field. It is effect free: a handler's effects are its sink's.
+
+[Source: `std/log.xo:58`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L58)
 
 ### json_handler {#json_handler}
 
 ```xo
-fn json_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info) -> Handler[fx]
+fn json_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None) -> Handler[fx]
 ```
 
-[Source: `std/log.xo:48`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L48)
+[Source: `std/log.xo:59`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L59)
+
+### level_var {#level_var}
+
+```xo
+fn level_var(l: Level = Level.Info) -> LevelVar
+```
+
+A LevelVar holding l.
+
+[Source: `std/log.xo:65`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L65)
 
 ### multi {#multi}
 
@@ -382,7 +619,7 @@ fn multi[fx: Effects](hs: List[Handler[fx]]) -> Handler[fx]
 
 Each record to every handler of hs that is enabled for it.
 
-[Source: `std/log.xo:50`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L50)
+[Source: `std/log.xo:75`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L75)
 
 ### level_range {#level_range}
 
@@ -392,7 +629,19 @@ fn level_range[fx: Effects](h: Handler[fx], min: Level, max: Level) -> Handler[f
 
 h's records from min to max only (per level sinks).
 
-[Source: `std/log.xo:52`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L52)
+[Source: `std/log.xo:77`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L77)
+
+### discard {#discard}
+
+```xo
+fn discard() -> Handler
+```
+
+A handler that writes nothing and is enabled for no level (log/slog's
+DiscardHandler; decision 0799), so log calls under it evaluate no
+arguments (decision 0558).
+
+[Source: `std/log.xo:81`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L81)
 
 ### dropped {#dropped}
 
@@ -402,7 +651,7 @@ fn dropped() -> Int uses log
 
 How many lines the built-in handlers' sinks failed to write.
 
-[Source: `std/log.xo:54`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L54)
+[Source: `std/log.xo:83`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L83)
 
 ### with {#with}
 
@@ -410,7 +659,7 @@ How many lines the built-in handlers' sinks failed to write.
 fn with(fields: Map[Str, Debug]) -> Logger
 ```
 
-[Source: `std/log.xo:62`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L62)
+[Source: `std/log.xo:91`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L91)
 
 ### group {#group}
 
@@ -418,4 +667,12 @@ fn with(fields: Map[Str, Debug]) -> Logger
 fn group(fields: Map[Str, Debug]) -> Group
 ```
 
-[Source: `std/log.xo:129`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L129)
+[Source: `std/log.xo:187`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L187)
+
+### valuer {#valuer}
+
+```xo
+fn valuer[T: LogValuer](v: T) -> Valued
+```
+
+[Source: `std/log.xo:201`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L201)

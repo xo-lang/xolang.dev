@@ -42,6 +42,7 @@ generated: "scripts/sync-content.py from `xo doc std/protodesc`; edit the doc co
 - const [`SERVICE_OPTS`](#SERVICE_OPTS)
 - const [`METHOD_OPTS`](#METHOD_OPTS)
 - const [`FEATURE_FIELDS`](#FEATURE_FIELDS)
+- const [`OPT_NAMES`](#OPT_NAMES)
 - const [`SW_FILE`](#SW_FILE)
 - const [`SW_MSG`](#SW_MSG)
 - const [`SW_FIELD`](#SW_FIELD)
@@ -67,6 +68,14 @@ generated: "scripts/sync-content.py from `xo doc std/protodesc`; edit the doc co
 - type [`CoField`](#CoField)
 - type [`Sw`](#Sw)
 - fn [`encode`](#encode)
+- fn [`i32`](#i32)
+- fn [`ps`](#ps)
+- fn [`pi`](#pi)
+- fn [`pa`](#pa)
+- fn [`zs`](#zs)
+- fn [`zi`](#zi)
+- fn [`za`](#za)
+- fn [`merge_opts`](#merge_opts)
 - fn [`last_text`](#last_text)
 - fn [`decode`](#decode)
 - fn [`enc_range`](#enc_range)
@@ -114,6 +123,9 @@ generated: "scripts/sync-content.py from `xo doc std/protodesc`; edit the doc co
 - fn [`b_syms_desc`](#b_syms_desc)
 - fn [`b_scalar`](#b_scalar)
 - fn [`b_resolve`](#b_resolve)
+- fn [`b_method_type`](#b_method_type)
+- fn [`b_feature`](#b_feature)
+- fn [`b_valid_number`](#b_valid_number)
 - fn [`b_is_package`](#b_is_package)
 - fn [`json_name_of`](#json_name_of)
 - fn [`map_entry_name`](#map_entry_name)
@@ -123,9 +135,14 @@ generated: "scripts/sync-content.py from `xo doc std/protodesc`; edit the doc co
 - fn [`b_message`](#b_message)
 - fn [`b_default`](#b_default)
 - fn [`c_escape`](#c_escape)
+- fn [`b_composite_default`](#b_composite_default)
+- fn [`b_has_presence`](#b_has_presence)
 - fn [`b_extend`](#b_extend)
 - fn [`b_enum`](#b_enum)
 - fn [`aggregate_fields`](#aggregate_fields)
+- fn [`opt_names_ok`](#opt_names_ok)
+- fn [`lit_name`](#lit_name)
+- fn [`lit_mismatch`](#lit_mismatch)
 - fn [`b_opts`](#b_opts)
 - fn [`build_with_source_info`](#build_with_source_info)
 - fn [`co_cx`](#co_cx)
@@ -351,7 +368,7 @@ pub const TYPE_SINT64: Int = 18
 const CO_PRE: Str = ".google.protobuf."
 ```
 
-[Source: `std/protodesc.xo:984`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L984)
+[Source: `std/protodesc.xo:1204`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1204)
 
 ### FILE_OPTS {#FILE_OPTS}
 
@@ -383,7 +400,7 @@ const FILE_OPTS: List[(Str, Int, Int, Str)] = [
 descriptor.proto's options: (name, field number, kind: 0 bool, 1 string, 2 enum (`NAME:N` pairs), 3 int,
 4 an aggregate of the message `aggregate_fields` names).
 
-[Source: `std/protodesc.xo:1478`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1478)
+[Source: `std/protodesc.xo:1772`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1772)
 
 ### MESSAGE_OPTS {#MESSAGE_OPTS}
 
@@ -397,7 +414,7 @@ const MESSAGE_OPTS: List[(Str, Int, Int, Str)] = [
 ]
 ```
 
-[Source: `std/protodesc.xo:1487`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1487)
+[Source: `std/protodesc.xo:1781`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1781)
 
 ### FIELD_OPTS {#FIELD_OPTS}
 
@@ -419,7 +436,7 @@ const FIELD_OPTS: List[(Str, Int, Int, Str)] = [
 ]
 ```
 
-[Source: `std/protodesc.xo:1491`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1491)
+[Source: `std/protodesc.xo:1785`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1785)
 
 ### EXT_RANGE_OPTS {#EXT_RANGE_OPTS}
 
@@ -427,7 +444,7 @@ const FIELD_OPTS: List[(Str, Int, Int, Str)] = [
 const EXT_RANGE_OPTS: List[(Str, Int, Int, Str)] = []
 ```
 
-[Source: `std/protodesc.xo:1500`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1500)
+[Source: `std/protodesc.xo:1794`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1794)
 
 ### ONEOF_OPTS {#ONEOF_OPTS}
 
@@ -435,7 +452,7 @@ const EXT_RANGE_OPTS: List[(Str, Int, Int, Str)] = []
 const ONEOF_OPTS: List[(Str, Int, Int, Str)] = [("features", 1, 5, "")]
 ```
 
-[Source: `std/protodesc.xo:1501`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1501)
+[Source: `std/protodesc.xo:1795`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1795)
 
 ### EDITIONS {#EDITIONS}
 
@@ -443,7 +460,7 @@ const ONEOF_OPTS: List[(Str, Int, Int, Str)] = [("features", 1, 5, "")]
 const EDITIONS: Str = "EDITION_UNKNOWN:0,EDITION_LEGACY:900,EDITION_PROTO2:998,EDITION_PROTO3:999,EDITION_2023:1000,EDITION_2024:1001,EDITION_2026:1002,EDITION_UNSTABLE:9999,EDITION_1_TEST_ONLY:1,EDITION_2_TEST_ONLY:2,EDITION_99997_TEST_ONLY:99997,EDITION_99998_TEST_ONLY:99998,EDITION_99999_TEST_ONLY:99999,EDITION_MAX:2147483647"
 ```
 
-[Source: `std/protodesc.xo:1502`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1502)
+[Source: `std/protodesc.xo:1796`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1796)
 
 ### ENUM_OPTS {#ENUM_OPTS}
 
@@ -451,7 +468,7 @@ const EDITIONS: Str = "EDITION_UNKNOWN:0,EDITION_LEGACY:900,EDITION_PROTO2:998,E
 const ENUM_OPTS: List[(Str, Int, Int, Str)] = [("allow_alias", 2, 0, ""), ("deprecated", 3, 0, ""), ("features", 7, 5, "")]
 ```
 
-[Source: `std/protodesc.xo:1514`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1514)
+[Source: `std/protodesc.xo:1808`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1808)
 
 ### ENUM_VALUE_OPTS {#ENUM_VALUE_OPTS}
 
@@ -459,7 +476,7 @@ const ENUM_OPTS: List[(Str, Int, Int, Str)] = [("allow_alias", 2, 0, ""), ("depr
 const ENUM_VALUE_OPTS: List[(Str, Int, Int, Str)] = [("deprecated", 1, 0, ""), ("debug_redact", 3, 0, ""), ("features", 2, 5, "")]
 ```
 
-[Source: `std/protodesc.xo:1515`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1515)
+[Source: `std/protodesc.xo:1809`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1809)
 
 ### SERVICE_OPTS {#SERVICE_OPTS}
 
@@ -467,7 +484,7 @@ const ENUM_VALUE_OPTS: List[(Str, Int, Int, Str)] = [("deprecated", 1, 0, ""), (
 const SERVICE_OPTS: List[(Str, Int, Int, Str)] = [("deprecated", 33, 0, ""), ("features", 34, 5, "")]
 ```
 
-[Source: `std/protodesc.xo:1516`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1516)
+[Source: `std/protodesc.xo:1810`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1810)
 
 ### METHOD_OPTS {#METHOD_OPTS}
 
@@ -475,7 +492,7 @@ const SERVICE_OPTS: List[(Str, Int, Int, Str)] = [("deprecated", 33, 0, ""), ("f
 const METHOD_OPTS: List[(Str, Int, Int, Str)] = [("deprecated", 33, 0, ""), ("idempotency_level", 34, 2, "IDEMPOTENCY_UNKNOWN:0,NO_SIDE_EFFECTS:1,IDEMPOTENT:2"), ("features", 35, 5, "")]
 ```
 
-[Source: `std/protodesc.xo:1517`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1517)
+[Source: `std/protodesc.xo:1811`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1811)
 
 ### FEATURE_FIELDS {#FEATURE_FIELDS}
 
@@ -494,7 +511,30 @@ FeatureSet's fields an edition file sets with `option features.NAME = VALUE` (ki
 `features.` options of a descriptor gathered into one FeatureSet); enforce_naming_style and
 default_symbol_visibility are source retention, which protoc leaves out of what it writes.
 
-[Source: `std/protodesc.xo:1521`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1521)
+[Source: `std/protodesc.xo:1815`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1815)
+
+### OPT_NAMES {#OPT_NAMES}
+
+```xo
+const OPT_NAMES: List[(Str, List[Str])] = [
+  ("FileOptions", ["java_package", "java_outer_classname", "java_multiple_files", "java_generate_equals_and_hash", "java_string_check_utf8", "optimize_for", "go_package", "cc_generic_services", "java_generic_services", "py_generic_services", "deprecated", "cc_enable_arenas", "objc_class_prefix", "csharp_namespace", "swift_prefix", "php_class_prefix", "php_namespace", "php_metadata_namespace", "ruby_package", "features"]),
+  ("MessageOptions", ["message_set_wire_format", "no_standard_descriptor_accessor", "deprecated", "map_entry", "deprecated_legacy_json_field_conflicts", "features"]),
+  ("FieldOptions", ["ctype", "packed", "jstype", "lazy", "unverified_lazy", "deprecated", "weak", "debug_redact", "retention", "targets", "edition_defaults", "features", "feature_support"]),
+  ("OneofOptions", ["features"]),
+  ("EnumOptions", ["allow_alias", "deprecated", "deprecated_legacy_json_field_conflicts", "features"]),
+  ("EnumValueOptions", ["deprecated", "features", "debug_redact", "feature_support"]),
+  ("ServiceOptions", ["features", "deprecated"]),
+  ("MethodOptions", ["deprecated", "idempotency_level", "features"]),
+  ("ExtensionRangeOptions", ["declaration", "features", "verification"]),
+]
+```
+
+The fields of each options message (descriptor.proto as
+google.golang.org/protobuf v1.36.10's descriptorpb has it), the names an
+option may start with: protocompile refuses any other (task #1544:
+`option stream = true;` and `[message = true]` were taken and left out).
+
+[Source: `std/protodesc.xo:1828`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1828)
 
 ### SW_FILE {#SW_FILE}
 
@@ -502,7 +542,7 @@ default_symbol_visibility are source retention, which protoc leaves out of what 
 const SW_FILE: Int = 0
 ```
 
-[Source: `std/protodesc.xo:1899`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1899)
+[Source: `std/protodesc.xo:2279`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2279)
 
 ### SW_MSG {#SW_MSG}
 
@@ -510,7 +550,7 @@ const SW_FILE: Int = 0
 const SW_MSG: Int = 1
 ```
 
-[Source: `std/protodesc.xo:1900`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1900)
+[Source: `std/protodesc.xo:2280`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2280)
 
 ### SW_FIELD {#SW_FIELD}
 
@@ -518,7 +558,7 @@ const SW_MSG: Int = 1
 const SW_FIELD: Int = 2
 ```
 
-[Source: `std/protodesc.xo:1901`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1901)
+[Source: `std/protodesc.xo:2281`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2281)
 
 ### SW_ENUM {#SW_ENUM}
 
@@ -526,7 +566,7 @@ const SW_FIELD: Int = 2
 const SW_ENUM: Int = 3
 ```
 
-[Source: `std/protodesc.xo:1902`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1902)
+[Source: `std/protodesc.xo:2282`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2282)
 
 ### SW_VALUE {#SW_VALUE}
 
@@ -534,7 +574,7 @@ const SW_ENUM: Int = 3
 const SW_VALUE: Int = 4
 ```
 
-[Source: `std/protodesc.xo:1903`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1903)
+[Source: `std/protodesc.xo:2283`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2283)
 
 ### SW_SVC {#SW_SVC}
 
@@ -542,7 +582,7 @@ const SW_VALUE: Int = 4
 const SW_SVC: Int = 5
 ```
 
-[Source: `std/protodesc.xo:1904`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1904)
+[Source: `std/protodesc.xo:2284`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2284)
 
 ### SW_METHOD {#SW_METHOD}
 
@@ -550,7 +590,7 @@ const SW_SVC: Int = 5
 const SW_METHOD: Int = 6
 ```
 
-[Source: `std/protodesc.xo:1905`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1905)
+[Source: `std/protodesc.xo:2285`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2285)
 
 ### SW_ONEOF {#SW_ONEOF}
 
@@ -558,7 +598,7 @@ const SW_METHOD: Int = 6
 const SW_ONEOF: Int = 7
 ```
 
-[Source: `std/protodesc.xo:1906`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1906)
+[Source: `std/protodesc.xo:2286`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2286)
 
 ### SW_EXTR {#SW_EXTR}
 
@@ -566,7 +606,7 @@ const SW_ONEOF: Int = 7
 const SW_EXTR: Int = 8
 ```
 
-[Source: `std/protodesc.xo:1907`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1907)
+[Source: `std/protodesc.xo:2287`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2287)
 
 ### SW_SCALARS {#SW_SCALARS}
 
@@ -574,7 +614,7 @@ const SW_EXTR: Int = 8
 const SW_SCALARS: Str = " double float int32 int64 uint32 uint64 sint32 sint64 fixed32 fixed64 sfixed32 sfixed64 bool string bytes "
 ```
 
-[Source: `std/protodesc.xo:2184`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2184)
+[Source: `std/protodesc.xo:2564`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2564)
 
 ## Types
 
@@ -584,6 +624,8 @@ const SW_SCALARS: Str = " double float int32 int64 uint32 uint64 sint32 sint64 f
 pub struct ReservedRange {
   pub start: Int
   pub end: Int
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
@@ -600,10 +642,12 @@ pub struct ExtensionRange {
   pub end: Int
   pub options: Bytes = b""
   pub options_set: Bool = false
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:68`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L68)
+[Source: `std/protodesc.xo:76`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L76)
 
 ### OneofDesc {#OneofDesc}
 
@@ -612,10 +656,12 @@ pub struct OneofDesc {
   pub name: Str
   pub options: Bytes = b""
   pub options_set: Bool = false
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:76`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L76)
+[Source: `std/protodesc.xo:92`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L92)
 
 ### FieldDesc {#FieldDesc}
 
@@ -635,6 +681,7 @@ pub struct FieldDesc {
   pub json_name_set: Bool = false
   pub proto3_optional: Bool = false
   pub proto3_optional_set: Bool = false
+  pub presence: Int = 0
   pub unknown: Bytes = b""
 } derive Eq
 ```
@@ -642,7 +689,7 @@ pub struct FieldDesc {
 FieldDescriptorProto. `kind` is the proto `type` (TYPE_*), `type_name` the fully qualified name with
 its leading dot (`.pkg.Msg`) for a message or enum field.
 
-[Source: `std/protodesc.xo:85`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L85)
+[Source: `std/protodesc.xo:109`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L109)
 
 ### EnumValueDesc {#EnumValueDesc}
 
@@ -652,10 +699,12 @@ pub struct EnumValueDesc {
   pub number: Int
   pub options: Bytes = b""
   pub options_set: Bool = false
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:106`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L106)
+[Source: `std/protodesc.xo:137`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L137)
 
 ### EnumDesc {#EnumDesc}
 
@@ -667,10 +716,12 @@ pub struct EnumDesc {
   pub options_set: Bool = false
   pub reserved_range: List[ReservedRange] = []
   pub reserved_name: List[Str] = []
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:114`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L114)
+[Source: `std/protodesc.xo:153`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L153)
 
 ### MessageDesc {#MessageDesc}
 
@@ -687,10 +738,12 @@ pub struct MessageDesc {
   pub options_set: Bool = false
   pub reserved_range: List[ReservedRange] = []
   pub reserved_name: List[Str] = []
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:124`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L124)
+[Source: `std/protodesc.xo:171`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L171)
 
 ### MethodDesc {#MethodDesc}
 
@@ -704,10 +757,12 @@ pub struct MethodDesc {
   pub client_streaming: Bool = false
   pub server_streaming: Bool = false
   pub streaming_set: Int = 0
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:139`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L139)
+[Source: `std/protodesc.xo:194`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L194)
 
 ### ServiceDesc {#ServiceDesc}
 
@@ -717,10 +772,12 @@ pub struct ServiceDesc {
   pub method: List[MethodDesc] = []
   pub options: Bytes = b""
   pub options_set: Bool = false
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
-[Source: `std/protodesc.xo:153`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L153)
+[Source: `std/protodesc.xo:216`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L216)
 
 ### FileDesc {#FileDesc}
 
@@ -740,12 +797,14 @@ pub struct FileDesc {
   pub source_code_info: Bytes = b""
   pub syntax: Str = ""
   pub edition: Int = 0
+  pub presence: Int = 0
+  pub unknown: Bytes = b""
 } derive Eq
 ```
 
 FileDescriptorProto. `syntax` is `proto2` (written as empty), `proto3` or `editions`.
 
-[Source: `std/protodesc.xo:162`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L162)
+[Source: `std/protodesc.xo:233`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L233)
 
 ### CoExt {#CoExt}
 
@@ -762,7 +821,7 @@ struct CoExt {
 
 An extension of an options message, by its full name (`.pkg.name`).
 
-[Source: `std/protodesc.xo:673`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L673)
+[Source: `std/protodesc.xo:893`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L893)
 
 ### CoCx {#CoCx}
 
@@ -776,7 +835,7 @@ struct CoCx {
 
 The extensions, messages and enums custom option values resolve against.
 
-[Source: `std/protodesc.xo:683`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L683)
+[Source: `std/protodesc.xo:903`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L903)
 
 ### CoField {#CoField}
 
@@ -793,7 +852,7 @@ struct CoField {
 A field a custom option value sets: by its name (an extension as `[full.name]`), number, kind, type
 and label.
 
-[Source: `std/protodesc.xo:786`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L786)
+[Source: `std/protodesc.xo:1006`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1006)
 
 ### Sw {#Sw}
 
@@ -816,7 +875,7 @@ struct Sw {
 The source info walk: the tokens and comments, the comments' groups already given to a location,
 the next token, and the locations written so far.
 
-[Source: `std/protodesc.xo:1629`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1629)
+[Source: `std/protodesc.xo:2009`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2009)
 
 ## Functions
 
@@ -828,7 +887,89 @@ pub fn encode(f: FileDesc) -> Bytes
 
 The wire bytes of `f` (a serialized FileDescriptorProto), fields in field number order.
 
-[Source: `std/protodesc.xo:181`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L181)
+[Source: `std/protodesc.xo:260`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L260)
+
+### i32 {#i32}
+
+```xo
+fn i32(v: Int) -> Int
+```
+
+The int32 protobuf-go keeps of a varint: its low 32 bits, sign extended.
+
+[Source: `std/protodesc.xo:297`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L297)
+
+### ps {#ps}
+
+```xo
+fn ps(var o: BytesBuilder, p: Int, n: Int, s: Str)
+```
+
+A singular string field written when non empty or when bit n of p (`presence`) is set.
+
+[Source: `std/protodesc.xo:300`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L300)
+
+### pi {#pi}
+
+```xo
+fn pi(var o: BytesBuilder, p: Int, n: Int, v: Int)
+```
+
+A singular int field written when non zero or when bit n of p is set.
+
+[Source: `std/protodesc.xo:305`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L305)
+
+### pa {#pa}
+
+```xo
+fn pa(var o: BytesBuilder, p: Int, n: Int, v: Int)
+```
+
+A singular int field `encode` always writes, left out when bit n of p is set (it was absent).
+
+[Source: `std/protodesc.xo:310`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L310)
+
+### zs {#zs}
+
+```xo
+fn zs(seen: Int, n: Int, s: Str) -> Int
+```
+
+The presence bit of string field n: set when it was on the wire (`seen`) but is empty.
+
+[Source: `std/protodesc.xo:315`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L315)
+
+### zi {#zi}
+
+```xo
+fn zi(seen: Int, n: Int, v: Int) -> Int
+```
+
+The presence bit of int field n: set when it was on the wire but is 0.
+
+[Source: `std/protodesc.xo:320`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L320)
+
+### za {#za}
+
+```xo
+fn za(seen: Int, n: Int) -> Int
+```
+
+The presence bit of an always written int field n: set when it was not on the wire.
+
+[Source: `std/protodesc.xo:325`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L325)
+
+### merge_opts {#merge_opts}
+
+```xo
+fn merge_opts(had: Bytes, data: Bytes) -> Bytes ! protobuf.ProtoErr
+```
+
+An options (or source info) message seen again: protobuf-go merges a repeated singular message
+field, which for kept wire bytes is their concatenation, and parses it, so bytes that are not
+wire fields are refused.
+
+[Source: `std/protodesc.xo:332`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L332)
 
 ### last_text {#last_text}
 
@@ -840,7 +981,7 @@ A singular string field's text and `bad` with the field's bit set when its bytes
 cleared when they are: protobuf-go keeps a repeated singular field's last value, so only the last
 one has to be text (decode fails with `Utf8` when a bit is still set at the end).
 
-[Source: `std/protodesc.xo:216`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L216)
+[Source: `std/protodesc.xo:340`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L340)
 
 ### decode {#decode}
 
@@ -850,7 +991,7 @@ pub fn decode(data: Bytes) -> FileDesc ! protobuf.ProtoErr
 
 The FileDescriptorProto of `data`; the wire reader's errors, and `Utf8` for a name that is not text.
 
-[Source: `std/protodesc.xo:225`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L225)
+[Source: `std/protodesc.xo:349`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L349)
 
 ### enc_range {#enc_range}
 
@@ -858,7 +999,7 @@ The FileDescriptorProto of `data`; the wire reader's errors, and `Utf8` for a na
 fn enc_range(r: ReservedRange) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:266`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L266)
+[Source: `std/protodesc.xo:402`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L402)
 
 ### enc_ext_range {#enc_ext_range}
 
@@ -866,7 +1007,7 @@ fn enc_range(r: ReservedRange) -> Bytes
 fn enc_ext_range(r: ExtensionRange) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:273`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L273)
+[Source: `std/protodesc.xo:410`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L410)
 
 ### enc_oneof {#enc_oneof}
 
@@ -874,7 +1015,7 @@ fn enc_ext_range(r: ExtensionRange) -> Bytes
 fn enc_oneof(d: OneofDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:281`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L281)
+[Source: `std/protodesc.xo:419`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L419)
 
 ### enc_field {#enc_field}
 
@@ -882,7 +1023,7 @@ fn enc_oneof(d: OneofDesc) -> Bytes
 fn enc_field(f: FieldDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:288`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L288)
+[Source: `std/protodesc.xo:427`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L427)
 
 ### enc_value {#enc_value}
 
@@ -890,7 +1031,7 @@ fn enc_field(f: FieldDesc) -> Bytes
 fn enc_value(v: EnumValueDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:313`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L313)
+[Source: `std/protodesc.xo:453`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L453)
 
 ### enc_enum {#enc_enum}
 
@@ -898,7 +1039,7 @@ fn enc_value(v: EnumValueDesc) -> Bytes
 fn enc_enum(e: EnumDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:321`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L321)
+[Source: `std/protodesc.xo:462`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L462)
 
 ### enc_message {#enc_message}
 
@@ -906,7 +1047,7 @@ fn enc_enum(e: EnumDesc) -> Bytes
 fn enc_message(m: MessageDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:337`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L337)
+[Source: `std/protodesc.xo:479`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L479)
 
 ### enc_method {#enc_method}
 
@@ -914,7 +1055,7 @@ fn enc_message(m: MessageDesc) -> Bytes
 fn enc_method(m: MethodDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:368`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L368)
+[Source: `std/protodesc.xo:511`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L511)
 
 ### enc_service {#enc_service}
 
@@ -922,7 +1063,7 @@ fn enc_method(m: MethodDesc) -> Bytes
 fn enc_service(s: ServiceDesc) -> Bytes
 ```
 
-[Source: `std/protodesc.xo:379`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L379)
+[Source: `std/protodesc.xo:523`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L523)
 
 ### dec_range {#dec_range}
 
@@ -930,7 +1071,7 @@ fn enc_service(s: ServiceDesc) -> Bytes
 fn dec_range(b: Bytes) -> ReservedRange ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:389`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L389)
+[Source: `std/protodesc.xo:534`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L534)
 
 ### dec_ext_range {#dec_ext_range}
 
@@ -938,7 +1079,7 @@ fn dec_range(b: Bytes) -> ReservedRange ! protobuf.ProtoErr
 fn dec_ext_range(b: Bytes) -> ExtensionRange ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:401`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L401)
+[Source: `std/protodesc.xo:553`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L553)
 
 ### dec_oneof {#dec_oneof}
 
@@ -946,7 +1087,7 @@ fn dec_ext_range(b: Bytes) -> ExtensionRange ! protobuf.ProtoErr
 fn dec_oneof(b: Bytes) -> OneofDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:416`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L416)
+[Source: `std/protodesc.xo:575`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L575)
 
 ### dec_field {#dec_field}
 
@@ -954,7 +1095,7 @@ fn dec_oneof(b: Bytes) -> OneofDesc ! protobuf.ProtoErr
 fn dec_field(b: Bytes) -> FieldDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:431`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L431)
+[Source: `std/protodesc.xo:597`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L597)
 
 ### dec_value {#dec_value}
 
@@ -962,7 +1103,7 @@ fn dec_field(b: Bytes) -> FieldDesc ! protobuf.ProtoErr
 fn dec_value(b: Bytes) -> EnumValueDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:468`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L468)
+[Source: `std/protodesc.xo:640`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L640)
 
 ### dec_enum {#dec_enum}
 
@@ -970,7 +1111,7 @@ fn dec_value(b: Bytes) -> EnumValueDesc ! protobuf.ProtoErr
 fn dec_enum(b: Bytes) -> EnumDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:485`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L485)
+[Source: `std/protodesc.xo:664`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L664)
 
 ### dec_message {#dec_message}
 
@@ -978,7 +1119,7 @@ fn dec_enum(b: Bytes) -> EnumDesc ! protobuf.ProtoErr
 fn dec_message(b: Bytes) -> MessageDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:506`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L506)
+[Source: `std/protodesc.xo:692`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L692)
 
 ### dec_method {#dec_method}
 
@@ -986,7 +1127,7 @@ fn dec_message(b: Bytes) -> MessageDesc ! protobuf.ProtoErr
 fn dec_method(b: Bytes) -> MethodDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:537`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L537)
+[Source: `std/protodesc.xo:730`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L730)
 
 ### dec_service {#dec_service}
 
@@ -994,7 +1135,7 @@ fn dec_method(b: Bytes) -> MethodDesc ! protobuf.ProtoErr
 fn dec_service(b: Bytes) -> ServiceDesc ! protobuf.ProtoErr
 ```
 
-[Source: `std/protodesc.xo:562`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L562)
+[Source: `std/protodesc.xo:762`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L762)
 
 ### packed {#packed}
 
@@ -1004,7 +1145,7 @@ fn packed(b: Bytes) -> List[Int] ! protobuf.ProtoErr
 
 The values of a packed varint run (descriptor.proto writes these unpacked; a reader accepts both).
 
-[Source: `std/protodesc.xo:580`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L580)
+[Source: `std/protodesc.xo:787`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L787)
 
 ### import_indexes {#import_indexes}
 
@@ -1015,7 +1156,7 @@ fn import_indexes(imports: List[Str], marked: List[Str]) -> List[Int]
 The indexes into imports of the paths in marked (public_dependency,
 weak_dependency), in import order.
 
-[Source: `std/protodesc.xo:597`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L597)
+[Source: `std/protodesc.xo:804`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L804)
 
 ### build {#build}
 
@@ -1025,10 +1166,12 @@ pub fn build(f: protoparse.File, name: Str, deps: List[FileDesc] = []) -> FileDe
 
 The FileDescriptorProto protoc writes (`--descriptor_set_out`, no source info) for `f` parsed from
 the file `name`; `deps` are the descriptors of the files it imports (and theirs), for the names it
-uses from them. An unknown type is an error at line 0. Options descriptor.proto does not define
+uses from them. An unknown type is an error at line 0, as are what protoc and protodesc.NewFile reject
+(an import missing from deps, a field number outside 1 to 536870911, a default on a field without
+presence or in proto3, an rpc type that is not a message). Options descriptor.proto does not define
 (custom options) and aggregate option values are left out.
 
-[Source: `std/protodesc.xo:611`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L611)
+[Source: `std/protodesc.xo:820`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L820)
 
 ### co_ext {#co_ext}
 
@@ -1036,7 +1179,7 @@ uses from them. An unknown type is an error at line 0. Options descriptor.proto 
 fn co_ext(full: Str, x: FieldDesc) -> CoExt
 ```
 
-[Source: `std/protodesc.xo:689`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L689)
+[Source: `std/protodesc.xo:909`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L909)
 
 ### co_collect_msg {#co_collect_msg}
 
@@ -1044,7 +1187,7 @@ fn co_ext(full: Str, x: FieldDesc) -> CoExt
 fn co_collect_msg(cx0: CoCx, pre: Str, m: MessageDesc) -> CoCx
 ```
 
-[Source: `std/protodesc.xo:693`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L693)
+[Source: `std/protodesc.xo:913`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L913)
 
 ### co_collect {#co_collect}
 
@@ -1052,7 +1195,7 @@ fn co_collect_msg(cx0: CoCx, pre: Str, m: MessageDesc) -> CoCx
 fn co_collect(cx0: CoCx, f: FileDesc) -> CoCx
 ```
 
-[Source: `std/protodesc.xo:703`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L703)
+[Source: `std/protodesc.xo:923`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L923)
 
 ### co_resolve {#co_resolve}
 
@@ -1063,7 +1206,7 @@ fn co_resolve(name: Str, extendee: Str, cx: CoCx) -> CoExt?
 The extension of extendee an option's `(name)` names: by full name with a leading dot, else the one
 whose full name ends with `.name`.
 
-[Source: `std/protodesc.xo:714`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L714)
+[Source: `std/protodesc.xo:934`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L934)
 
 ### co_le {#co_le}
 
@@ -1071,7 +1214,7 @@ whose full name ends with `.name`.
 fn co_le(var o: BytesBuilder, v: Int, n: Int)
 ```
 
-[Source: `std/protodesc.xo:726`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L726)
+[Source: `std/protodesc.xo:946`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L946)
 
 ### co_scalar {#co_scalar}
 
@@ -1081,7 +1224,7 @@ fn co_scalar(num: Int, kind: Int, type_name: Str, raw: Bytes, cx: CoCx) -> Bytes
 
 A scalar value as written for a field of kind, with its tag; None when it does not parse.
 
-[Source: `std/protodesc.xo:731`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L731)
+[Source: `std/protodesc.xo:951`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L951)
 
 ### co_elements {#co_elements}
 
@@ -1092,7 +1235,7 @@ fn co_elements(entries: List[(List[Str], Bytes)], repeated: Bool) -> List[List[(
 A message field's value: its elements (one for a singular field, merged; each `{ ... }` of a repeated
 one apart) from entries (path under the field, value), a path ending in `{` starting an element.
 
-[Source: `std/protodesc.xo:796`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L796)
+[Source: `std/protodesc.xo:1016`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1016)
 
 ### co_write_message {#co_write_message}
 
@@ -1100,7 +1243,7 @@ one apart) from entries (path under the field, value), a path ending in `{` star
 fn co_write_message(var o: BytesBuilder, f: CoField, entries: List[(List[Str], Bytes)], cx: CoCx)
 ```
 
-[Source: `std/protodesc.xo:816`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L816)
+[Source: `std/protodesc.xo:1036`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1036)
 
 ### co_message {#co_message}
 
@@ -1111,7 +1254,7 @@ fn co_message(type_name: Str, entries: List[(List[Str], Bytes)], cx: CoCx) -> By
 The fields of the message type_name that entries set ((path, value), path under that message), in
 field number order; an extension of it named `[name]` among them.
 
-[Source: `std/protodesc.xo:833`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L833)
+[Source: `std/protodesc.xo:1053`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1053)
 
 ### co_zero {#co_zero}
 
@@ -1121,7 +1264,7 @@ fn co_zero(f: CoField, cx: CoCx) -> Str
 
 A field's zero value as an option value is written (a map entry's unset key or value).
 
-[Source: `std/protodesc.xo:887`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L887)
+[Source: `std/protodesc.xo:1107`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1107)
 
 ### co_opts {#co_opts}
 
@@ -1132,7 +1275,7 @@ fn co_opts(opts: List[(Str, Bytes)], extendee: Str, cx: CoCx) -> Bytes
 The custom options among opts as the extensions of extendee (`.google.protobuf.FieldOptions`), in
 extension number order; each option of a repeated message extension is one element.
 
-[Source: `std/protodesc.xo:900`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L900)
+[Source: `std/protodesc.xo:1120`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1120)
 
 ### co_key_path {#co_key_path}
 
@@ -1143,7 +1286,7 @@ fn co_key_path(k: Str) -> List[Str]
 An aggregate key or an option name's path as a path: dotted names, an extension's name kept whole
 and bracketed (`[a.b].c` and `(a.b).c` are `[a.b]`, `c`).
 
-[Source: `std/protodesc.xo:962`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L962)
+[Source: `std/protodesc.xo:1182`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1182)
 
 ### co_bracket {#co_bracket}
 
@@ -1151,7 +1294,7 @@ and bracketed (`[a.b].c` and `(a.b).c` are `[a.b]`, `c`).
 fn co_bracket(p: Str) -> Str
 ```
 
-[Source: `std/protodesc.xo:980`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L980)
+[Source: `std/protodesc.xo:1200`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1200)
 
 ### co_enum {#co_enum}
 
@@ -1159,7 +1302,7 @@ fn co_bracket(p: Str) -> Str
 fn co_enum(e: protoparse.Enum, d0: EnumDesc, cx: CoCx) -> EnumDesc
 ```
 
-[Source: `std/protodesc.xo:986`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L986)
+[Source: `std/protodesc.xo:1206`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1206)
 
 ### co_message_desc {#co_message_desc}
 
@@ -1167,7 +1310,7 @@ fn co_enum(e: protoparse.Enum, d0: EnumDesc, cx: CoCx) -> EnumDesc
 fn co_message_desc(m: protoparse.Message, d0: MessageDesc, cx: CoCx) -> MessageDesc
 ```
 
-[Source: `std/protodesc.xo:1010`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1010)
+[Source: `std/protodesc.xo:1230`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1230)
 
 ### co_file {#co_file}
 
@@ -1177,7 +1320,7 @@ fn co_file(f: protoparse.File, out0: FileDesc, cx: CoCx) -> FileDesc
 
 out with the custom options of f's file, messages, fields, enums, values, services and methods.
 
-[Source: `std/protodesc.xo:1079`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1079)
+[Source: `std/protodesc.xo:1299`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1299)
 
 ### b_unique {#b_unique}
 
@@ -1190,7 +1333,7 @@ Every full name the file declares, once (protobuf-go's NewFile, desc_init.go mak
 parent scope), the messages (each with its fields, oneofs, enums, nested messages and extensions),
 the extensions, the services with their methods.
 
-[Source: `std/protodesc.xo:1139`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1139)
+[Source: `std/protodesc.xo:1359`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1359)
 
 ### u_name {#u_name}
 
@@ -1198,7 +1341,7 @@ the extensions, the services with their methods.
 fn u_name(var seen: Set[Str], full: Str) -> () ! protoparse.ParseErr
 ```
 
-[Source: `std/protodesc.xo:1152`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1152)
+[Source: `std/protodesc.xo:1372`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1372)
 
 ### u_enums {#u_enums}
 
@@ -1206,7 +1349,7 @@ fn u_name(var seen: Set[Str], full: Str) -> () ! protoparse.ParseErr
 fn u_enums(var seen: Set[Str], pre: Str, es: List[EnumDesc]) -> () ! protoparse.ParseErr
 ```
 
-[Source: `std/protodesc.xo:1160`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1160)
+[Source: `std/protodesc.xo:1380`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1380)
 
 ### u_messages {#u_messages}
 
@@ -1214,7 +1357,7 @@ fn u_enums(var seen: Set[Str], pre: Str, es: List[EnumDesc]) -> () ! protoparse.
 fn u_messages(var seen: Set[Str], pre: Str, ms: List[MessageDesc]) -> () ! protoparse.ParseErr
 ```
 
-[Source: `std/protodesc.xo:1168`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1168)
+[Source: `std/protodesc.xo:1388`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1388)
 
 ### b_syms {#b_syms}
 
@@ -1222,7 +1365,7 @@ fn u_messages(var seen: Set[Str], pre: Str, ms: List[MessageDesc]) -> () ! proto
 fn b_syms(var syms: Map[Str, Int], pre: Str, m: protoparse.Message)
 ```
 
-[Source: `std/protodesc.xo:1182`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1182)
+[Source: `std/protodesc.xo:1402`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1402)
 
 ### b_syms_desc {#b_syms_desc}
 
@@ -1230,7 +1373,7 @@ fn b_syms(var syms: Map[Str, Int], pre: Str, m: protoparse.Message)
 fn b_syms_desc(var syms: Map[Str, Int], pre: Str, m: MessageDesc)
 ```
 
-[Source: `std/protodesc.xo:1189`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1189)
+[Source: `std/protodesc.xo:1409`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1409)
 
 ### b_scalar {#b_scalar}
 
@@ -1240,7 +1383,7 @@ fn b_scalar(t: Str) -> Int
 
 The scalar type of a proto keyword, 0 for a named type.
 
-[Source: `std/protodesc.xo:1197`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1197)
+[Source: `std/protodesc.xo:1417`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1417)
 
 ### b_resolve {#b_resolve}
 
@@ -1252,7 +1395,38 @@ protobuf's scoping: `.a.B` is absolute; otherwise the innermost scope outward wh
 `scope.FIRST` names a symbol or a package prefix decides, and the whole name must then be found
 there. The type name with its leading dot, and TYPE_MESSAGE or TYPE_ENUM.
 
-[Source: `std/protodesc.xo:1221`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1221)
+[Source: `std/protodesc.xo:1441`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1441)
+
+### b_method_type {#b_method_type}
+
+```xo
+fn b_method_type(syms: Map[Str, Int], scope: Str, t: Str, method: Str, which: Str) -> Str ! protoparse.ParseErr
+```
+
+An rpc's request or response type: it resolves to a message (protodesc.NewFile's "cannot resolve
+input" or "output" otherwise).
+
+[Source: `std/protodesc.xo:1475`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1475)
+
+### b_feature {#b_feature}
+
+```xo
+fn b_feature(opts: List[(Str, Bytes)], name: Str) -> Str?
+```
+
+The value of the `features.NAME` option in opts (the last one set), None when not set.
+
+[Source: `std/protodesc.xo:1484`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1484)
+
+### b_valid_number {#b_valid_number}
+
+```xo
+fn b_valid_number(n: Int) -> Bool
+```
+
+A field number protobuf allows: 1 to 2^29 - 1 (protoreflect.FieldNumber.IsValid).
+
+[Source: `std/protodesc.xo:1493`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1493)
 
 ### b_is_package {#b_is_package}
 
@@ -1260,7 +1434,7 @@ there. The type name with its leading dot, and TYPE_MESSAGE or TYPE_ENUM.
 fn b_is_package(syms: Map[Str, Int], name: Str) -> Bool
 ```
 
-[Source: `std/protodesc.xo:1253`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1253)
+[Source: `std/protodesc.xo:1495`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1495)
 
 ### json_name_of {#json_name_of}
 
@@ -1270,7 +1444,7 @@ fn json_name_of(name: Str) -> Str
 
 protoc's ToJsonName: each `_` dropped and the character after it in upper case.
 
-[Source: `std/protodesc.xo:1262`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1262)
+[Source: `std/protodesc.xo:1504`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1504)
 
 ### map_entry_name {#map_entry_name}
 
@@ -1280,7 +1454,7 @@ fn map_entry_name(field: Str) -> Str
 
 protoc's MapEntryName: the field name in CamelCase and `Entry`.
 
-[Source: `std/protodesc.xo:1273`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1273)
+[Source: `std/protodesc.xo:1515`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1515)
 
 ### b_cap {#b_cap}
 
@@ -1290,7 +1464,7 @@ fn b_cap(s: Str) -> Str
 
 s with its first byte in upper case (proto names are ASCII).
 
-[Source: `std/protodesc.xo:1282`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1282)
+[Source: `std/protodesc.xo:1524`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1524)
 
 ### b_label {#b_label}
 
@@ -1298,7 +1472,7 @@ s with its first byte in upper case (proto names are ASCII).
 fn b_label(f: protoparse.Field) -> Int
 ```
 
-[Source: `std/protodesc.xo:1286`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1286)
+[Source: `std/protodesc.xo:1528`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1528)
 
 ### b_type {#b_type}
 
@@ -1308,15 +1482,17 @@ fn b_type(syms: Map[Str, Int], scope: Str, t: Str) -> (Int, Str) ! protoparse.Pa
 
 The field's type: a scalar, or a message or enum resolved in scope.
 
-[Source: `std/protodesc.xo:1291`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1291)
+[Source: `std/protodesc.xo:1533`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1533)
 
 ### b_message {#b_message}
 
 ```xo
-fn b_message(syms: Map[Str, Int], scope: Str, m: protoparse.Message, proto3: Bool) -> MessageDesc ! protoparse.ParseErr
+fn b_message(syms: Map[Str, Int], scope: Str, m: protoparse.Message, proto3: Bool, presence0: Str) -> MessageDesc ! protoparse.ParseErr
 ```
 
-[Source: `std/protodesc.xo:1298`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1298)
+`presence` is the editions field_presence the message inherits ("" outside editions).
+
+[Source: `std/protodesc.xo:1541`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1541)
 
 ### b_default {#b_default}
 
@@ -1328,7 +1504,7 @@ A number default as protoc writes it: an integer in decimal (`0x10` is `16`), a 
 protoc's SimpleDtoa (15 significant digits, 17 when 15 do not round trip; `.25` is `0.25`, `inf`,
 `nan`); other kinds as written.
 
-[Source: `std/protodesc.xo:1384`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1384)
+[Source: `std/protodesc.xo:1647`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1647)
 
 ### c_escape {#c_escape}
 
@@ -1338,7 +1514,32 @@ fn c_escape(b: Bytes) -> Str
 
 protoc's CEscape: `\n \r \t \" \' \\` escaped, other bytes outside printable ASCII as 3 octal digits.
 
-[Source: `std/protodesc.xo:1423`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1423)
+[Source: `std/protodesc.xo:1686`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1686)
+
+### b_composite_default {#b_composite_default}
+
+```xo
+fn b_composite_default(f: protoparse.Field, k: Int) -> Str?
+```
+
+Why a default on a field of kind k is refused before its presence is asked (task #1359):
+protodesc.NewFile parses the default for the kind first (defval.Unmarshal), and a message or
+group has no default text, so "could not parse value for message: \"x\"" (its "cannot be
+specified on composite types" is never reached for them); None for any other kind.
+
+[Source: `std/protodesc.xo:1713`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1713)
+
+### b_has_presence {#b_has_presence}
+
+```xo
+fn b_has_presence(f: protoparse.Field, k: Int, proto3: Bool, presence: Str) -> Bool
+```
+
+Whether a field of kind k has presence (protoreflect's HasPresence): never a repeated field;
+always a message, a oneof member or a proto3 `optional`; a proto3 scalar never; in proto2 always;
+in editions unless its field_presence (else `presence`, inherited) is IMPLICIT.
+
+[Source: `std/protodesc.xo:1724`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1724)
 
 ### b_extend {#b_extend}
 
@@ -1348,15 +1549,15 @@ fn b_extend(syms: Map[Str, Int], scope: Str, x: protoparse.Extend, proto3: Bool)
 
 An `extend` block's fields, the extendee and types resolved in scope.
 
-[Source: `std/protodesc.xo:1447`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1447)
+[Source: `std/protodesc.xo:1733`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1733)
 
 ### b_enum {#b_enum}
 
 ```xo
-fn b_enum(e: protoparse.Enum) -> EnumDesc
+fn b_enum(e: protoparse.Enum) -> EnumDesc ! protoparse.ParseErr
 ```
 
-[Source: `std/protodesc.xo:1462`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1462)
+[Source: `std/protodesc.xo:1756`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1756)
 
 ### aggregate_fields {#aggregate_fields}
 
@@ -1366,18 +1567,55 @@ fn aggregate_fields(kind: Str) -> List[(Str, Int, Int, Str)]
 
 The fields of the aggregate option values build writes (descriptor.proto's own options).
 
-[Source: `std/protodesc.xo:1505`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1505)
+[Source: `std/protodesc.xo:1799`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1799)
+
+### opt_names_ok {#opt_names_ok}
+
+```xo
+fn opt_names_ok(opts: List[(Str, Bytes)], what: Str) -> List[(Str, Bytes)] ! protoparse.ParseErr
+```
+
+opts when every option's name is a field of the options message what
+(or an extension in parentheses, or a field's `default` and
+`json_name`), else protocompile's error.
+
+[Source: `std/protodesc.xo:1843`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1843)
+
+### lit_name {#lit_name}
+
+```xo
+fn lit_name(lit: protoparse.LitKind) -> Str
+```
+
+The name protocompile's errors give a value written as lit.
+
+[Source: `std/protodesc.xo:1863`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1863)
+
+### lit_mismatch {#lit_mismatch}
+
+```xo
+fn lit_mismatch(kind: Int, lit: protoparse.LitKind, v: Str) -> Str?
+```
+
+Why a value written as lit cannot be an option of b_opts' kind (0
+bool, 1 string or bytes, 2 enum, 4 message, 5 features, else a
+number), or None.
+
+[Source: `std/protodesc.xo:1875`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1875)
 
 ### b_opts {#b_opts}
 
 ```xo
-fn b_opts(opts: List[(Str, Bytes)], known: List[(Str, Int, Int, Str)]) -> (Bytes, Bool)
+fn b_opts(opts: List[(Str, Bytes)], known: List[(Str, Int, Int, Str)], kinds: List[protoparse.LitKind] = []) -> (Bytes, Bool) ! protoparse.ParseErr
 ```
 
 The options message of the known options in `opts`, fields in number order (protoc serializes the
 options message), and whether any was given.
+kinds, parallel to opts (protoparse's option_kinds; empty inside an
+aggregate), says how each value was written: a known option's value
+must be written as its type takes it (owner, xw ask #723 answered A).
 
-[Source: `std/protodesc.xo:1532`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1532)
+[Source: `std/protodesc.xo:1898`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1898)
 
 ### build_with_source_info {#build_with_source_info}
 
@@ -1393,7 +1631,7 @@ SourceInfoExtraComments (every location takes the comments around it, not only a
 and SourceInfoExtraOptionLocations (a location for each field set inside an option's message
 literal) modes.
 
-[Source: `std/protodesc.xo:1605`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1605)
+[Source: `std/protodesc.xo:1985`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1985)
 
 ### co_cx {#co_cx}
 
@@ -1401,7 +1639,7 @@ literal) modes.
 fn co_cx(out: FileDesc, deps: List[FileDesc]) -> CoCx
 ```
 
-[Source: `std/protodesc.xo:1645`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1645)
+[Source: `std/protodesc.xo:2025`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2025)
 
 ### sw_is {#sw_is}
 
@@ -1409,7 +1647,7 @@ fn co_cx(out: FileDesc, deps: List[FileDesc]) -> CoCx
 fn sw_is(w: Sw, s: Str) -> Bool
 ```
 
-[Source: `std/protodesc.xo:1652`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1652)
+[Source: `std/protodesc.xo:2032`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2032)
 
 ### sw_tok_is {#sw_tok_is}
 
@@ -1417,7 +1655,7 @@ fn sw_is(w: Sw, s: Str) -> Bool
 fn sw_tok_is(w: Sw, i: Int, s: Str) -> Bool
 ```
 
-[Source: `std/protodesc.xo:1656`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1656)
+[Source: `std/protodesc.xo:2036`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2036)
 
 ### sw_close {#sw_close}
 
@@ -1427,7 +1665,7 @@ fn sw_close(w: Sw, open: Int) -> Int
 
 The index of the token closing the bracket opened at token `open` (`{`, `[`, `(` or `<`).
 
-[Source: `std/protodesc.xo:1661`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1661)
+[Source: `std/protodesc.xo:2041`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2041)
 
 ### sw_value_end {#sw_value_end}
 
@@ -1438,7 +1676,7 @@ fn sw_value_end(w: Sw, i: Int) -> Int
 The last token of the value starting at token `i` (an aggregate, a list, a signed number, adjacent
 strings, or one token).
 
-[Source: `std/protodesc.xo:1681`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1681)
+[Source: `std/protodesc.xo:2061`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2061)
 
 ### sw_type_end {#sw_type_end}
 
@@ -1449,7 +1687,7 @@ fn sw_type_end(w: Sw, i: Int) -> Int
 The last token of a type name starting at token `i` (`.a.b` is `.` then `a.b`; parts may be apart,
 `a . b` or `a.` then `b`).
 
-[Source: `std/protodesc.xo:1693`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1693)
+[Source: `std/protodesc.xo:2073`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2073)
 
 ### sw_group {#sw_group}
 
@@ -1460,7 +1698,7 @@ fn sw_group(w: Sw, ids: List[Int]) -> List[List[Int]]
 Comments in groups: consecutive line comments with no blank line between are one group; each
 block comment starts one.
 
-[Source: `std/protodesc.xo:1711`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1711)
+[Source: `std/protodesc.xo:2091`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2091)
 
 ### sw_start_line {#sw_start_line}
 
@@ -1468,7 +1706,7 @@ block comment starts one.
 fn sw_start_line(w: Sw, t: Int) -> Int
 ```
 
-[Source: `std/protodesc.xo:1732`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1732)
+[Source: `std/protodesc.xo:2112`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2112)
 
 ### sw_attribute {#sw_attribute}
 
@@ -1478,7 +1716,7 @@ fn sw_attribute(w: Sw, prev: Int, tok: Int) -> (List[Int], List[List[Int]], List
 
 (trailing comments of prev, detached groups and leading comments of tok); prev is -1 for none.
 
-[Source: `std/protodesc.xo:1735`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1735)
+[Source: `std/protodesc.xo:2115`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2115)
 
 ### sw_donate {#sw_donate}
 
@@ -1486,7 +1724,7 @@ fn sw_attribute(w: Sw, prev: Int, tok: Int) -> (List[Int], List[List[Int]], List
 fn sw_donate(w: Sw, prev: Int, tok: Int, lead: List[List[Int]]) -> (List[Int], List[List[Int]])
 ```
 
-[Source: `std/protodesc.xo:1750`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1750)
+[Source: `std/protodesc.xo:2130`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2130)
 
 ### sw_attach {#sw_attach}
 
@@ -1494,7 +1732,7 @@ fn sw_donate(w: Sw, prev: Int, tok: Int, lead: List[List[Int]]) -> (List[Int], L
 fn sw_attach(w: Sw, prev: Int, tok: Int, has_trail: Bool, lead: List[List[Int]]) -> (List[List[Int]], List[Int])
 ```
 
-[Source: `std/protodesc.xo:1770`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1770)
+[Source: `std/protodesc.xo:2150`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2150)
 
 ### sw_used {#sw_used}
 
@@ -1504,7 +1742,7 @@ fn sw_used(var w: Sw, g: List[Int]) -> Bool
 
 Whether the group starting with comment g[0] went to a location already (and marks it).
 
-[Source: `std/protodesc.xo:1785`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1785)
+[Source: `std/protodesc.xo:2165`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2165)
 
 ### sw_text {#sw_text}
 
@@ -1515,7 +1753,7 @@ fn sw_text(w: Sw, g: List[Int]) -> Str
 A group's text as protoc keeps it: line comments without `//`, each with its newline; a block
 comment without `/*` and `*/`, each later line without its indent and a leading `*`.
 
-[Source: `std/protodesc.xo:1794`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1794)
+[Source: `std/protodesc.xo:2174`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2174)
 
 ### sw_packed {#sw_packed}
 
@@ -1523,7 +1761,7 @@ comment without `/*` and `*/`, each later line without its indent and a leading 
 fn sw_packed(var o: BytesBuilder, num: Int, vs: List[Int])
 ```
 
-[Source: `std/protodesc.xo:1828`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1828)
+[Source: `std/protodesc.xo:2208`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2208)
 
 ### sw_str {#sw_str}
 
@@ -1531,7 +1769,7 @@ fn sw_packed(var o: BytesBuilder, num: Int, vs: List[Int])
 fn sw_str(var o: BytesBuilder, num: Int, s: Str)
 ```
 
-[Source: `std/protodesc.xo:1838`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1838)
+[Source: `std/protodesc.xo:2218`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2218)
 
 ### sw_span {#sw_span}
 
@@ -1539,7 +1777,7 @@ fn sw_str(var o: BytesBuilder, num: Int, s: Str)
 fn sw_span(w: Sw, s: Int, e: Int) -> List[Int]
 ```
 
-[Source: `std/protodesc.xo:1845`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1845)
+[Source: `std/protodesc.xo:2225`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2225)
 
 ### sw_emit {#sw_emit}
 
@@ -1547,7 +1785,7 @@ fn sw_span(w: Sw, s: Int, e: Int) -> List[Int]
 fn sw_emit(var w: Sw, path: List[Int], span: List[Int], lead: Str?, trail: Str?, det: List[Str])
 ```
 
-[Source: `std/protodesc.xo:1851`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1851)
+[Source: `std/protodesc.xo:2231`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2231)
 
 ### sw_loc {#sw_loc}
 
@@ -1558,7 +1796,7 @@ fn sw_loc(var w: Sw, s: Int, e: Int, path: List[Int])
 A location for tokens s..e: without comments, or with the comments around them in the
 SourceInfoExtraComments mode (protocompile's newLoc).
 
-[Source: `std/protodesc.xo:1866`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1866)
+[Source: `std/protodesc.xo:2246`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2246)
 
 ### sw_loc0 {#sw_loc0}
 
@@ -1569,7 +1807,7 @@ fn sw_loc0(var w: Sw, s: Int, e: Int, path: List[Int])
 A location without comments in every mode (protocompile's newLocWithoutComments: the file, an
 option statement, a group's field, label and name, whose comments go to the group's message).
 
-[Source: `std/protodesc.xo:1876`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1876)
+[Source: `std/protodesc.xo:2256`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2256)
 
 ### sw_loc_c {#sw_loc_c}
 
@@ -1579,7 +1817,7 @@ fn sw_loc_c(var w: Sw, s: Int, e: Int, tr: Int, path: List[Int])
 
 A location for tokens s..e with the comments before s and the trailing comment of token `tr`.
 
-[Source: `std/protodesc.xo:1879`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1879)
+[Source: `std/protodesc.xo:2259`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2259)
 
 ### sw_extendee {#sw_extendee}
 
@@ -1587,7 +1825,7 @@ A location for tokens s..e with the comments before s and the trailing comment o
 fn sw_extendee(kind: Int) -> Str
 ```
 
-[Source: `std/protodesc.xo:1909`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1909)
+[Source: `std/protodesc.xo:2289`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2289)
 
 ### sw_known {#sw_known}
 
@@ -1598,7 +1836,7 @@ fn sw_known(kind: Int, name: Str) -> (Int, Bool, Str)?
 A known option's field number in the options message of kind, whether it is repeated, and its
 message type (`builtin:NAME`, sw_fields) or "".
 
-[Source: `std/protodesc.xo:1925`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1925)
+[Source: `std/protodesc.xo:2305`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2305)
 
 ### sw_fields {#sw_fields}
 
@@ -1610,7 +1848,7 @@ The fields of message type_name as (name, number, repeated, message, type name):
 for descriptor.proto's own option messages (`builtin:NAME`), from the tables build uses, so a
 file that does not import descriptor.proto has them too.
 
-[Source: `std/protodesc.xo:1948`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1948)
+[Source: `std/protodesc.xo:2328`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2328)
 
 ### sw_extendee_of {#sw_extendee_of}
 
@@ -1620,7 +1858,7 @@ fn sw_extendee_of(type_name: Str) -> Str
 
 The extendee name of type_name (a builtin: one's descriptor.proto name).
 
-[Source: `std/protodesc.xo:1977`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1977)
+[Source: `std/protodesc.xo:2357`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2357)
 
 ### sw_opt_path {#sw_opt_path}
 
@@ -1632,7 +1870,7 @@ The path within the options message of kind that the option `name` sets (`-1` fi
 `default` and `json_name`, which are the field's own), with the index of a repeated field's value
 counted in `seen`; None when it names nothing known.
 
-[Source: `std/protodesc.xo:1984`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L1984)
+[Source: `std/protodesc.xo:2364`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2364)
 
 ### sw_next_index {#sw_next_index}
 
@@ -1643,7 +1881,7 @@ fn sw_next_index(path: List[Int], var seen: Map[Str, Int]) -> Int
 The next index of the repeated field at path (relative to the options message) among the
 element's options, counted in seen.
 
-[Source: `std/protodesc.xo:2050`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2050)
+[Source: `std/protodesc.xo:2430`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2430)
 
 ### sw_children {#sw_children}
 
@@ -1656,7 +1894,7 @@ v) sets, its path the option's (rel, relative to the options message at opts_pat
 number, and its index when repeated; a list's elements each have one, and not the field
 (protocompile's generateSourceInfoForOptionChildren). type_name is the literal's message type.
 
-[Source: `std/protodesc.xo:2062`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2062)
+[Source: `std/protodesc.xo:2442`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2442)
 
 ### sw_opt_full {#sw_opt_full}
 
@@ -1666,7 +1904,7 @@ fn sw_opt_full(opts_path: List[Int], p: List[Int]) -> List[Int]
 
 The option's path joined to the options path (a `-1` path is the element's own field).
 
-[Source: `std/protodesc.xo:2130`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2130)
+[Source: `std/protodesc.xo:2510`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2510)
 
 ### sw_opt_node {#sw_opt_node}
 
@@ -1676,7 +1914,7 @@ fn sw_opt_node(w: Sw, at: Int) -> (Str, Int, Int)
 
 `NAME = VALUE` from token at: its name, its value's first token and its last token.
 
-[Source: `std/protodesc.xo:2136`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2136)
+[Source: `std/protodesc.xo:2516`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2516)
 
 ### sw_option_stmt {#sw_option_stmt}
 
@@ -1686,7 +1924,7 @@ fn sw_option_stmt(var w: Sw, opts_path: List[Int], kind: Int, var seen: Map[Str,
 
 An `option NAME = VALUE;` statement at w.at.
 
-[Source: `std/protodesc.xo:2147`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2147)
+[Source: `std/protodesc.xo:2527`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2527)
 
 ### sw_compact {#sw_compact}
 
@@ -1696,7 +1934,7 @@ fn sw_compact(var w: Sw, opts_path: List[Int], kind: Int)
 
 A `[ ... ]` option list at w.at, when there is one.
 
-[Source: `std/protodesc.xo:2160`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2160)
+[Source: `std/protodesc.xo:2540`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2540)
 
 ### sw_file {#sw_file}
 
@@ -1704,7 +1942,7 @@ A `[ ... ]` option list at w.at, when there is one.
 fn sw_file(var w: Sw)
 ```
 
-[Source: `std/protodesc.xo:2186`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2186)
+[Source: `std/protodesc.xo:2566`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2566)
 
 ### sw_message {#sw_message}
 
@@ -1715,7 +1953,7 @@ fn sw_message(var w: Sw, s: Int, n: Int, path: List[Int], field_path: List[Int])
 A message (or a group's message) whose declaration starts at token s, its name at token n and its
 `{` after the name (after the group's number and options); field_path is the group field's path.
 
-[Source: `std/protodesc.xo:2249`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2249)
+[Source: `std/protodesc.xo:2629`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2629)
 
 ### sw_field {#sw_field}
 
@@ -1726,7 +1964,7 @@ fn sw_field(var w: Sw, path: List[Int], ext_s: Int, ext_e: Int, in_oneof: Bool, 
 A field at w.at (path its location; extendee the tokens of an extension's extendee, or -1), and
 whether it was a map (1), a group (2, its message at msg_path) or neither (0).
 
-[Source: `std/protodesc.xo:2304`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2304)
+[Source: `std/protodesc.xo:2684`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2684)
 
 ### sw_extend {#sw_extend}
 
@@ -1737,7 +1975,7 @@ fn sw_extend(var w: Sw, exts_path: List[Int], ext0: Int, msgs_path: List[Int], m
 An `extend NAME { ... }` at w.at: its fields at exts_path + [index from ext], a group's message at
 msgs_path + [index from msg]; the next indexes.
 
-[Source: `std/protodesc.xo:2357`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2357)
+[Source: `std/protodesc.xo:2737`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2737)
 
 ### sw_oneof {#sw_oneof}
 
@@ -1747,7 +1985,7 @@ fn sw_oneof(var w: Sw, path: List[Int], fields_path: List[Int], field0: Int, msg
 
 A `oneof NAME { ... }` at w.at; the next field and nested message indexes.
 
-[Source: `std/protodesc.xo:2381`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2381)
+[Source: `std/protodesc.xo:2761`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2761)
 
 ### sw_range {#sw_range}
 
@@ -1758,7 +1996,7 @@ fn sw_range(w: Sw, i: Int) -> (Int, Int, Int)
 The tokens of a range or number starting at i (`-` and its number, `a to b`, `a to max`): its last
 token, and the start's and the end's last tokens and the end's first.
 
-[Source: `std/protodesc.xo:2409`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2409)
+[Source: `std/protodesc.xo:2789`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2789)
 
 ### sw_reserved {#sw_reserved}
 
@@ -1769,7 +2007,7 @@ fn sw_reserved(var w: Sw, path: List[Int], ranges_tag: Int, names_tag: Int, r0: 
 `reserved ...;` at w.at in a message or enum (ranges at path + [ranges_tag], names at
 path + [names_tag]); the next range and name indexes.
 
-[Source: `std/protodesc.xo:2419`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2419)
+[Source: `std/protodesc.xo:2799`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2799)
 
 ### sw_ext_ranges {#sw_ext_ranges}
 
@@ -1779,7 +2017,7 @@ fn sw_ext_ranges(var w: Sw, path: List[Int], r0: Int) -> Int
 
 `extensions ...;` at w.at; the next range index.
 
-[Source: `std/protodesc.xo:2459`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2459)
+[Source: `std/protodesc.xo:2839`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2839)
 
 ### sw_enum {#sw_enum}
 
@@ -1787,7 +2025,7 @@ fn sw_ext_ranges(var w: Sw, path: List[Int], r0: Int) -> Int
 fn sw_enum(var w: Sw, path: List[Int])
 ```
 
-[Source: `std/protodesc.xo:2493`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2493)
+[Source: `std/protodesc.xo:2873`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2873)
 
 ### sw_service {#sw_service}
 
@@ -1795,7 +2033,7 @@ fn sw_enum(var w: Sw, path: List[Int])
 fn sw_service(var w: Sw, path: List[Int])
 ```
 
-[Source: `std/protodesc.xo:2533`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2533)
+[Source: `std/protodesc.xo:2913`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2913)
 
 ### sw_method {#sw_method}
 
@@ -1803,4 +2041,4 @@ fn sw_service(var w: Sw, path: List[Int])
 fn sw_method(var w: Sw, path: List[Int])
 ```
 
-[Source: `std/protodesc.xo:2556`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2556)
+[Source: `std/protodesc.xo:2936`](https://github.com/xo-lang/xo/blob/main/std/protodesc.xo#L2936)

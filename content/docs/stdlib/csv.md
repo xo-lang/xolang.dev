@@ -13,9 +13,11 @@ generated: "scripts/sync-content.py from `xo doc std/csv`; edit the doc comments
   - method [`CsvErr.display`](#CsvErr.display)
 - type [`Reader`](#Reader)
   - method [`Reader.read`](#Reader.read)
+  - method [`Reader.read_bytes`](#Reader.read_bytes)
   - method [`Reader.field_pos`](#Reader.field_pos)
   - method [`Reader.input_offset`](#Reader.input_offset)
 - fn [`parse`](#parse)
+- fn [`parse_bytes`](#parse_bytes)
 - fn [`reader`](#reader)
 - fn [`parse_maps`](#parse_maps)
 - fn [`format`](#format)
@@ -64,7 +66,7 @@ Read), the options as `parse`'s: the file is read as the records are
 asked for, so a file larger than memory can be walked. A quoted field
 may hold line breaks.
 
-[Source: `std/csv.xo:33`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L33)
+[Source: `std/csv.xo:38`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L38)
 
 #### Reader.read {#Reader.read}
 
@@ -76,7 +78,19 @@ The next record, None at the end of the file. A parse error is as
 `parse`'s; a failure of the file is a CsvErr with `line` 0 and the
 file's error text as `msg`.
 
-[Source: `std/csv.xo:39`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L39)
+[Source: `std/csv.xo:44`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L44)
+
+#### Reader.read_bytes {#Reader.read_bytes}
+
+```xo
+fn (var r: Reader) read_bytes() -> List[Bytes]? ! CsvErr uses fs.read
+```
+
+The next record as `read` gives it, each field the bytes the file
+holds (a byte that is not UTF-8 kept, as Go's Read keeps it; `read`
+has U+FFFD). Calls of `read` and `read_bytes` may be mixed.
+
+[Source: `std/csv.xo:48`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L48)
 
 #### Reader.field_pos {#Reader.field_pos}
 
@@ -90,7 +104,7 @@ a quoted field; a field that spans lines starts on its first. After a
 parse error, the fields read before it. Faults on an `i` outside the
 record (Go panics).
 
-[Source: `std/csv.xo:45`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L45)
+[Source: `std/csv.xo:54`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L54)
 
 #### Reader.input_offset {#Reader.input_offset}
 
@@ -101,7 +115,7 @@ fn (r: Reader) input_offset() -> Int
 The byte offset in the file of the end of the last record read (Go's
 InputOffset): blank and comment lines read count, `\r\n` counts two.
 
-[Source: `std/csv.xo:48`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L48)
+[Source: `std/csv.xo:57`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L57)
 
 ## Functions
 
@@ -119,13 +133,26 @@ and `trim_leading_space` are LazyQuotes and TrimLeadingSpace.
 
 [Source: `std/csv.xo:28`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L28)
 
+### parse_bytes {#parse_bytes}
+
+```xo
+fn parse_bytes(data: Bytes, sep: Rune = ',', comment: Rune = '\0', fields: Int = -1, lazy_quotes: Bool = false, trim_leading_space: Bool = false) -> List[List[Bytes]] ! CsvErr
+```
+
+The records of data as `parse` reads them, each field the bytes the
+data holds (Go's csv.Reader keeps a byte that is not UTF-8, where
+`parse`, whose fields are Str, has U+FFFD; decision 0259). The
+separators, quotes and line ends are found as `parse` finds them.
+
+[Source: `std/csv.xo:33`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L33)
+
 ### reader {#reader}
 
 ```xo
 fn reader(f: File, sep: Rune = ',', comment: Rune = '\0', fields: Int = -1, lazy_quotes: Bool = false, trim_leading_space: Bool = false) -> Reader
 ```
 
-[Source: `std/csv.xo:35`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L35)
+[Source: `std/csv.xo:40`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L40)
 
 ### parse_maps {#parse_maps}
 
@@ -137,7 +164,7 @@ The records after the first, each a map from the first record's
 fields (the header) to its own; every record must have the header's
 number of fields (`wrong number of fields`).
 
-[Source: `std/csv.xo:52`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L52)
+[Source: `std/csv.xo:61`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L61)
 
 ### format {#format}
 
@@ -150,7 +177,7 @@ field is quoted when it holds `sep`, a quote, `\r`, or `\n`, starts
 with a space, or is `\.`; also when it is the only, empty field of a
 record (so it reads back as a record, where Go writes an empty line).
 
-[Source: `std/csv.xo:57`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L57)
+[Source: `std/csv.xo:66`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L66)
 
 ### valid_sep {#valid_sep}
 
@@ -164,7 +191,7 @@ and for a code point that is not a Unicode scalar value (which no Rune
 holds: `Rune(n)` faults on it); every other code point works, a multi
 byte one included.
 
-[Source: `std/csv.xo:63`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L63)
+[Source: `std/csv.xo:72`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L72)
 
 ### valid_comment {#valid_comment}
 
@@ -177,4 +204,4 @@ the default (no comment). A `comment` must also differ from `sep`:
 `parse`, `parse_maps` and `format` fault
 `csv: invalid field or comment delimiter` when it does not.
 
-[Source: `std/csv.xo:68`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L68)
+[Source: `std/csv.xo:77`](https://github.com/xo-lang/xo/blob/main/std/csv.xo#L77)

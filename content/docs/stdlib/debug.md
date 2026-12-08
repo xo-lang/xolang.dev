@@ -16,6 +16,8 @@ generated: "scripts/sync-content.py from `xo doc std/debug`; edit the doc commen
 - fn [`mem_mapped`](#mem_mapped)
 - fn [`mem_peak`](#mem_peak)
 - fn [`mem_total`](#mem_total)
+- fn [`runtime_stat`](#runtime_stat)
+- fn [`heap_count_on`](#heap_count_on)
 - fn [`mem_trim`](#mem_trim)
 
 ## Functions
@@ -128,6 +130,43 @@ the Go backend for now).
 
 [Source: `std/debug.xo:65`](https://github.com/xo-lang/xo/blob/main/std/debug.xo#L65)
 
+### runtime_stat {#runtime_stat}
+
+```xo
+fn runtime_stat(name: Str) -> Int?
+```
+
+One of the runtime's values by name, read at the call (decision 0638
+step 3; std/metrics' `runtime` collectors use it), None when this
+target or the program's settings do not keep it:
+
+- always kept: `tasks_live` (the root task and every task with a stack mapped, Go's goroutine count), `workers` (the
+  scheduler's worker threads), `heap_chunks`, `heap_cache_bytes` and
+  `timers_pending` (not on wasm), `fds_open` (Linux and macOS);
+- while the heap counts (`XO_LEAKCHECK`, `XO_HEAPSTATS`, `XO_RTSTATS`,
+  a memory budget, or `heap_count_on`): `heap_allocs`, `heap_frees`
+  (since counting began) and `heap_live`;
+- while `XO_RTSTATS` is on (or /sched's `?on=1`): the scheduler's
+  counters by their /sched names (`spawn`, `steal`, `wake`,
+  `fiber_park`, `lock_slow`, `net_read`, `net_write`, `net_again`,
+  `poll_return`, `poll_event`, `poll_wake`, ...).
+
+On wasm only `tasks_live` and `workers` (1).
+
+[Source: `std/debug.xo:82`](https://github.com/xo-lang/xo/blob/main/std/debug.xo#L82)
+
+### heap_count_on {#heap_count_on}
+
+```xo
+fn heap_count_on() -> Bool
+```
+
+Turns the heap's allocation counting on from now (2 to 3% on
+allocation heavy programs): whether it counted already. Nothing on
+wasm (false).
+
+[Source: `std/debug.xo:86`](https://github.com/xo-lang/xo/blob/main/std/debug.xo#L86)
+
 ### mem_trim {#mem_trim}
 
 ```xo
@@ -144,4 +183,4 @@ at its next switch, which may come after it returns. The pages come
 back on the next use of those blocks (a page fault each), and the next
 such large block maps anew. Nothing on the Go and wasm backends.
 
-[Source: `std/debug.xo:76`](https://github.com/xo-lang/xo/blob/main/std/debug.xo#L76)
+[Source: `std/debug.xo:97`](https://github.com/xo-lang/xo/blob/main/std/debug.xo#L97)

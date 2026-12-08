@@ -119,7 +119,7 @@ Tokens one at a time (Go's Decoder.Token and RawToken): the same tokens as
 `tokens` and `raw_tokens`, without holding the list; the input stays
 (decision 0463).
 
-[Source: `std/xml.xo:49`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L49)
+[Source: `std/xml.xo:52`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L52)
 
 #### Reader.next {#Reader.next}
 
@@ -130,7 +130,7 @@ fn (var r: Reader) next() -> Token? ! XmlErr
 The next token, None at the end of the input; an error is returned again
 by every later call.
 
-[Source: `std/xml.xo:57`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L57)
+[Source: `std/xml.xo:60`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L60)
 
 ### Stream {#Stream}
 
@@ -144,7 +144,7 @@ its read error's text, which next returns (line 0) after the tokens
 the bytes before it complete. The tokens are `reader`'s on the whole
 document, however src cuts it.
 
-[Source: `std/xml.xo:64`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L64)
+[Source: `std/xml.xo:67`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L67)
 
 #### Stream.next {#Stream.next}
 
@@ -154,7 +154,7 @@ fn (var s: Stream[fx]) next() -> Token? ! XmlErr uses fx
 
 The next token, None after the last; an error again on every later call.
 
-[Source: `std/xml.xo:70`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L70)
+[Source: `std/xml.xo:73`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L73)
 
 ### Writer {#Writer}
 
@@ -165,7 +165,7 @@ struct Writer {}
 Go's Encoder writing tokens one at a time into text the program takes
 as it goes: EncodeToken's checks and errors, Indent("", indent), Close.
 
-[Source: `std/xml.xo:74`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L74)
+[Source: `std/xml.xo:77`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L77)
 
 #### Writer.token {#Writer.token}
 
@@ -177,7 +177,7 @@ Go's EncodeToken: a start tag, or an end tag matching the open one
 (`xml: end tag </b> does not match start tag <a>`), text escaped,
 a comment, processing instruction or directive with Go's checks.
 
-[Source: `std/xml.xo:81`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L81)
+[Source: `std/xml.xo:84`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L84)
 
 #### Writer.element {#Writer.element}
 
@@ -187,7 +187,7 @@ fn (var w: Writer) element(e: Element) -> () ! XmlErr
 
 e's tokens as encode writes them, inside whatever is open.
 
-[Source: `std/xml.xo:83`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L83)
+[Source: `std/xml.xo:86`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L86)
 
 #### Writer.take {#Writer.take}
 
@@ -197,7 +197,7 @@ fn (var w: Writer) take() -> Str
 
 The text written since the last take (Go's Flush).
 
-[Source: `std/xml.xo:85`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L85)
+[Source: `std/xml.xo:88`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L88)
 
 #### Writer.close {#Writer.close}
 
@@ -208,7 +208,7 @@ fn (var w: Writer) close() -> () ! XmlErr
 Go's Close: `unclosed tag <a>` while a tag is open; a token after it is
 `use of closed Encoder`.
 
-[Source: `std/xml.xo:88`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L88)
+[Source: `std/xml.xo:91`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L91)
 
 ### Element {#Element}
 
@@ -222,7 +222,7 @@ struct Element {
 
 An element and everything inside it.
 
-[Source: `std/xml.xo:91`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L91)
+[Source: `std/xml.xo:94`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L94)
 
 #### Element.attr {#Element.attr}
 
@@ -232,7 +232,7 @@ fn (e: Element) attr(local: Str) -> Str?
 
 The value of the first attribute of that local name.
 
-[Source: `std/xml.xo:113`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L113)
+[Source: `std/xml.xo:116`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L116)
 
 #### Element.child {#Element.child}
 
@@ -242,7 +242,7 @@ fn (e: Element) child(local: Str) -> Element?
 
 The first child element of that local name.
 
-[Source: `std/xml.xo:115`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L115)
+[Source: `std/xml.xo:118`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L118)
 
 #### Element.children_named {#Element.children_named}
 
@@ -250,7 +250,7 @@ The first child element of that local name.
 fn (e: Element) children_named(local: Str) -> List[Element]
 ```
 
-[Source: `std/xml.xo:116`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L116)
+[Source: `std/xml.xo:119`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L119)
 
 #### Element.text {#Element.text}
 
@@ -260,7 +260,7 @@ fn (e: Element) text() -> Str
 
 The character data inside e, its descendants' included, in order.
 
-[Source: `std/xml.xo:118`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L118)
+[Source: `std/xml.xo:121`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L121)
 
 #### Element.encode {#Element.encode}
 
@@ -272,7 +272,7 @@ The element as Go's Encoder writes its tokens (Indent("", indent) when
 indent is not empty), or the Encoder's error (`xml: comment cannot
 contain "--"`).
 
-[Source: `std/xml.xo:122`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L122)
+[Source: `std/xml.xo:125`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L125)
 
 ### Node {#Node}
 
@@ -287,7 +287,7 @@ enum Node {
 } derive Eq
 ```
 
-[Source: `std/xml.xo:97`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L97)
+[Source: `std/xml.xo:100`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L100)
 
 ## Functions
 
@@ -298,9 +298,12 @@ fn tokens(text: Str, strict: Bool = true) -> List[Token] ! XmlErr
 ```
 
 Every token of text (Decoder.Token until EOF). strict: false is Go's
-Strict = false with AutoClose = HTMLAutoClose and Entity = HTMLEntity.
+Strict = false with AutoClose = HTMLAutoClose and Entity = HTMLEntity:
+unquoted values (`a=b`) and valueless attributes (`<p nowrap>`, the
+value its name) are read. As in Go, text that ends inside an open
+element is "unexpected EOF" either way; `reader` reads token by token.
 
-[Source: `std/xml.xo:41`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L41)
+[Source: `std/xml.xo:44`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L44)
 
 ### raw_tokens {#raw_tokens}
 
@@ -311,7 +314,7 @@ fn raw_tokens(text: Str) -> List[Token] ! XmlErr
 Decoder.RawToken until EOF: prefixes as written, no start and end
 matching.
 
-[Source: `std/xml.xo:44`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L44)
+[Source: `std/xml.xo:47`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L47)
 
 ### reader {#reader}
 
@@ -321,7 +324,7 @@ fn reader(text: Str, strict: Bool = true) -> Reader
 
 A reader of text's tokens (`tokens`'s rules, strict: false as there).
 
-[Source: `std/xml.xo:52`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L52)
+[Source: `std/xml.xo:55`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L55)
 
 ### raw_reader {#raw_reader}
 
@@ -331,7 +334,7 @@ fn raw_reader(text: Str) -> Reader
 
 A reader of Decoder.RawToken's tokens (`raw_tokens`).
 
-[Source: `std/xml.xo:54`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L54)
+[Source: `std/xml.xo:57`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L57)
 
 ### stream {#stream}
 
@@ -339,7 +342,7 @@ A reader of Decoder.RawToken's tokens (`raw_tokens`).
 fn stream[fx: Effects](src: fn() -> Bytes? ! Str uses fx, strict: Bool = true) -> Stream[fx]
 ```
 
-[Source: `std/xml.xo:66`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L66)
+[Source: `std/xml.xo:69`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L69)
 
 ### raw_stream {#raw_stream}
 
@@ -349,7 +352,7 @@ fn raw_stream[fx: Effects](src: fn() -> Bytes? ! Str uses fx) -> Stream[fx]
 
 `stream` giving RawToken's tokens, as `raw_reader`.
 
-[Source: `std/xml.xo:68`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L68)
+[Source: `std/xml.xo:71`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L71)
 
 ### writer {#writer}
 
@@ -359,7 +362,7 @@ fn writer(indent: Str = "") -> Writer
 
 A writer indenting each level by indent ("" for none).
 
-[Source: `std/xml.xo:77`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L77)
+[Source: `std/xml.xo:80`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L80)
 
 ### parse {#parse}
 
@@ -371,7 +374,7 @@ The document's root element; outside it only whitespace, comments,
 processing instructions, and directives (`xml: no root element`, `xml:
 more than one root element`, `xml: text outside the root element`).
 
-[Source: `std/xml.xo:111`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L111)
+[Source: `std/xml.xo:114`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L114)
 
 ### escape {#escape}
 
@@ -381,7 +384,7 @@ fn escape(s: Str) -> Str
 
 Go's EscapeText of s.
 
-[Source: `std/xml.xo:124`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L124)
+[Source: `std/xml.xo:127`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L127)
 
 ### escape_to {#escape_to}
 
@@ -391,7 +394,7 @@ fn escape_to(var out: StrBuilder, s: Str)
 
 Go's EscapeText of s into out: the text escape returns, appended.
 
-[Source: `std/xml.xo:126`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L126)
+[Source: `std/xml.xo:129`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L129)
 
 ### encode_value {#encode_value}
 
@@ -404,7 +407,7 @@ Marshal): attributes, character data, `a>b>c` paths, omitempty and `-`
 from its `xml` wire strings (decision 0315). The call is compiled as a
 call of the function `derive Xml` generates for T.
 
-[Source: `std/xml.xo:132`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L132)
+[Source: `std/xml.xo:135`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L135)
 
 ### decode {#decode}
 
@@ -415,4 +418,4 @@ fn decode[T: Xml](text: Str) -> T ! XmlErr
 Go's xml.Unmarshal of text into a struct that derives Xml: the root
 element's attributes and children by the field names, the rest ignored.
 
-[Source: `std/xml.xo:135`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L135)
+[Source: `std/xml.xo:138`](https://github.com/xo-lang/xo/blob/main/std/xml.xo#L138)
