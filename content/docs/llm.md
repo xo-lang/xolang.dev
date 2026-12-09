@@ -10,8 +10,8 @@ toc: true
 in Xo: language model inference and training, an API server, evaluation
 tools and a coding agent, with no Python and no ML framework. It is open
 source under the MIT license, like Xo. This page follows the repository
-as published on 2026-12-08
-([5e4fda5](https://github.com/xo-lang/llm/commit/5e4fda5eaab6)).
+as published on 2026-12-09
+([e2c57d9](https://github.com/xo-lang/llm/commit/e2c57d9c0abb)).
 
 ## What is in it
 
@@ -180,10 +180,11 @@ experts model. `bin/train` evaluates a served model on the Xo suites and
 collects GRPO rollouts with the agent, so serving, rollouts, training and
 fusion run in one loop of Xo programs.
 
-The repository's README compares this with Python's `mlx_lm` on
-`Qwen4-35B-A3B-MLX-4bit` on an Apple M5 Ultra and reports, in its own
-words, a warm SFT step "`4.6×` faster" and "`7.7×` less dirty RAM", and a
-35B GRPO run "`~10×` faster"; its
+The repository's README compares this with Python's `mlx==0.32.5` and
+`mlx_lm` on `Qwen4-35B-A3B-MLX-4bit` on an Apple M5 Ultra and reports, in
+its own words, a warm SFT step at `T=2048` "`1.38×` faster/step" (with
+`--fast-sft 1`), "`~1.5×–1.8×` less total peak RAM", and a 35B LoRA fuse
+"`2.95×` faster" with "`21.5×` less peak RAM"; its
 [table](https://github.com/xo-lang/llm#native-metal-training--fusion-vs-python--mlx)
 gives the measured times, memory and gradient parity behind each figure.
 
