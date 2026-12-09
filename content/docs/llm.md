@@ -1,52 +1,70 @@
 ---
-title: "LLM inference in Xo"
+title: "LLM inference and training in Xo"
 linkTitle: "LLM inference"
-description: "xo-lang/llm: language model inference on macOS (Metal) and on Windows and Linux (Vulkan), an OpenAI and Anthropic compatible API server, and a coding agent, all written in Xo."
+description: "xo-lang/llm: language model inference and LoRA/GRPO training on macOS (Metal), inference on Windows and Linux (Vulkan), an OpenAI and Anthropic compatible API server that Claude Code and other coding harnesses connect to, and a coding agent, all written in Xo."
 weight: 17
 toc: true
 ---
 
 [xo-lang/llm](https://github.com/xo-lang/llm) is a larger program written
-in Xo: language model inference, an API server and a coding agent. It is
-open source under the MIT license, like Xo.
-
-The engine runs models on the GPU with no ML framework, through one of two
-backends:
-
-- **Metal** (macOS on Apple silicon): Metal Shading Language kernels built
-  in Xo and compiled when the engine starts. A model's safetensors files
-  are read in place, so a model of any size opens at the cost of its
-  header.
-- **Vulkan** (Windows and Linux): a Vulkan 1.1 compute backend with its
-  SPIR-V shaders embedded, which loads the system's Vulkan library at run
-  time, so no Vulkan SDK is needed. It reads GGUF (`Q4_0`, `Q4_K`, `Q5_K`,
-  `Q6_K`, `Q8_0`) and safetensors checkpoints, on NVIDIA, AMD and Intel
-  GPUs.
+in Xo: language model inference and training, an API server, evaluation
+tools and a coding agent, with no Python and no ML framework. It is open
+source under the MIT license, like Xo. This page follows the repository
+as published on 2026-12-08
+([04b8b9b](https://github.com/xo-lang/llm/commit/04b8b9bd3e47)).
 
 ## What is in it
 
-- **engine**: the Metal and Vulkan kernels and model code for several
-  model families. Metal reads 4 bit MLX safetensors checkpoints as
-  downloaded from Hugging Face; Vulkan reads GGUF and safetensors. Both
-  load LoRA adapters while running. The repository's
-  [engine/README.md](https://github.com/xo-lang/llm/blob/main/engine/README.md)
-  lists each family's checkpoint, settings and measured speed.
-- **serve**: the engine's server, the same on both backends, speaks the OpenAI
-  (`/v1/chat/completions`, `/v1/models`) and Anthropic (`/v1/messages`)
-  APIs, and `serve/proxy` puts the Anthropic endpoint in front of
-  llama.cpp's server.
-- **agent**: a coding agent daemon and CLI that talks to any Anthropic
-  style server over HTTP.
+- **engine/metal** (macOS on Apple silicon): Metal Shading Language
+  kernels built in Xo and compiled when the engine starts. It reads 4 bit
+  and 8 bit MLX safetensors checkpoints in place, decodes requests in
+  continuous batches, decodes speculatively with a model's MTP
+  (multi-token prediction) head, loads LoRA adapters while running, trains
+  LoRA adapters and runs GRPO on the GPU, and fuses an adapter into a
+  model's weights (`bin/metal fuse-lora`).
+- **engine/vulkan** (Windows and Linux): a Vulkan 1.1 compute backend with
+  its SPIR-V shaders embedded, which loads the system's Vulkan library at
+  run time, so no Vulkan SDK is needed. It reads GGUF (`Q4_0`, `Q4_K`,
+  `Q5_K`, `Q6_K`, `Q8_0`) and safetensors checkpoints on NVIDIA, AMD and
+  Intel GPUs, and loads LoRA adapters while running.
+- **engine/chat** and **serve**: the server both backends share. It speaks
+  the OpenAI and Anthropic APIs, with chat templates, tool-call parsers,
+  sampler plugins and optional LLGuidance constrained decoding;
+  `serve/proxy` puts the Anthropic endpoint in front of llama.cpp's
+  server.
+- **agent**: a coding agent CLI and daemon with tools confined to its
+  workspace (read, search, edit with `xo check` and `xo test` after each
+  edit, write, shell, checkpoints, memory, MCP and subagents). It talks to
+  `bin/metal serve`, `bin/vulkan serve` or any OpenAI or Anthropic style
+  server, and its `bench-swe` command runs SWE-bench style tasks and
+  collects multi-turn trajectories for GRPO. It does not depend on the
+  engine and builds on its own.
+- **train** and **training**: Xo benchmark runners (`eval`,
+  `eval-agent`), a GRPO rollout collector (`collect-grpo`), a miner of
+  fail-to-pass commits for SWE tasks (`mine-swe`), Xo drill and eval
+  suites, and the scripts and log of the training runs.
+- **bench** and **docs**: benchmark scripts with dated results, and a
+  playbook of what was learned about training, Metal and agent harnesses.
+
+The repository's
+[README](https://github.com/xo-lang/llm#readme) lists the model families
+each backend reads, and
+[engine/README.md](https://github.com/xo-lang/llm/blob/main/engine/README.md)
+gives each family's checkpoint, settings and measured speed.
 
 ## Requirements
 
-- Xo: any release since 0.58.0.
-- **macOS (Metal)**: an Apple silicon Mac with enough memory for the
-  model's weights, and the Xcode command line tools (clang), for the
-  engine's small Objective-C bridge to Metal.
+As the repository's README lists them:
+
+- **macOS (Metal)**: an Apple silicon Mac, the Xcode command line tools
+  (`clang`), and Xo from the
+  [releases](https://github.com/xo-lang/xo/releases).
 - **Windows or Linux (Vulkan)**: a GPU driver with Vulkan 1.1 or later
-  (NVIDIA, AMD or Intel), and clang with `llvm-ar` (or `ar`). No Vulkan
-  SDK.
+  (NVIDIA, AMD or Intel), `clang` with `llvm-ar` (or `ar`), and Xo. No
+  Vulkan SDK.
+- **Optional, for LLGuidance**: Rust (`cargo`), only to build the
+  `libllguidance` shared library for grammar and JSON Schema constrained
+  decoding.
 
 ## Quick start
 
@@ -73,9 +91,102 @@ sh engine/chat/build.sh && sh engine/vulkan/build.sh
 ```
 
 `kcheck` compiles every kernel and exits nonzero if one fails. On
-Windows the steps are the same in PowerShell; the repository's
-[README](https://github.com/xo-lang/llm#readme) has them, with the model
-list for each backend, the layout and a `curl` example for the server.
+Windows the steps are the same in PowerShell; the
+[README](https://github.com/xo-lang/llm#quick-start) has them.
+
+## The API server
+
+`metal serve` and `vulkan serve` expose the same HTTP server:
+
+- **OpenAI**: `POST /v1/chat/completions` (streaming, tool calling,
+  `reasoning_content`) and `GET /v1/models`.
+- **Anthropic**: `POST /v1/messages` and `POST /v1/messages/count_tokens`
+  (streaming, tool use, thinking blocks, prompt KV cache reuse).
+- **LoRA hot loading**: `POST /v1/lora` with `{"dir": "/path/to/adapter"}`
+  loads an adapter, `{"dir": ""}` unloads it.
+- **Diagnostics**: `GET /stats`.
+
+### Structured outputs with LLGuidance
+
+Constrained decoding (JSON Schema, Lark grammars, regular expressions)
+works the same on Metal and Vulkan through
+[LLGuidance](https://github.com/guidance-ai/llguidance), loaded at run
+time from an optional shared library: nothing is needed when it is not
+used. `scripts/build-llguidance.sh` builds it on macOS and Linux; the
+server finds it in `bin/`, or at `XO_LLGUIDANCE_LIB`. A request then
+takes `response_format` (`json_object` or `json_schema`), `grammar` (Lark,
+compatible with llama.cpp), `lark_grammar`, `json_schema` or `regex`. On
+thinking models the constraint starts after the thinking block, and
+requests with `tools` get their tool calls constrained to the tools'
+schemas. The
+[README](https://github.com/xo-lang/llm#structured-outputs-with-llguidance-optional)
+has the details and the switches.
+
+## Use it with Claude Code and other harnesses
+
+Start the server once with enough context for a coding agent
+(`XO_QWEN_POS=65536` on Metal, `XO_VULKAN_CTX=32768` on Vulkan):
+
+```sh
+XO_QWEN_POS=65536 ./bin/metal serve MODEL_DIR 127.0.0.1:8089
+```
+
+**Claude Code** connects directly, with no proxy, because the server
+implements the Anthropic Messages API:
+
+```sh
+ANTHROPIC_BASE_URL=http://127.0.0.1:8089 ANTHROPIC_AUTH_TOKEN=local ANTHROPIC_API_KEY=local claude --model local
+```
+
+The server ignores the token's value and serves the loaded model whatever
+the `--model` name.
+
+**OpenAI compatible harnesses** (Codex, Aider, OpenCode, Cline, Continue,
+Cursor) use `http://127.0.0.1:8089/v1` as the base URL with any API key,
+for example Aider:
+
+```sh
+OPENAI_API_BASE=http://127.0.0.1:8089/v1 OPENAI_API_KEY=local aider --model openai/local
+```
+
+The [README](https://github.com/xo-lang/llm#using-with-claude-code-and-other-harnesses)
+has the Codex CLI provider settings, the settings for editor extensions,
+and two optional server guards for long agent loops on thinking models
+(`XO_THINKING_BUDGET`, `XO_REPEAT_BREAKER`).
+
+**The repository's own agent** runs against the same server:
+
+```sh
+./bin/agent run --workspace /path/to/project --llm http://127.0.0.1:8089/v1 --model local --xo xo "Fix the failing test and run xo test ./..."
+```
+
+[agent/README.md](https://github.com/xo-lang/llm/blob/main/agent/README.md)
+describes its tools, the daemon and `bench-swe`.
+
+## Training and fusion on Metal
+
+`bin/metal` trains LoRA adapters and runs GRPO on Apple silicon with its
+own Metal autograd, and fuses an adapter into the model in one pass, with
+no Python, PyTorch or `mlx_lm`:
+
+```sh
+./bin/metal train-lora --model MODEL_DIR --data train.jsonl --out out-lora --rank 16 --alpha 32 --steps 50
+./bin/metal train-grpo --model MODEL_DIR --data rollouts.jsonl --out out-grpo --kl-beta 0.08
+./bin/metal fuse-lora --model MODEL_DIR --adapter out-grpo/final --out fused-model-4bit --align 64
+```
+
+`train-lora` and `train-grpo` cover dense transformers (Llama, Gemma,
+Qwen); `train-q4-lora` and `train-q4-grpo` the Qwen4-35B-A3B mixture of
+experts model. `bin/train` evaluates a served model on the Xo suites and
+collects GRPO rollouts with the agent, so serving, rollouts, training and
+fusion run in one loop of Xo programs.
+
+The repository's README compares this with Python's `mlx_lm` on
+`Qwen4-35B-A3B-MLX-4bit` on an Apple M5 Ultra and reports, in its own
+words, a warm SFT step "`4.6×` faster" and "`7.7×` less dirty RAM", and a
+35B GRPO run "`~10×` faster"; its
+[table](https://github.com/xo-lang/llm#native-metal-training--fusion-vs-python--mlx)
+gives the measured times, memory and gradient parity behind each figure.
 
 ## How it was built
 
