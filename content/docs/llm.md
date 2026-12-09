@@ -11,7 +11,7 @@ in Xo: language model inference and training, an API server, evaluation
 tools and a coding agent, with no Python and no ML framework. It is open
 source under the MIT license, like Xo. This page follows the repository
 as published on 2026-12-08
-([04b8b9b](https://github.com/xo-lang/llm/commit/04b8b9bd3e47)).
+([5e4fda5](https://github.com/xo-lang/llm/commit/5e4fda5eaab6)).
 
 ## What is in it
 
@@ -39,10 +39,9 @@ as published on 2026-12-08
   server, and its `bench-swe` command runs SWE-bench style tasks and
   collects multi-turn trajectories for GRPO. It does not depend on the
   engine and builds on its own.
-- **train** and **training**: Xo benchmark runners (`eval`,
-  `eval-agent`), a GRPO rollout collector (`collect-grpo`), a miner of
-  fail-to-pass commits for SWE tasks (`mine-swe`), Xo drill and eval
-  suites, and the scripts and log of the training runs.
+- **train**: Xo benchmark runners (`eval`, `eval-agent`), a GRPO
+  rollout collector (`collect-grpo`), a miner of fail-to-pass commits for
+  SWE tasks (`mine-swe`), and Xo drill and eval suites.
 - **bench** and **docs**: benchmark scripts with dated results, and a
   playbook of what was learned about training, Metal and agent harnesses.
 
