@@ -16,7 +16,7 @@ programs with fast, structured feedback.
 - [Dependencies and capabilities](dependencies/): limit what a dependency can do, with ceilings, the effect lock, vouches, and `xo audit`.
 - [Cloud SDKs](sdks/): community SDKs for AWS, Azure and Google Cloud, checked against their Go SDKs.
 - [Community Packages](community-packages/): xo-lang/x, Xo ports of 30 widely used Go libraries, each its own module with its upstream license and ported tests.
-- [LLM inference](llm/): xo-lang/llm, model inference on macOS (Metal) and Windows and Linux (Vulkan), LoRA and GRPO training on Metal, an OpenAI and Anthropic compatible server that Claude Code connects to, and a coding agent, written in Xo.
+- [LLM inference](llm/): xo-lang/llm, model inference on macOS (Metal) and Windows and Linux (Vulkan), LoRA and GRPO training on Metal, an OpenAI and Anthropic compatible server that Claude Code connects to, and the Ambient plugin framework and Hxo coding agent built on it, written in Xo.
 - [Diagnostic codes](diagnostics/): every error code, with an example and a fix.
 - [Roadmap](/roadmap/): what is done, in progress, and next on the way to 1.0.
 - [Core language specification](spec/core/): the source of truth for syntax and semantics.

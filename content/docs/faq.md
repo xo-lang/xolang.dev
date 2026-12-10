@@ -84,7 +84,9 @@ the standard library reads GGUF and safetensors model files in place
 (`std/gguf`, `std/safetensors`), has FP8 types and packed sub-byte
 quantization (`std/quant`), and explicit SIMD (`std/simd`);
 [xo-lang/llm](https://github.com/xo-lang/llm) is an end-to-end LLM stack
-written in Xo with zero Python.
+written in Xo with zero Python, and [xo-lang/hxo](https://github.com/xo-lang/hxo)
+is a coding agent harness in Xo built on the
+[Ambient](https://github.com/xo-lang/ambient) plugin framework.
 
 ## Why design a language for AI agents?
 

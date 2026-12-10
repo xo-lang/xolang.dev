@@ -1,17 +1,19 @@
 ---
 title: "LLM inference and training in Xo"
 linkTitle: "LLM inference"
-description: "xo-lang/llm: language model inference and LoRA/GRPO training on macOS (Metal), inference on Windows and Linux (Vulkan), an OpenAI and Anthropic compatible API server that Claude Code and other coding harnesses connect to, and a coding agent, all written in Xo."
+description: "xo-lang/llm: language model inference and LoRA/GRPO training on macOS (Metal), inference on Windows and Linux (Vulkan), an OpenAI and Anthropic compatible API server that Claude Code and other coding harnesses connect to, all written in Xo; its coding agent is now Hxo, built on Ambient."
 weight: 17
 toc: true
 ---
 
 [xo-lang/llm](https://github.com/xo-lang/llm) is a larger program written
 in Xo: language model inference and training, an API server, evaluation
-tools and a coding agent, with no Python and no ML framework. It is open
+tools, with no Python and no ML framework. It is open
 source under the MIT license, like Xo. This page follows the repository
-as published on 2026-12-09
-([e2c57d9](https://github.com/xo-lang/llm/commit/e2c57d9c0abb)).
+as published on 2026-12-10
+([4b840f3](https://github.com/xo-lang/llm/commit/4b840f3944)), which moved
+its coding agent (`agent/`, `agentx/`) to its own repository,
+[xo-lang/hxo](https://github.com/xo-lang/hxo) ([Ambient and Hxo](#ambient-and-hxo)).
 
 ## What is in it
 
@@ -32,13 +34,6 @@ as published on 2026-12-09
   sampler plugins and optional LLGuidance constrained decoding;
   `serve/proxy` puts the Anthropic endpoint in front of llama.cpp's
   server.
-- **agent**: a coding agent CLI and daemon with tools confined to its
-  workspace (read, search, edit with `xo check` and `xo test` after each
-  edit, write, shell, checkpoints, memory, MCP and subagents). It talks to
-  `bin/metal serve`, `bin/vulkan serve` or any OpenAI or Anthropic style
-  server, and its `bench-swe` command runs SWE-bench style tasks and
-  collects multi-turn trajectories for GRPO. It does not depend on the
-  engine and builds on its own.
 - **train**: Xo benchmark runners (`eval`, `eval-agent`), a GRPO
   rollout collector (`collect-grpo`), a miner of fail-to-pass commits for
   SWE tasks (`mine-swe`), and Xo drill and eval suites.
@@ -153,14 +148,87 @@ has the Codex CLI provider settings, the settings for editor extensions,
 and two optional server guards for long agent loops on thinking models
 (`XO_THINKING_BUDGET`, `XO_REPEAT_BREAKER`).
 
-**The repository's own agent** runs against the same server:
+**Hxo**, the coding agent written in Xo, runs against the same server
+(Anthropic `/v1/messages` by default, `--api openai` for
+`/v1/chat/completions`):
 
 ```sh
-./bin/agent run --workspace /path/to/project --llm http://127.0.0.1:8089/v1 --model local --xo xo "Fix the failing test and run xo test ./..."
+hxo run --workspace /path/to/project --llm http://127.0.0.1:8089/v1 --model local "Fix the failing test and run xo test ./..."
 ```
 
-[agent/README.md](https://github.com/xo-lang/llm/blob/main/agent/README.md)
-describes its tools, the daemon and `bench-swe`.
+The llm repository has a `.hxo.json` that mounts `xo mcp` when `hxo` runs
+there. The next section says what Hxo is and how to install it.
+
+## Ambient and Hxo
+
+Two related repositories, both open source under the MIT license, hold
+the coding agent that used to live here and the framework it is built on. This section follows their READMEs at
+[ambient 692530c](https://github.com/xo-lang/ambient/commit/692530c9be) and
+[hxo 7378f6d](https://github.com/xo-lang/hxo/commit/7378f6d0c3).
+
+**[Ambient](https://github.com/xo-lang/ambient)** is a framework in Xo
+for spatiotemporal composability, with no outside dependencies. A program
+is made of plugins:
+
+- every registration a plugin makes (a service, a handler, an interceptor,
+  a label) records its inverse, so disposing of the plugin undoes them in
+  reverse order, and a plugin whose setup fails is rolled back;
+- a plugin declares the services and labels it needs or forbids, and
+  activates or deactivates as services mount and labels change (for
+  example `mode=plan` against `mode=edit`);
+- a newer or higher priority plugin can shadow a service, and unloading it
+  restores the one underneath;
+- `rt.reconfigure` swaps a plugin's config and rolls back if the new one
+  fails, layered profiles merge base, project, user and command line
+  settings, and `rt.status` reports each plugin's state and what it is
+  missing.
+
+Its [plugin guide](https://github.com/xo-lang/ambient/blob/main/docs/writing-plugins.md)
+covers plugins in Xo and out-of-process plugins that speak JSON-RPC over
+stdio.
+
+**[Hxo](https://github.com/xo-lang/hxo)** is a coding agent harness in Xo
+built on Ambient: its tools, policies, guardrails, compaction, subagents,
+peer messaging, MCP servers, terminal UI and web UI are all Ambient
+plugins. It has:
+
+- a terminal chat (`hxo`) with ask, edit and plan modes, slash commands,
+  named sessions to resume, and image attachments;
+- `hxo run` for a single task, with `--json` for a machine-readable
+  summary;
+- `hxo daemon`, a web UI with live streaming, Markdown and Mermaid
+  rendering and a Team panel for messages between agents;
+- `hxo trace` for per-turn timelines and JSONL export for evaluation and
+  RL;
+- tools for reading, searching, editing, shell, web fetch and search,
+  subagents, and messages between agent sessions (`ListAgents`,
+  `SendMessage`, `ReadMessages`), plus MCP servers over stdio or HTTP;
+- configuration in `~/.hxo/config.json` and a project's `.hxo.json`
+  (model, plugins, MCP servers, allow, deny and ask permission rules,
+  shell hooks), skills in `.hxo/skills/`, and `AGENTS.md` or `CLAUDE.md`
+  loaded into the system prompt.
+
+Its terminal library, `github.com/xo-lang/hxo/tui`, stands alone (it
+depends only on `std/json`): CommonMark and GitHub Markdown rendering, 12
+Mermaid diagram types drawn in Unicode, spinners and a multiline input
+box, for any Xo command line program.
+
+Quick start, from a clone of the hxo repository, against a local server
+from this page:
+
+```sh
+xo build -o ./bin/hxo .
+./scripts/install.sh
+hxo init --provider local
+hxo
+```
+
+`xo build` puts `hxo` in `./bin`; `scripts/install.sh` builds it and
+installs it on `PATH` (`~/xo/bin/hxo` by default). `hxo init` writes
+`~/.hxo/config.json` (`--project` writes `./.hxo.json` instead); its
+providers are `subconscious`, `anthropic`, `openai` and `local`. The
+[hxo README](https://github.com/xo-lang/hxo#readme) has the keyboard
+shortcuts, the permission and hook formats, and the full tool list.
 
 ## Training and fusion on Metal
 

@@ -62,7 +62,7 @@
         <div class="ix">
           <div class="from">AI · models in Xo</div>
           <h3>Run models with no Python</h3>
-          <p>The standard library reads GGUF and safetensors model files in place (<code>std/gguf</code>, <code>std/safetensors</code>), has FP8 types and packed sub-byte quantization (<code>std/quant</code>), and explicit SIMD (<code>std/simd</code>). <a href="https://github.com/xo-lang/llm">xo-lang/llm</a> is an end-to-end LLM stack written in Xo with zero Python: inference on Metal and Vulkan, an OpenAI and Anthropic compatible server, LoRA training, and a coding agent.</p>
+          <p>The standard library reads GGUF and safetensors model files in place (<code>std/gguf</code>, <code>std/safetensors</code>), has FP8 types and packed sub-byte quantization (<code>std/quant</code>), and explicit SIMD (<code>std/simd</code>). <a href="https://github.com/xo-lang/llm">xo-lang/llm</a> is an end-to-end LLM stack written in Xo with zero Python: inference on Metal and Vulkan, an OpenAI and Anthropic compatible server, and LoRA training. <a href="https://github.com/xo-lang/hxo">Hxo</a>, a coding agent harness in Xo, runs against it, built on the <a href="https://github.com/xo-lang/ambient">Ambient</a> plugin framework.</p>
 <pre class="snip"><span class="p">use</span> std/gguf
 <span class="dim">// let m = gguf.load(os.fs, "model.gguf")?</span></pre>
         </div>
