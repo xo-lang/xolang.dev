@@ -53,11 +53,11 @@ def quote(s):
 
 def spec():
     for name, title, link, weight, desc in [
-        ("core.md", "Xo Language Specification (Core)", "Core language", 10,
+        ("core.md", "Xo language specification (core)", "Core language", 10,
          "Syntax and semantics of Xo: types, errors, concurrency, effects, modules, diagnostics."),
-        ("std.md", "Xo Standard Library", "Standard library", 20,
+        ("std.md", "Xo standard library", "Standard library", 20,
          "Prelude methods and the standard library surface."),
-        ("conventions.md", "Xo Conventions", "Conventions", 30,
+        ("conventions.md", "Xo conventions", "Conventions", 30,
          "How to write Xo: naming, errors, collections, performance, concurrency, tests and layout, each rule with its source."),
     ]:
         body = read("spec/" + name)

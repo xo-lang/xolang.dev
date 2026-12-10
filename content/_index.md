@@ -1,3 +1,3 @@
 ---
-title: "Xo Language"
+title: "Xo language"
 ---

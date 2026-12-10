@@ -1,5 +1,5 @@
 ---
-title: "Xo Language Specification (Core)"
+title: "Xo language specification (core)"
 linkTitle: "Core language"
 weight: 10
 description: "Syntax and semantics of Xo: types, errors, concurrency, effects, modules, diagnostics."
@@ -9,7 +9,7 @@ source: "https://github.com/xo-lang/xo/blob/main/spec/core.md"
 status: "draft 0.61 (2026-12-08; 0.60 tagged as toolchain v0.60.0, decision 0089)"
 generated: "scripts/sync-content.py from spec/core.md; edit the source, not this file"
 ---
-# Xo Language Specification (Core)
+# Xo language specification (core)
 
 Status: draft 0.61 (2026-12-08; 0.60 tagged as toolchain v0.60.0, decision 0089)
 Edition: preview (the only edition before 1.0, decision 0155)

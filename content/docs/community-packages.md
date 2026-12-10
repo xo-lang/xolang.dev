@@ -1,6 +1,6 @@
 ---
-title: "Community Packages"
-linkTitle: "Community Packages"
+title: "Community packages"
+linkTitle: "Community packages"
 description: "xo-lang/x: Xo ports of 30 widely used Go libraries (routing, configuration, serialization, text, CLI flags, data structures, hashing, concurrency), each its own module with its upstream license and ported tests."
 weight: 16
 toc: true

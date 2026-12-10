@@ -1,5 +1,5 @@
 ---
-title: "Xo Conventions"
+title: "Xo conventions"
 linkTitle: "Conventions"
 weight: 30
 description: "How to write Xo: naming, errors, collections, performance, concurrency, tests and layout, each rule with its source."
@@ -9,7 +9,7 @@ source: "https://github.com/xo-lang/xo/blob/main/spec/conventions.md"
 status: "approved (2026-11-05)"
 generated: "scripts/sync-content.py from spec/conventions.md; edit the source, not this file"
 ---
-# Xo Conventions
+# Xo conventions
 
 Status: approved (2026-11-05)
 

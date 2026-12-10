@@ -1,5 +1,5 @@
 ---
-title: "Xo Standard Library"
+title: "Xo standard library"
 linkTitle: "Standard library"
 weight: 20
 description: "Prelude methods and the standard library surface."
@@ -9,7 +9,7 @@ source: "https://github.com/xo-lang/xo/blob/main/spec/std.md"
 status: "draft 0.61 (2026-12-08; the same draft number as `spec/core.md`, decision 0089)"
 generated: "scripts/sync-content.py from spec/std.md; edit the source, not this file"
 ---
-# Xo Standard Library and Prelude
+# Xo standard library and prelude
 
 Status: draft 0.61 (2026-12-08; the same draft number as `spec/core.md`, decision 0089)
 Companion to `spec/core.md`.

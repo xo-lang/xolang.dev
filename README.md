@@ -104,6 +104,20 @@ The announcement bar text lives in `hugo.toml`; set `enabled = false` to hide it
 - CI: `.github/workflows/pages.yml` runs the playground test before every
   deploy.
 
+## Page names
+
+Page names are in sentence case (owner, 2026-12-10): capitalize only the
+first word (and the first after a colon), proper nouns (Xo, Go, Claude
+Code, Metal, GitHub) and code names (`Result`, `std/http`, GGUF). This
+holds for a page's `title` and `linkTitle`, the link text that names a
+page, and headings. Blog posts and release notes keep the titles they
+were published with. `scripts/check-titles.sh` (pages.yml runs it before
+the build) fails on a capitalized word in a docs title or linkTitle that
+is not on its allowlist; add a proper noun to its `ALLOW` list, never a
+common word. `scripts/test-check-titles.sh` tests it. The spec pages'
+titles come from `scripts/sync-content.py` and their headings from the
+Xo repo's spec/*.md, so fix a name there.
+
 ## Every deploy: std coverage from public main
 
 Before each deploy (a release or not), regenerate the std coverage page

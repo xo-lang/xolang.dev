@@ -29,6 +29,8 @@ jobs:
           fetch-depth: 0
       - name: Check the release facts
         run: scripts/check-facts.sh
+      - name: Check page names are in sentence case
+        run: scripts/test-check-titles.sh && scripts/check-titles.sh
       - uses: actions/setup-go@v7
         with:
           # Hugo v0.167.0 needs go 1.27; setup-go v7 sets GOTOOLCHAIN=local, so
