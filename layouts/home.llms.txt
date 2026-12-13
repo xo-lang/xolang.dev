@@ -55,3 +55,4 @@ Every page below is also served as Markdown: append `index.md` to its URL. The e
 {{ if site.Params.sourcePublic }}- [Source code]({{ site.Params.sourceRepo }})
 {{ else }}- Source code: not public yet; it will be published at {{ site.Params.sourceRepo }}
 {{ end }}- [GitHub organization]({{ site.Params.github }})
+- [Visor](https://github.com/xo-lang/visor): a virtual machine for Apple Silicon (Windows 11 and Linux ARM64 guests on Hypervisor.framework), written in Xo

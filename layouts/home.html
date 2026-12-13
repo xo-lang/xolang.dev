@@ -55,7 +55,7 @@
         <div class="ix">
           <div class="from">interop · C</div>
           <h3>Call C from native builds</h3>
-          <p>Use C libraries the way Go programs do with cgo: the arm64, x86-64 and LLVM backends bind C headers directly, with effects declared at the boundary.</p>
+          <p>Use C libraries the way Go programs do with cgo: the arm64, x86-64 and LLVM backends bind C headers directly, with effects declared at the boundary. <a href="https://github.com/xo-lang/visor">Visor</a>, a virtual machine for Apple Silicon that runs Windows 11 and Linux ARM64 guests on Hypervisor.framework, is written in Xo this way, with small C and Objective-C shims only where Apple's ABI needs them.</p>
 <pre class="snip"><span class="p">use</span> c <span class="str">"zlib.h"</span> <span class="p">link</span> <span class="str">"z"</span> <span class="p">uses</span> none
 <span class="dim">// zlib.crc32(0, b"hello")</span></pre>
         </div>
