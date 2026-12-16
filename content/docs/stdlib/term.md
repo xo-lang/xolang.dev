@@ -7,1051 +7,487 @@ module: "std/term"
 source: "https://github.com/xo-lang/xo/blob/main/std/term.xo"
 generated: "scripts/sync-content.py from `xo doc std/term`; edit the doc comments in the Xo repo, not this file"
 ---
+307 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`KEY_CTRL_C`](#KEY_CTRL_C)
-- const [`KEY_CTRL_D`](#KEY_CTRL_D)
-- const [`KEY_CTRL_U`](#KEY_CTRL_U)
-- const [`KEY_ENTER`](#KEY_ENTER)
-- const [`KEY_LF`](#KEY_LF)
-- const [`KEY_ESCAPE`](#KEY_ESCAPE)
-- const [`KEY_BACKSPACE`](#KEY_BACKSPACE)
-- const [`KEY_UNKNOWN`](#KEY_UNKNOWN)
-- const [`KEY_UP`](#KEY_UP)
-- const [`KEY_DOWN`](#KEY_DOWN)
-- const [`KEY_LEFT`](#KEY_LEFT)
-- const [`KEY_RIGHT`](#KEY_RIGHT)
-- const [`KEY_ALT_LEFT`](#KEY_ALT_LEFT)
-- const [`KEY_ALT_RIGHT`](#KEY_ALT_RIGHT)
-- const [`KEY_HOME`](#KEY_HOME)
-- const [`KEY_END`](#KEY_END)
-- const [`KEY_DELETE_WORD`](#KEY_DELETE_WORD)
-- const [`KEY_DELETE_LINE`](#KEY_DELETE_LINE)
-- const [`KEY_DELETE`](#KEY_DELETE)
-- const [`KEY_CLEAR_SCREEN`](#KEY_CLEAR_SCREEN)
-- const [`KEY_TRANSPOSE`](#KEY_TRANSPOSE)
-- const [`KEY_PASTE_START`](#KEY_PASTE_START)
-- const [`KEY_PASTE_END`](#KEY_PASTE_END)
-- const [`KEY_NONE`](#KEY_NONE)
-- const [`MAX_LINE`](#MAX_LINE)
-- type [`Painter`](#Painter)
-  - method [`Painter.bold`](#Painter.bold)
-  - method [`Painter.dim`](#Painter.dim)
-  - method [`Painter.underline`](#Painter.underline)
-  - method [`Painter.red`](#Painter.red)
-  - method [`Painter.green`](#Painter.green)
-  - method [`Painter.yellow`](#Painter.yellow)
-  - method [`Painter.blue`](#Painter.blue)
-  - method [`Painter.magenta`](#Painter.magenta)
-  - method [`Painter.cyan`](#Painter.cyan)
-  - method [`Painter.gray`](#Painter.gray)
-- type [`Port`](#Port)
-- type [`History`](#History)
-- type [`Ring`](#Ring)
-  - method [`Ring.add`](#Ring.add)
-  - method [`Ring.len`](#Ring.len)
-  - method [`Ring.at`](#Ring.at)
-- type [`RingState`](#RingState)
-- type [`Line`](#Line)
-- type [`TermErr`](#TermErr)
-- type [`EscapeCodes`](#EscapeCodes)
-- type [`TermState`](#TermState)
-  - method [`TermState.queue`](#TermState.queue)
-  - method [`TermState.queue_of`](#TermState.queue_of)
-  - method [`TermState.queue_bytes`](#TermState.queue_bytes)
-  - method [`TermState.take_out`](#TermState.take_out)
-  - method [`TermState.queue_move`](#TermState.queue_move)
-  - method [`TermState.move`](#TermState.move)
-  - method [`TermState.move_to`](#TermState.move_to)
-  - method [`TermState.clear_right`](#TermState.clear_right)
-  - method [`TermState.set_line`](#TermState.set_line)
-  - method [`TermState.advance`](#TermState.advance)
-  - method [`TermState.erase_prev`](#TermState.erase_prev)
-  - method [`TermState.left_word`](#TermState.left_word)
-  - method [`TermState.right_word`](#TermState.right_word)
-  - method [`TermState.write_line`](#TermState.write_line)
-  - method [`TermState.add_key`](#TermState.add_key)
-  - method [`TermState.history_at`](#TermState.history_at)
-  - method [`TermState.handle_key`](#TermState.handle_key)
-  - method [`TermState.step`](#TermState.step)
-  - method [`TermState.repaint`](#TermState.repaint)
-- type [`Terminal`](#Terminal)
-  - method [`Terminal.read_line`](#Terminal.read_line)
-  - method [`Terminal.read_password`](#Terminal.read_password)
-  - method [`Terminal.write`](#Terminal.write)
-  - method [`Terminal.set_prompt`](#Terminal.set_prompt)
-  - method [`Terminal.set_size`](#Terminal.set_size)
-  - method [`Terminal.set_bracketed_paste`](#Terminal.set_bracketed_paste)
-  - method [`Terminal.set_history`](#Terminal.set_history)
-  - method [`Terminal.set_autocomplete`](#Terminal.set_autocomplete)
-  - method [`Terminal.escape`](#Terminal.escape)
-- type [`Step`](#Step)
-- fn [`color_enabled`](#color_enabled)
-- fn [`forced`](#forced)
-- fn [`painter`](#painter)
-- fn [`strip`](#strip)
-- fn [`strip_esc`](#strip_esc)
-- fn [`sgr`](#sgr)
-- fn [`func_port`](#func_port)
-- fn [`stdio_port`](#stdio_port)
-- fn [`conn_port`](#conn_port)
-- fn [`ring_history`](#ring_history)
-- fn [`vt100`](#vt100)
-- fn [`bytes_to_key`](#bytes_to_key)
-- fn [`full_rune`](#full_rune)
-- fn [`printable`](#printable)
-- fn [`visual_len`](#visual_len)
-- fn [`visual_len_of`](#visual_len_of)
-- fn [`runes_of`](#runes_of)
-- fn [`str_of`](#str_of)
-- fn [`new_terminal`](#new_terminal)
-- fn [`crlf`](#crlf)
+- const [`DEFAULT_SCROLLBACK`](#DEFAULT_SCROLLBACK)
+- type [`Underline`](#Underline)
+- type [`CellStyle`](#CellStyle)
+  - method [`CellStyle.term_style`](#CellStyle.term_style)
+- type [`Link`](#Link)
+- type [`Cell`](#Cell)
+- type [`CursorShape`](#CursorShape)
+- type [`Cursor`](#Cursor)
+- type [`Event`](#Event)
+- type [`Emulator`](#Emulator)
+  - method [`Emulator.write`](#Emulator.write)
+  - method [`Emulator.replies`](#Emulator.replies)
+  - method [`Emulator.set_events`](#Emulator.set_events)
+  - method [`Emulator.events`](#Emulator.events)
+  - method [`Emulator.resize`](#Emulator.resize)
+  - method [`Emulator.rows`](#Emulator.rows)
+  - method [`Emulator.cols`](#Emulator.cols)
+  - method [`Emulator.text`](#Emulator.text)
+  - method [`Emulator.render`](#Emulator.render)
+  - method [`Emulator.cell`](#Emulator.cell)
+  - method [`Emulator.cursor`](#Emulator.cursor)
+  - method [`Emulator.alt_screen`](#Emulator.alt_screen)
+  - method [`Emulator.title`](#Emulator.title)
+  - method [`Emulator.set_scrollback`](#Emulator.set_scrollback)
+  - method [`Emulator.scrollback_len`](#Emulator.scrollback_len)
+  - method [`Emulator.scrollback_text`](#Emulator.scrollback_text)
+  - method [`Emulator.scrollback_render`](#Emulator.scrollback_render)
+  - method [`Emulator.scrollback_cell`](#Emulator.scrollback_cell)
+  - method [`Emulator.scrollback_texts`](#Emulator.scrollback_texts)
+  - method [`Emulator.clear_scrollback`](#Emulator.clear_scrollback)
+  - method [`Emulator.send`](#Emulator.send)
+  - method [`Emulator.send_text`](#Emulator.send_text)
+  - method [`Emulator.set_default_colors`](#Emulator.set_default_colors)
+  - method [`Emulator.set_palette`](#Emulator.set_palette)
+  - method [`Emulator.draw`](#Emulator.draw)
+- fn [`new`](#new)
 
 ## Constants
 
-### KEY_CTRL_C {#KEY_CTRL_C}
+### DEFAULT_SCROLLBACK {#DEFAULT_SCROLLBACK}
 
 ```xo
-const KEY_CTRL_C: Int = 3
+pub const DEFAULT_SCROLLBACK: Int = 10000
 ```
 
-[Source: `std/term.xo:238`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L238)
+The scrollback lines kept when none is set (vt's
+DefaultScrollbackSize).
 
-### KEY_CTRL_D {#KEY_CTRL_D}
-
-```xo
-const KEY_CTRL_D: Int = 4
-```
-
-[Source: `std/term.xo:239`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L239)
-
-### KEY_CTRL_U {#KEY_CTRL_U}
-
-```xo
-const KEY_CTRL_U: Int = 21
-```
-
-[Source: `std/term.xo:240`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L240)
-
-### KEY_ENTER {#KEY_ENTER}
-
-```xo
-const KEY_ENTER: Int = 13
-```
-
-[Source: `std/term.xo:241`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L241)
-
-### KEY_LF {#KEY_LF}
-
-```xo
-const KEY_LF: Int = 10
-```
-
-[Source: `std/term.xo:242`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L242)
-
-### KEY_ESCAPE {#KEY_ESCAPE}
-
-```xo
-const KEY_ESCAPE: Int = 27
-```
-
-[Source: `std/term.xo:243`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L243)
-
-### KEY_BACKSPACE {#KEY_BACKSPACE}
-
-```xo
-const KEY_BACKSPACE: Int = 127
-```
-
-[Source: `std/term.xo:244`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L244)
-
-### KEY_UNKNOWN {#KEY_UNKNOWN}
-
-```xo
-pub const KEY_UNKNOWN: Int = 55296
-```
-
-Go's keyUnknown and the keys after it: 0xd800 and up.
-
-[Source: `std/term.xo:246`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L246)
-
-### KEY_UP {#KEY_UP}
-
-```xo
-const KEY_UP: Int = 55297
-```
-
-[Source: `std/term.xo:247`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L247)
-
-### KEY_DOWN {#KEY_DOWN}
-
-```xo
-const KEY_DOWN: Int = 55298
-```
-
-[Source: `std/term.xo:248`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L248)
-
-### KEY_LEFT {#KEY_LEFT}
-
-```xo
-const KEY_LEFT: Int = 55299
-```
-
-[Source: `std/term.xo:249`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L249)
-
-### KEY_RIGHT {#KEY_RIGHT}
-
-```xo
-const KEY_RIGHT: Int = 55300
-```
-
-[Source: `std/term.xo:250`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L250)
-
-### KEY_ALT_LEFT {#KEY_ALT_LEFT}
-
-```xo
-const KEY_ALT_LEFT: Int = 55301
-```
-
-[Source: `std/term.xo:251`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L251)
-
-### KEY_ALT_RIGHT {#KEY_ALT_RIGHT}
-
-```xo
-const KEY_ALT_RIGHT: Int = 55302
-```
-
-[Source: `std/term.xo:252`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L252)
-
-### KEY_HOME {#KEY_HOME}
-
-```xo
-const KEY_HOME: Int = 55303
-```
-
-[Source: `std/term.xo:253`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L253)
-
-### KEY_END {#KEY_END}
-
-```xo
-const KEY_END: Int = 55304
-```
-
-[Source: `std/term.xo:254`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L254)
-
-### KEY_DELETE_WORD {#KEY_DELETE_WORD}
-
-```xo
-const KEY_DELETE_WORD: Int = 55305
-```
-
-[Source: `std/term.xo:255`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L255)
-
-### KEY_DELETE_LINE {#KEY_DELETE_LINE}
-
-```xo
-const KEY_DELETE_LINE: Int = 55306
-```
-
-[Source: `std/term.xo:256`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L256)
-
-### KEY_DELETE {#KEY_DELETE}
-
-```xo
-const KEY_DELETE: Int = 55307
-```
-
-[Source: `std/term.xo:257`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L257)
-
-### KEY_CLEAR_SCREEN {#KEY_CLEAR_SCREEN}
-
-```xo
-const KEY_CLEAR_SCREEN: Int = 55308
-```
-
-[Source: `std/term.xo:258`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L258)
-
-### KEY_TRANSPOSE {#KEY_TRANSPOSE}
-
-```xo
-const KEY_TRANSPOSE: Int = 55309
-```
-
-[Source: `std/term.xo:259`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L259)
-
-### KEY_PASTE_START {#KEY_PASTE_START}
-
-```xo
-const KEY_PASTE_START: Int = 55310
-```
-
-[Source: `std/term.xo:260`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L260)
-
-### KEY_PASTE_END {#KEY_PASTE_END}
-
-```xo
-const KEY_PASTE_END: Int = 55311
-```
-
-[Source: `std/term.xo:261`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L261)
-
-### KEY_NONE {#KEY_NONE}
-
-```xo
-const KEY_NONE: Int = 65533
-```
-
-utf8.RuneError: no whole key yet.
-
-[Source: `std/term.xo:263`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L263)
-
-### MAX_LINE {#MAX_LINE}
-
-```xo
-const MAX_LINE: Int = 4096
-```
-
-Go's maxLineLength.
-
-[Source: `std/term.xo:266`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L266)
+[Source: `std/term/vt.xo:130`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L130)
 
 ## Types
 
-### Painter {#Painter}
+### Underline {#Underline}
 
 ```xo
-pub struct Painter {
-  pub on: Bool
-}
-```
-
-Wraps text in ANSI styles when `on`, else returns it unchanged. Make
-one with `painter`; `Painter{on: false}` in tests.
-
-[Source: `std/term.xo:13`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L13)
-
-#### Painter.bold {#Painter.bold}
-
-```xo
-pub fn (p: Painter) bold(s: Str) -> Str
-```
-
-[Source: `std/term.xo:52`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L52)
-
-#### Painter.dim {#Painter.dim}
-
-```xo
-pub fn (p: Painter) dim(s: Str) -> Str
-```
-
-[Source: `std/term.xo:54`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L54)
-
-#### Painter.underline {#Painter.underline}
-
-```xo
-pub fn (p: Painter) underline(s: Str) -> Str
-```
-
-[Source: `std/term.xo:56`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L56)
-
-#### Painter.red {#Painter.red}
-
-```xo
-pub fn (p: Painter) red(s: Str) -> Str
-```
-
-[Source: `std/term.xo:58`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L58)
-
-#### Painter.green {#Painter.green}
-
-```xo
-pub fn (p: Painter) green(s: Str) -> Str
-```
-
-[Source: `std/term.xo:60`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L60)
-
-#### Painter.yellow {#Painter.yellow}
-
-```xo
-pub fn (p: Painter) yellow(s: Str) -> Str
-```
-
-[Source: `std/term.xo:62`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L62)
-
-#### Painter.blue {#Painter.blue}
-
-```xo
-pub fn (p: Painter) blue(s: Str) -> Str
-```
-
-[Source: `std/term.xo:64`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L64)
-
-#### Painter.magenta {#Painter.magenta}
-
-```xo
-pub fn (p: Painter) magenta(s: Str) -> Str
-```
-
-[Source: `std/term.xo:66`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L66)
-
-#### Painter.cyan {#Painter.cyan}
-
-```xo
-pub fn (p: Painter) cyan(s: Str) -> Str
-```
-
-[Source: `std/term.xo:68`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L68)
-
-#### Painter.gray {#Painter.gray}
-
-```xo
-pub fn (p: Painter) gray(s: Str) -> Str
-```
-
-[Source: `std/term.xo:70`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L70)
-
-### Port {#Port}
-
-```xo
-pub struct Port[fx: Effects] {
-  read: fn(Int) -> Bytes? ! Str uses fx
-  write: fn(Bytes) -> () ! Str uses fx
-}
-```
-
-Where a Terminal reads keys and writes its echo: read returns at most
-max bytes, None at the end of input; write writes every byte. Made by
-stdio_port, conn_port or func_port.
-
-[Source: `std/term.xo:130`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L130)
-
-### History {#History}
-
-```xo
-pub interface History {
-  fn add(self, entry: Str)
-  fn len(self) -> Int
-  fn at(self, i: Int) -> Str
-}
-```
-
-The lines a Terminal recalls with the up and down keys: add is called
-with each line read (not passwords), at(0) is the latest. Go's History.
-
-[Source: `std/term.xo:159`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L159)
-
-### Ring {#Ring}
-
-```xo
-struct Ring {
-  st: Mutex[RingState]
-}
-```
-
-[Source: `std/term.xo:165`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L165)
-
-#### Ring.add {#Ring.add}
-
-```xo
-fn (r: Ring) add(entry: Str)
-```
-
-[Source: `std/term.xo:181`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L181)
-
-#### Ring.len {#Ring.len}
-
-```xo
-fn (r: Ring) len() -> Int
-```
-
-[Source: `std/term.xo:191`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L191)
-
-#### Ring.at {#Ring.at}
-
-```xo
-fn (r: Ring) at(n: Int) -> Str
-```
-
-[Source: `std/term.xo:193`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L193)
-
-### RingState {#RingState}
-
-```xo
-struct RingState {
-  entries: List[Str]
-  max: Int
-  head: Int = 0
-  size: Int = 0
-}
-```
-
-[Source: `std/term.xo:169`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L169)
-
-### Line {#Line}
-
-```xo
-pub struct Line {
-  pub text: Str
-  pub pasted: Bool
-}
-```
-
-A line read_line returned; pasted is Go's ErrPasteIndicator: the whole
-line arrived inside a bracketed paste, not typed.
-
-[Source: `std/term.xo:208`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L208)
-
-### TermErr {#TermErr}
-
-```xo
-pub enum TermErr {
-  Eof
-  Io(msg: Str)
+pub enum Underline {
+  None
+  Single
+  Double
+  Curly
+  Dotted
+  Dashed
 } derive Eq, Display
 ```
 
-Eof: the input ended, or Ctrl-D on an empty line, or Ctrl-C (Go's
-io.EOF for all three). Io: the Port failed.
+How a cell's text is underlined (SGR 4 and 4:N).
 
-[Source: `std/term.xo:215`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L215)
+[Source: `std/term/vt.xo:40`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L40)
 
-### EscapeCodes {#EscapeCodes}
-
-```xo
-pub struct EscapeCodes {
-  pub black: Bytes
-  pub red: Bytes
-  pub green: Bytes
-  pub yellow: Bytes
-  pub blue: Bytes
-  pub magenta: Bytes
-  pub cyan: Bytes
-  pub white: Bytes
-  pub reset: Bytes
-}
-```
-
-VT100 color sequences (Go's EscapeCodes), for text a program writes.
-
-[Source: `std/term.xo:221`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L221)
-
-### TermState {#TermState}
+### CellStyle {#CellStyle}
 
 ```xo
-struct TermState {
-  prompt: List[Int]
-  line: List[Int] = []
-  pos: Int = 0
-  echo: Bool = true
-  paste: Bool = false
-  cx: Int = 0
-  cy: Int = 0
-  max_line: Int = 0
-  width: Int = 80
-  height: Int = 24
-  out: List[UInt8] = []
-  rest: Bytes = b""
-  err: TermErr? = None
-  hist_index: Int = -1
-  hist_pending: Str = ""
-  hist: History
-  complete: (fn(Str, Int, Int) -> (Str, Int)?)? = None
-}
+pub struct CellStyle {
+  pub fg: term.Color = term.Color.Default
+  pub bg: term.Color = term.Color.Default
+  pub underline_color: term.Color = term.Color.Default
+  pub underline: Underline = Underline.None
+  pub bold: Bool = false
+  pub dim: Bool = false
+  pub italic: Bool = false
+  pub blink: Bool = false
+  pub rapid_blink: Bool = false
+  pub reverse: Bool = false
+  pub conceal: Bool = false
+  pub strike: Bool = false
+} derive Eq, Display
 ```
 
-[Source: `std/term.xo:402`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L402)
+A cell's colors and attributes: std/term's Style and what a terminal
+also keeps (an underline style and color, blink, conceal).
 
-#### TermState.queue {#TermState.queue}
+[Source: `std/term/vt.xo:51`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L51)
+
+#### CellStyle.term_style {#CellStyle.term_style}
 
 ```xo
-fn (var s: TermState) queue(rs: List[Int])
+pub fn (s: CellStyle) term_style() -> term.Style
 ```
 
-[Source: `std/term.xo:436`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L436)
+The term.Style closest to s, for drawing on a term.Screen: an
+underline of any kind is `underline`, blink and conceal drop.
 
-#### TermState.queue_of {#TermState.queue_of}
+[Source: `std/term/vt.xo:68`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L68)
+
+### Link {#Link}
 
 ```xo
-fn (var s: TermState) queue_of(rs: List[Int], from: Int, to: Int)
+pub struct Link {
+  pub url: Str = ""
+  pub params: Str = ""
+} derive Eq, Display
 ```
 
-queue of rs[from..to], without copying it.
+An OSC 8 hyperlink; an empty url is none.
 
-[Source: `std/term.xo:439`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L439)
+[Source: `std/term/vt.xo:73`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L73)
 
-#### TermState.queue_bytes {#TermState.queue_bytes}
+### Cell {#Cell}
 
 ```xo
-fn (var s: TermState) queue_bytes(b: Bytes)
+pub struct Cell {
+  pub text: Str = " "
+  pub width: Int = 1
+  pub style: CellStyle = CellStyle{}
+  pub link: Link = Link{}
+} derive Eq, Display
 ```
 
-[Source: `std/term.xo:454`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L454)
+One column of the screen. A wide character's cell has width 2 and the
+cell after it width 0 and empty text.
 
-#### TermState.take_out {#TermState.take_out}
+[Source: `std/term/vt.xo:80`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L80)
+
+### CursorShape {#CursorShape}
 
 ```xo
-fn (var s: TermState) take_out() -> Bytes
+pub enum CursorShape {
+  Block
+  Underline
+  Bar
+} derive Eq, Display
 ```
 
-[Source: `std/term.xo:460`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L460)
+The cursor's shape (DECSCUSR).
 
-#### TermState.queue_move {#TermState.queue_move}
+[Source: `std/term/vt.xo:88`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L88)
+
+### Cursor {#Cursor}
 
 ```xo
-fn (var s: TermState) queue_move(n: Int, c: Int)
+pub struct Cursor {
+  pub row: Int = 0
+  pub col: Int = 0
+  pub hidden: Bool = false
+  pub shape: CursorShape = CursorShape.Block
+  pub blink: Bool = true
+} derive Eq, Display
 ```
 
-Queues ESC [ n c (ESC [ c when n is 1), Go's cursor movement.
+Where the cursor is (row and col from 0) and how it shows.
 
-[Source: `std/term.xo:467`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L467)
+[Source: `std/term/vt.xo:95`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L95)
 
-#### TermState.move {#TermState.move}
+### Event {#Event}
 
 ```xo
-fn (var s: TermState) move(up: Int, down: Int, left: Int, right: Int)
+pub enum Event {
+  Bell
+  Title(text: Str)
+  IconName(text: Str)
+  WorkingDirectory(url: Str)
+  AltScreen(on: Bool)
+  CursorVisible(on: Bool)
+  CursorShape(shape: CursorShape, blink: Bool)
+  ForegroundColor(c: term.Color?)
+  BackgroundColor(c: term.Color?)
+  CursorColor(c: term.Color?)
+  Mode(n: Int, private: Bool, on: Bool)
+} derive Eq, Display
 ```
 
-[Source: `std/term.xo:483`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L483)
+What the program asked of the terminal, in the order it asked: vt's
+callbacks as values, read with `events`.
 
-#### TermState.move_to {#TermState.move_to}
+[Source: `std/term/vt.xo:105`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L105)
+
+### Emulator {#Emulator}
 
 ```xo
-fn (var s: TermState) move_to(pos: Int)
+pub struct Emulator {}
 ```
 
-[Source: `std/term.xo:498`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L498)
+A terminal of rows by cols: a screen, an alternate screen, a cursor,
+modes, a scrollback, and the bytes it has to send back. A value: one
+task owns it (vt's SafeEmulator, a mutex around it, has no port).
 
-#### TermState.clear_right {#TermState.clear_right}
+[Source: `std/term/vt.xo:135`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L135)
+
+#### Emulator.write {#Emulator.write}
 
 ```xo
-fn (var s: TermState) clear_right()
+pub fn (var e: Emulator) write(b: Bytes)
 ```
 
-[Source: `std/term.xo:514`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L514)
+Interpret b, the program's output: text, controls, and escape
+sequences, any of them split across calls. A grapheme cluster at b's
+end is drawn when b ends, as vt's Write does.
 
-#### TermState.set_line {#TermState.set_line}
+[Source: `std/term/vt.xo:184`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L184)
+
+#### Emulator.replies {#Emulator.replies}
 
 ```xo
-fn (var s: TermState) set_line(line: List[Int], pos: Int)
+pub fn (var e: Emulator) replies() -> Bytes
 ```
 
-[Source: `std/term.xo:516`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L516)
+The bytes the terminal sends to the program since the last call, in
+order: replies to queries (device attributes, cursor position, colors,
+modes) and what `send` or `send_text` encoded. vt's Read, without
+blocking: empty when there is nothing. It interleaves program replies
+and sent input; the caller drains it (vt's blocking Read is the back
+pressure; nothing bounds this queue: decision 0828).
 
-#### TermState.advance {#TermState.advance}
+[Source: `std/term/vt.xo:192`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L192)
+
+#### Emulator.set_events {#Emulator.set_events}
 
 ```xo
-fn (var s: TermState) advance(places: Int)
+pub fn (var e: Emulator) set_events(on: Bool)
 ```
 
-[Source: `std/term.xo:531`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L531)
+Turn event recording on (default off: nothing is queued while off).
+While on, every event is kept in order until events() drains it
+(decision 0828).
 
-#### TermState.erase_prev {#TermState.erase_prev}
+[Source: `std/term/vt.xo:201`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L201)
+
+#### Emulator.events {#Emulator.events}
 
 ```xo
-fn (var s: TermState) erase_prev(count: Int)
+pub fn (var e: Emulator) events() -> List[Event]
 ```
 
-[Source: `std/term.xo:544`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L544)
+The events since the last call, oldest first and empty while
+set_events(true) has not been called (decision 0828).
 
-#### TermState.left_word {#TermState.left_word}
+[Source: `std/term/vt.xo:205`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L205)
+
+#### Emulator.resize {#Emulator.resize}
 
 ```xo
-fn (s: TermState) left_word() -> Int
+pub fn (var e: Emulator) resize(rows: Int, cols: Int)
 ```
 
-[Source: `std/term.xo:562`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L562)
+Change the size to rows by cols (each at least 1). Lines are not
+reflowed (vt's Resize); rows that leave the top of the main screen go
+to the scrollback.
 
-#### TermState.right_word {#TermState.right_word}
+[Source: `std/term/vt.xo:214`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L214)
+
+#### Emulator.rows {#Emulator.rows}
 
 ```xo
-fn (s: TermState) right_word() -> Int
+pub fn (e: Emulator) rows() -> Int
 ```
 
-[Source: `std/term.xo:583`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L583)
+[Source: `std/term/vt.xo:220`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L220)
 
-#### TermState.write_line {#TermState.write_line}
+#### Emulator.cols {#Emulator.cols}
 
 ```xo
-fn (var s: TermState) write_line(line: List[Int], from: Int = 0)
+pub fn (e: Emulator) cols() -> Int
 ```
 
-Go's writeLine of line[from..]: wraps at the terminal's width.
+[Source: `std/term/vt.xo:222`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L222)
 
-[Source: `std/term.xo:601`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L601)
-
-#### TermState.add_key {#TermState.add_key}
+#### Emulator.text {#Emulator.text}
 
 ```xo
-fn (var s: TermState) add_key(key: Int)
+pub fn (e: Emulator) text() -> Str
 ```
 
-[Source: `std/term.xo:612`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L612)
+The screen as text: one line per row, joined by \n, trailing spaces of
+each line and trailing empty lines dropped (vt's String).
 
-#### TermState.history_at {#TermState.history_at}
+[Source: `std/term/vt.xo:226`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L226)
+
+#### Emulator.render {#Emulator.render}
 
 ```xo
-fn (var s: TermState) history_at(i: Int) -> Str?
+pub fn (e: Emulator) render() -> Str
 ```
 
-[Source: `std/term.xo:621`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L621)
+The screen as text with its styles and links as escape sequences (SGR
+and OSC 8), one line per row (vt's Render).
 
-#### TermState.handle_key {#TermState.handle_key}
+[Source: `std/term/vt.xo:230`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L230)
+
+#### Emulator.cell {#Emulator.cell}
 
 ```xo
-fn (var s: TermState) handle_key(key: Int) -> Str?
+pub fn (e: Emulator) cell(row: Int, col: Int) -> Cell?
 ```
 
-Go's handleKey: Some(line) when key ends one.
+The cell at row and col (from 0); None outside the screen.
 
-[Source: `std/term.xo:629`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L629)
+[Source: `std/term/vt.xo:233`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L233)
 
-#### TermState.step {#TermState.step}
+#### Emulator.cursor {#Emulator.cursor}
 
 ```xo
-fn (var s: TermState) step(pasted0: Bool) -> (Step, Bool)
+pub fn (e: Emulator) cursor() -> Cursor
 ```
 
-Go's readLine between reads: the prompt when the line is empty, then
-every whole key buffered.
+[Source: `std/term/vt.xo:240`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L240)
 
-[Source: `std/term.xo:768`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L768)
-
-#### TermState.repaint {#TermState.repaint}
+#### Emulator.alt_screen {#Emulator.alt_screen}
 
 ```xo
-fn (var s: TermState) repaint(prev: Int)
+pub fn (e: Emulator) alt_screen() -> Bool
 ```
 
-[Source: `std/term.xo:951`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L951)
+Whether the alternate screen is showing.
 
-### Terminal {#Terminal}
+[Source: `std/term/vt.xo:247`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L247)
+
+#### Emulator.title {#Emulator.title}
 
 ```xo
-pub struct Terminal[fx: Effects] {
-  port: Port[fx]
-  st: Mutex[TermState]
-}
+pub fn (e: Emulator) title() -> Str
 ```
 
-A line editor over a Port (Go's Terminal): a prompt, editing keys,
-history, bracketed paste and password reads, and writes above the
-prompt from other tasks while a read waits. A handle: copies share it.
+The last title the program set (OSC 0 or 2); "" before any.
 
-[Source: `std/term.xo:425`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L425)
+[Source: `std/term/vt.xo:250`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L250)
 
-#### Terminal.read_line {#Terminal.read_line}
+#### Emulator.set_scrollback {#Emulator.set_scrollback}
 
 ```xo
-pub fn (t: Terminal[fx]) read_line() -> Line ! TermErr uses fx
+pub fn (var e: Emulator) set_scrollback(lines: Int)
 ```
 
-Reads a line with the prompt, echo and editing (Go's ReadLine). Eof
-when the input ends, on Ctrl-C, or on Ctrl-D with the line empty.
+Keep at most lines lines of scrollback (lines \<= 0 is
+DEFAULT_SCROLLBACK, as vt), dropping the oldest beyond it.
 
-[Source: `std/term.xo:821`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L821)
+[Source: `std/term/vt.xo:254`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L254)
 
-#### Terminal.read_password {#Terminal.read_password}
+#### Emulator.scrollback_len {#Emulator.scrollback_len}
 
 ```xo
-pub fn (t: Terminal[fx]) read_password(prompt: Str) -> Line ! TermErr uses fx
+pub fn (e: Emulator) scrollback_len() -> Int
 ```
 
-Reads a line with prompt, without echo, not added to history, and with
-no autocomplete (Go's ReadPassword); the old prompt comes back. pasted
-is set as read_line sets it.
+The scrollback's lines, oldest first.
 
-[Source: `std/term.xo:883`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L883)
+[Source: `std/term/vt.xo:261`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L261)
 
-#### Terminal.write {#Terminal.write}
+#### Emulator.scrollback_text {#Emulator.scrollback_text}
 
 ```xo
-pub fn (t: Terminal[fx]) write(data: Bytes) -> () ! TermErr uses fx
+pub fn (e: Emulator) scrollback_text(i: Int) -> Str
 ```
 
-Writes data above the prompt (Go's Write): the prompt and line are
-erased, data written with each LF as CRLF, then the prompt and line
-written again. Safe while another task waits in read_line.
+Scrollback line i (from 0, the oldest) as text, trailing spaces
+dropped; "" outside.
 
-[Source: `std/term.xo:916`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L916)
+[Source: `std/term/vt.xo:265`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L265)
 
-#### Terminal.set_prompt {#Terminal.set_prompt}
+#### Emulator.scrollback_render {#Emulator.scrollback_render}
 
 ```xo
-pub fn (t: Terminal[fx]) set_prompt(prompt: Str)
+pub fn (e: Emulator) scrollback_render(i: Int) -> Str
 ```
 
-Go's SetPrompt: used from the next read_line.
+Scrollback line i with its styles and links as escape sequences.
 
-[Source: `std/term.xo:947`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L947)
+[Source: `std/term/vt.xo:273`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L273)
 
-#### Terminal.set_size {#Terminal.set_size}
+#### Emulator.scrollback_cell {#Emulator.scrollback_cell}
 
 ```xo
-pub fn (t: Terminal[fx]) set_size(width: Int, height: Int) -> () ! TermErr uses fx
+pub fn (e: Emulator) scrollback_cell(i: Int, col: Int) -> Cell?
 ```
 
-The terminal's size (Go's SetSize, with its repaint when the width
-changes mid line); a width of 0 is 1.
+The cell at col of scrollback line i: a cell past the line's end is the
+blank width-1 cell, as cell does; None for a negative col or a line
+outside the scrollback.
 
-[Source: `std/term.xo:972`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L972)
+[Source: `std/term/vt.xo:283`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L283)
 
-#### Terminal.set_bracketed_paste {#Terminal.set_bracketed_paste}
+#### Emulator.scrollback_texts {#Emulator.scrollback_texts}
 
 ```xo
-pub fn (t: Terminal[fx]) set_bracketed_paste(on: Bool) -> () ! TermErr uses fx
+pub fn (e: Emulator) scrollback_texts(from: Int, to: Int) -> List[Str]
 ```
 
-Turns bracketed paste on or off at the terminal (Go's
-SetBracketedPasteMode): pasted text then arrives marked, and a line
-that was all pasted has Line.pasted set.
+Scrollback lines from (inclusive) to to (exclusive) as text, as
+scrollback_text gives each; both clamped to the scrollback.
 
-[Source: `std/term.xo:999`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L999)
+[Source: `std/term/vt.xo:295`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L295)
 
-#### Terminal.set_history {#Terminal.set_history}
+#### Emulator.clear_scrollback {#Emulator.clear_scrollback}
 
 ```xo
-pub fn (t: Terminal[fx]) set_history(h: History)
+pub fn (var e: Emulator) clear_scrollback()
 ```
 
-Replaces the history (Go's Terminal.History).
+[Source: `std/term/vt.xo:310`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L310)
 
-[Source: `std/term.xo:1004`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L1004)
-
-#### Terminal.set_autocomplete {#Terminal.set_autocomplete}
+#### Emulator.send {#Emulator.send}
 
 ```xo
-pub fn (t: Terminal[fx]) set_autocomplete(f: (fn(Str, Int, Int) -> (Str, Int)?)?)
+pub fn (var e: Emulator) send(k: term.Key)
 ```
 
-Go's AutoCompleteCallback: called with the line, the cursor's byte
-offset and a key the editor does not handle itself (a code point, or
-KEY_UNKNOWN); Some((line, byte offset)) replaces the line, None leaves
-the key to the editor.
+Send k to the program, encoded as this terminal's modes ask (cursor
+keys mode, keypad mode, bracketed paste for Key.Paste, the mouse
+tracking and encoding for Key.Mouse, focus events for Key.Focus): the
+bytes go to `replies`. decode_key's inverse; nothing for a key the
+modes do not report. vt's SendKey, SendText, Paste, SendMouse, Focus
+and Blur.
 
-[Source: `std/term.xo:1012`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L1012)
+[Source: `std/term/vt.xo:318`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L318)
 
-#### Terminal.escape {#Terminal.escape}
+#### Emulator.send_text {#Emulator.send_text}
 
 ```xo
-pub fn (t: Terminal[fx]) escape() -> EscapeCodes
+pub fn (var e: Emulator) send_text(text: Str)
 ```
 
-The escape codes for this terminal (Go's Terminal.Escape).
+Send text as typed, unbracketed (vt's SendText).
 
-[Source: `std/term.xo:1017`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L1017)
+[Source: `std/term/vt.xo:321`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L321)
 
-### Step {#Step}
+#### Emulator.set_default_colors {#Emulator.set_default_colors}
 
 ```xo
-enum Step {
-  More
-  Done(line: Line)
-  Fail(e: TermErr)
-  Stop
-}
+pub fn (var e: Emulator) set_default_colors(fg: term.Color, bg: term.Color, cursor: term.Color)
 ```
 
-What one pass over the buffered input gave: a line, an error, or
-neither (read more).
+The default foreground, background and cursor colors, which OSC 10,
+11 and 12 queries answer and their resets restore.
 
-[Source: `std/term.xo:757`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L757)
+[Source: `std/term/vt.xo:325`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L325)
+
+#### Emulator.set_palette {#Emulator.set_palette}
+
+```xo
+pub fn (var e: Emulator) set_palette(n: Int, c: term.Color)
+```
+
+Palette entry n (0 to 255), which OSC 4 queries answer.
+
+[Source: `std/term/vt.xo:332`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L332)
+
+#### Emulator.draw {#Emulator.draw}
+
+```xo
+pub fn (e: Emulator) draw(s: term.Screen, top: Int, left: Int) -> term.Screen
+```
+
+s with the emulator's screen drawn at row top and col left, clipped to
+s (vt's Draw onto a std/term cell buffer): each cell's text and
+term_style.
+
+[Source: `std/term/vt.xo:341`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L341)
 
 ## Functions
 
-### color_enabled {#color_enabled}
+### new {#new}
 
 ```xo
-pub fn color_enabled(out: Stdio, env: Env) -> Bool uses (stdio, env)
+pub fn new(rows: Int, cols: Int) -> Emulator
 ```
 
-Whether to color standard output: NO_COLOR set and not empty is off;
-FORCE_COLOR or CLICOLOR_FORCE set, not empty, and not "0" is on;
-TERM=dumb is off; otherwise on when standard output is a terminal.
-
-[Source: `std/term.xo:20`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L20)
-
-### forced {#forced}
-
-```xo
-fn forced(env: Env, name: Str) -> Bool uses env
-```
-
-Whether the variable name asks for color: set, not empty and not "0".
-
-[Source: `std/term.xo:40`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L40)
-
-### painter {#painter}
-
-```xo
-pub fn painter(out: Stdio, env: Env) -> Painter uses (stdio, env)
-```
-
-A Painter that colors when `color_enabled(out, env)`.
-
-[Source: `std/term.xo:48`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L48)
-
-### strip {#strip}
-
-```xo
-pub fn strip(s: Str) -> Str
-```
-
-s without ANSI escape sequences (to measure or log painted text).
-
-[Source: `std/term.xo:73`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L73)
-
-### strip_esc {#strip_esc}
-
-```xo
-fn strip_esc(s: Str) -> Str
-```
-
-strip of an s that holds an ESC.
-
-[Source: `std/term.xo:82`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L82)
-
-### sgr {#sgr}
-
-```xo
-fn sgr(p: Painter, code: Str, s: Str) -> Str
-```
-
-[Source: `std/term.xo:115`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L115)
-
-### func_port {#func_port}
-
-```xo
-pub fn func_port[fx: Effects](read: fn(Int) -> Bytes? ! Str uses fx, write: fn(Bytes) -> () ! Str uses fx) -> Port[fx]
-```
-
-A Port over any two functions (a test's scripted input, a pipe).
-
-[Source: `std/term.xo:136`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L136)
-
-### stdio_port {#stdio_port}
-
-```xo
-pub fn stdio_port(io: Stdio) -> Port[stdio]
-```
-
-Standard input and output. Put the terminal in raw mode first
-(`io.raw_input(true)`), as Go's callers call MakeRaw.
-
-[Source: `std/term.xo:142`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L142)
-
-### conn_port {#conn_port}
-
-```xo
-pub fn conn_port(c: Conn) -> Port[net.dial]
-```
-
-A connection (a socket, an SSH channel's stream).
-
-[Source: `std/term.xo:150`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L150)
-
-### ring_history {#ring_history}
-
-```xo
-pub fn ring_history(cap: Int = 100) -> History
-```
-
-Go's default History: the last cap lines (100 in Go), a ring.
-
-[Source: `std/term.xo:177`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L177)
-
-### vt100 {#vt100}
-
-```xo
-pub fn vt100() -> EscapeCodes
-```
-
-Go's vt100EscapeCodes.
-
-[Source: `std/term.xo:234`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L234)
-
-### bytes_to_key {#bytes_to_key}
-
-```xo
-fn bytes_to_key(b: Bytes, at: Int, paste: Bool) -> (Int, Int)
-```
-
-Go's bytesToKey: the key at the start of b and where the rest starts.
-
-[Source: `std/term.xo:269`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L269)
-
-### full_rune {#full_rune}
-
-```xo
-fn full_rune(b: Bytes, at: Int) -> Bool
-```
-
-utf8.FullRune of b[at..]: false only for a valid sequence cut short.
-
-[Source: `std/term.xo:345`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L345)
-
-### printable {#printable}
-
-```xo
-fn printable(key: Int) -> Bool
-```
-
-Go's isPrintable.
-
-[Source: `std/term.xo:368`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L368)
-
-### visual_len {#visual_len}
-
-```xo
-fn visual_len(rs: List[Int]) -> Int
-```
-
-Go's visualLength: escape sequences count nothing.
-
-[Source: `std/term.xo:371`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L371)
-
-### visual_len_of {#visual_len_of}
-
-```xo
-fn visual_len_of(rs: List[Int], from: Int, to: Int) -> Int
-```
-
-visual_len of rs[from..to], without copying it.
-
-[Source: `std/term.xo:374`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L374)
-
-### runes_of {#runes_of}
-
-```xo
-fn runes_of(s: Str) -> List[Int]
-```
-
-[Source: `std/term.xo:392`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L392)
-
-### str_of {#str_of}
-
-```xo
-fn str_of(rs: List[Int]) -> Str
-```
-
-[Source: `std/term.xo:394`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L394)
-
-### new_terminal {#new_terminal}
-
-```xo
-pub fn new_terminal[fx: Effects](port: Port[fx], prompt: Str) -> Terminal[fx]
-```
-
-Go's NewTerminal: 80 by 24, the VT100 escape codes, a ring history of
-100 lines.
-
-[Source: `std/term.xo:432`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L432)
-
-### crlf {#crlf}
-
-```xo
-fn crlf(data: Bytes) -> Bytes
-```
-
-data with each LF as CRLF (Go's writeWithCRLF).
-
-[Source: `std/term.xo:902`](https://github.com/xo-lang/xo/blob/main/std/term.xo#L902)
+A blank terminal of rows by cols (each at least 1), with
+DEFAULT_SCROLLBACK lines of scrollback. vt.NewEmulator(w, h): the
+arguments are rows first, as term.new_screen.
+
+[Source: `std/term/vt.xo:175`](https://github.com/xo-lang/xo/blob/main/std/term/vt.xo#L175)

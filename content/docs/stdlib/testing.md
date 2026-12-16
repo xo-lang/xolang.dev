@@ -112,8 +112,15 @@ generated: "scripts/sync-content.py from `xo doc std/testing`; edit the doc comm
   - method [`FakeStdio.raw_input`](#FakeStdio.raw_input)
   - method [`FakeStdio.read_bytes`](#FakeStdio.read_bytes)
   - method [`FakeStdio.read_all_bytes`](#FakeStdio.read_all_bytes)
+  - method [`FakeStdio.size`](#FakeStdio.size)
+  - method [`FakeStdio.set_read_deadline`](#FakeStdio.set_read_deadline)
+  - method [`FakeStdio.screen_mode`](#FakeStdio.screen_mode)
+  - method [`FakeStdio.mouse_mode`](#FakeStdio.mouse_mode)
+  - method [`FakeStdio.pause_modes`](#FakeStdio.pause_modes)
   - method [`FakeStdio.set_input`](#FakeStdio.set_input)
   - method [`FakeStdio.set_tty`](#FakeStdio.set_tty)
+  - method [`FakeStdio.set_size`](#FakeStdio.set_size)
+  - method [`FakeStdio.hold_input`](#FakeStdio.hold_input)
   - method [`FakeStdio.set_input_bytes`](#FakeStdio.set_input_bytes)
   - method [`FakeStdio.output`](#FakeStdio.output)
   - method [`FakeStdio.errors`](#FakeStdio.errors)
@@ -134,6 +141,7 @@ generated: "scripts/sync-content.py from `xo doc std/testing`; edit the doc comm
   - method [`FakeProc.ignored`](#FakeProc.ignored)
   - method [`FakeProc.reset`](#FakeProc.reset)
   - method [`FakeProc.request_stop`](#FakeProc.request_stop)
+  - method [`FakeProc.detach`](#FakeProc.detach)
   - method [`FakeProc.pid`](#FakeProc.pid)
   - method [`FakeProc.ppid`](#FakeProc.ppid)
   - method [`FakeProc.usage`](#FakeProc.usage)
@@ -155,6 +163,7 @@ generated: "scripts/sync-content.py from `xo doc std/testing`; edit the doc comm
 - fn [`logs`](#logs)
 - fn [`fake_db`](#fake_db)
 - fn [`check_fs`](#check_fs)
+- fn [`growth`](#growth)
 - fn [`run_main`](#run_main)
 - fn [`peer_listen`](#peer_listen)
 - fn [`peer_serve`](#peer_serve)
@@ -1047,13 +1056,67 @@ fn (s: FakeStdio) read_all_bytes() -> Bytes ! IoErr uses stdio
 
 [Source: `std/testing.xo:229`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L229)
 
+#### FakeStdio.size {#FakeStdio.size}
+
+```xo
+fn (s: FakeStdio) size() -> TermSize? uses stdio
+```
+
+The size set_size gave (24 rows after set_tty), None when the streams
+are not terminals.
+
+[Source: `std/testing.xo:232`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L232)
+
+#### FakeStdio.set_read_deadline {#FakeStdio.set_read_deadline}
+
+```xo
+fn (s: FakeStdio) set_read_deadline(clock: Clock, t: Time?) uses (stdio, clock)
+```
+
+As Stdio's: a read waiting past it is `IoErr.Timeout` (a read waits
+only on an input hold_input keeps open).
+
+[Source: `std/testing.xo:235`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L235)
+
+#### FakeStdio.screen_mode {#FakeStdio.screen_mode}
+
+```xo
+fn (s: FakeStdio) screen_mode(alt: Bool, cursor: Bool) -> Bool uses stdio
+```
+
+As Stdio's while the streams are terminals (set_tty or set_size): the
+sequences go to the output, and a test binary restores nothing.
+
+[Source: `std/testing.xo:238`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L238)
+
+#### FakeStdio.mouse_mode {#FakeStdio.mouse_mode}
+
+```xo
+fn (s: FakeStdio) mouse_mode(mode: Int, focus: Bool) -> Bool uses stdio
+```
+
+As Stdio's while the streams are terminals: the sequences go to the
+output.
+
+[Source: `std/testing.xo:241`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L241)
+
+#### FakeStdio.pause_modes {#FakeStdio.pause_modes}
+
+```xo
+fn (s: FakeStdio) pause_modes(paused: Bool) -> Bool uses stdio
+```
+
+False: a test's fake terminals are never paused.
+
+[Source: `std/testing.xo:243`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L243)
+
 #### FakeStdio.set_input {#FakeStdio.set_input}
 
 ```xo
 fn (s: FakeStdio) set_input(text: Str)
 ```
 
-[Source: `std/testing.xo:230`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L230)
+[Source: `std/testing.xo:244`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L244)
 
 #### FakeStdio.set_tty {#FakeStdio.set_tty}
 
@@ -1064,7 +1127,32 @@ fn (s: FakeStdio) set_tty(width: Int)
 The streams are terminals of `width` columns (0: not terminals, the
 default), for code that checks `stdout_is_tty` or `width`.
 
-[Source: `std/testing.xo:233`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L233)
+[Source: `std/testing.xo:247`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L247)
+
+#### FakeStdio.set_size {#FakeStdio.set_size}
+
+```xo
+fn (s: FakeStdio) set_size(rows: Int, cols: Int)
+```
+
+The streams are terminals of `rows` by `cols` (either not positive:
+not terminals), for code that calls `size` (task #2226). A size that
+changes while they are terminals sends `Signal.WindowChange` to the
+channels `Proc.notify` gave, as a terminal's resize does.
+
+[Source: `std/testing.xo:252`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L252)
+
+#### FakeStdio.hold_input {#FakeStdio.hold_input}
+
+```xo
+fn (s: FakeStdio) hold_input()
+```
+
+Standard input stays open after the text set_input gave: a read with
+none left fails with `IoErr.Timeout` while a read deadline is set (at
+once: the virtual clock does not move), and ends the input otherwise.
+
+[Source: `std/testing.xo:256`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L256)
 
 #### FakeStdio.set_input_bytes {#FakeStdio.set_input_bytes}
 
@@ -1074,7 +1162,7 @@ fn (s: FakeStdio) set_input_bytes(data: Bytes)
 
 Standard input holds these bytes (any bytes, for `read_bytes`).
 
-[Source: `std/testing.xo:235`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L235)
+[Source: `std/testing.xo:258`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L258)
 
 #### FakeStdio.output {#FakeStdio.output}
 
@@ -1082,7 +1170,7 @@ Standard input holds these bytes (any bytes, for `read_bytes`).
 fn (s: FakeStdio) output() -> Str
 ```
 
-[Source: `std/testing.xo:236`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L236)
+[Source: `std/testing.xo:259`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L259)
 
 #### FakeStdio.errors {#FakeStdio.errors}
 
@@ -1090,7 +1178,7 @@ fn (s: FakeStdio) output() -> Str
 fn (s: FakeStdio) errors() -> Str
 ```
 
-[Source: `std/testing.xo:237`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L237)
+[Source: `std/testing.xo:260`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L260)
 
 ### FakeProc {#FakeProc}
 
@@ -1098,7 +1186,7 @@ fn (s: FakeStdio) errors() -> Str
 struct FakeProc {}
 ```
 
-[Source: `std/testing.xo:239`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L239)
+[Source: `std/testing.xo:262`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L262)
 
 #### FakeProc.exit {#FakeProc.exit}
 
@@ -1106,7 +1194,7 @@ struct FakeProc {}
 fn (p: FakeProc) exit(code: Int) -> Never uses proc
 ```
 
-[Source: `std/testing.xo:240`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L240)
+[Source: `std/testing.xo:263`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L263)
 
 #### FakeProc.set_grace {#FakeProc.set_grace}
 
@@ -1114,7 +1202,7 @@ fn (p: FakeProc) exit(code: Int) -> Never uses proc
 fn (p: FakeProc) set_grace(d: Duration) uses proc
 ```
 
-[Source: `std/testing.xo:241`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L241)
+[Source: `std/testing.xo:264`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L264)
 
 #### FakeProc.run {#FakeProc.run}
 
@@ -1122,7 +1210,7 @@ fn (p: FakeProc) set_grace(d: Duration) uses proc
 fn (p: FakeProc) run(cmd: Str, args: List[Str]) -> ProcOutput ! ProcErr uses proc
 ```
 
-[Source: `std/testing.xo:242`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L242)
+[Source: `std/testing.xo:265`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L265)
 
 #### FakeProc.only {#FakeProc.only}
 
@@ -1130,7 +1218,7 @@ fn (p: FakeProc) run(cmd: Str, args: List[Str]) -> ProcOutput ! ProcErr uses pro
 fn (p: FakeProc) only(cmds: List[Str]) -> Proc
 ```
 
-[Source: `std/testing.xo:243`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L243)
+[Source: `std/testing.xo:266`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L266)
 
 #### FakeProc.cmd {#FakeProc.cmd}
 
@@ -1138,7 +1226,7 @@ fn (p: FakeProc) only(cmds: List[Str]) -> Proc
 fn (p: FakeProc) cmd(name: Str, args: List[Str] = []) -> Cmd
 ```
 
-[Source: `std/testing.xo:244`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L244)
+[Source: `std/testing.xo:267`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L267)
 
 #### FakeProc.pipeline {#FakeProc.pipeline}
 
@@ -1146,7 +1234,7 @@ fn (p: FakeProc) cmd(name: Str, args: List[Str] = []) -> Cmd
 fn (p: FakeProc) pipeline(cmds: List[Cmd]) -> ProcOutput ! ProcErr uses proc
 ```
 
-[Source: `std/testing.xo:245`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L245)
+[Source: `std/testing.xo:268`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L268)
 
 #### FakeProc.exit_code {#FakeProc.exit_code}
 
@@ -1154,7 +1242,7 @@ fn (p: FakeProc) pipeline(cmds: List[Cmd]) -> ProcOutput ! ProcErr uses proc
 fn (p: FakeProc) exit_code() -> Int?
 ```
 
-[Source: `std/testing.xo:246`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L246)
+[Source: `std/testing.xo:269`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L269)
 
 #### FakeProc.signal_after {#FakeProc.signal_after}
 
@@ -1162,7 +1250,7 @@ fn (p: FakeProc) exit_code() -> Int?
 fn (p: FakeProc) signal_after(d: Duration)
 ```
 
-[Source: `std/testing.xo:247`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L247)
+[Source: `std/testing.xo:270`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L270)
 
 #### FakeProc.on_run {#FakeProc.on_run}
 
@@ -1170,7 +1258,7 @@ fn (p: FakeProc) signal_after(d: Duration)
 fn (p: FakeProc) on_run(cmd: Str, out: ProcOutput)
 ```
 
-[Source: `std/testing.xo:248`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L248)
+[Source: `std/testing.xo:271`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L271)
 
 #### FakeProc.kill {#FakeProc.kill}
 
@@ -1180,7 +1268,7 @@ fn (p: FakeProc) kill(pid: Int, signal: Str = "TERM") -> () ! ProcErr uses proc
 
 Records the signal; nothing is sent (decision 0190).
 
-[Source: `std/testing.xo:250`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L250)
+[Source: `std/testing.xo:273`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L273)
 
 #### FakeProc.notify {#FakeProc.notify}
 
@@ -1188,7 +1276,7 @@ Records the signal; nothing is sent (decision 0190).
 fn (p: FakeProc) notify(signals: List[Signal]) -> Chan[Signal] uses proc
 ```
 
-[Source: `std/testing.xo:251`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L251)
+[Source: `std/testing.xo:274`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L274)
 
 #### FakeProc.stop_notify {#FakeProc.stop_notify}
 
@@ -1196,7 +1284,7 @@ fn (p: FakeProc) notify(signals: List[Signal]) -> Chan[Signal] uses proc
 fn (p: FakeProc) stop_notify(c: Chan[Signal]) uses proc
 ```
 
-[Source: `std/testing.xo:252`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L252)
+[Source: `std/testing.xo:275`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L275)
 
 #### FakeProc.ignore {#FakeProc.ignore}
 
@@ -1204,7 +1292,7 @@ fn (p: FakeProc) stop_notify(c: Chan[Signal]) uses proc
 fn (p: FakeProc) ignore(signals: List[Signal]) uses proc
 ```
 
-[Source: `std/testing.xo:253`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L253)
+[Source: `std/testing.xo:276`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L276)
 
 #### FakeProc.ignored {#FakeProc.ignored}
 
@@ -1212,7 +1300,7 @@ fn (p: FakeProc) ignore(signals: List[Signal]) uses proc
 fn (p: FakeProc) ignored(s: Signal) -> Bool uses proc
 ```
 
-[Source: `std/testing.xo:254`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L254)
+[Source: `std/testing.xo:277`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L277)
 
 #### FakeProc.reset {#FakeProc.reset}
 
@@ -1220,7 +1308,7 @@ fn (p: FakeProc) ignored(s: Signal) -> Bool uses proc
 fn (p: FakeProc) reset(signals: List[Signal]) uses proc
 ```
 
-[Source: `std/testing.xo:255`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L255)
+[Source: `std/testing.xo:278`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L278)
 
 #### FakeProc.request_stop {#FakeProc.request_stop}
 
@@ -1228,7 +1316,15 @@ fn (p: FakeProc) reset(signals: List[Signal]) uses proc
 fn (p: FakeProc) request_stop() uses proc
 ```
 
-[Source: `std/testing.xo:256`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L256)
+[Source: `std/testing.xo:279`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L279)
+
+#### FakeProc.detach {#FakeProc.detach}
+
+```xo
+fn (p: FakeProc) detach() -> () ! ProcErr uses proc
+```
+
+[Source: `std/testing.xo:280`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L280)
 
 #### FakeProc.pid {#FakeProc.pid}
 
@@ -1236,7 +1332,7 @@ fn (p: FakeProc) request_stop() uses proc
 fn (p: FakeProc) pid() -> Int uses proc
 ```
 
-[Source: `std/testing.xo:257`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L257)
+[Source: `std/testing.xo:281`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L281)
 
 #### FakeProc.ppid {#FakeProc.ppid}
 
@@ -1244,7 +1340,7 @@ fn (p: FakeProc) pid() -> Int uses proc
 fn (p: FakeProc) ppid() -> Int uses proc
 ```
 
-[Source: `std/testing.xo:258`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L258)
+[Source: `std/testing.xo:282`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L282)
 
 #### FakeProc.usage {#FakeProc.usage}
 
@@ -1252,7 +1348,7 @@ fn (p: FakeProc) ppid() -> Int uses proc
 fn (p: FakeProc) usage() -> ProcUsage uses proc
 ```
 
-[Source: `std/testing.xo:259`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L259)
+[Source: `std/testing.xo:283`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L283)
 
 #### FakeProc.children_usage {#FakeProc.children_usage}
 
@@ -1260,7 +1356,7 @@ fn (p: FakeProc) usage() -> ProcUsage uses proc
 fn (p: FakeProc) children_usage() -> ProcUsage uses proc
 ```
 
-[Source: `std/testing.xo:260`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L260)
+[Source: `std/testing.xo:284`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L284)
 
 #### FakeProc.killed {#FakeProc.killed}
 
@@ -1270,7 +1366,7 @@ fn (p: FakeProc) killed() -> List[Str]
 
 The signals kill recorded, as "NAME PID", oldest first.
 
-[Source: `std/testing.xo:262`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L262)
+[Source: `std/testing.xo:286`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L286)
 
 #### FakeProc.runs {#FakeProc.runs}
 
@@ -1282,7 +1378,7 @@ The commands the test's code asked to run (`run`, a `Cmd`, a pipeline), oldest f
 is listed and answers NotFound). Each entry is the program and then each argument after a space; an empty program or argument,
 or one with a space or that Go's strconv.Quote writes differently, is written as strconv.Quote does (`"my sub"`, `"a\"b"`).
 
-[Source: `std/testing.xo:266`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L266)
+[Source: `std/testing.xo:290`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L290)
 
 ## Functions
 
@@ -1445,6 +1541,29 @@ The errors found, one a line, in the order found.
 
 [Source: `std/testing.xo:151`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L151)
 
+### growth {#growth}
+
+```xo
+fn growth[T, E, fx: Effects](n: Int, f: fn(Int) -> T ! E uses fx, limit: Float = 24.0) -> Float ! E uses fx
+```
+
+A scaling guard's measure (task #1976): how many times longer f(n)
+takes than f(n / 8). Linear work gives about 8, quadratic about 64, so
+a guard expects it under 24: `expect(testing.growth(20000, fn(n: Int)
+-> Int ! Str { ... }).or_fault("growth")) \< 24.0`. Each round runs both sizes;
+a round over limit is run again, up to 8 rounds, and the fastest time
+of each size is kept, so a slow build (--race, --check) or a loaded
+host slows both alike. While the runs of f(n / 8) take under 5 ms in
+all, each size runs twice as many times, up to 64, so the small size is
+long enough to time (the sizes stay n and n / 8); when the runs of f(n)
+still took under 20 ms the work is too short to tell and the answer is
+0.0. Times are real (the monotonic clock),
+also in a test on the FakeClock. Guards measure this way, not against a
+fixed wall or cpu budget, which a race build passes 10 times over
+(stdchecks refuses a new one).
+
+[Source: `std/testing.xo:306`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L306)
+
 ### run_main {#run_main}
 
 ```xo
@@ -1457,7 +1576,7 @@ std.md writes `main: fn(Os) -> () ! Error` without effects; a main
 performs effects on its `os`, so the effects pass through an effect
 variable here (a pure function type would reject every real main).
 
-[Source: `std/testing.xo:273`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L273)
+[Source: `std/testing.xo:313`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L313)
 
 ### peer_listen {#peer_listen}
 
@@ -1471,7 +1590,7 @@ reference client (the reference's KIND client dials it) both connect
 to. The test keeps what the connections sent, by closing over its own
 Mutex in the serve script.
 
-[Source: `std/testing.xo:280`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L280)
+[Source: `std/testing.xo:320`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L320)
 
 ### peer_serve {#peer_serve}
 
@@ -1484,4 +1603,4 @@ talks the connection's protocol (it reads the request and writes the
 answer) and returns what the test wants kept. Blocking: run it in a
 scope task beside the clients; closing l ends a task still in accept.
 
-[Source: `std/testing.xo:286`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L286)
+[Source: `std/testing.xo:326`](https://github.com/xo-lang/xo/blob/main/std/testing.xo#L326)

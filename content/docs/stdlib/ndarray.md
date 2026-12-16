@@ -7,6 +7,8 @@ module: "std/ndarray"
 source: "https://github.com/xo-lang/xo/blob/main/std/ndarray.xo"
 generated: "scripts/sync-content.py from `xo doc std/ndarray`; edit the doc comments in the Xo repo, not this file"
 ---
+14 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`DYN`](#DYN)
@@ -27,7 +29,6 @@ generated: "scripts/sync-content.py from `xo doc std/ndarray`; edit the doc comm
   - method [`NdArray.is_empty`](#NdArray.is_empty)
   - method [`NdArray.is_contiguous`](#NdArray.is_contiguous)
   - method [`NdArray.dyn`](#NdArray.dyn)
-  - method [`NdArray.checked_flat_offset`](#NdArray.checked_flat_offset)
   - method [`NdArray.at`](#NdArray.at)
   - method [`NdArray.get`](#NdArray.get)
   - method [`NdArray.at1`](#NdArray.at1)
@@ -47,7 +48,6 @@ generated: "scripts/sync-content.py from `xo doc std/ndarray`; edit the doc comm
   - method [`NdArray.reshape_view`](#NdArray.reshape_view)
   - method [`NdArray.reshape`](#NdArray.reshape)
   - method [`NdArray.contiguous`](#NdArray.contiguous)
-  - method [`NdArray.into_unique_buf`](#NdArray.into_unique_buf)
   - method [`NdArray.set`](#NdArray.set)
   - method [`NdArray.set1`](#NdArray.set1)
   - method [`NdArray.set2`](#NdArray.set2)
@@ -72,14 +72,6 @@ generated: "scripts/sync-content.py from `xo doc std/ndarray`; edit the doc comm
   - method [`NdArray.max_axis`](#NdArray.max_axis)
   - method [`NdArray.sum_last`](#NdArray.sum_last)
 - type [`QTensor`](#QTensor)
-- fn [`nd_fault`](#nd_fault)
-- fn [`validate_shape_and_numel`](#validate_shape_and_numel)
-- fn [`row_major_strides`](#row_major_strides)
-- fn [`check_same_nonneg`](#check_same_nonneg)
-- fn [`norm_axis`](#norm_axis)
-- fn [`is_row_major_contiguous`](#is_row_major_contiguous)
-- fn [`flat_to_coords`](#flat_to_coords)
-- fn [`coords_offset`](#coords_offset)
 - fn [`zeros`](#zeros)
 - fn [`full`](#full)
 - fn [`from_list`](#from_list)
@@ -93,17 +85,13 @@ generated: "scripts/sync-content.py from `xo doc std/ndarray`; edit the doc comm
 - fn [`eye_f32`](#eye_f32)
 - fn [`eye_f64`](#eye_f64)
 - fn [`randn_f32`](#randn_f32)
-- fn [`resolve_reshape_target`](#resolve_reshape_target)
 - fn [`f16_to_f32`](#f16_to_f32)
 - fn [`bf16_to_f32`](#bf16_to_f32)
 - fn [`new_qtensor`](#new_qtensor)
-- fn [`broadcast_pair_shape`](#broadcast_pair_shape)
 - fn [`matmul`](#matmul)
-- fn [`elem_binop_f32`](#elem_binop_f32)
 - fn [`add`](#add)
 - fn [`sub`](#sub)
 - fn [`mul`](#mul)
-- fn [`axis_reduce_f32`](#axis_reduce_f32)
 - fn [`silu`](#silu)
 - fn [`softmax`](#softmax)
 - fn [`rmsnorm`](#rmsnorm)
@@ -127,12 +115,7 @@ runtime shape checks.
 ### NdArray {#NdArray}
 
 ```xo
-pub struct NdArray[T: Packed] {
-  buf: View[T]
-  off: Int
-  dims: List[Int]
-  str: List[Int]
-}
+pub struct NdArray[T: Packed] {}
 ```
 
 Shaped N-dimensional array/tensor view over packed values of type `T`.
@@ -299,14 +282,6 @@ Dynamic shape escape hatch: returns `a` unchanged at runtime while erasing
 static compile-time shape constraints in the checker.
 
 [Source: `std/ndarray.xo:365`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L365)
-
-#### NdArray.checked_flat_offset {#NdArray.checked_flat_offset}
-
-```xo
-fn (a: NdArray[T]) checked_flat_offset(idx: List[Int]) -> Int
-```
-
-[Source: `std/ndarray.xo:370`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L370)
 
 #### NdArray.at {#NdArray.at}
 
@@ -499,14 +474,6 @@ exact backing length (`self` without copying if already in that form).
 
 [Source: `std/ndarray.xo:679`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L679)
 
-#### NdArray.into_unique_buf {#NdArray.into_unique_buf}
-
-```xo
-fn (var a: NdArray[T]) into_unique_buf() -> NumBuf[T]
-```
-
-[Source: `std/ndarray.xo:732`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L732)
-
 #### NdArray.set {#NdArray.set}
 
 ```xo
@@ -575,7 +542,7 @@ pub fn (a: NdArray[T]) as_view() -> View[T]
 
 Exports a contiguous `View[T]` (zero-copy when already dense and aligned).
 
-[Source: `std/ndarray.xo:828`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L828)
+[Source: `std/ndarray.xo:834`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L834)
 
 #### NdArray.as_bytes {#NdArray.as_bytes}
 
@@ -586,7 +553,7 @@ pub fn (a: NdArray[T]) as_bytes() -> Bytes
 Exports contiguous packed little-endian `Bytes` for GPU buffer upload
 (`mg.xg_buffer(a.as_bytes())` or `vk.xv_buffer(a.as_bytes())`).
 
-[Source: `std/ndarray.xo:834`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L834)
+[Source: `std/ndarray.xo:840`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L840)
 
 #### NdArray.to_list {#NdArray.to_list}
 
@@ -596,7 +563,7 @@ pub fn (a: NdArray[T]) to_list() -> List[T]
 
 Exports logical elements in row-major order as a `List[T]`.
 
-[Source: `std/ndarray.xo:839`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L839)
+[Source: `std/ndarray.xo:845`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L845)
 
 #### NdArray.to_f16 {#NdArray.to_f16}
 
@@ -606,7 +573,7 @@ pub fn (a: NdArray[Float32]) to_f16() -> NdArray[Float16]
 
 Narrows a `Float32` tensor to `Float16` (decision 0755 exact round-to-nearest-even).
 
-[Source: `std/ndarray.xo:866`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L866)
+[Source: `std/ndarray.xo:872`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L872)
 
 #### NdArray.to_bf16 {#NdArray.to_bf16}
 
@@ -616,7 +583,7 @@ pub fn (a: NdArray[Float32]) to_bf16() -> NdArray[BFloat16]
 
 Narrows a `Float32` tensor to `BFloat16` (decision 0755 exact round-to-nearest-even).
 
-[Source: `std/ndarray.xo:877`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L877)
+[Source: `std/ndarray.xo:883`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L883)
 
 #### NdArray.to_f64 {#NdArray.to_f64}
 
@@ -626,7 +593,7 @@ pub fn (a: NdArray[Float32]) to_f64() -> NdArray[Float]
 
 Widens a `Float32` tensor to `Float` (`Float64`).
 
-[Source: `std/ndarray.xo:888`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L888)
+[Source: `std/ndarray.xo:894`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L894)
 
 #### NdArray.to_f32 {#NdArray.to_f32}
 
@@ -636,7 +603,7 @@ pub fn (a: NdArray[Float]) to_f32() -> NdArray[Float32]
 
 Narrows a `Float` tensor to `Float32`.
 
-[Source: `std/ndarray.xo:899`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L899)
+[Source: `std/ndarray.xo:905`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L905)
 
 #### NdArray.matmul {#NdArray.matmul}
 
@@ -646,7 +613,7 @@ pub fn (a: NdArray[Float32]) matmul(b: NdArray[Float32]) -> NdArray[Float32]
 
 Method alias `a.matmul(b)` for `Float32`.
 
-[Source: `std/ndarray.xo:1011`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1011)
+[Source: `std/ndarray.xo:1017`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1017)
 
 #### NdArray.scale {#NdArray.scale}
 
@@ -656,7 +623,7 @@ pub fn (a: NdArray[Float32]) scale(s: Float32) -> NdArray[Float32]
 
 Scales all elements by scalar `s` (`Float32`).
 
-[Source: `std/ndarray.xo:1053`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1053)
+[Source: `std/ndarray.xo:1059`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1059)
 
 #### NdArray.add_ip {#NdArray.add_ip}
 
@@ -666,7 +633,7 @@ pub fn (var a: NdArray[Float32]) add_ip(b: NdArray[Float32])
 
 In-place CoW `a += b` (same shape or broadcastable from `b` to `a`, `Float32`).
 
-[Source: `std/ndarray.xo:1066`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1066)
+[Source: `std/ndarray.xo:1078`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1078)
 
 #### NdArray.scale_ip {#NdArray.scale_ip}
 
@@ -676,7 +643,7 @@ pub fn (var a: NdArray[Float32]) scale_ip(s: Float32)
 
 In-place CoW `a *= s` (`Float32`).
 
-[Source: `std/ndarray.xo:1077`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1077)
+[Source: `std/ndarray.xo:1095`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1095)
 
 #### NdArray.axpy_ip {#NdArray.axpy_ip}
 
@@ -686,7 +653,7 @@ pub fn (var a: NdArray[Float32]) axpy_ip(alpha: Float32, x: NdArray[Float32])
 
 In-place CoW `a += alpha * x` (`Float32`, uses `NumBuf.axpy` SIMD fast path when contiguous).
 
-[Source: `std/ndarray.xo:1087`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1087)
+[Source: `std/ndarray.xo:1105`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1105)
 
 #### NdArray.sum {#NdArray.sum}
 
@@ -696,7 +663,7 @@ pub fn (a: NdArray[Float32]) sum() -> Float
 
 Sum of all elements (`Float32`, accumulated in `Float`).
 
-[Source: `std/ndarray.xo:1098`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1098)
+[Source: `std/ndarray.xo:1116`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1116)
 
 #### NdArray.sum_axis {#NdArray.sum_axis}
 
@@ -706,7 +673,7 @@ pub fn (a: NdArray[Float32]) sum_axis(axis: Int, keep_dims: Bool = false) -> NdA
 
 Sum along any `axis`, keeping a size-1 dim when `keep_dims` is true.
 
-[Source: `std/ndarray.xo:1163`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1163)
+[Source: `std/ndarray.xo:1193`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1193)
 
 #### NdArray.mean_axis {#NdArray.mean_axis}
 
@@ -716,7 +683,7 @@ pub fn (a: NdArray[Float32]) mean_axis(axis: Int, keep_dims: Bool = false) -> Nd
 
 Arithmetic mean along any `axis`, keeping a size-1 dim when `keep_dims` is true.
 
-[Source: `std/ndarray.xo:1168`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1168)
+[Source: `std/ndarray.xo:1198`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1198)
 
 #### NdArray.max_axis {#NdArray.max_axis}
 
@@ -726,7 +693,7 @@ pub fn (a: NdArray[Float32]) max_axis(axis: Int, keep_dims: Bool = false) -> NdA
 
 Maximum value along any `axis`, keeping a size-1 dim when `keep_dims` is true.
 
-[Source: `std/ndarray.xo:1173`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1173)
+[Source: `std/ndarray.xo:1203`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1203)
 
 #### NdArray.sum_last {#NdArray.sum_last}
 
@@ -736,7 +703,7 @@ pub fn (a: NdArray[Float32]) sum_last(keep_dims: Bool = false) -> NdArray[Float3
 
 Sum along the last axis, keeping rank if `keep_dims` or dropping it otherwise.
 
-[Source: `std/ndarray.xo:1178`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1178)
+[Source: `std/ndarray.xo:1208`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1208)
 
 ### QTensor {#QTensor}
 
@@ -757,70 +724,6 @@ and biases, matching MLX / Safetensors layouts).
 [Source: `std/ndarray.xo:29`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L29)
 
 ## Functions
-
-### nd_fault {#nd_fault}
-
-```xo
-fn nd_fault(msg: Str) -> Never
-```
-
-[Source: `std/ndarray.xo:38`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L38)
-
-### validate_shape_and_numel {#validate_shape_and_numel}
-
-```xo
-fn validate_shape_and_numel(shape: List[Int]) -> Int ! Str
-```
-
-[Source: `std/ndarray.xo:42`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L42)
-
-### row_major_strides {#row_major_strides}
-
-```xo
-fn row_major_strides(shape: List[Int]) -> List[Int]
-```
-
-[Source: `std/ndarray.xo:53`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L53)
-
-### check_same_nonneg {#check_same_nonneg}
-
-```xo
-fn check_same_nonneg(shape: List[Int]) -> Int
-```
-
-[Source: `std/ndarray.xo:72`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L72)
-
-### norm_axis {#norm_axis}
-
-```xo
-fn norm_axis(axis: Int, ndim: Int) -> Int
-```
-
-[Source: `std/ndarray.xo:79`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L79)
-
-### is_row_major_contiguous {#is_row_major_contiguous}
-
-```xo
-fn is_row_major_contiguous(dims: List[Int], str: List[Int]) -> Bool
-```
-
-[Source: `std/ndarray.xo:87`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L87)
-
-### flat_to_coords {#flat_to_coords}
-
-```xo
-fn flat_to_coords(flat: Int, shape: List[Int]) -> List[Int]
-```
-
-[Source: `std/ndarray.xo:105`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L105)
-
-### coords_offset {#coords_offset}
-
-```xo
-fn coords_offset(off: Int, str: List[Int], coords: List[Int]) -> Int
-```
-
-[Source: `std/ndarray.xo:124`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L124)
 
 ### zeros {#zeros}
 
@@ -952,14 +855,6 @@ Deterministic Box-Muller normal initialization in `Float32`.
 
 [Source: `std/ndarray.xo:302`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L302)
 
-### resolve_reshape_target {#resolve_reshape_target}
-
-```xo
-fn resolve_reshape_target(numel: Int, spec: List[Int]) -> List[Int] ! Str
-```
-
-[Source: `std/ndarray.xo:631`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L631)
-
 ### f16_to_f32 {#f16_to_f32}
 
 ```xo
@@ -968,7 +863,7 @@ pub fn f16_to_f32(a: NdArray[Float16]) -> NdArray[Float32]
 
 Widens a `Float16` tensor to `Float32` (preserving shape).
 
-[Source: `std/ndarray.xo:844`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L844)
+[Source: `std/ndarray.xo:850`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L850)
 
 ### bf16_to_f32 {#bf16_to_f32}
 
@@ -978,7 +873,7 @@ pub fn bf16_to_f32(a: NdArray[BFloat16]) -> NdArray[Float32]
 
 Widens a `BFloat16` tensor to `Float32` (preserving shape).
 
-[Source: `std/ndarray.xo:855`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L855)
+[Source: `std/ndarray.xo:861`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L861)
 
 ### new_qtensor {#new_qtensor}
 
@@ -994,15 +889,7 @@ pub fn new_qtensor(
 
 Validates and constructs an affine quantized tensor descriptor (`bits` in 4, 5, 8).
 
-[Source: `std/ndarray.xo:910`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L910)
-
-### broadcast_pair_shape {#broadcast_pair_shape}
-
-```xo
-fn broadcast_pair_shape(a: List[Int], b: List[Int]) -> List[Int]
-```
-
-[Source: `std/ndarray.xo:951`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L951)
+[Source: `std/ndarray.xo:916`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L916)
 
 ### matmul {#matmul}
 
@@ -1016,15 +903,7 @@ pub fn matmul(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
 @shape b: [K, N]
 @shape return: [M, N]
 
-[Source: `std/ndarray.xo:979`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L979)
-
-### elem_binop_f32 {#elem_binop_f32}
-
-```xo
-fn elem_binop_f32(a: NdArray[Float32], b: NdArray[Float32], op: Int) -> NdArray[Float32]
-```
-
-[Source: `std/ndarray.xo:1015`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1015)
+[Source: `std/ndarray.xo:985`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L985)
 
 ### add {#add}
 
@@ -1034,7 +913,7 @@ pub fn add(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
 
 Elementwise addition `a + b` with NumPy broadcasting (`Float32`).
 
-[Source: `std/ndarray.xo:1038`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1038)
+[Source: `std/ndarray.xo:1044`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1044)
 
 ### sub {#sub}
 
@@ -1044,7 +923,7 @@ pub fn sub(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
 
 Elementwise subtraction `a - b` with NumPy broadcasting (`Float32`).
 
-[Source: `std/ndarray.xo:1043`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1043)
+[Source: `std/ndarray.xo:1049`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1049)
 
 ### mul {#mul}
 
@@ -1054,15 +933,7 @@ pub fn mul(a: NdArray[Float32], b: NdArray[Float32]) -> NdArray[Float32]
 
 Elementwise multiplication `a * b` with NumPy broadcasting (`Float32`).
 
-[Source: `std/ndarray.xo:1048`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1048)
-
-### axis_reduce_f32 {#axis_reduce_f32}
-
-```xo
-fn axis_reduce_f32(a: NdArray[Float32], axis: Int, keep_dims: Bool, mode: Int) -> NdArray[Float32]
-```
-
-[Source: `std/ndarray.xo:1107`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1107)
+[Source: `std/ndarray.xo:1054`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1054)
 
 ### silu {#silu}
 
@@ -1075,7 +946,7 @@ Elementwise SiLU activation `x * sigmoid(x) = x / (1 + exp(-x))` over `Float32` 
 @shape a: [...]
 @shape return: [...]
 
-[Source: `std/ndarray.xo:1189`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1189)
+[Source: `std/ndarray.xo:1219`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1219)
 
 ### softmax {#softmax}
 
@@ -1088,7 +959,7 @@ Numerically stable softmax along `axis` (defaults to `-1`, the last axis).
 @shape a: [...]
 @shape return: [...]
 
-[Source: `std/ndarray.xo:1205`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1205)
+[Source: `std/ndarray.xo:1235`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1235)
 
 ### rmsnorm {#rmsnorm}
 
@@ -1104,7 +975,7 @@ When `plus_one` is true (Gemma/Qwen4 style), computes `x * inv_rms * (1 + w)`.
 @shape w: [D]
 @shape return: [..., D]
 
-[Source: `std/ndarray.xo:1256`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1256)
+[Source: `std/ndarray.xo:1286`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1286)
 
 ### matmul_f64 {#matmul_f64}
 
@@ -1118,4 +989,4 @@ pub fn matmul_f64(a: NdArray[Float], b: NdArray[Float]) -> NdArray[Float]
 @shape b: [K, N]
 @shape return: [M, N]
 
-[Source: `std/ndarray.xo:1290`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1290)
+[Source: `std/ndarray.xo:1320`](https://github.com/xo-lang/xo/blob/main/std/ndarray.xo#L1320)

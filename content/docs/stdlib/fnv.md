@@ -7,16 +7,10 @@ module: "std/fnv"
 source: "https://github.com/xo-lang/xo/blob/main/std/fnv.xo"
 generated: "scripts/sync-content.py from `xo doc std/fnv`; edit the doc comments in the Xo repo, not this file"
 ---
+12 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`OFFSET32`](#OFFSET32)
-- const [`PRIME32`](#PRIME32)
-- const [`OFFSET64`](#OFFSET64)
-- const [`PRIME64`](#PRIME64)
-- const [`OFFSET128_HI`](#OFFSET128_HI)
-- const [`OFFSET128_LO`](#OFFSET128_LO)
-- const [`PRIME128_LOWER`](#PRIME128_LOWER)
-- const [`PRIME128_SHIFT`](#PRIME128_SHIFT)
 - fn [`sum32`](#sum32)
 - fn [`sum32a`](#sum32a)
 - fn [`sum64`](#sum64)
@@ -29,76 +23,6 @@ generated: "scripts/sync-content.py from `xo doc std/fnv`; edit the doc comments
 - fn [`update64a`](#update64a)
 - fn [`update128`](#update128)
 - fn [`update128a`](#update128a)
-- fn [`step128`](#step128)
-- fn [`check16`](#check16)
-- fn [`word_be`](#word_be)
-- fn [`bytes128`](#bytes128)
-
-## Constants
-
-### OFFSET32 {#OFFSET32}
-
-```xo
-const OFFSET32: Int = 2166136261
-```
-
-[Source: `std/fnv.xo:82`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L82)
-
-### PRIME32 {#PRIME32}
-
-```xo
-const PRIME32: Int = 16777619
-```
-
-[Source: `std/fnv.xo:84`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L84)
-
-### OFFSET64 {#OFFSET64}
-
-```xo
-const OFFSET64: Int = -3750763034362895579
-```
-
-[Source: `std/fnv.xo:87`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L87)
-
-### PRIME64 {#PRIME64}
-
-```xo
-const PRIME64: Int = 1099511628211
-```
-
-[Source: `std/fnv.xo:89`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L89)
-
-### OFFSET128_HI {#OFFSET128_HI}
-
-```xo
-const OFFSET128_HI: Int = 0x6c62272e07bb0142
-```
-
-[Source: `std/fnv.xo:92`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L92)
-
-### OFFSET128_LO {#OFFSET128_LO}
-
-```xo
-const OFFSET128_LO: Int = 0x62b821756295c58d
-```
-
-[Source: `std/fnv.xo:94`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L94)
-
-### PRIME128_LOWER {#PRIME128_LOWER}
-
-```xo
-const PRIME128_LOWER: Int = 0x13b
-```
-
-[Source: `std/fnv.xo:98`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L98)
-
-### PRIME128_SHIFT {#PRIME128_SHIFT}
-
-```xo
-const PRIME128_SHIFT: Int = 24
-```
-
-[Source: `std/fnv.xo:100`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L100)
 
 ## Functions
 
@@ -216,38 +140,3 @@ pub fn update128a(sum: Bytes, data: Bytes, at: rt.Loc) -> Bytes
 ```
 
 [Source: `std/fnv.xo:77`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L77)
-
-### step128 {#step128}
-
-```xo
-fn step128(hi0: Int, lo0: Int, data: Bytes, a: Bool) -> (Int, Int)
-```
-
-Go's sum128 and sum128a Write: s1 the low word, s0 the high; the
-product by 2^88 + 0x13b modulo 2^128.
-
-[Source: `std/fnv.xo:104`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L104)
-
-### check16 {#check16}
-
-```xo
-fn check16(sum: Bytes, name: Str, at: rt.Loc)
-```
-
-[Source: `std/fnv.xo:123`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L123)
-
-### word_be {#word_be}
-
-```xo
-fn word_be(b: Bytes, from: Int) -> Int
-```
-
-[Source: `std/fnv.xo:129`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L129)
-
-### bytes128 {#bytes128}
-
-```xo
-fn bytes128(s: (Int, Int)) -> Bytes
-```
-
-[Source: `std/fnv.xo:137`](https://github.com/xo-lang/xo/blob/main/std/fnv.xo#L137)

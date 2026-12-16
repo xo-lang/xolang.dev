@@ -7,6 +7,8 @@ module: "std/backoff"
 source: "https://github.com/xo-lang/xo/blob/main/std/backoff.xo"
 generated: "scripts/sync-content.py from `xo doc std/backoff`; edit the doc comments in the Xo repo, not this file"
 ---
+3 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`Backoff`](#Backoff)
@@ -19,9 +21,6 @@ generated: "scripts/sync-content.py from `xo doc std/backoff`; edit the doc comm
 - fn [`retry_notify`](#retry_notify)
 - fn [`always`](#always)
 - fn [`ticker`](#ticker)
-- fn [`interval`](#interval)
-- fn [`randomized`](#randomized)
-- fn [`nanos`](#nanos)
 
 ## Types
 
@@ -162,36 +161,3 @@ A ticker of b on clock, drawing its jitter from rand (NewTicker; the
 clock is NewTickerWithTimer's Timer). Its schedule starts now.
 
 [Source: `std/backoff.xo:115`](https://github.com/xo-lang/xo/blob/main/std/backoff.xo#L115)
-
-### interval {#interval}
-
-```xo
-fn interval(b: Backoff, attempt: Int) -> Duration
-```
-
-The interval before randomizing for retry number attempt: Go's
-currentInterval after attempt calls of incrementCurrentInterval.
-
-[Source: `std/backoff.xo:164`](https://github.com/xo-lang/xo/blob/main/std/backoff.xo#L164)
-
-### randomized {#randomized}
-
-```xo
-fn randomized(factor: Float, r: Float, ci: Duration) -> Duration
-```
-
-Go's getRandomValueFromInterval: min + r (max - min + 1) nanoseconds.
-
-[Source: `std/backoff.xo:186`](https://github.com/xo-lang/xo/blob/main/std/backoff.xo#L186)
-
-### nanos {#nanos}
-
-```xo
-fn nanos(x: Float) -> Duration
-```
-
-x nanoseconds as Go's time.Duration(x) on arm64: Int's largest or
-smallest past them, 0 for NaN. An interval near Int's largest
-randomizes past it (it faulted).
-
-[Source: `std/backoff.xo:200`](https://github.com/xo-lang/xo/blob/main/std/backoff.xo#L200)

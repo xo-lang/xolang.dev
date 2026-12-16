@@ -7,11 +7,12 @@ module: "std/protowire"
 source: "https://github.com/xo-lang/xo/blob/main/std/protowire.xo"
 generated: "scripts/sync-content.py from `xo doc std/protowire`; edit the doc comments in the Xo repo, not this file"
 ---
+1 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`Fld`](#Fld)
 - fn [`walk`](#walk)
-- fn [`group_end_tag`](#group_end_tag)
 - fn [`fields`](#fields)
 - fn [`text`](#text)
 - fn [`is_s`](#is_s)
@@ -33,13 +34,7 @@ generated: "scripts/sync-content.py from `xo doc std/protowire`; edit the doc co
 ### Fld {#Fld}
 
 ```xo
-pub struct Fld {
-  num: Int
-  wire: Int
-  v: Int
-  data: Bytes
-  raw: Bytes
-}
+pub struct Fld {}
 ```
 
 One field of a message as read off the wire: its number and wire type, the value of a varint
@@ -56,20 +51,6 @@ pub fn walk(b: Bytes) -> List[Fld] ! protobuf.ProtoErr
 ```
 
 [Source: `std/protowire.xo:16`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L16)
-
-### group_end_tag {#group_end_tag}
-
-```xo
-fn group_end_tag(b: Bytes, next: Int, at: Int, num: Int) -> Int
-```
-
-The start of a group's END_GROUP tag: the closest tag ending exactly at `at`
-that is field `num`'s and wire type 4. Its varint may be longer than the
-shortest encoding, so the start is not `at` minus the canonical length
-(protobuf-go's ConsumeGroup reads the same body; task #1261). Ten bytes
-bound a tag varint.
-
-[Source: `std/protowire.xo:57`](https://github.com/xo-lang/xo/blob/main/std/protowire.xo#L57)
 
 ### fields {#fields}
 

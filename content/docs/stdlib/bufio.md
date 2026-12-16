@@ -7,19 +7,17 @@ module: "std/bufio"
 source: "https://github.com/xo-lang/xo/blob/main/std/bufio.xo"
 generated: "scripts/sync-content.py from `xo doc std/bufio`; edit the doc comments in the Xo repo, not this file"
 ---
+15 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`MAX_EMPTY_READS`](#MAX_EMPTY_READS)
-- const [`ERR_NO_PROGRESS`](#ERR_NO_PROGRESS)
 - type [`BufErr`](#BufErr)
   - method [`BufErr.display`](#BufErr.display)
 - type [`Reader`](#Reader)
   - method [`Reader.read`](#Reader.read)
   - method [`Reader.read_until`](#Reader.read_until)
-  - method [`Reader.read_until_in`](#Reader.read_until_in)
   - method [`Reader.read_line`](#Reader.read_line)
   - method [`Reader.read_exact`](#Reader.read_exact)
-  - method [`Reader.read_exact_in`](#Reader.read_exact_in)
   - method [`Reader.peek`](#Reader.peek)
   - method [`Reader.buffered`](#Reader.buffered)
   - method [`Reader.size`](#Reader.size)
@@ -30,8 +28,6 @@ generated: "scripts/sync-content.py from `xo doc std/bufio`; edit the doc commen
   - method [`Reader.discard`](#Reader.discard)
   - method [`Reader.write_to`](#Reader.write_to)
   - method [`Reader.reset`](#Reader.reset)
-  - method [`Reader.next_chunk`](#Reader.next_chunk)
-  - method [`Reader.fill_to`](#Reader.fill_to)
 - type [`SplitEnd`](#SplitEnd)
 - type [`SplitFn`](#SplitFn)
 - type [`Split`](#Split)
@@ -54,37 +50,8 @@ generated: "scripts/sync-content.py from `xo doc std/bufio`; edit the doc commen
   - method [`Writer.read_from`](#Writer.read_from)
   - method [`Writer.reset`](#Writer.reset)
 - fn [`reader`](#reader)
-- fn [`one`](#one)
-- fn [`lossy`](#lossy)
 - fn [`scanner`](#scanner)
-- fn [`split_at`](#split_at)
-- fn [`split_bytes`](#split_bytes)
-- fn [`split_runes`](#split_runes)
-- fn [`utf8_full`](#utf8_full)
-- fn [`split_lines`](#split_lines)
-- fn [`split_words`](#split_words)
-- fn [`drop_cr`](#drop_cr)
 - fn [`writer`](#writer)
-
-## Constants
-
-### MAX_EMPTY_READS {#MAX_EMPTY_READS}
-
-```xo
-const MAX_EMPTY_READS = 100
-```
-
-Go's bufio maxConsecutiveEmptyReads and io.ErrNoProgress.
-
-[Source: `std/bufio.xo:378`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L378)
-
-### ERR_NO_PROGRESS {#ERR_NO_PROGRESS}
-
-```xo
-const ERR_NO_PROGRESS = "multiple Read calls return no data or error"
-```
-
-[Source: `std/bufio.xo:379`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L379)
 
 ## Types
 
@@ -120,15 +87,7 @@ pub fn (e: BufErr) display() -> Str
 ### Reader {#Reader}
 
 ```xo
-pub struct Reader {
-  s: Stream
-  cur: Bytes
-  pos: Int
-  size: Int
-  eof: Bool
-  unread_ok: Bool = false
-  last_rune: Int = -1
-}
+pub struct Reader {}
 ```
 
 A reader over a stream (move only: its buffer belongs to it, and bytes
@@ -162,14 +121,6 @@ and the current chunk stays buffered, so a caller closes the connection.
 
 [Source: `std/bufio.xo:92`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L92)
 
-#### Reader.read_until_in {#Reader.read_until_in}
-
-```xo
-fn (var r: Reader) read_until_in(delim: UInt8, limit: Int) -> Bytes? ! BufErr uses net
-```
-
-[Source: `std/bufio.xo:100`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L100)
-
 #### Reader.read_line {#Reader.read_line}
 
 ```xo
@@ -193,14 +144,6 @@ Exactly n bytes (Go's io.ReadFull); `UnexpectedEof` when the stream ends
 first (what was read is lost); n 0 is empty.
 
 [Source: `std/bufio.xo:165`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L165)
-
-#### Reader.read_exact_in {#Reader.read_exact_in}
-
-```xo
-fn (var r: Reader) read_exact_in(n: Int) -> Bytes ! BufErr uses net
-```
-
-[Source: `std/bufio.xo:176`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L176)
 
 #### Reader.peek {#Reader.peek}
 
@@ -311,31 +254,6 @@ Reset).
 
 [Source: `std/bufio.xo:342`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L342)
 
-#### Reader.next_chunk {#Reader.next_chunk}
-
-```xo
-fn (var r: Reader) next_chunk() -> Bool ! NetErr uses net
-```
-
-The next chunk of the stream as cur (the unread part of the old one
-dropped: callers use this only once cur is used up); false at the end.
-A stream answering empty bytes 100 times in a row fails with Go's
-io.ErrNoProgress text (bufio's maxConsecutiveEmptyReads) instead of
-spinning.
-
-[Source: `std/bufio.xo:356`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L356)
-
-#### Reader.fill_to {#Reader.fill_to}
-
-```xo
-fn (var r: Reader) fill_to(want: Int) -> () ! NetErr uses net
-```
-
-Makes at least want unread bytes available in cur (fewer at the end of
-the stream), by joining chunks.
-
-[Source: `std/bufio.xo:406`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L406)
-
 ### SplitEnd {#SplitEnd}
 
 ```xo
@@ -382,16 +300,7 @@ The splitters of Go's bufio, and a caller's SplitFn.
 ### Scanner {#Scanner}
 
 ```xo
-pub struct Scanner {
-  r: Reader
-  spl: Split
-  max: Int
-  buf: Bytes
-  tok: Bytes
-  eof: Bool
-  err: BufErr?
-  done: Bool
-}
+pub struct Scanner {}
 ```
 
 A token reader over a stream (xw decision #762; Go's bufio.Scanner): tokens
@@ -469,12 +378,7 @@ ended cleanly.
 ### Writer {#Writer}
 
 ```xo
-pub struct Writer {
-  s: Stream
-  buf: BytesBuilder
-  size: Int
-  err: NetErr? = None
-}
+pub struct Writer {}
 ```
 
 A buffered writer over a stream, after Go's bufio.Writer: small writes
@@ -606,24 +510,6 @@ A reader over s that reads `size` bytes at a time (Go's NewReaderSize;
 
 [Source: `std/bufio.xo:62`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L62)
 
-### one {#one}
-
-```xo
-fn one(delim: UInt8) -> Bytes
-```
-
-[Source: `std/bufio.xo:381`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L381)
-
-### lossy {#lossy}
-
-```xo
-fn lossy(b: Bytes) -> Str
-```
-
-b as text, each invalid UTF-8 byte U+FFFD.
-
-[Source: `std/bufio.xo:388`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L388)
-
 ### scanner {#scanner}
 
 ```xo
@@ -633,74 +519,6 @@ pub fn scanner(s: Stream) -> Scanner
 A scanner over s, splitting lines at first (Go's NewScanner + ScanLines).
 
 [Source: `std/bufio.xo:464`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L464)
-
-### split_at {#split_at}
-
-```xo
-fn split_at(split: Split, data: Bytes, at_eof: Bool) -> (Int, Bytes?, SplitEnd)
-```
-
-[Source: `std/bufio.xo:557`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L557)
-
-### split_bytes {#split_bytes}
-
-```xo
-fn split_bytes(data: Bytes, at_eof: Bool) -> (Int, Bytes?, SplitEnd)
-```
-
-[Source: `std/bufio.xo:567`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L567)
-
-### split_runes {#split_runes}
-
-```xo
-fn split_runes(data: Bytes, at_eof: Bool) -> (Int, Bytes?, SplitEnd)
-```
-
-Go's ScanRunes: a valid rune, one U+FFFD for an encoding error (one byte
-consumed), and an incomplete rune waits for the rest unless the stream
-has ended.
-
-[Source: `std/bufio.xo:577`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L577)
-
-### utf8_full {#utf8_full}
-
-```xo
-fn utf8_full(data: Bytes) -> Bool
-```
-
-Go's utf8.FullRune: the first rune is complete, valid or (once an
-impossible continuation appears) an error.
-
-[Source: `std/bufio.xo:596`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L596)
-
-### split_lines {#split_lines}
-
-```xo
-fn split_lines(data: Bytes, at_eof: Bool) -> (Int, Bytes?, SplitEnd)
-```
-
-Go's ScanLines: dropCR, and at the end the rest is the last line.
-
-[Source: `std/bufio.xo:648`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L648)
-
-### split_words {#split_words}
-
-```xo
-fn split_words(data: Bytes, at_eof: Bool) -> (Int, Bytes?, SplitEnd)
-```
-
-Go's ScanWords: Unicode spaces separate; a trailing run at the end is
-the last word.
-
-[Source: `std/bufio.xo:664`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L664)
-
-### drop_cr {#drop_cr}
-
-```xo
-fn drop_cr(b: Bytes) -> Bytes
-```
-
-[Source: `std/bufio.xo:687`](https://github.com/xo-lang/xo/blob/main/std/bufio.xo#L687)
 
 ### writer {#writer}
 

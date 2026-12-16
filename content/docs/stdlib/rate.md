@@ -7,10 +7,11 @@ module: "std/rate"
 source: "https://github.com/xo-lang/xo/blob/main/std/rate.xo"
 generated: "scripts/sync-content.py from `xo doc std/rate`; edit the doc comments in the Xo repo, not this file"
 ---
+16 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`INF`](#INF)
-- const [`MAX_NANOS`](#MAX_NANOS)
 - type [`At`](#At)
 - type [`LimitState`](#LimitState)
 - type [`Limiter`](#Limiter)
@@ -36,21 +37,6 @@ generated: "scripts/sync-content.py from `xo doc std/rate`; edit the doc comment
   - method [`Sometimes.do`](#Sometimes.do)
 - fn [`new`](#new)
 - fn [`every`](#every)
-- fn [`inf_duration`](#inf_duration)
-- fn [`go_zero`](#go_zero)
-- fn [`at_of`](#at_of)
-- fn [`time_of`](#time_of)
-- fn [`add`](#add)
-- fn [`sub`](#sub)
-- fn [`before`](#before)
-- fn [`sub_sat`](#sub_sat)
-- fn [`delay_from`](#delay_from)
-- fn [`cancel_at`](#cancel_at)
-- fn [`allow_at`](#allow_at)
-- fn [`reserve_at`](#reserve_at)
-- fn [`advance`](#advance)
-- fn [`duration_from_tokens`](#duration_from_tokens)
-- fn [`tokens_from_duration`](#tokens_from_duration)
 - fn [`sometimes`](#sometimes)
 
 ## Constants
@@ -64,14 +50,6 @@ pub const INF: Float = 1.7976931348623157e308
 A limit that allows every event (rate.Inf).
 
 [Source: `std/rate.xo:14`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L14)
-
-### MAX_NANOS {#MAX_NANOS}
-
-```xo
-const MAX_NANOS: Int = Int.max
-```
-
-[Source: `std/rate.xo:161`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L161)
 
 ## Types
 
@@ -365,142 +343,6 @@ pub fn every(interval: Duration) -> Float
 The limit of one token per interval (rate.Every; INF for 0 or less).
 
 [Source: `std/rate.xo:77`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L77)
-
-### inf_duration {#inf_duration}
-
-```xo
-fn inf_duration() -> Duration
-```
-
-[Source: `std/rate.xo:163`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L163)
-
-### go_zero {#go_zero}
-
-```xo
-fn go_zero() -> At
-```
-
-Go's zero Time (January 1, year 1, UTC) from the Unix epoch.
-
-[Source: `std/rate.xo:166`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L166)
-
-### at_of {#at_of}
-
-```xo
-fn at_of(t: Time) -> At
-```
-
-t as an At.
-
-[Source: `std/rate.xo:169`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L169)
-
-### time_of {#time_of}
-
-```xo
-fn time_of(a: At) -> Time
-```
-
-a as a Time, held to Xo's range: Reservation.time_to_act.
-
-[Source: `std/rate.xo:181`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L181)
-
-### add {#add}
-
-```xo
-fn add(a: At, d: Duration) -> At
-```
-
-a + d (Go's Time.Add).
-
-[Source: `std/rate.xo:193`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L193)
-
-### sub {#sub}
-
-```xo
-fn sub(a: At, b: At) -> Duration
-```
-
-a - b, the longest Duration either way when it does not fit (Go's
-Time.Sub).
-
-[Source: `std/rate.xo:209`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L209)
-
-### before {#before}
-
-```xo
-fn before(a: At, b: At) -> Bool
-```
-
-[Source: `std/rate.xo:236`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L236)
-
-### sub_sat {#sub_sat}
-
-```xo
-fn sub_sat(a: Time, b: Time) -> Duration
-```
-
-a - b for Sometimes, as Go's time.Since.
-
-[Source: `std/rate.xo:239`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L239)
-
-### delay_from {#delay_from}
-
-```xo
-fn delay_from(r: Reservation, t: Time) -> Duration
-```
-
-[Source: `std/rate.xo:241`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L241)
-
-### cancel_at {#cancel_at}
-
-```xo
-fn cancel_at(r: Reservation, t0: Time)
-```
-
-[Source: `std/rate.xo:253`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L253)
-
-### allow_at {#allow_at}
-
-```xo
-fn allow_at(l: Limiter, t0: Time, n: Int) -> Bool
-```
-
-[Source: `std/rate.xo:283`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L283)
-
-### reserve_at {#reserve_at}
-
-```xo
-fn reserve_at(l: Limiter, t0: Time, n: Int, max_future: Duration) -> Reservation
-```
-
-[Source: `std/rate.xo:305`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L305)
-
-### advance {#advance}
-
-```xo
-fn advance(s: LimitState, t: At) -> Float
-```
-
-[Source: `std/rate.xo:329`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L329)
-
-### duration_from_tokens {#duration_from_tokens}
-
-```xo
-fn duration_from_tokens(limit: Float, tokens: Float) -> Duration
-```
-
-Go's durationFromTokens: a float64 past Int.min converts to Int.min
-(arm64 and amd64 alike), one past Int.max is InfDuration.
-
-[Source: `std/rate.xo:340`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L340)
-
-### tokens_from_duration {#tokens_from_duration}
-
-```xo
-fn tokens_from_duration(limit: Float, d: Duration) -> Float
-```
-
-[Source: `std/rate.xo:354`](https://github.com/xo-lang/xo/blob/main/std/rate.xo#L354)
 
 ### sometimes {#sometimes}
 

@@ -6,12 +6,12 @@ description: "Prelude methods and the standard library surface."
 toc: true
 hideTitle: true
 source: "https://github.com/xo-lang/xo/blob/main/spec/std.md"
-status: "draft 0.61 (2026-12-08; the same draft number as `spec/core.md`, decision 0089)"
+status: "draft 0.64 (2026-12-16; the same draft number as `spec/core.md`, decision 0089)"
 generated: "scripts/sync-content.py from spec/std.md; edit the source, not this file"
 ---
 # Xo standard library and prelude
 
-Status: draft 0.61 (2026-12-08; the same draft number as `spec/core.md`, decision 0089)
+Status: draft 0.64 (2026-12-16; the same draft number as `spec/core.md`, decision 0089)
 Companion to `spec/core.md`.
 
 Signatures are written in Xo syntax. `[var]` before a receiver means the method
@@ -122,6 +122,7 @@ Int8.wrapping_from(x: Int) -> Int8       // Go's conversion T(x): the low bits k
                                          // also Int16, Int32, UInt8, UInt16, UInt32 (Int8.wrapping_from(300) is 44, UInt8.wrapping_from(-1) is 255)
 UInt64.from_bits(b: Int) -> UInt64       // the same 64 bits (Go's uint64(x)): -1 is 2^64 - 1; UInt64.wrapping_from(x) is the same
 fn (u: UInt64) to_bits() -> Int          // the same 64 bits back (Go's int64(u)): 2^63 and up are negative
+fn (u: UInt64) to_str_width(width: Int, base: Int = 10, zero: Bool = false, plus: Bool = false) -> Str  // Int.to_str_width's padding, the whole unsigned value (Go's %x, %016x, %+d on a uint64); format specs on a UInt64 use it (decision 0815)
 Int(r: Rune) -> Int                  // the code point; every integer type (core 2.1)
 Rune(n: Int) -> Rune                 // faults unless n is a Unicode scalar value
 Rune.try(n: Int) -> Rune?
@@ -334,6 +335,9 @@ fn (b: Bytes) equal_fold(other: Bytes) -> Bool  // bytes.EqualFold, Unicode simp
 fn (b: Bytes) repeat(n: Int) -> Bytes        // bytes.Repeat; empty for 0, a fault below 0
 fn (b: Bytes) clone() -> Bytes               // an explicit copy in a buffer of its own
 fn (b: Bytes) into_builder() -> BytesBuilder // decision 0722: a builder starting with b's bytes, b's buffer when nothing else holds it (2.7)
+fn (var b: Bytes) put_le(at: Int, v: Int, n: Int) // decision 0806: v's n (1, 2, 4, 8) low bytes at at, lowest first; in place when b holds its buffer alone, else b gets a copy first (other holders keep their bytes)
+fn (var b: Bytes) put_be(at: Int, v: Int, n: Int) // put_le, highest first
+fn (var b: Bytes) put(at: Int, data: Bytes)       // data's bytes at at, copy on write as put_le; never grows b
 fn (b: Bytes) indexed() -> List[(Int, UInt8)]  // each byte with its offset, as List.indexed
 fn (static: Bytes) zeroed(n: Int) -> Bytes   // n zero bytes (make([]byte, n)); a fault for n < 0
 fn (static: Bytes) from_list(l: List[UInt8]) -> Bytes // l's elements, copied once (decision 0667)
@@ -394,7 +398,7 @@ A `NumBuf[T]` is its mutable form, move only as `Buf` is.
 ```xo
 fn size_of[T: Packed]() -> Int                       // 2 for Float16, 4 for Float32, 8 for Int
 fn (b: Bytes) view[T: Packed]() -> View[T]           // shares b; a fault when b.len() is not a multiple of T's size
-fn view_of[T: Packed](xs: List[T]) -> View[T]        // one copy today
+fn view_of[T: Packed](xs: List[T]) -> View[T]        // shares the list's elements where a List[T] holds them packed (native targets), else one copy; a later write to the list copies the list, never the view
 fn packed_bytes[T: Packed](xs: List[T]) -> Bytes     // the elements' little endian bytes, one copy
 fn f32_bytes(xs: List[Float32]) -> Bytes             // and f32_list, i32_bytes, i32_list
 fn (v: View[T]) len() -> Int
@@ -413,6 +417,19 @@ fn (b: NumBuf[T]) freeze() -> View[T]                // no copy; moves b
 struct MutBytes {}                                   // move only; made by a `use c` binding alone (core 4.5)
 fn (b: MutBytes) len() -> Int                        // any size (not a Bytes: no 4 GiB bound)
 fn (b: MutBytes) slice(at: Int, n: Int) -> MutBytes  // the same memory; a fault outside b
+fn (b: MutBytes) load_acquire_u8(at: Int) -> Int     // also _u16, _u32; _u64 -> UInt64 (decision 0817)
+fn (b: MutBytes) load_relaxed_u8(at: Int) -> Int     // also _u16, _u32; _u64 -> UInt64
+fn (b: MutBytes) store_release_u8(at: Int, v: Int)   // also _u16, _u32; _u64 takes a UInt64
+fn (b: MutBytes) store_relaxed_u8(at: Int, v: Int)   // also _u16, _u32; _u64 takes a UInt64
+fn (static: MutBytes) fence()                        // a full fence
+fn (b: MutBytes) copy_from_mut(src: MutBytes) -> Int  // min of the lengths, from offset 0; overlap allowed (decision 0819)
+fn (b: MutBytes) copy_from(src: Bytes) -> Int        // min of the lengths, from offset 0
+fn (b: MutBytes) fill(v: Int)                        // every byte v's low 8 bits
+fn (static: MutBytes) alloc(n: Int) -> MutBytes      // n zero bytes Xo owns (decision 0821); page aligned from 4096 up, under 4 GiB
+fn (b: MutBytes) to_bytes() -> Bytes                 // one copy of the window
+fn (b: MutBytes) is_zero() -> Bool                   // every byte 0, a word at a time
+fn (b: MutBytes) with_bytes[T, E, fx: Effects](f: fn(Bytes) -> T ! E uses fx) -> T ! E uses fx  // f reads the window as Bytes, no copy (decision 0821 (c))
+fn (b: NumBuf[UInt8]) into_mut_bytes() -> MutBytes   // b's memory as a window, no copy; moves b
 fn open_direct(fs: Fs, path: Str) -> File ! FsErr uses fs.read   // fs.open; reads bypass the OS file cache (macOS, Linux; decision 0771)
 struct ReadReq { file: File, offset: Int, dst: MutBytes }
 fn read_ranges(reqs: List[ReadReq]) -> () ! FsErr uses fs.read   // every range in full into its window, concurrently
@@ -420,6 +437,13 @@ struct Reads {}                                      // move only: reads started
 fn start_ranges(reqs: List[ReadReq]) -> Reads uses fs.read
 fn (r: Reads) done() -> Bool                         // never blocks
 fn (r: Reads) join() -> () ! FsErr                   // waits; ends r
+struct WriteReq { file: File, offset: Int, src: MutBytes }
+fn write_ranges(reqs: List[WriteReq]) -> () ! FsErr uses fs.write   // every window in full to its file at its offset, concurrently
+struct Writes {}                                     // move only: writes started and not waited for
+fn start_write_ranges(reqs: List[WriteReq]) -> Writes uses fs.write
+fn (w: Writes) done() -> Bool                        // never blocks
+fn (w: Writes) join() -> () ! FsErr                  // waits; ends w
+fn clone_file(fs: Fs, src: Str, dst: Str) -> () ! FsErr uses fs.write   // dst a copy on write clone of src; never a copy
 fn (var b: NumBuf[Float32]) axpy(a: Float32, x: View[Float32])
 fn (b: NumBuf[Float32]) dot(w: View[Float32]) -> Float
 ```
@@ -437,8 +461,59 @@ A `MutBytes` (decision 0771) is a writable window over memory the
 program does not own: the address and length a C library handed out
 through a `use c` binding (a GPU buffer's contents, a shared mapping).
 No Xo code makes one from numbers, it is not a `Bytes` and cannot
-become one, and Xo does not read it: its uses are its length, a
-narrower window, and being the destination of a read.
+become one: its uses are its length, a narrower window, being the
+destination of a read, and the atomic accesses below.
+
+The atomic accesses (decision 0817; VirtIO rings and other memory
+another thread or a device reads at the same time) are each one untorn
+little endian access of 1, 2, 4 or 8 bytes at offset `at` of the
+window. An acquire load keeps every later load and store of the thread
+after it, a release store every earlier one before it, in the compiler
+as on the machine; a relaxed one orders nothing. The `u8` to `u32`
+loads read zero extended and the stores write the low bits of `v`; the
+`u64` forms take and give a `UInt64`. An access outside the window
+faults as `slice` does, and one whose address is not a multiple of its
+width faults with `XO-F011` (a split access is not atomic; a `u8` is
+always aligned). `MutBytes.fence()` is a sequentially consistent fence
+(`dmb ish`, `mfence`). They are `ldar`/`stlr` and `ldr`/`str` on arm64,
+plain moves on amd64 (an amd64 32 and 64 bit release store is an
+`xchg`), and LLVM's `load atomic`/`store atomic`. No `MutBytes` exists
+on wasm.
+
+The bulk methods (decision 0819) copy and fill with plain, non-atomic
+accesses: `b.copy_from_mut(src)` and `b.copy_from(src)` copy
+`min(b.len(), src.len())` bytes from the start of `src` to the start of
+`b` and return that count, as Go's `copy` (narrow either side with
+`slice` first); `copy_from_mut` is a memmove, so the two windows may
+overlap, and `copy_from` a memcpy (a `Bytes` never shares a window's
+memory). `b.fill(v)` sets every byte to `v`'s low 8 bits (memset). None
+is a cancellation point. Memory another thread or a device reads needs
+the 0817 accesses or a fence around them for its order.
+
+Xo-owned windows (decision 0821): `MutBytes.alloc(n)` gives `n` zero
+bytes that Xo owns behind a window, and `NumBuf[UInt8].into_mut_bytes()`
+a buffer's memory, without a copy (there is no way back to a `NumBuf`).
+The memory lives while any window over it does (a `slice` keeps it)
+and is freed with the last; a C window owns nothing, as before.
+`alloc` aligns a window of 4096 bytes or more to the host's page (16
+KiB on darwin/arm64), is under 4 GiB (a `Bytes`'s bound: larger memory
+is several windows), and leaves memory fresh from the system
+uncommitted until it is touched.
+`b.with_bytes(f)` gives `f` the window's own memory as a `Bytes`, with
+no copy, and returns `f`'s result. The `Bytes` must not outlive the
+call: a function that returns, stores, captures or sends it (or a slice
+or `to_str` of it, which are views of the same memory), or passes it to
+a function that takes it owned, an interface method or a function value,
+is error `XO0210`, in `xo check` and in a build (the rule reads the
+program after reference counting). `b.clone()` is a copy that may go
+anywhere. Memory another thread writes while `f` runs is read with plain
+loads. A C window faults (its memory has no object a `Bytes` can view):
+copy it with `to_bytes`. An HTTP body write keeps its bytes until the
+connection sends them, so `w.write(b.clone())`.
+`b.to_bytes()` copies the window out and `b.is_zero()` tests it, both
+with plain accesses like 0819's copies: memory another thread writes
+meanwhile gives some mix of old and new bytes, never a fault. On wasm
+each faults, as every `MutBytes` call does.
 
 `read_ranges` (decision 0771) reads `dst.len()` bytes at `offset` of
 each request's file into its window: in full (a short read is
@@ -478,6 +553,28 @@ request has finished or one has failed, and `join()` waits and gives
 threads write into the windows, and its memory is freed there. A
 blocking `read_ranges` may run while a `Reads` is in flight, on the
 same files.
+
+`write_ranges` (task #2225) is `read_ranges` the other way: each
+request's `src.len()` bytes are written at its `offset` of its file, in
+full (a short write is continued), on the same threads and with nothing
+copied through a `Bytes` in a real run on a native target; a recorded or
+replayed run, and wasm, write each window through `File.write_at` a
+piece at a time. Every file must be open for writing (`create`,
+`open_rw`, `create_new`); one opened by `open_append`, a negative
+offset or a closed file is an error found before any byte is written.
+An error after that names the request, and the other requests may or
+may not have been written. Nothing is synced: `File.sync` does that.
+`start_write_ranges` and `Writes` are `start_ranges` and `Reads` for
+writes: the windows must stay valid and unchanged until `join`.
+
+`clone_file(fs, src, dst)` makes `dst` a copy on write clone of the
+file `src`: the two share their data until one is written. `dst` must
+not exist (`Exists`); `src` must be a file (`IsDir` for a directory).
+macOS clones on APFS (clonefile), Linux on btrfs, xfs and bcachefs
+(`FICLONE`), both files on one volume. Anywhere else, and through a
+program's own `Fs`, it is an `Io` error that says it cannot clone, and
+nothing is left at `dst`; it never copies the bytes (`Fs.copy` does,
+cloning on macOS when it can). In a test world it copies the MemFs file.
 
 `read_mapped_at(fs, path, offset, n)` (section 3.1) gives the bytes a
 view of a file range is taken over, and `std/region` (section 92) a
@@ -532,6 +629,8 @@ xs + ys                                      // concatenation
 
 fn ([var] xs: List[T]) push(x: T)
 fn ([var] xs: List[T]) pop() -> T?           // removes the last element
+fn (var xs: List[T]) truncate(n: Int)        // keeps the first n elements and the capacity (Go s[:n]); a fault for n < 0 (decision 0823)
+fn (var xs: List[T]) clear()                 // truncate(0): empty, the capacity kept (decision 0823)
 fn ([var] xs: List[T]) insert(i: Int, x: T)
 fn ([var] xs: List[T]) remove_at(i: Int) -> T
 fn (var xs: List[T]) heap_push(x: T)           // T: Ord; a binary min heap in the list (decision 0410)
@@ -590,6 +689,12 @@ first, so results never change, only allocation.
 Higher order methods (`map`, `filter`, ...) pass through the callback's effects
 and errors through effect variables (core 6.2); `map` with a failing callback
 returns `List[U] ! E`.
+
+`truncate(n)` and `clear()` (decision 0823) shorten a list in place and keep
+its array, so the pushes that follow fill it again without growing it (Go's
+`s = s[:0]`; `xs = []` drops the array). n at or above `len()` changes
+nothing; n below 0 faults. A list another binding holds is copied first,
+as `push` copies one, so the other holder keeps its elements.
 
 `List[T].with_capacity(n)` (also `List.with_capacity(n)` where the type is
 known) is an empty list, equal to `[]`, whose first `n` pushes append
@@ -920,6 +1025,31 @@ path relative to the module's root (`/`-separated), `line` the call's
 line.
 
 ---
+
+### 2.9 ExitCode (decision 0826)
+
+A program's exit status, which `main` returns (core 2.6): main's
+deferred code and the runtime's end (the leak check, the atexit hooks)
+run, then the process exits with it.
+
+```
+type ExitCode struct(Int)    // 0 to 255; ExitCode(n) of a constant outside them is XO0611, of a computed one a fault
+ExitCode.OK: ExitCode        // status 0, success
+```
+
+```
+fn main(os: Os) -> ExitCode {
+  if os.env.args().len() < 2 {
+    os.stdio.eprintln("usage: tool FILE")
+    return ExitCode(2)
+  }
+  ExitCode.OK
+}
+```
+
+`fn main(os: Os) -> ExitCode ! E` exits with the ExitCode on success and
+1 when main fails. A wasip2 component exits ok for 0 and err for any
+other status (wasi:cli/exit has only those two).
 
 ## 3. Capabilities
 
@@ -1285,7 +1415,8 @@ fn (c: Conn) set_write_deadline(clock: Clock, t: Time?) uses clock   // Go's Set
 fn (c: Conn) local_addr() -> Str                    // decision 0644 T11: Go's LocalAddr, "host:port"
 fn (c: Conn) remote_addr() -> Str                   // Go's RemoteAddr
 fn (c: Conn) close_write() -> () ! NetErr uses net.dial   // Go's TCPConn.CloseWrite: shuts the sending half
-// ServerConn has the same three (close_write uses net.listen)
+fn (c: Conn) set_linger(d: Duration?) -> () ! NetErr uses net.dial   // Go's TCPConn.SetLinger: Some(0s) resets on close
+// ServerConn has the same four (close_write and set_linger use net.listen)
 
 interface Stream {                                 // either kind of connection
   fn read(self, max: Int) -> Bytes? ! NetErr uses net
@@ -1326,6 +1457,15 @@ end is `127.0.0.1:N` and the far end the listener's address.
 `shutdown(SHUT_WR)`; wasip2's `tcp-socket.shutdown(send)`): the peer
 reads the end of the stream while this end still reads; a later `write`
 fails. On a memory connection the peer reads `None`.
+`set_linger` sets how `close` (and dropping the connection) ends it (Go's
+`TCPConn.SetLinger`, `SO_LINGER`): `None`, the default, closes at once and
+the system sends what is left in the background; `Some(0s)` discards
+unsent data and resets the connection, so the peer's reads fail rather
+than read the end of the stream and neither end waits in TIME_WAIT (no
+FIN goes before the reset); `Some(d)` waits up to d, in whole seconds
+rounded up, for unsent data on systems that do. A negative d is `None`.
+It fails with `Io` on a closed connection and on WASI (wasi:sockets has
+no linger); a memory connection has nothing to linger and returns `Ok`.
 
 ```
 struct NetInterface {
@@ -1416,7 +1556,7 @@ host (`:0`, `0.0.0.0`, `[::]`) is reported as the loopback address
 (`127.0.0.1`, `::1`), so the result can be dialed locally:
 `"http://${l.addr()}/health"`. The fake network of tests gives
 `127.0.0.1:49152`, `127.0.0.1:49153`, ... for `:0`. Under record and
-replay (core 11.3) the recorded address is returned (decision 0055).
+replay (toolchain 11.3) the recorded address is returned (decision 0055).
 
 ### 3.2a std/udp (decision 0406)
 
@@ -1455,6 +1595,18 @@ directory`) and of a file nobody listens on is `Refused`. In an
 attenuated `Net` an entry `unix:PATH` admits exactly that address (the
 path keeps its case); host entries never admit a socket and `unix:`
 entries never admit a host. FakeNet listens on them in memory. Used by `xo serve`.
+
+**vsock** (decision 0824): on Linux, an address `vsock:CID:PORT` (both
+decimal 32 bit numbers) dials an AF_VSOCK stream to port PORT of context
+CID: `os.net.dial_timeout("vsock:2:5500", 5s)` reaches the host from a
+VM guest. The result is the same `Conn` as a TCP dial's (reads, writes,
+`close`, deadlines); its `local_addr` and `remote_addr` are
+`vsock:CID:PORT`. Nothing listening on the port is `Refused`; the limit
+passing is as for TCP. On other targets the program compiles and the dial
+is `Io` (`dial vsock CID:PORT: AF_VSOCK is Linux only`); a malformed
+address is `Io` naming the wanted form. `listen` refuses a vsock address
+(`Io`). In an attenuated `Net` an entry `vsock:CID:PORT` admits exactly
+that address, as `unix:` entries do.
 
 Most code uses `std/http` instead of raw connections.
 
@@ -1593,7 +1745,7 @@ them (`only(["PATH"])` admits `Path`). Native builds have it too
 ### 3.6 Stdio (`uses stdio`)
 
 ```
-enum IoErr { Closed, Io(msg: Str), Canceled }
+enum IoErr { Closed, Io(msg: Str), Canceled, Timeout }
 
 `display` prints `closed`, MSG for `Io`, and `canceled` (decision 0358).
 
@@ -1613,6 +1765,11 @@ fn (s: Stdio) read_secret(prompt: Str) -> Str? ! IoErr   // a line without echo 
 fn (s: Stdio) raw_input(on: Bool) -> Bool              // keys as typed (decision 0581)
 fn (s: Stdio) read_bytes(max: Int) -> Bytes? ! IoErr     // any bytes; None at end of input
 fn (s: Stdio) read_all_bytes() -> Bytes ! IoErr
+fn (s: Stdio) size() -> TermSize?                        // rows and columns (task #2226)
+fn (s: Stdio) set_read_deadline(clock: Clock, t: Time?)  // reads past t: IoErr.Timeout
+fn (s: Stdio) screen_mode(alt: Bool, cursor: Bool) -> Bool  // restored on every way out
+fn (s: Stdio) mouse_mode(mode: Int, focus: Bool) -> Bool    // 1000, 1002, 1003 or 0; restored too
+fn (s: Stdio) pause_modes(paused: Bool) -> Bool             // std/term's suspend
 ```
 
 The reads of standard input are cancellation points while they wait: a
@@ -1649,6 +1806,42 @@ Terminals (decision 0162), on every backend:
   function keys arrive as the terminal's escape sequences (`ESC [ A` for
   up); decoding them is the program's (Windows: the console's virtual
   terminal input sends the same sequences).
+- `size()` is the terminal's `TermSize{rows, cols}`, found as `width()`
+  finds its terminal; `None` when none is. A program that redraws on a
+  resize subscribes to `Signal.WindowChange` with `Proc.notify` (3.7)
+  and calls `size()` again when it arrives (Go's x/term GetSize with
+  signal.Notify(SIGWINCH)).
+- `set_read_deadline(clock, t)` bounds every read of standard input
+  (task #2226; Go's SetReadDeadline, as `Pty.set_read_deadline`): a read
+  that would wait past `t` fails with `Err(IoErr.Timeout)` (`i/o
+  timeout`), and so does every later one until the deadline moves;
+  input already there is returned first, and input that arrives later
+  stays for the next read. A time already past polls: a read returns
+  what is there or times out at once. `None` removes the deadline. With
+  `raw_input(true)` it reads keys with a timeout (an escape key alone
+  against the start of an escape sequence).
+- `mouse_mode(mode, focus)` (decision 0822 stage 3, task #2232) turns on
+  mouse reports, mode 1000 (presses, releases, the wheel), 1002 (and
+  drags) or 1003 (and every move), each in SGR's encoding (`CSI ?1006h`),
+  or off with 0, and focus events (`CSI ?1004h`), writing only what
+  changes. The runtime turns them off on every way out, as screen_mode's.
+  `pause_modes(true)` keeps raw input or echo off and the screen and
+  mouse modes, then restores the terminal as a way out does;
+  `pause_modes(false)` puts them back (std/term's `suspend`, 15.5). Both
+  return false when there is no terminal; FakeStdio writes mouse_mode's
+  sequences to its output and never pauses.
+- `screen_mode(alt, cursor)` (decision 0822 stage 2, task #2231) puts
+  standard output's terminal on the alternate screen (`CSI ?1049h`) or
+  back on the main one (`CSI ?1049l`) and hides (`CSI ?25l`) or shows
+  (`CSI ?25h`) the cursor, writing only what changes, after what print
+  buffered. The runtime puts back the main screen and the cursor on
+  every way out (main returning, `Proc.exit`, a fault, a crash, a
+  SIGTERM), as it restores raw input; `raw_input(false)` leaves the
+  screen mode alone. On Windows it turns on the console's VT output
+  (ENABLE_VIRTUAL_TERMINAL_PROCESSING) first and restores the console's
+  mode on the way out. It returns false and writes nothing when standard
+  output is not a terminal. FakeStdio writes the sequences to its
+  output while its streams are terminals (`set_tty`, `set_size`).
 - `read_bytes(max)` returns at most `max` bytes (at most 1 MiB) of
   standard input as they arrive, any bytes, `None` at the end;
   `read_all_bytes()` the rest of the input. They share the input buffer
@@ -1727,6 +1920,7 @@ fn (p: Proc) ignore(signals: List[Signal])   // Go's signal.Ignore; none: every 
 fn (p: Proc) ignored(s: Signal) -> Bool      // Go's signal.Ignored
 fn (p: Proc) reset(signals: List[Signal])    // Go's signal.Reset; none: every signal
 fn (p: Proc) request_stop()
+fn (p: Proc) detach() -> () ! ProcErr         // setsid(2) of this process; EPERM is success; no-op on Windows/WASI (decision 0829)
 fn (p: Proc) pid() -> Int                    // this process's ID (0 under WASI); decision 0410
 fn (p: Proc) ppid() -> Int                   // the parent's ID (0 under WASI)
 fn (p: Proc) usage() -> ProcUsage            // this process's CPU time and peak memory; decision 0426
@@ -1737,7 +1931,7 @@ fn expand_env(env: Env, s: Str) -> Str uses env   // os.ExpandEnv through env: s
 fn temp_dir(env: Env) -> Str uses env        // os.TempDir through env: TMPDIR, else /tmp (Windows: TMP, TEMP, USERPROFILE, C:/Windows)
 
 struct ProcUsage { user: Duration, system: Duration, max_rss: Int }
-enum Signal { Hangup, Interrupt, Quit, Terminate, User1, User2, WindowChange }
+enum Signal { Hangup, Interrupt, Quit, Terminate, User1, User2, WindowChange, Continue, TerminalStop }
 ```
 
 **look_path** (decision 0606, Go's `exec.LookPath`) finds a command
@@ -1821,6 +2015,12 @@ child waited for, each child's is its own. A ProcOutput built as a
 literal, a FakeProc's output, and WASI have zeros; the Go backend's
 `max_rss` is 0 on Windows (os/exec closes the handle first).
 
+`detach()` (decision 0829) starts a new session with no controlling
+terminal from inside the running program (setsid(2)): the process becomes
+a session leader. EPERM (it is already a process group leader) is
+success, another failure is `ProcErr.Io` with the system's text, and it
+is a no-op on Windows and WASI. A test's FakeProc succeeds.
+
 `kill` (decision 0190) sends the named signal to the process `pid`: one
 of `HUP`, `INT`, `QUIT`, `KILL`, `TERM`, `USR1`, `USR2`, `CONT`, `STOP`
 (the names of `kill -l` without `SIG`; another name is
@@ -1832,7 +2032,7 @@ names `"kill"` (`os.proc.only(["kill"])`), else `Denied("kill")`. Record
 and replay record it (`proc.kill`). Where the system has no signals
 (Windows), only `KILL` is sent: it ends the process with the status
 137 (128 plus SIGKILL's number, as on Unix), and another name is
-`Io("signal NAME is not supported on this system")`. Used by `xo dump` (core 11.4) to ask a
+`Io("signal NAME is not supported on this system")`. Used by `xo dump` (toolchain 11.4) to ask a
 running program for its task tree.
 
 `p.only(cmds)` (decision 0156) is a `Proc` whose `run` fails with
@@ -1881,6 +2081,12 @@ fn (c: Cmd) dir(path: Str) -> Cmd             // working directory (relative: to
 fn (c: Cmd) env(e: Env) -> Cmd uses env       // the child's environment is exactly e.vars()
 fn (c: Cmd) set_env(name: Str, value: Str) -> Cmd
 fn (c: Cmd) stdin(data: Bytes) -> Cmd         // its standard input
+fn (c: Cmd) stdin_null() -> Cmd               // standard input is the null device (decision 0829)
+fn (c: Cmd) stdin_file(path: Str) -> Cmd      // standard input streams from a file (decision 0829)
+fn (c: Cmd) stdout_file(path: Str, append: Bool) -> Cmd // standard output is a file, truncated or appended (decision 0829)
+fn (c: Cmd) stderr_file(path: Str, append: Bool) -> Cmd // standard error is a file, truncated or appended (decision 0829)
+fn (c: Cmd) wait_delay(d: Duration) -> Cmd    // bounds draining output pipes after the child exits (decision 0829)
+fn (c: Cmd) kill_on_parent_exit() -> Cmd      // SIGKILL the child when the parent thread exits: Linux, FreeBSD (decision 0829)
 fn (c: Cmd) inherit() -> Cmd                  // standard streams are the program's (the terminal)
 fn (c: Cmd) merge_stderr() -> Cmd             // standard error into the standard output stream
 fn (c: Cmd) new_group() -> Cmd                // start in its own process group (decision 0739)
@@ -1929,13 +2135,37 @@ fn follow(p: Proc, out: Stdio) -> () ! ProcErr uses (proc, stdio) {
   variables `e.vars()` shows when `env` is called, so an attenuated
   `Env` narrows it: `p.cmd("make").env(os.env.only(["PATH", "HOME"]))`.
   `set_env` adds or replaces one variable on top of either.
-- Standard input: the `stdin` data, else the program's own with
-  `inherit`, else empty for `output` and `run`'s terminal, and a pipe
-  written with `Child.write` for `spawn` (closed by `close_stdin` or
-  `wait`). Standard output and error: collected by `output`, the
-  program's own with `run` or `inherit`, pipes read with `Child.read`
-  and `read_err` for `spawn`. `merge_stderr` sends the error stream
-  into the output stream (`output`'s `stderr` is then empty).
+- Standard input: the `stdin` data, else the file at `stdin_file`
+  (opened read-only before the child starts and read by the child
+  directly, no bytes held in memory; an open failure is `ProcErr.Io`
+  "open PATH: ..." and nothing runs), else the program's own with
+  `inherit`, else the null device with `stdin_null`, else empty for
+  `output` and `run`'s terminal, and a pipe written with `Child.write`
+  for `spawn` (closed by `close_stdin` or `wait`). Standard output and
+  error: collected by `output`, the program's own with `run` or
+  `inherit`, a file with `stdout_file` or `stderr_file` (parent opens
+  path before the child starts: truncated, or appended when `append` is
+  true, mode 0666 before the umask; a failure is `ProcErr.Io` "open
+  PATH: ..." and nothing runs), pipes read with `Child.read` and
+  `read_err` for `spawn`. A redirected stream is not collected and is
+  not a pipe (`Child.read`/`read_err` give the not-a-pipe `Io` error).
+  `merge_stderr` sends the error stream into the output stream
+  (`output`'s `stderr` is then empty) or into the `stdout_file`;
+  `stderr_file` takes precedence over `merge_stderr` (decision 0829).
+- `wait_delay(d)` bounds how long `output`, `run` and `pipeline` drain a
+  child's output pipes after the child has exited (Go's `Cmd.WaitDelay`):
+  when all the children have exited and the pipes are still open (a
+  grandchild inherited them, for example), they are closed after `d` and
+  what was read is returned; `0s`, the default, waits until they close.
+  A canceled task still kills its children and closes the pipes at once
+  (decision 0744). `Proc.set_grace` is the program's stop grace, not a
+  per-command delay.
+- `kill_on_parent_exit()` asks the kernel to send SIGKILL to the child
+  when the parent thread exits (Go's `SysProcAttr.Pdeathsig`): Linux
+  `prctl(PR_SET_PDEATHSIG, SIGKILL)` and FreeBSD `procctl(P_PID, 0,
+  PROC_PDEATHSIG_CTL, SIGKILL)`. On macOS, Windows and WASI the command
+  does not start: it fails with `ProcErr.Io("kill_on_parent_exit is not
+  supported on this system")`.
 - Exit status: the child's exit code; a child ended by a signal is 128
   plus the signal number. On Windows `Child.kill` (and cancellation)
   ends the child with the status 137, as SIGKILL does on Unix.
@@ -1984,7 +2214,7 @@ fn follow(p: Proc, out: Stdio) -> () ! ProcErr uses (proc, stdio) {
   `kill` do nothing), and `pipeline` gives the last command's output
   with the error streams and failing statuses of all. A command with no
   `on_run` is `NotFound`.
-- Record and replay (core 11.3) record `output`, `run`, and `pipeline`;
+- Record and replay (toolchain 11.3) record `output`, `run`, and `pipeline`;
   a `Child`'s reads are not recorded yet.
 - Native builds (decision 0172) differ in what cancellation does to a
   running command: the command is killed when the cancelled task waits
@@ -2231,6 +2461,10 @@ fn (r: Request) with_basic_auth(user: Str, password: Str) -> Request  // SetBasi
 fn (r: Request) header_values(name: Str) -> List[Str]
 fn (r: Request) host() -> Str                 // Go's Request.Host: the Host header as sent (HTTP/2's :authority)
 fn (r: Request) protocol() -> Str             // RFC 8441's :protocol of an HTTP/2 extended CONNECT (Go's r.Header[":protocol"]); "" otherwise
+fn (r: Request) proto() -> Str                // Go's r.Proto: the version the request came over, "HTTP/1.1", "HTTP/1.0", "HTTP/2.0"; "HTTP/1.1" for one the program built
+fn (r: Request) proto_major() -> Int          // Go's r.ProtoMajor
+fn (r: Request) proto_minor() -> Int          // Go's r.ProtoMinor
+fn (r: Request) pattern() -> Str              // Go's r.Pattern: the Router pattern that matched, as registered (a mounted route's with its prefix); "" outside a Router's handler
 fn (r: Request) tls() -> Bool                 // Go's r.TLS != nil; url.scheme is then "https"
 fn (r: Request) tls_state() -> TlsState?      // Go's r.TLS: what the handshake negotiated; None for a plain connection
 struct TlsState {                             // Go's tls.ConnectionState
@@ -2344,6 +2578,10 @@ fn (p: StreamPart) header_values(name: Str) -> List[Str]   // every value of a p
 fn (r: Response) with_header(name: Str, value: Str) -> Response
 fn (r: Response) without_header(name: Str) -> Response            // Header.Del
 fn (r: Response) tls_state() -> TlsState?   // Go's resp.TLS: a client's response over TLS, what its handshake negotiated (the server's certificates, verified chains); None over a plain connection and for a Response built by hand
+fn (r: Response) proto() -> Str              // Go's resp.Proto: a client's response's version, "HTTP/2.0" over HTTP/2, else the status line's; "HTTP/1.1" for one the program built
+fn (r: Response) proto_major() -> Int        // Go's resp.ProtoMajor
+fn (r: Response) proto_minor() -> Int        // Go's resp.ProtoMinor
+fn (r: Response) uncompressed() -> Bool      // Go's resp.Uncompressed: the client asked for gzip and decoded the body (Content-Encoding and Content-Length gone)
 fn (r: Response) header(name: Str) -> Str?          // case insensitive for a token name; any other name matches only exactly
 fn (r: Response) header_values(name: Str) -> List[Str]   // every field of name, in order (decision 0288); found the way header is
 fn (r: Response) add_header(name: Str, value: Str) -> Response   // one more field of name
@@ -2485,6 +2723,11 @@ fn (s: Server) with_tls(certs: List[TlsCert]) -> Server   // HTTPS (4.6)
 fn (s: Server) with_read_timeout(d: Duration) -> Server          // Go's ReadTimeout: a request's head and body, from its first byte
 fn (s: Server) with_read_header_timeout(d: Duration) -> Server   // Go's ReadHeaderTimeout
 fn (s: Server) with_idle_timeout(d: Duration) -> Server          // Go's IdleTimeout: the wait for a kept alive connection's next request
+fn (s: Server) with_write_timeout(d: Duration) -> Server     // Go's WriteTimeout: a response's writes from its request's head on, each request anew; HTTP/1.1; <= 0 none
+fn stopper() -> Stopper                                             // decision 0802 item 5: stops servers from another task
+fn (s: Stopper) stop()                                              // as a process stop request (core 7.5) for its servers: no new connections, GOAWAY, in flight finish; again: nothing
+fn (s: Stopper) stopped() -> Bool
+fn (s: Server) with_stopper(st: Stopper) -> Server                  // serve after stop(): Err(Io "http: Server closed") (Go's ErrServerClosed)
 fn (s: Server) with_max_header_bytes(n: Int) -> Server           // Go's MaxHeaderBytes (plus 4096 of slack; 1 MB when 0): a longer head is 431; HTTP/2's header list limit is n plus 320 (Go's maxHeaderListSize)
 fn (s: Server) with_max_body(n: Int) -> Server                   // the body read before a handler (64 MB when 0): a longer one is 413
 fn (s: Server) with_protocols(p: Set[Protocol]) -> Server        // Go's Server.Protocols (4.6, decision 0434)
@@ -2557,11 +2800,23 @@ scope s {
 pub fn client(net: Net, timeout: Duration = 30s) -> Client
 fn (c: Client) get(url: Str) -> Response ! ClientErr uses net.dial
 fn (c: Client) send(req: Request) -> Response ! ClientErr uses net.dial
+    // new_request keeps any method and URL (it is infallible); send and
+    // open refuse an invalid method token (a protocol error, Go's
+    // `net/http: invalid method "..."`) and a URL with no scheme or host
+    // (`invalid URL: ...`) before dialing. An empty method sends GET, as
+    // Go's Transport (decision 0814).
 fn (c: Client) post_json[T: Json](url: Str, v: T) -> Response ! ClientErr uses net.dial
 fn (c: Client) with_roots(pem: Bytes) -> Client ! TlsErr   // 4.6
 fn (c: Client) with_redirects(max: Int) -> Client          // decision 0404
 fn (c: Client) with_max_idle_per_host(n: Int) -> Client     // Go's MaxIdleConnsPerHost
-fn (c: Client) with_max_response_header_bytes(n: Int) -> Client  // Go's Transport.MaxResponseHeaderBytes for HTTP/1: a response head (status line, fields, the blank line) over n bytes fails the request with `net/http: server response headers exceeded N bytes; aborted`; 0 or less the default, 1052672 (1 MiB plus 4096, the server's cap), a deliberate difference from Go's 10 MiB (decision #764)
+fn (c: Client) with_compression(on: Bool) -> Client        // false: Go's DisableCompression (no Accept-Encoding: gzip of its own, no gzip body decoded); true the default
+fn (c: Client) with_keep_alives(on: Bool) -> Client        // false: Go's DisableKeepAlives (each request sends Connection: close unless it names a Connection; no connection reused)
+fn (c: Client) with_response_header_timeout(d: Duration) -> Client  // Go's ResponseHeaderTimeout: the wait for the head once the request is written (Timeout past it); HTTP/1.1; <= 0 none
+fn (c: Client) with_tls_handshake_timeout(d: Duration) -> Client    // Go's TLSHandshakeTimeout: a new connection's handshake (Timeout past it); <= 0 none
+fn (c: Client) with_idle_conn_timeout(d: Duration) -> Client      // Go's IdleConnTimeout (HTTP/1.1 and HTTP/2): a pooled connection idle longer is not reused; <= 0 or > 90 s: the pool's 90 s
+fn (c: Client) with_proxy_connect_header(h: Map[Str, Str]) -> Client   // Go's ProxyConnectHeader: a proxy CONNECT's fields after Host and User-Agent (h's User-Agent replaces Go-http-client/1.1), sorted; the proxy URL's user sets Proxy-Authorization over h's
+fn (c: Client) with_proxy_connect_header_func(f: fn(Url, Str) -> Map[Str, Str] ! Str) -> Client   // Go's GetProxyConnectHeader: f(proxy URL without its user, target host:port) wins over the map; its Err fails the request
+fn (c: Client) with_max_response_header_bytes(n: Int) -> Client  // Go's Transport.MaxResponseHeaderBytes for HTTP/1: a response head (status line, fields, the blank line) over n bytes fails the request with `net/http: server response headers exceeded N bytes; aborted`; 0 or less the default, 1052672 (1 MiB plus 4096, the server's cap), a deliberate difference from Go's 10 MiB (decision #764); on HTTP/2, n plus 320 caps the response's header list (name, value and 32 a field, Go's maxHeaderListSize), sent as SETTINGS_MAX_HEADER_LIST_SIZE, and a larger list fails with `stream error: stream ID N; PROTOCOL_ERROR; http2: response header list larger than advertised limit` (10 MiB when unset, as Go)
 fn (c: Client) with_dial_addr(addr: Str) -> Client          // Go's Transport.DialContext to one address: host:port or unix:PATH; the URL keeps Host, :authority and the TLS name; no proxy; Net.only must admit addr
 fn (c: Client) with_proxy(url: Url) -> Client              // decision 0617 B
 fn (c: Client) with_proxy_for(f: fn(Url) -> Url?) -> Client  // None: direct
@@ -2573,6 +2828,8 @@ interface CookieStore[fx: Effects] {                          // cookiejar.Jar i
 }
 fn (c: Client) with_protocols(p: Set[Protocol]) -> Client  // Go's Transport.Protocols (4.6, decision 0434)
 fn (c: Client) with_h2_config(cfg: H2Config) -> Client     // Go's Transport.HTTP2 (4.6)
+fn (c: Client) h2_config() -> H2Config   // its HTTP/2 settings, the defaults when none were set
+fn (c: Client) h2_connect(url: Str, timeout: Duration? = None) -> () ! ClientErr uses net.dial   // an HTTP/2 connection to url's host ready (the server's SETTINGS came), no request; later requests share it (ADR 0802 item 4)
 fn (c: Client) with_idle_pings(tasks: task.Group, clock: Clock) -> Client uses clock  // idle HTTP/2 connections pinged too (Go's ReadIdleTimeout)
 fn (r: Request) with_timeout(d: Duration) -> Request       // decision 0404
 fn (r: Request) with_idle_timeout(d: Duration) -> Request  // decision 0404
@@ -2593,6 +2850,9 @@ enum TraceEvent {   // Go's ClientTrace hooks; err None for success, else Go's t
   WroteRequest(err: Str?, at: Time)
   GotFirstResponseByte(at: Time)
   Got100Continue(at: Time)
+  Got1xxResponse(code: Int, headers: Map[Str, List[Str]], at: Time)  // each 1xx but 101, a 100 too; HTTP/1.1
+  Wait100Continue(at: Time)                  // an expect-continue head written, its body held
+  WroteHeaderField(key: Str, values: List[Str], at: Time)  // each head field in write order, before WroteHeaders; HTTP/1.1
   PutIdleConn(err: Str?, at: Time)           // none for a connection the response closes, or an HTTP/2 one
 }
 fn (e: TraceEvent) at() -> Time
@@ -2601,6 +2861,7 @@ fn (e: TraceEvent) name() -> Str             // Go's hook name: "GetConn", "DNSS
 pub fn reverse_proxy(client: Client, target: Url) -> ReverseProxy   // decision 0404
 struct ReverseProxy {}
 fn (p: ReverseProxy) with_rewrite(f: fn(Request, Request) -> Request uses sync) -> ReverseProxy
+fn (p: ReverseProxy) with_error_handler(f: fn(Request, ClientErr) -> Response uses sync) -> ReverseProxy  // Go's ErrorHandler: f(the outgoing request, the error) answers an unreachable target (a client's invalid Upgrade as Protocol) in place of the logged 502 (504 on a timeout)
 fn (p: ReverseProxy) serve(req: Request, body: BodyReader) -> Response uses net.dial
 
 fn (c: Client) open(req: Request) -> ClientStream ! ClientErr uses net.dial
@@ -2816,8 +3077,10 @@ absolute URL as its target; an https one opens a `CONNECT host:port`
 tunnel and runs TLS to the server inside it, verifying the server's
 certificate as without a proxy, and HTTP/2 when the server's ALPN picks
 it. The proxy URL's user and password become `Proxy-Authorization:
-Basic`. A proxy must be http (an https proxy for an https request is a
-`Connect` error; an https proxy for plain http is used over TLS). An
+Basic`. A proxy may be http or https: an https proxy is reached over TLS,
+its certificate verified against the proxy URL's host with the client's
+roots, and for an https request the CONNECT and then the server's TLS run
+inside that TLS connection (Go's Transport since 1.10). An
 attenuated Net (`Net.only`) must admit the proxy's address as well as
 the request's target, so a proxy cannot carry a request the Net refuses:
 `Connect` with `denied by Net.only: proxy host:port`. A proxy answering
@@ -2913,6 +3176,8 @@ fn serve_https(os: Os, r: http.Router) -> () ! Error uses (fs.read, net.listen) 
     ping_without_stream: Bool = false   // PINGs may come with no stream open
     max_connection_age: Duration = 0s   // a connection's age limit (+-10%); none
     max_connection_age_grace: Duration = 0s   // after it, the streams' time before the close; until they end
+    strict_max_concurrent_streams: Bool = false   // a client waits for a stream at the server's cap instead of dialing (ADR 0803)
+    conns_per_host: Int = 1             // a client spreads concurrent requests over up to this many connections (ADR 0803)
   }
   ```
 
@@ -3211,9 +3476,12 @@ fn (n: Number) float() -> Float ! DecodeErr  // Go's Float64
   type), as `decode` of a Float gives; an underflow (`1e-999`) is `0.0`.
 - Go's decoding into `any`, with two differences: a number without a
   fraction or exponent that fits an Int is `Int` (Go gives float64, which
-  loses ids above 2^53), any other `Num`; an object keeps its keys in the
-  order of the text, each key once at its first position with its last
-  value (as `decode` reads objects; Go's map has no order).
+  loses ids above 2^53), any other `Num`, except `-0`, which is
+  `Num(-0.0)` so a Float keeps the sign of zero and `encode` writes `-0`
+  as Go's encoding/json writes a float64 -0 (xo-lang/xo#8); an object
+  keeps its keys in the order of the text, each key once at its first
+  position with its last value (as `decode` reads objects; Go's map has
+  no order).
 - Errors are `decode`'s (`at $: invalid JSON: ...`, Go's texts).
 - Arrays and objects nest at most 10,000 deep (Go's limit, also a bound on
   hostile input): the 10,001st opening bracket is `invalid character '['
@@ -3340,7 +3608,7 @@ capability (there is nothing to pass from `main`), but a `pub` function
 that logs declares `uses log`. `configure` performs `stdio`, not `log`.
 
 ```
-pub fn debug(msg: Str, fields: Map[Str, Debug] = {}) uses log   // also info, warn, error
+pub fn debug(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller   // also info, warn, error, and Logger's; caller: core 6.6
 pub fn configure(out: Stdio, level: Level = Level.Info, format: Format = Format.Text) uses stdio
 enum Level { Debug, Info, Warn, Error }
 enum Format { Text, Json }
@@ -3411,6 +3679,15 @@ under their dotted keys. A `Group`'s Debug text is its dotted form
 (`method=GET status=200`); its Display text is an encoding the log
 functions read back on the native backends, not meant for people.
 
+A key in both a logger's `with` fields and the call's is written twice,
+`with`'s first, as log/slog's handlers write it:
+`log.with({"a": 1}).info("m", {"a": 2})` gives `... INFO m a=1 a=2` and
+`{..., "a":1,"a":2}` (owner, 2026-12-11, task #1980). A handler finds
+these in `Record.attrs: List[(Str, Value)]`, in that order;
+`Record.fields` and `Record.values` stay maps, holding the call's value
+for such a key. `attrs` is empty for a record of the package functions
+(`log.info`), whose fields are one map.
+
 Every record includes the time. A record written by the code of a
 dependency (a required module version, not the main module or a
 workspace module) names it, `<module path>@<version>` (decision 0173):
@@ -3440,7 +3717,8 @@ pub fn stderr_sink(out: Stdio) -> Sink[stdio]        // also stdout_sink
 pub fn file_sink(f: File) -> Sink[fs.write]
 pub fn conn_sink(c: Conn) -> Sink[net.dial]
 pub fn func_sink[fx: Effects](f: fn(Str) uses fx) -> Sink[fx]
-pub fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None) -> Handler[fx]   // also json_handler; level_var read per record; replace is slog's ReplaceAttr: (groups, key, value) to (key, value), None drops (decision 0799)
+pub fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None, add_source: Bool = false) -> Handler[fx]   // also json_handler; level_var read per record; replace is slog's ReplaceAttr: (groups, key, value) to (key, value), None drops (decision 0799); add_source writes Record.source
+struct Source { function: Str, file: Str, line: Int }   // Record.source: Source? (None for a record a handler or test made): the log call's site (core 6.6 CallSite)
 pub fn level_var(l: Level = Level.Info) -> LevelVar   // log/slog's LevelVar: level(), set(l), text(), parse_set(s); copies share one cell
 pub fn multi[fx: Effects](hs: List[Handler[fx]]) -> Handler[fx]
 pub fn level_range[fx: Effects](h: Handler[fx], min: Level, max: Level) -> Handler[fx]
@@ -3478,7 +3756,12 @@ the keys are `time`, `level` and `msg` first, then the fields in the
 order the record gives, a group nested where its field was, as
 log/slog's JSONHandler writes them (task #1651); a sink's error is
 not raised: the line is dropped and counted (`dropped()`), as Go's slog
-drops a handler's errors. A handled record carries `time` and
+drops a handler's errors. With `add_source`, a record with a call
+site gets slog's `source` attribute after `level`: in JSON a group
+`"source":{"function":...,"file":...,"line":N}`, in text
+`source=FILE:LINE` after the message; `file` is the path relative to
+the module root (core 6.6), a record without a site writes none, and
+`replace` sees it under the key `source`. A handled record carries `time` and
 `values`, each field as a `Value` (log/slog's `Value`): `Int`, `UInt`,
 `Float` and `Bool` by the field's static type, a string as `Str`, any
 a `Time` as `Time` and a `Duration` as `Dur`, any other type as `Any`
@@ -3488,7 +3771,7 @@ Under `xo test` the records are still kept for `testing.logs()`. Golden
 `log_handlers` (every backend, Go parity).
 
 **[later]** The current span and the
-request id (core 11.6) are not attached yet. Without `configure`, logs go
+request id (toolchain 11.6) are not attached yet. Without `configure`, logs go
 to standard error as text at `Info`.
 
 Under `xo test` (decision 0057) each test has its own log sink, starting at
@@ -3507,8 +3790,10 @@ logged in a test reaches the real standard error.
 
 **Resource budgets** (decision 0173). `task.with_budget` bounds the work
 of a call, typically a dependency's, against compute and memory denial of
-service: `cpu` is running time (time its tasks spend outside blocking
-waits, measured on the real monotonic clock, also under a `FakeClock`),
+service: `cpu` is the CPU time its tasks use
+(user and system, on each thread's CPU clock, outside blocking waits,
+also under a `FakeClock`; on wasm running time on the monotonic clock;
+Windows' thread times move in 15.6 ms ticks; decision 0805),
 `alloc` is bytes allocated, and `steps` counts loop iterations and calls,
 a deterministic unit. The budget covers every task started inside the
 call, wherever it is started, and nested budgets all apply. Code polls
@@ -3568,6 +3853,9 @@ pub fn map_concurrent[T, R, E, fx: Effects](items: List[T], limit: Int, f: fn(T)
 struct Group {}                              // handle; see core 7.1
 fn (g: Group) spawn[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
 fn (g: Group) spawn_background[E, fx: Effects](f: fn() -> () ! E uses fx) uses fx
+fn (g: Group) spawn_pinned[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
+    // g.spawn on an OS thread of its own (core 7.1, decision 0816's addendum);
+    // foreground only; send it requests on channels
 
 pub fn map_concurrent_until[T, R, E, fx: Effects](clock: Clock, d: Duration, items: List[T], limit: Int,
     f: fn(T) -> R ! E uses fx) -> List[Result[R, Timed[E]]] uses (clock, fx)
@@ -3633,7 +3921,8 @@ gets real capabilities for the effects it declares (with `clock`, `net`,
 or `proc` its clock is the real one). Many tests share a process, the
 fakes starting over for each, and a test the process does not survive
 runs again alone (decision 0235). `xo test --timeout=D` limits each
-test's real time on every backend (default 60s, 0 for none, core 9.2);
+test's CPU time on every backend, with 10 times D of real time for a
+test that waits (default 60s, 0 for none, core 9.2);
 natively the harness kills the process of a test past it.
 
 ```
@@ -3804,7 +4093,9 @@ fn (e: FakeEnv) set(name: Str, value: Str)
 fn (e: FakeEnv) set_args(args: List[Str])
 fn (s: FakeStdio) set_input(text: Str)
 fn (s: FakeStdio) set_input_bytes(data: Bytes)        // set_input for any bytes
-fn (s: FakeStdio) set_tty(width: Int)                 // the streams are terminals of width columns (0: not)
+fn (s: FakeStdio) set_tty(width: Int)                 // the streams are terminals of width columns (0: not), 24 rows
+fn (s: FakeStdio) set_size(rows: Int, cols: Int)      // terminals of that size; a change sends Signal.WindowChange
+fn (s: FakeStdio) hold_input()                        // input stays open: a read past it is Timeout under a deadline
 fn (s: FakeStdio) output() -> Str                     // everything printed to stdout
 fn (s: FakeStdio) errors() -> Str                     // everything printed to stderr
 fn (p: FakeProc) exit_code() -> Int?                  // set when exit was called
@@ -3915,7 +4206,30 @@ test "a failed purge is logged" {
 }
 ```
 
-### 8.7 Hostile peers
+### 8.7 Scaling guards
+
+```
+pub fn growth[T, E, fx: Effects](n: Int, f: fn(Int) -> T ! E uses fx, limit: Float = 24.0) -> Float ! E uses fx
+```
+
+- `growth(n, f)` is how many times longer `f(n)` takes than `f(n / 8)`:
+  about 8 for linear work, 64 for quadratic, so a scaling guard expects
+  it under 24 (`expect(testing.growth(20000, fn(n: Int) -> Int ! Str {
+  ... }).or_fault("growth")) < 24.0`). A round runs both sizes; a round
+  at or over `limit` is run again, up to 8 rounds, keeping each size's
+  fastest time. Times are the monotonic clock's, also in a test on the
+  FakeClock. When `f(n)` ran under 20 ms the answer is 0.0 (too short to
+  tell). An error of `f` is the answer's. With `XO_TEST_GUARDS=off` in
+  the process's environment `f(n)` runs once and the answer is 0.0: a
+  run that checks something else (a cache, a build) under load turns
+  the timing guards off and keeps what they check.
+- A std test asserts no fixed wall or CPU budget (`task.budget(cpu:)`,
+  `now() - start < 2s`), which `--race`, `--check=free,guard` or a
+  loaded host break: TestStdChecks refuses one unless its line or the
+  line before carries `// wall budget: REASON` (a blocked call ends
+  promptly, a speed guard at one size; task #1976).
+
+### 8.8 Hostile peers
 
 For a property that compares a module's client with the Go reference
 client against one server (decision 0764 item 9, task #1519).
@@ -4029,9 +4343,14 @@ struct Db {}                                 // handle: copies share the databas
 
 pub fn open(net: Net, driver: Str, dsn: Str,
             max_open: Int = 10, max_idle: Int = 2, max_lifetime: Duration = 30m,
+            max_idle_time: Duration = 0s,                     // Go's DB.SetMaxIdleTime
             roots: Bytes = b"", loc: time.Zone = time.utc(),   // roots: 10.8, 10.10; loc: 10.10
             server_pub_key: Bytes = b"",                      // 10.10
-            on_notice: (fn(Notice) uses sync)? = None)                  // 10.12
+            on_notice: (fn(Notice) uses sync)? = None,                  // 10.12
+            on_trace: (fn(TraceRecord) uses sync)? = None,              // 10.13
+            allowed_keys: List[Str]? = None,                   // Postgres connection string allow list; 10.8
+            max_lifetime_jitter: Duration = 0s,                // random 0..this added to max_lifetime
+            min_conns: Int = 0, min_idle_conns: Int = 0)       // pool minimums; pgxpool's
     -> Db ! SqlErr uses net.dial
 pub fn memory(schema: Str = "") -> Db ! SqlErr         // no capability, no effect
 // std/testing: fake_db(schema: Str) -> Db ! SqlErr    // same as memory(schema)
@@ -4045,7 +4364,20 @@ memory driver performs no I/O and needs no capability; it is what tests use.
 Pooling: `max_open` bounds the operations and open transactions in flight on a
 `Db`; a task over the limit waits (a cancellation point, it gets `Canceled`).
 `max_idle` and `max_lifetime` are passed to the driver (the in memory driver
-ignores them). `max_open` below 1 is `Param`.
+ignores them); a connection idle longer than `max_idle_time` (0 for none) is
+closed instead of reused, as Go's `DB.SetMaxIdleTime`. `max_open` below 1 or a
+negative `min_conns` or `min_idle_conns` is `Param`. `max_lifetime_jitter` adds
+a random duration in 0 to it to each connection's `max_lifetime`, so a pool's
+connections do not all close at once (pgxpool's `MaxConnLifetimeJitter`).
+`min_conns` and `min_idle_conns` are the minimum open and idle connections the
+pool opens at once and keeps (`pgxpool.Config.MinConns` and `MinIdleConns`).
+`allowed_keys` restricts the keys a Postgres connection string may set: `None`
+allows every key, `Some(keys)` refuses any key not listed as `Param`
+(`connection string key "k" is not in ConnStringAllowedKeys`) before any setting
+is used, with `dbname` and `database` interchangeable, the URI `ssl=true` alias
+accepted as `ssl` or `sslmode`, and an implied multi-host port list exempt
+(pgconn's `ParseConfigOptions.ConnStringAllowedKeys`); another driver refuses
+it as `Param`.
 
 Every operation on a `Db` or `Tx` declares `uses net.dial`, because the `Db`
 may be network backed. Declaring more than the in memory driver performs is
@@ -4058,7 +4390,7 @@ enum SqlValue {
   Null, Integer(n: Int), Text(s: Str), Real(f: Float), Flag(b: Bool), At(t: Time),
   Blob(b: Bytes),                    // bytea, BLOB (decision 0278)
   JsonText(s: Str),                  // json, jsonb: the JSON text
-  Array(items: List[SqlValue]),      // a one dimensional array
+  Array(items: List[SqlValue]),      // an array; a multi-dimensional one nests an Array per sub-array
 }
 pub fn null() -> SqlValue
 pub fn int(n: Int) -> SqlValue       // also str, float, bool, time
@@ -4185,7 +4517,7 @@ STDIN in the text format:
 ```
 fn (d: Db) copy_from(table: Str, columns: List[Str], rows: fn() -> List[SqlValue]? ! SqlErr uses sync) -> Int ! SqlErr uses net.dial
 fn (t: Tx) copy_from(...) -> Int ! SqlErr uses net.dial
-fn quote_ident(name: Str) -> Str                   // "name", a double quote doubled
+fn quote_ident(name: Str) -> Str                   // "name", a double quote doubled, U+0000 dropped (pgx's Identifier.Sanitize)
 ```
 
 `rows` is called until it returns `None`; each row is a list of values in
@@ -4409,7 +4741,7 @@ Expressions: columns, literals, `$n`, `+ - * /`, `= != <> < <= > >=`, `AND`,
 grouping, or subqueries. Reads inside a transaction see its own
 writes; reads outside see the last commit. A write through `query` that
 fails changes nothing, like one through `exec`.
-Results of a `Db` are not recorded by record and replay (core 11.3) yet.
+Results of a `Db` are not recorded by record and replay (toolchain 11.3) yet.
 
 ### 10.7 Drivers written in Xo
 
@@ -4427,7 +4759,7 @@ interface DriverConn[fx: Effects] {
   fn copy_from(self, table: Str, columns: List[Str], rows: fn() -> List[SqlValue]? ! SqlErr uses sync) -> Int ! SqlErr uses (net.dial, fx)
   fn prepare(self, q: Str) -> DriverStmt[fx]? ! SqlErr uses (net.dial, fx)   // None: no server statements
   fn close(self) uses (net.dial, fx)
-  fn is_broken(self) -> Bool                       // dropped from the pool when true
+  fn is_broken(self) -> Bool uses fx                // dropped from the pool when true (broken or not idle)
   fn wait_notification(self) -> Notification ! SqlErr uses (net.dial, fx)   // 10.12; Driver when none
   fn notices(self) -> List[Notice]                 // 10.12; the notices since the last call
   fn pipeline(self, batches: List[List[BatchQuery]], in_tx: Bool) -> List[Result[List[DriverResult], SqlErr]] ! SqlErr uses (net.dial, fx)   // 10.13; Driver when none
@@ -4458,7 +4790,8 @@ interface DriverCursor[fx: Effects] {            // the rest of a result on the 
 }
 
 pub fn open_driver[fx: Effects](net: Net, d: Driver[fx], dsn: Str, max_open: Int = 10, max_idle: Int = 2,
-                   max_lifetime: Duration = 30m, on_notice: (fn(Notice) uses sync)? = None) -> Db[fx] ! SqlErr uses (net.dial, fx)
+                   max_lifetime: Duration = 30m, max_idle_time: Duration = 0s,
+                   on_notice: (fn(Notice) uses sync)? = None) -> Db[fx] ! SqlErr uses (net.dial, fx)
 ```
 
 **Column types** (decision 0609, Go's `Rows.ColumnTypes`):
@@ -4494,14 +4827,18 @@ the Go backend a driver bound with `use go` reports none.
   names (a package global). std/sql gives it the pool: `max_open`
   permits (each operation and open transaction holds one; waiting is a
   cancellation point), at most `max_idle` idle connections, each closed
-  once older than `max_lifetime` (on the monotonic clock). An operation
+  once older than `max_lifetime` or idle longer than `max_idle_time` (on
+  the monotonic clock). An operation
   takes an idle connection or connects, runs, and gives it back; a
   connection whose `is_broken` is true is closed instead, and an idle
   one is asked again before it is reused (the MySQL driver then checks
   that nothing, not even the end of the stream, waits on its socket, as
   go-sql-driver's connCheck, so a connection the server closed after
   `wait_timeout` is dropped and another taken). A transaction
-  holds one connection from `begin` to `commit` or `rollback`.
+  holds one connection from `begin` to `commit` or `rollback`. Closing a
+  `Conn` with a cursor's rows unread or a transaction still open destroys
+  its connection rather than returning it idle, as pgxpool's
+  `Conn.Release`: the next acquire connects anew.
 - `open_driver` connects once (a `ping`) before it returns, so a wrong
   password or host fails there. `close` closes the idle connections;
   later operations are `Closed`.
@@ -4557,12 +4894,16 @@ outside the lists fails with `Conn("dial ...: denied by Net.only")`).
 
 ```
 pub fn open(net: Net, driver: Str, dsn: Str, max_open: Int = 10, max_idle: Int = 2,
-            max_lifetime: Duration = 30m, roots: Bytes = b"") -> Db ! SqlErr uses net.dial
+            max_lifetime: Duration = 30m, max_idle_time: Duration = 0s,
+            roots: Bytes = b"", on_notice: ..., on_trace: ...,
+            allowed_keys: List[Str]? = None, max_lifetime_jitter: Duration = 0s,
+            min_conns: Int = 0, min_idle_conns: Int = 0) -> Db ! SqlErr uses net.dial
 ```
 
 `roots` is PEM: the certificates trusted instead of the system's for
 `verify-ca` and `verify-full` (a managed database's CA bundle, read by
-the caller with `Fs`). `open` connects once and checks the server
+the caller with `Fs`). `allowed_keys` (10.1) and the pool arguments apply to
+this driver. `open` connects once and checks the server
 (`ping`) before it returns, so a wrong password or host fails at `open`.
 
 **Connection strings** (pgx's `ParseConfig`): a URL
@@ -4574,13 +4915,18 @@ port=5432 user=app password='x y' dbname=app sslmode=require`. Keys:
 `/var/run/postgresql` dials `unix:/var/run/postgresql/.s.PGSQL.5432`),
 `port` (5432), `user` (required: no environment is read), `password`,
 `dbname` (the user name), `sslmode`, `connect_timeout` (seconds, 0 for
-none), `application_name`, `search_path`, `timezone`, and
+none), `sslnegotiation`, `channel_binding`, `require_auth`, `application_name`, `search_path`, `timezone`, and
 `options`, and any other key are sent as startup parameters (run time
 settings, as pgx does: `statement_timeout=5s`). `sslrootcert`, `sslcert`,
 `sslkey`, `sslpassword`, `sslcrl`, `passfile`, `service`, and
 `servicefile` name files or secrets kept elsewhere and are `Param`. The
 driver also sends `client_encoding=UTF8`, `TimeZone=UTC`, and
-`DateStyle=ISO`.
+`DateStyle=ISO`. `channel_binding` is `disable`, `prefer` (default) or
+`require`; `require_auth` is libpq's list of accepted authentication
+methods (`password`, `md5`, `gss`, `sspi`, `scram-sha-256`, `oauth`,
+`none`, comma separated, or negated with `!`); `sslnegotiation=direct`
+starts TLS at once with no SSLRequest (PostgreSQL 17), offering ALPN
+`postgresql`.
 Nothing comes from `PG*` variables or `~/.pgpass`: configuration is the
 string and the arguments (read variables with `Env` and build the
 string). The password never appears in errors, logs, or `Debug` of a
@@ -4599,15 +4945,27 @@ handshake on the same connection), by `sslmode`:
 | `verify-full` (default) | always | the chain and the host name |
 
 A Unix socket never uses TLS, whatever `sslmode` says (pgx). Authentication: trust, cleartext password, MD5, and
-SCRAM-SHA-256; a server that asks for another method (GSSAPI, SSPI,
-SCRAM-SHA-256-PLUS only) is `Conn("unsupported authentication method
-...")`.
+SCRAM-SHA-256, and over TLS SCRAM-SHA-256-PLUS with the
+`tls-server-end-point` channel binding (RFC 5929: the hash of the
+server's leaf certificate under its signature algorithm, SHA-256 for
+MD5 or SHA-1 signatures): `channel_binding=require` refuses plaintext,
+a method other than SCRAM-PLUS, or a certificate whose signature
+algorithm has no hash, and `prefer` upgrades to SCRAM-PLUS when the
+server offers it; `disable` sends ordinary SCRAM-SHA-256. `require_auth`
+refuses any method not on its list before credentials are sent and
+requires an authentication exchange unless `none` is allowed; a server
+that asks for another method (GSSAPI, SSPI, OAUTHBEARER) is
+`Conn("unsupported authentication method ...")`.
 
 **Statements.** `$1`, `$2`, ... are Postgres's own placeholders. A
 statement without arguments runs with the simple query protocol, so
 `exec` takes a `;` separated script (a schema); with arguments it is
 one statement on the extended protocol (Parse, Bind, Execute, Sync, an
-unnamed statement each time; `prepare` makes a named one, 10.3).
+unnamed statement each time; `prepare` makes a named one, 10.3). The
+Bind message's parameter count is 16 bits, so a call with more than
+65535 arguments fails with `Driver("extended protocol limited to 65535
+parameters")` before anything is sent, as pgconn's, and the connection
+stays usable.
 Results are read whole into `List[Row]`. `query` of a script gives its
 first result set and `query_all` every one (before decision 0648 stage
 D, `query` gave the last).
@@ -4618,8 +4976,11 @@ held from `begin` to its end; a statement that fails inside a
 Postgres transaction aborts it (later statements are
 `Server("25P02", ...)` until `rollback`), unlike the in memory driver.
 
-**Pool.** `max_open` connections at most, `max_idle` kept open when
-unused, each closed after `max_lifetime`. A connection that fails at
+**Pool.** `max_open` operations in flight at most, `max_idle` kept open when
+unused, each closed after `max_lifetime` plus a random `max_lifetime_jitter`,
+with at least `min_conns` open and `min_idle_conns` idle opened at start and
+after closures (pgxpool's `MinConns`, `MinIdleConns`, `MaxConnLifetimeJitter`).
+A connection that fails at
 the socket or protocol level is dropped, and the operation fails with
 `Conn`; operations are not retried (a write may have run).
 
@@ -4673,7 +5034,12 @@ Parameters are sent in text format with the type left to the server
 `Real` as their decimal text (`NaN`, `Infinity`), `Flag` as `true` or
 `false`, `At` as RFC 3339 with nanoseconds, `JsonText` as is, `Array`
 as an array literal (`{1,2,NULL}`, elements quoted as Postgres
-requires). A UUID parameter is `sql.str(id)` or `sql.uuid(u)`: the server converts it.
+requires; an `Array` of `Array`s as a multi-dimensional one,
+`{{1,2},{3,4}}`). A multi-dimensional array column reads as nested
+`Array`s, one per sub-array (task #1776); one with explicit bounds
+(`[1:2]={1,2}`) reads as Text. By design, arrays use the comma: the
+custom element delimiter pgx supports is only Postgres's `box` type's,
+which std/sql has no type for. A UUID parameter is `sql.str(id)` or `sql.uuid(u)`: the server converts it.
 
 The typed readers (decision 0679) parse the server's text as pgx's
 pgtype does, each with an `_opt` form for NULL, and their parameters
@@ -4918,12 +5284,18 @@ cancellation point) and holds them until `close` (Go's `DB.Conn`, pgxpool's
 `Acquire` and `Release`): every call runs on that connection, so session
 state (`SET`, temporary tables, `LISTEN`) stays from one call to the next.
 A transaction begun on it keeps the connection when it ends; a statement
-prepared on it is closed with it. `close` rolls back a transaction begun
-on the Conn and still open, runs `UNLISTEN *` when the Conn listened, and
-gives the connection back; a second `close` does nothing, and any other
+prepared on it is closed with it. `close` gives the connection back: one
+still in a transaction begun on the Conn, or with a cursor's rows unread,
+is destroyed rather than pooled, as pgxpool's `Release` destroys it, and
+its `Release` trace record carries the statement that left it (`query`)
+and the error `not idle` (decision xw #815 C), and
+an idle one runs `UNLISTEN *` first when the Conn listened; a second `close` does nothing, and any other
 call after it is `Closed` (Go's `ErrConnDone`; as a closed `Stmt`'s, not
 a new variant that would break an exhaustive match). On the in memory driver a `Conn` runs on the
 `Db`. A `Conn` is used by one task at a time, as pgx's.
+A raw `BEGIN` through `Db.exec` does not hold a transaction: the
+connection is closed at release and the server rolls the transaction back,
+so the next statement runs in autocommit; use `Db.begin` or a `Conn`.
 
 `listen` and `unlisten` run `LISTEN` and `UNLISTEN` with the channel quoted
 (`quote_ident`). `wait_notification` (pgx's `Conn.WaitForNotification`)
@@ -4995,6 +5367,7 @@ struct PoolStats {
   acquire_count: Int, acquire_time: Duration,
   wait_count: Int, wait_time: Duration, canceled_acquire_count: Int,
   new_conns: Int, max_idle_closed: Int, max_lifetime_closed: Int,
+  max_idle_time_closed: Int,
 }
 enum TraceOp { Connect, Acquire, Release, Query, Exec, Prepare, BatchQuery, Batch, CopyFrom }
 struct TraceRecord {
@@ -5028,7 +5401,11 @@ are `Exec` records, as pgx traces them. A batch or pipeline gives a
 each has the call's start and length), then one `Batch` with the sum of
 the counts and the first failed batch's error. Like `on_notice` the
 handler is pure and keeps records through a Mutex or a Chan; it runs on
-the task of the operation. A backend registered from Go (the Go backend's
+the task of the operation. A `Release` record's `query` is "" and its
+`err` None, except when the pool destroys the connection for not being
+idle (a transaction open or a cursor's rows unread): then `query` is the
+last statement that finished on it and `err` is `not idle` (decision xw
+#815 C). A backend registered from Go (the Go backend's
 `sql.open` drivers) counts and traces nothing.
 
 ---
@@ -5318,6 +5695,11 @@ pub fn sign_pss(r: Rand, k: PrivateKey, h: Hash, msg: Bytes) -> Bytes ! KeyErr u
 pub fn sign_raw_ecdsa(r: Rand, k: PrivateKey, h: Hash, msg: Bytes) -> Bytes ! KeyErr uses rand
 pub fn ecdsa_sign_digest(r: Rand, k: PrivateKey, digest: Bytes) -> Bytes ! KeyErr uses rand  // Go's SignASN1 over a caller's digest
 pub fn ecdsa_verify_digest(k: PublicKey, digest: Bytes, sig: Bytes) -> Bool                   // Go's VerifyASN1
+pub struct Signer {}                                     // Go's crypto.Signer (task #1733): a key in a KMS or HSM
+pub fn signer(public_key: PublicKey, sign: fn(Rand, Hash?, Bytes, Bool) -> Bytes ! Str uses rand) -> Signer
+pub fn signer_of(k: PrivateKey) -> Signer                // k signs the digest it is given
+pub fn (s: Signer) public_key() -> PublicKey
+pub fn (s: Signer) sign(r: Rand[rand], h: Hash?, data: Bytes, pss: Bool) -> Bytes ! Str uses rand  // the digest under h (Ed25519: h None, the data), DER for ECDSA
 pub fn sign_pss_digest(r: Rand, k: PrivateKey, h: Hash, digest: Bytes, salt_len: Int = -1) -> Bytes ! KeyErr uses rand  // Go's SignPSS
 pub fn verify_pss_digest(k: PublicKey, h: Hash, digest: Bytes, sig: Bytes, salt_len: Int = 0) -> Bool                  // Go's VerifyPSS
 pub fn sign_pkcs1v15_digest(k: PrivateKey, h: Hash?, digest: Bytes) -> Bytes ! KeyErr   // Go's SignPKCS1v15; None: unpadded
@@ -5735,6 +6117,10 @@ fix. Letter patterns and `%` codes from other languages (`{yyyy}`,
 form (decision 0087).
 Names are English only; locales are out of scope. Parsing accepts exactly
 the layout (no guessing between formats); a two digit year is not offered.
+A parsed instant is refused (`ParseErr`) only when its whole seconds are
+outside -9223372035 to 9223372035 inclusive: both endpoints parse, as Go's
+`time.Parse` reads them, and one second past either is an error. Formatting
+is not range limited.
 
 ### 13.4 Decided points
 
@@ -6162,7 +6548,7 @@ digits, `.`, `_`, and `-`, so no quoting can break it.
 
 A command's `version` usually comes from a constant stamped by the build:
 `const VERSION: Str = "dev"` in the main module and `xo build --stamp
-VERSION=1.4.0` (core 10.1, decision 0165) make `tool --version` print
+VERSION=1.4.0` (toolchain 10.1, decision 0165) make `tool --version` print
 `tool 1.4.0`.
 ---
 
@@ -6175,12 +6561,17 @@ stream is a terminal, its width, and input without echo are `Stdio`
 methods (3.6).
 
 ```
-struct Painter { on: Bool }       // wraps text in ANSI styles when on
+struct Painter { on: Bool, level: ColorLevel = ColorLevel.TrueColor }  // wraps text in ANSI styles when on
 
 pub fn color_enabled(out: Stdio, env: Env) -> Bool uses (stdio, env)
 pub fn painter(out: Stdio, env: Env) -> Painter uses (stdio, env)
 fn (p: Painter) bold(s: Str) -> Str   // also dim, underline, red, green, yellow, blue, magenta, cyan, gray
 pub fn strip(s: Str) -> Str           // s without ANSI escape sequences
+
+enum Align { Left, Right, Center }
+pub fn cells(s: Str, ambiguous_wide: Bool = false) -> Int
+pub fn clip(s: Str, cols: Int, tail: Str = "…", ambiguous_wide: Bool = false) -> Str
+pub fn pad(s: Str, cols: Int, align: Align = Align.Left, ambiguous_wide: Bool = false) -> Str
 ```
 
 - `color_enabled`: `NO_COLOR` set and not empty is off (no-color.org);
@@ -6195,6 +6586,19 @@ pub fn strip(s: Str) -> Str           // s without ANSI escape sequences
 - `strip` removes CSI sequences (`ESC [`, parameters, one final byte in
   `@` to `~`) and any other `ESC x` pair; text whose stripping would cut a
   UTF-8 sequence is returned unchanged.
+- `cells`, `clip` and `pad` (2026-12-11, decision 0811 stage 2) measure
+  text in terminal columns, as Go programs do with rivo/uniseg's
+  StringWidth: the escapes `strip` removes count nothing, and each
+  grapheme cluster counts `grapheme.cluster_width`'s 0, 1 or 2 (101).
+  `ambiguous_wide` counts East Asian Ambiguous runes (Greek, Cyrillic,
+  box drawing, `…`) as 2, as terminals in CJK locales show them. `clip`
+  returns `s` when it fits, else cuts between clusters (never inside an
+  accent, flag or emoji sequence), keeps every escape so a style still
+  closes, ends with `tail`, and takes exactly `cols` columns: a wide
+  cluster that would straddle the edge becomes a space. A tail wider than
+  `cols` is left out; `cols` at or under 0 gives `""`. `pad` adds spaces
+  to `cols` columns (Center puts the odd one on the right) and returns
+  `s` when it is already as wide.
 
 ```
 fn report(out: Stdio, env: Env, failed: Int) uses (stdio, env) {
@@ -6276,8 +6680,268 @@ pub fn vt100() -> EscapeCodes
   them).
 - A Port write that fails returns `Io` and keeps the editor's state
   where Go's does.
+- The editor reads keys with `decode_key` (15.2; task #2230) and keeps
+  x/term's handling of the escape sequences it does not know: such a
+  sequence ends at its first letter or `~` (`ESC O A` is an unknown key,
+  then the text `A`).
+
+### 15.2 Key events
+
+Status: implemented on every backend (decision 0822 stage 1, task
+#2230, 2026-12-14). The tables follow gdamore/tcell v2.13.10's input.go
+and charmbracelet/x/input v0.3.7; their test vectors are ported.
+
+```
+pub struct Mods { pub shift: Bool, pub alt: Bool, pub ctrl: Bool }   // each false by default
+pub enum MouseButton { None, Left, Middle, Right }
+pub enum MouseAction { Press, Release, Drag, Move, WheelUp, WheelDown, WheelLeft, WheelRight }
+pub struct MouseEvent { pub button: MouseButton, pub action: MouseAction, pub row: Int, pub col: Int, pub mods: Mods }
+pub enum Key {
+  Rune(r: Rune, mods: Mods), Enter(mods: Mods), Tab(mods: Mods), Backspace(mods: Mods), Escape,
+  Up(mods: Mods), Down(mods: Mods), Left(mods: Mods), Right(mods: Mods),
+  Home(mods: Mods), End(mods: Mods), PageUp(mods: Mods), PageDown(mods: Mods),
+  Insert(mods: Mods), Delete(mods: Mods), F(n: Int, mods: Mods),
+  Paste(text: Str), Mouse(m: MouseEvent), Focus(gained: Bool), Unknown(seq: Bytes)
+}
+pub fn decode_key(b: Bytes, at: Int) -> (Key, Int)?
+struct KeyReader {}
+pub fn key_reader(io: Stdio, esc_wait: Duration = Duration.from_millis(50)) -> KeyReader
+fn (var r: KeyReader) next(clock: Clock) -> Key? ! IoErr uses (stdio, clock)
+```
+
+- `decode_key(b, at)` is the event at `b[at..]` and where the next one
+  starts; `None` when nothing is there or only the start of one (a lone
+  Esc, a CSI without its final byte, a rune cut short, a paste without
+  its end). It is pure over `Bytes`, for any byte source.
+- Text is `Rune`; the C0 controls are ctrl keys (Ctrl-A is
+  `Rune('a', ctrl)`, NUL is Ctrl-Space, 28 to 31 are Ctrl-\ ] ^ _), CR is
+  `Enter`, Tab `Tab`, 127 `Backspace` and 8 `Backspace` with ctrl. An Esc
+  before a key adds Alt to it (`ESC a`, `ESC ESC [A`).
+- CSI and SS3: the cursor keys, Home and End with xterm's modifier
+  parameter (`ESC [1;5A` is ctrl-Up; shift 1, alt 2, ctrl 4 plus 1; the
+  Meta bit is dropped), `ESC [Z` shift-Tab, `ESC [n~` for Home, Insert,
+  Delete, End, PageUp, PageDown and F1 to F20 with a modifier, rxvt's
+  `ESC [n^` (ctrl) and `ESC [n@` (ctrl shift), SS3 and `ESC [1;mP` to
+  `S` for F1 to F4 (a bare `ESC [R` is a cursor report's shape:
+  Unknown), xterm's modifyOtherKeys `ESC [27;m;code~`.
+- `ESC [200~ ... ESC [201~` is one `Paste`; `ESC [I` and `ESC [O` are
+  `Focus`; `ESC [< b;x;y M` (or `m`, a release) is `Mouse`, with `row`
+  and `col` from 0. X10 mouse reports, kitty's `CSI ... u` forms (decision
+  0822: later), private markers and a CSI over 64 bytes are `Unknown`, as
+  is a byte that is not UTF-8. An Esc inside a CSI ends it (Unknown) and
+  starts a new sequence (ECMA-48 5.3.1).
+- `KeyReader.next` reads `io` (in raw mode) until a whole event is
+  buffered. With the start of a sequence buffered it reads with a
+  deadline `esc_wait` away (`Stdio.set_read_deadline`, cleared after);
+  when it passes, or the input ends, the bytes decode as they stand: a
+  lone Esc is `Escape`, `ESC [` alone is Alt-`[`. A paste waits for its
+  end. `None` at the end of input with nothing buffered.
+
+
+### 15.3 Screen control and color
+
+Status: implemented on every backend (decision 0822 stage 2, task #2231,
+2026-12-14). xterm's ctlseqs; the 256 color conversion is xterm's cube
+and gray ramp as charmbracelet/x/ansi and termenv convert.
+
+```
+pub fn move_to(row: Int, col: Int) -> Bytes      // 1-based, CSI row;col H
+pub fn move(rows: Int, cols: Int) -> Bytes       // CSI A/B/C/D; negative is up or left, 0 nothing
+pub fn clear_screen() -> Bytes                   // CSI 2J then CSI H
+pub fn clear_line() -> Bytes                     // CSI 2K
+pub fn clear_to_end() -> Bytes                   // CSI 0J
+pub fn alt_screen(on: Bool) -> Bytes             // CSI ?1049h / l
+pub fn cursor_visible(on: Bool) -> Bytes         // CSI ?25h / l
+pub fn scroll_region(top: Int, bottom: Int) -> Bytes   // CSI top;bottom r; 0, 0 is CSI r
+pub enum Color { Default, Ansi(n: Int), Indexed(n: Int), Rgb(r: Int, g: Int, b: Int) }
+pub struct Style { pub fg: Color, pub bg: Color, pub bold: Bool, pub dim: Bool, pub italic: Bool,
+                   pub underline: Bool, pub reverse: Bool, pub strike: Bool }   // Default and false by default
+pub enum ColorLevel { None, Basic, Indexed, TrueColor }
+pub fn color_level(out: Stdio, env: Env) -> ColorLevel uses (stdio, env)
+fn (s: Style) sgr(level: ColorLevel) -> Bytes
+fn (p: Painter) fg(c: Color, s: Str) -> Str
+fn (p: Painter) bg(c: Color, s: Str) -> Str
+fn (p: Painter) style(st: Style, s: Str) -> Str
+```
+
+- `color_level`: None when NO_COLOR is set and not empty, TERM is dumb,
+  or standard output is not a terminal; FORCE_COLOR or CLICOLOR_FORCE
+  (set, not empty, not "0") color a non-terminal, and FORCE_COLOR=2 is at
+  least Indexed, 3 TrueColor (chalk's levels). Otherwise COLORTERM
+  truecolor or 24bit is TrueColor, a TERM ending in `-256color` Indexed,
+  anything else Basic.
+- `sgr` sets the style from a reset (`CSI 0;...m`): bold 1, dim 2,
+  italic 3, underline 4, reverse 7, strike 9, then the colors. A color the
+  level lacks is downgraded: Rgb to the nearest of the cube (16 to 231)
+  or the gray ramp (232 to 255), Indexed or Rgb to the nearest of the 16
+  (xterm's colors, squared distance); None drops the colors and keeps
+  the attributes (no-color.org asks only for no color). Ansi 0 to 7 is
+  30 to 37 (40 to 47 behind), 8 to 15 is 90 to 97 (100 to 107); values
+  out of range are clamped.
+- `painter` sets `level` from `color_level`; `fg`, `bg` and `style` wrap
+  `s` in the style and a reset (`CSI 0m`), and return `s` unchanged when
+  the painter is off or `s` is empty.
+
+
+### 15.4 The cell buffer
+
+Status: implemented on every backend (decision 0822 stage 2, owner pick
+6b, task #2231, 2026-12-14): tcell's Screen in shape, as bytes for the
+program to write.
+
+```
+pub struct Cell { pub text: Str = " ", pub style: Style = Style{} }
+struct Screen {}
+pub fn new_screen(rows: Int, cols: Int) -> Screen
+fn (s: Screen) rows() -> Int
+fn (s: Screen) cols() -> Int
+fn (s: Screen) cell(row: Int, col: Int) -> Cell
+fn (var s: Screen) put(row: Int, col: Int, text: Str, style: Style) -> Int
+fn (var s: Screen) fill(top: Int, left: Int, bottom: Int, right: Int, text: Str, style: Style)
+fn (var s: Screen) clear()
+fn (var s: Screen) resize(rows: Int, cols: Int)
+fn (var s: Screen) invalidate()
+fn (var s: Screen) set_cursor(at: (Int, Int)?)
+fn (var s: Screen) render(level: ColorLevel) -> Bytes
+```
+
+- Rows and columns count from 0. A cell holds one grapheme cluster
+  (std/grapheme); a wide one (2 columns) also takes the next cell, which
+  holds `""`. Writing over either half of a wide cluster blanks the
+  other. `put` writes text cluster by cluster, drops controls and
+  clusters of width 0, stops at the right edge (a wide cluster that does
+  not fit is not drawn) and returns the columns taken.
+- `render` returns what brings the terminal from the last render to the
+  cells now, in one `Bytes` for one write: the cursor hidden while
+  drawing; the whole screen (`CSI 0m`, `CSI 2J`, every cell) the first
+  time and after `resize` or `invalidate`; otherwise only the changed
+  cells, with a cursor move only where a run of them starts and an SGR
+  (`Style.sgr(level)`) only where the style changes; then `CSI 0m`, and
+  the cursor moved to `set_cursor`'s cell and shown, or left hidden with
+  `None`.
+- `resize` keeps the cells that fit (a wide cluster cut at the new edge
+  becomes a space) and redraws in full; a size below 1 is 1. Call it on
+  `Signal.WindowChange` with `Stdio.size`.
+
+### 15.5 Mouse, focus and suspend
+
+Status: implemented on every backend (decision 0822 stage 3, task
+#2232, 2026-12-14).
+
+```
+enum MouseMode { Off, Clicks, Drag, Motion }
+fn mouse(io: Stdio, mode: MouseMode, focus: Bool = false) -> Bool uses stdio
+fn suspend(io: Stdio, proc: Proc) -> () ! ProcErr uses (stdio, proc)
+```
+
+- `mouse` is `Stdio.mouse_mode` with names: Clicks is mode 1000, Drag
+  1002, Motion 1003, always in SGR's encoding; `decode_key` returns the
+  reports as `Key.Mouse` and focus changes as `Key.Focus`. The runtime
+  turns them off on every way out.
+- `suspend` stops the program as Ctrl-Z would in cooked mode (raw input
+  reads Ctrl-Z as the byte 26, so the program calls it): the terminal is
+  restored (`Stdio.pause_modes(true)`), the process sends itself SIGSTOP,
+  and when a shell's `fg` continues it the modes come back before it
+  returns, so the program redraws next. Windows has no stop: the
+  `ProcErr` is returned with the modes back.
+- `Signal.TerminalStop` (SIGTSTP) and `Signal.Continue` (SIGCONT), for
+  `Proc.notify`: a program subscribed to TerminalStop is not stopped by
+  Ctrl-Z in cooked mode or `kill -TSTP`, and can call `suspend` itself;
+  Continue arrives after any stop ends. Windows has neither.
 
 ---
+
+### 15.6 std/term/vt (decisions 0827, 0828)
+
+Status: implemented (decision 0827 accepted 2026-12-16; API task #2324,
+port task #2323; amended by 0828, task #2333). A terminal emulator: a port
+of `github.com/charmbracelet/x/vt` v0.1.0 (MIT; THIRD_PARTY_NOTICES),
+matched byte for byte to that library's output on six recorded programs
+(std/term/testdata/term_vt/), its differences from xterm included except
+where decision 0828 says otherwise. The library's Go tests are ported to
+std/term/vt_test.xo.
+
+```
+pub fn new(rows: Int, cols: Int) -> Emulator           // DEFAULT_SCROLLBACK lines of scrollback
+fn (var e: Emulator) write(b: Bytes)                    // the program's output; sequences may split across calls
+fn (var e: Emulator) replies() -> Bytes                 // replies and sent input since the last call; the caller drains it
+fn (var e: Emulator) set_events(on: Bool)               // record events (default off); on keeps every one until events() drains
+fn (var e: Emulator) events() -> List[Event]            // bell, title, alternate screen, modes, colors, in order
+fn (var e: Emulator) resize(rows: Int, cols: Int)       // no reflow
+fn (e: Emulator) rows() -> Int
+fn (e: Emulator) cols() -> Int
+fn (e: Emulator) text() -> Str                          // trailing spaces and empty lines dropped
+fn (e: Emulator) render() -> Str                        // with SGR and OSC 8
+fn (e: Emulator) cell(row: Int, col: Int) -> Cell?      // from 0
+fn (e: Emulator) cursor() -> Cursor
+fn (e: Emulator) alt_screen() -> Bool
+fn (e: Emulator) title() -> Str
+fn (var e: Emulator) set_scrollback(lines: Int)
+fn (e: Emulator) scrollback_len() -> Int
+fn (e: Emulator) scrollback_text(i: Int) -> Str         // i from 0, the oldest
+fn (e: Emulator) scrollback_render(i: Int) -> Str
+fn (e: Emulator) scrollback_cell(i: Int, col: Int) -> Cell?   // past a line's end: the blank width-1 cell
+fn (e: Emulator) scrollback_texts(from: Int, to: Int) -> List[Str]   // [from, to), clamped
+fn (var e: Emulator) clear_scrollback()
+fn (var e: Emulator) send(k: term.Key)                  // encoded as the terminal's modes ask, into replies
+fn (var e: Emulator) send_text(text: Str)
+fn (var e: Emulator) set_default_colors(fg: term.Color, bg: term.Color, cursor: term.Color)
+fn (var e: Emulator) set_palette(n: Int, c: term.Color)
+fn (e: Emulator) draw(s: term.Screen, top: Int, left: Int) -> term.Screen
+pub const DEFAULT_SCROLLBACK: Int = 10000
+
+struct Cell { text: Str = " ", width: Int = 1, style: CellStyle, link: Link }
+struct CellStyle { fg, bg, underline_color: term.Color, underline: Underline, bold, dim, italic,
+                   blink, rapid_blink, reverse, conceal, strike: Bool }
+fn (s: CellStyle) term_style() -> term.Style
+enum Underline { None, Single, Double, Curly, Dotted, Dashed }
+struct Link { url: Str, params: Str }
+struct Cursor { row: Int, col: Int, hidden: Bool, shape: CursorShape, blink: Bool }
+enum CursorShape { Block, Underline, Bar }
+enum Event { Bell, Title(text: Str), IconName(text: Str), WorkingDirectory(url: Str), AltScreen(on: Bool),
+             CursorVisible(on: Bool), CursorShape(shape: CursorShape, blink: Bool),
+             ForegroundColor(c: term.Color?), BackgroundColor(c: term.Color?), CursorColor(c: term.Color?),
+             Mode(n: Int, private: Bool, on: Bool) }
+```
+
+- Positions are (row, col) from 0, rows first as `term.new_screen`.
+- A wide character's cell has width 2; the cell after it width 0 and
+  empty text.
+- `Emulator` is a value that one task owns.
+- `events` returns what the program asked of the terminal in order: vt's
+  callbacks as values. Recording is off by default: nothing is queued until
+  `set_events(true)`, then every event is kept until `events()` drains it
+  (decision 0828). A color event carries the new color (the default on a
+  reset, OSC 110, 111, 112); a Mode event's private is a DEC (`?`) mode. A
+  caller that turns events on drains them; the queue is not capped.
+- `replies` returns what the terminal sent to the program: replies to
+  queries and `send`/`send_text` input interleaved; the caller drains it
+  (vt's blocking Read is the back pressure; the queue is not capped).
+- `send` encodes a `term.Key` as the terminal's modes ask, into the
+  `replies` queue: application cursor keys (?1), application keypad (?66),
+  bracketed paste (?2004), focus events (?1004) and mouse tracking (?9,
+  ?1000, ?1001, ?1002, ?1003) in X10 or SGR (?1006) encoding. It is
+  `decode_key`'s inverse; a key the modes do not report sends nothing.
+- `set_default_colors` sets the colors OSC 10, 11 and 12 queries answer
+  and 110, 111 and 112 reset to. `set_palette` sets palette entry 0 to 255,
+  which OSC 4 queries answer and sets; `CellStyle.term_style` is the closest
+  `term.Style` for drawing on a `term.Screen`, which `draw` paints into.
+- OSC and DCS strings decode UTF-8 as xterm does (decision 0828): a 0x9c
+  byte that continues a UTF-8 sequence is text, not ST; a 0x9c outside a
+  sequence still ends the string. This is the port's one deliberate
+  divergence from vt v0.1.0, which ends the string at the 0x9c.
+- SO and SI are ignored, as in vt v0.1.0 (it never registers the C0 codes).
+  Where vt v0.1.0 panics on terminal input (after DECSTBM with a bottom past
+  the screen and a resize), the port returns a screen and does not fault
+  (decision 0828).
+- Text widths come from `std/grapheme` instead of uniseg/runewidth, except
+  that a cluster led by an emoji modifier (U+1F3FB to U+1F3FF) is width 2 as
+  vt measures it with displaywidth (std/grapheme counts it 0). A write
+  flushes the pending grapheme cluster when the write ends, as vt's Write
+  does. The oracle captures live below the test file
+  (std/term/testdata/term_vt/) as `embed` requires, and compare cells'
+  widths, links with their params, and the events as well as text, render,
+  scrollback and replies.
 
 ## 16. std/csv
 
@@ -7229,6 +7893,7 @@ struct ConnState {                                 // Go's ConnectionState
   negotiated_protocol: Str, negotiated_protocol_is_mutual: Bool = true, server_name: Str
   peer_certificates: List[x509.Certificate], verified_chains: List[List[x509.Certificate]]
   signed_certificate_timestamps: List[Bytes] = [], ocsp_response: Bytes = b"", tls_unique: Bytes = b"", ech_accepted: Bool = false
+  hello_retry_request: Bool = false               // Go 1.24's HelloRetryRequest: sent (server) or received (client)
 }
 fn (t: TlsConn) state() -> ConnState
 fn cipher_suite_name(id: Int) -> Str               // Go's CipherSuiteName
@@ -7299,6 +7964,7 @@ fn (d: Dialer) dial(net: Net, addr: Str) -> TlsConn ! NetErr uses net.dial
 struct ClientHelloInfo {
   cipher_suites: List[Int], server_name: Str, supported_curves: List[Int], supported_points: List[Int]
   signature_schemes: List[Int], supported_protos: List[Str], supported_versions: List[Int], extensions: List[Int]
+  hello_retry_request: Bool = false               // Go 1.24's: this hello answered a HelloRetryRequest (get_certificate after a retry)
   local_addr: Str, remote_addr: Str
 }
 fn (i: ClientHelloInfo) supports_certificate(cert: TlsCert) -> () ! TlsErr
@@ -7325,6 +7991,8 @@ fn (t: TlsConn) err() -> TlsErr?
 fn (t: TlsServerConn) err() -> TlsErr?
 fn (c: TlsCert) with_ocsp_staple(staple: Bytes) -> TlsCert
 fn (c: TlsCert) with_signed_certificate_timestamps(scts: List[Bytes]) -> TlsCert
+fn (c: TlsCert) leaf() -> x509.Certificate?      // Go's Certificate.Leaf (X509KeyPair fills it since Go 1.23)
+fn (c: TlsCert) chain() -> List[x509.Certificate]  // the chain parsed, leaf first
 // ClientConfig gains: encrypted_client_hello_config_list: Bytes? = None,
 //   encrypted_client_hello_rejection_verify: (fn(ConnState) -> () ! Str)? = None
 // ServerConfig gains: encrypted_client_hello_keys: List[EchKey] = [],
@@ -7633,6 +8301,13 @@ fn (a: Addr) next() -> Addr?                  // also prev(); None past the fami
 fn (a: Addr) with_zone(zone: Str) -> Addr     // IPv6 only, as Go
 pub fn prefix_from(addr: Addr, bits: Int) -> Prefix?    // PrefixFrom: not masked; None out of range
 fn (p: Prefix) bits() -> Int                  // -1 when invalid; also is_valid(), is_single_ip(), overlaps(o)
+fn (a: Addr) bit_len() -> Int                 // BitLen: 32, 128, or 0 for the zero Addr
+fn (a: Addr) as4() -> Bytes?                  // As4: None where Go panics (zero Addr, IPv6)
+fn (a: Addr) as16() -> Bytes                  // As16: 16 bytes, zone dropped
+fn (a: Addr) text() -> Str                    // MarshalText: display, "" for the zero Addr; also AddrPort, Prefix
+fn (a: Addr) binary() -> Bytes                // MarshalBinary: 0, 4, or 16 + zone bytes; also AddrPort, Prefix
+pub fn addr_from_text(s: Str) -> Addr ! ParseErr          // UnmarshalText: "" is the zero Addr
+pub fn addr_from_binary(b: Bytes) -> Addr ! ParseErr      // UnmarshalBinary; also addr_port_from_*, prefix_from_*
 pub struct HardwareAddr { pub bytes: Bytes } derive Ord   // Go's net.HardwareAddr
 pub fn parse_mac(s: Str) -> HardwareAddr ! ParseErr       // Go's net.ParseMAC: 6, 8 or 20 bytes
 fn (a: HardwareAddr) display() -> Str         // 00:00:5e:00:53:01 (Go's HardwareAddr.String)
@@ -7648,6 +8323,15 @@ fn (a: HardwareAddr) display() -> Str         // 00:00:5e:00:53:01 (Go's Hardwar
   allocation. A program that read `a.ip` reads `a.bytes()` (4 bytes for
   IPv4, 16 for IPv6, Go's `AsSlice`; `ip` was always 16) and builds an
   address from bytes with `netip.addr_from_bytes(b)`.
+- Encodings (task #1740) are Go's: `text` and `*_from_text` are
+  MarshalText and UnmarshalText (the empty text is the zero value),
+  `binary` and `*_from_binary` are MarshalBinary and UnmarshalBinary
+  (an AddrPort adds its port as 2 little-endian bytes; a Prefix adds its
+  length as a byte, 255 for an invalid one, and drops the zone; a
+  Prefix decoded with a length past its family's is invalid, `len` -1,
+  not an error). A wrong length is `ParseErr` "unexpected slice size".
+  Go's AppendText and AppendBinary are not ported: write `text()` or
+  `binary()` to a builder.
 - `parse_mac` takes Go's forms: pairs separated by ':' or '-', groups
   of four separated by '.', or pairs with no separator (go1.26), for an EUI-48, EUI-64 or 20 byte InfiniBand
   address; anything else is `ParseErr` "address S: invalid MAC address".
@@ -7670,6 +8354,10 @@ enum Security { StartTls, Tls, None } derive Display
 fn send(net: Net, addr: Str, from: Str, to: List[Str], msg: Bytes,
         auth: Auth = Auth.None, security: Security = Security.StartTls,
         roots: Bytes = b"", hello: Str = "localhost") -> () ! SmtpErr uses net.dial
+
+fn check(net: Net, addr: Str,
+         auth: Auth = Auth.None, security: Security = Security.StartTls,
+         roots: Bytes = b"", hello: Str = "localhost") -> () ! SmtpErr uses net.dial
 ```
 
 - The steps are SendMail's: the greeting, EHLO (HELO when refused),
@@ -7688,6 +8376,10 @@ fn send(net: Net, addr: Str, from: Str, to: List[Str], msg: Bytes,
   `smtp: A line must not contain CR or LF`; PLAIN over plain text to a
   host that is not loopback is `unencrypted connection`; AUTH to a server
   that does not offer it is `smtp: server doesn't support AUTH`.
+- `check` runs the same checks without sending a message: the greeting,
+  EHLO (HELO when refused), STARTTLS, AUTH when auth is not None, and
+  QUIT; its arguments and errors are `send`'s, and no MAIL, RCPT or DATA
+  is sent.
 - Tests: golden test_smtp (a fake server on FakeNet, every backend),
   with CRAM-MD5 checked against net/smtp's auth_test vector.
 ## 30. std/template
@@ -8192,7 +8884,7 @@ Every function and method of std/prelude.xo, by type, as declared there
 `static` receiver is a function on the type (`Int.parse(s)`); one with an
 UPPER_SNAKE name and no parameters is a constant, read without a call
 (`Time.UNIX_EPOCH`).
-678 declarations.
+744 declarations.
 
 ### Range
 
@@ -8387,6 +9079,7 @@ fn (static: UInt64) try(x: Int) -> UInt64?
 fn (static: UInt64) wrapping_from(x: Int) -> UInt64
 fn (static: UInt64) from_bits(b: Int) -> UInt64
 fn (u: UInt64) to_bits() -> Int
+fn (u: UInt64) to_str_width(width: Int, base: Int = 10, zero: Bool = false, plus: Bool = false) -> Str
 ```
 
 ### Float32
@@ -8506,6 +9199,9 @@ fn (b: Bytes) to_hex() -> Str
 fn (b: Bytes) hex_dump() -> Str
 fn (b: Bytes) clone() -> Bytes
 fn (b: Bytes) into_builder() -> BytesBuilder
+fn (var b: Bytes) put_le(at: Int, v: Int, n: Int)
+fn (var b: Bytes) put_be(at: Int, v: Int, n: Int)
+fn (var b: Bytes) put(at: Int, data: Bytes)
 fn (b: Bytes) to_base64() -> Str
 fn (static: Bytes) from_hex(s: Str) -> Bytes?
 fn (static: Bytes) from_base64(s: Str) -> Bytes?
@@ -8611,6 +9307,8 @@ fn (xs: List[T]) to_set() -> Set[T]
 fn (xs: List[Str]) join(sep: Str) -> Str
 fn (var xs: List[T]) push(x: T)
 fn (var xs: List[T]) pop() -> T?
+fn (var xs: List[T]) truncate(n: Int)
+fn (var xs: List[T]) clear()
 fn (var xs: List[T]) insert(i: Int, x: T)
 fn (var xs: List[T]) remove_at(i: Int) -> T
 fn (var xs: List[T]) set(i: Int, x: T)
@@ -8774,6 +9472,7 @@ fn (a: Atomic[T]) compare_and_swap(old: T, new: T) -> Bool
 ```
 fn (s: Scope) spawn[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
 fn (s: Scope) spawn_background[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
+fn (s: Scope) spawn_pinned[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
 fn (s: Scope) cancel()
 fn (s: Scope) group() -> task.Group
 ```
@@ -8853,6 +9552,12 @@ fn (static: Secret[T]) new(v: T) -> Secret[T]
 fn (s: Secret[T]) reveal() -> T
 ```
 
+### ExitCode
+
+```
+fn (static: ExitCode) OK() -> ExitCode
+```
+
 ### FsErr
 
 ```
@@ -8911,6 +9616,13 @@ fn (r: Reads) done() -> Bool
 fn (r: Reads) join() -> () ! FsErr
 ```
 
+### Writes
+
+```
+fn (w: Writes) done() -> Bool
+fn (w: Writes) join() -> () ! FsErr
+```
+
 ### View
 
 ```
@@ -8932,6 +9644,7 @@ fn (b: NumBuf[T]) len() -> Int
 fn (b: NumBuf[T]) at(i: Int) -> T
 fn (var b: NumBuf[T]) set(i: Int, x: T)
 fn (b: NumBuf[T]) freeze() -> View[T]
+fn (b: NumBuf[UInt8]) into_mut_bytes() -> MutBytes
 fn (var b: NumBuf[Float32]) axpy(a: Float32, x: View[Float32])
 fn (b: NumBuf[Float32]) dot(w: View[Float32]) -> Float
 ```
@@ -8941,6 +9654,44 @@ fn (b: NumBuf[Float32]) dot(w: View[Float32]) -> Float
 ```
 fn (b: MutBytes) len() -> Int
 fn (b: MutBytes) slice(at: Int, n: Int) -> MutBytes
+fn (b: MutBytes) load_acquire_u8(at: Int) -> Int
+fn (b: MutBytes) load_acquire_u16(at: Int) -> Int
+fn (b: MutBytes) load_acquire_u32(at: Int) -> Int
+fn (b: MutBytes) load_acquire_u64(at: Int) -> UInt64
+fn (b: MutBytes) load_relaxed_u8(at: Int) -> Int
+fn (b: MutBytes) load_relaxed_u16(at: Int) -> Int
+fn (b: MutBytes) load_relaxed_u32(at: Int) -> Int
+fn (b: MutBytes) load_relaxed_u64(at: Int) -> UInt64
+fn (b: MutBytes) store_release_u8(at: Int, v: Int)
+fn (b: MutBytes) store_release_u16(at: Int, v: Int)
+fn (b: MutBytes) store_release_u32(at: Int, v: Int)
+fn (b: MutBytes) store_release_u64(at: Int, v: UInt64)
+fn (b: MutBytes) store_relaxed_u8(at: Int, v: Int)
+fn (b: MutBytes) store_relaxed_u16(at: Int, v: Int)
+fn (b: MutBytes) store_relaxed_u32(at: Int, v: Int)
+fn (b: MutBytes) store_relaxed_u64(at: Int, v: UInt64)
+fn (b: MutBytes) cas_u32(at: Int, old: Int, new: Int) -> Int
+fn (b: MutBytes) cas_u64(at: Int, old: UInt64, new: UInt64) -> UInt64
+fn (b: MutBytes) fetch_add_u32(at: Int, n: Int) -> Int
+fn (b: MutBytes) fetch_add_u64(at: Int, n: UInt64) -> UInt64
+fn (b: MutBytes) swap_u32(at: Int, v: Int) -> Int
+fn (b: MutBytes) swap_u64(at: Int, v: UInt64) -> UInt64
+fn (b: MutBytes) load_relaxed_i16(at: Int) -> Int
+fn (b: MutBytes) load_relaxed_i32(at: Int) -> Int
+fn (b: MutBytes) load_relaxed_f32(at: Int) -> Float32
+fn (b: MutBytes) load_relaxed_f64(at: Int) -> Float
+fn (b: MutBytes) store_relaxed_i16(at: Int, v: Int)
+fn (b: MutBytes) store_relaxed_i32(at: Int, v: Int)
+fn (b: MutBytes) store_relaxed_f32(at: Int, v: Float32)
+fn (b: MutBytes) store_relaxed_f64(at: Int, v: Float)
+fn (static: MutBytes) fence()
+fn (b: MutBytes) copy_from_mut(src: MutBytes) -> Int
+fn (b: MutBytes) copy_from(src: Bytes) -> Int
+fn (b: MutBytes) fill(v: Int)
+fn (static: MutBytes) alloc(n: Int) -> MutBytes
+fn (b: MutBytes) to_bytes() -> Bytes
+fn (b: MutBytes) is_zero() -> Bool
+fn (b: MutBytes) with_bytes[T, E, fx: Effects](f: fn(Bytes) -> T ! E uses fx) -> T ! E uses fx
 ```
 
 ### File
@@ -8992,6 +9743,7 @@ fn (c: Conn) set_write_deadline(clock: Clock, t: Time?) uses clock
 fn (c: Conn) local_addr() -> Str
 fn (c: Conn) remote_addr() -> Str
 fn (c: Conn) close_write() -> () ! NetErr uses net.dial
+fn (c: Conn) set_linger(d: Duration?) -> () ! NetErr uses net.dial
 ```
 
 ### ServerConn
@@ -9006,6 +9758,7 @@ fn (c: ServerConn) set_write_deadline(clock: Clock, t: Time?) uses clock
 fn (c: ServerConn) local_addr() -> Str
 fn (c: ServerConn) remote_addr() -> Str
 fn (c: ServerConn) close_write() -> () ! NetErr uses net.listen
+fn (c: ServerConn) set_linger(d: Duration?) -> () ! NetErr uses net.listen
 ```
 
 ### Stream
@@ -9109,6 +9862,11 @@ fn read_secret(self, prompt: Str) -> Str? ! IoErr uses stdio
 fn raw_input(self, on: Bool) -> Bool uses stdio
 fn read_bytes(self, max: Int) -> Bytes? ! IoErr uses stdio
 fn read_all_bytes(self) -> Bytes ! IoErr uses stdio
+fn size(self) -> TermSize? uses stdio
+fn set_read_deadline(self, clock: Clock, t: Time?) uses (stdio, clock)
+fn screen_mode(self, alt: Bool, cursor: Bool) -> Bool uses stdio
+fn mouse_mode(self, mode: Int, focus: Bool) -> Bool uses stdio
+fn pause_modes(self, paused: Bool) -> Bool uses stdio
 ```
 
 ### KeyErr
@@ -9189,6 +9947,7 @@ fn ignore(self, signals: List[Signal]) uses proc
 fn ignored(self, s: Signal) -> Bool uses proc
 fn reset(self, signals: List[Signal]) uses proc
 fn request_stop(self) uses proc
+fn detach(self) -> () ! ProcErr uses proc
 ```
 
 ### Cmd
@@ -9198,6 +9957,12 @@ fn (c: Cmd) dir(path: Str) -> Cmd
 fn (c: Cmd) env(e: Env) -> Cmd uses env
 fn (c: Cmd) set_env(name: Str, value: Str) -> Cmd
 fn (c: Cmd) stdin(data: Bytes) -> Cmd
+fn (c: Cmd) stdin_null() -> Cmd
+fn (c: Cmd) stdin_file(path: Str) -> Cmd
+fn (c: Cmd) stdout_file(path: Str, append: Bool) -> Cmd
+fn (c: Cmd) stderr_file(path: Str, append: Bool) -> Cmd
+fn (c: Cmd) wait_delay(d: Duration) -> Cmd
+fn (c: Cmd) kill_on_parent_exit() -> Cmd
 fn (c: Cmd) inherit() -> Cmd
 fn (c: Cmd) merge_stderr() -> Cmd
 fn (c: Cmd) new_group() -> Cmd
@@ -9239,6 +10004,9 @@ fn read_mapped_at(fs: Fs, path: Str, offset: Int, n: Int) -> Bytes ! FsErr uses 
 fn open_direct(fs: Fs, path: Str) -> File ! FsErr uses fs.read
 fn read_ranges(reqs: List[ReadReq]) -> () ! FsErr uses fs.read
 fn start_ranges(reqs: List[ReadReq]) -> Reads uses fs.read
+fn write_ranges(reqs: List[WriteReq]) -> () ! FsErr uses fs.write
+fn start_write_ranges(reqs: List[WriteReq]) -> Writes uses fs.write
+fn clone_file(fs: Fs, src: Str, dst: Str) -> () ! FsErr uses fs.write
 fn f32_bytes(xs: List[Float32]) -> Bytes
 fn f32_list(b: Bytes) -> List[Float32]
 fn i32_bytes(xs: List[Int32]) -> Bytes
@@ -9302,8 +10070,14 @@ pub fn join(c: WsConn, term: Str = "") -> Joined  // gorilla's JoinMessages: c's
 fn (j: Joined) read(max: Int = 32768) -> Bytes ! WsErr   // the next 1 to max bytes; an empty message with an empty term gives nothing; a close is read()'s error
 pub fn is_upgrade(req: http.Request) -> Bool     // gorilla's IsWebSocketUpgrade
 pub fn upgrade[fx: Effects](req: http.Request, f: fn(WsConn) -> () uses fx, protocols: List[Str] = [], origins: List[Str] = [], max_message: Int = 1048576, compress: Bool = false) -> http.Response uses fx
-pub fn dial(net: Net, url: Str, headers: Map[Str, Str] = {}, protocols: List[Str] = [], max_message: Int = 1048576, roots: Bytes = b"", compress: Bool = false) -> WsConn ! WsErr uses net.dial
+pub fn dial(net: Net, url: Str, headers: Map[Str, Str] = {}, protocols: List[Str] = [], max_message: Int = 1048576, roots: Bytes = b"", compress: Bool = false, proxy: http.Url? = None) -> WsConn ! WsErr uses net.dial
 ```
+
+- `proxy` (gorilla's `Dialer.Proxy`, task #2352) dials through an `http://`
+  proxy's CONNECT tunnel (`Proxy-Authorization: Basic` when the URL sets a
+  password) or a `socks5://` proxy (RFC 1928 and 1929); another scheme is
+  `Net` with `proxy: unknown scheme: S`, a refused CONNECT `Net` with the
+  proxy's reason phrase, as gorilla v1.5.3.
 
 - `upgrade` is called in a handler and its response returned. It checks
   the request as gorilla's Upgrader: `Connection: upgrade` and `Upgrade:
@@ -9653,10 +10427,10 @@ fn (r: Registry) middleware(clock: Clock, label: fn(http.Request) -> Str) -> fn(
   request traces its exchange (`Request.with_trace`): each field of the
   `InstrumentTrace` it (got_conn, put_idle_conn, got_first_response_byte,
   got_100_continue, dns_start, dns_done, connect_start, connect_done,
-  tls_handshake_start, tls_handshake_done, wrote_headers, wrote_request;
-  each `(fn(Float) uses sync)?`, None unobserved) gets the seconds from
-  the send's start to its event, when send returns. Go's Wait100Continue
-  has no event.
+  tls_handshake_start, tls_handshake_done, wrote_headers, wrote_request,
+  wait_100_continue; each `(fn(Float) uses sync)?`, None unobserved)
+  gets the seconds from the send's start to its event, when send
+  returns.
 - `runtime(r, heap_counts: false)` (decision 0638 step 3) registers the
   runtime's metrics, each read at scrape time through
   `debug.runtime_stat`: the gauges `xo_heap_mapped_bytes`,
@@ -9700,7 +10474,8 @@ fn (r: Registry) middleware(clock: Clock, label: fn(http.Request) -> Str) -> fn(
 - `pid_collector(namespace = "") -> PidCollector` exports another
   process's `process_cpu_seconds_total`, resident and virtual memory and
   start time, read from /proc by `update(fs, pid) -> () ! MetricsErr`
-  (Linux only; elsewhere an error, as client_golang's procfs).
+  (Linux only; elsewhere the error "process metrics of another process
+  are supported only on Linux", as client_golang's procfs).
   `pid_from_file(fs, path) -> Int ! MetricsErr` reads a pid file
   (NewPidFileFn).
 - `protobuf(now: Time? = None) -> Bytes` is the delimited protobuf
@@ -9861,9 +10636,13 @@ struct Name {
   locality: List[Str], province: List[Str], street_address: List[Str],
   postal_code: List[Str], serial_number: Str, common_name: Str,
   raw: Bytes                                // the Name's DER
+  extra_names: List[(Str, Str)] = []       // Go's ExtraNames: (OID, value) RDNs written after the fields, overriding a field's OID
 }
 fn (n: Name) display() -> Str               // Go's Name.String(): "CN=a.example,O=A,C=US"
 fn (n: Name) attributes() -> List[(Str, Str)]  // every (OID, value), in order
+type Rdn = List[(Str, Str)]          // Go's pkix.RelativeDistinguishedNameSET
+type RdnSequence = List[Rdn]         // Go's pkix.RDNSequence
+fn rdn_sequence_display(seq: RdnSequence) -> Str  // Go's RDNSequence.String
 struct Extension { oid: Str, critical: Bool, value: Bytes }
 enum KeyUsage { DigitalSignature, ContentCommitment, KeyEncipherment, DataEncipherment,
   KeyAgreement, CertSign, CrlSign, EncipherOnly, DecipherOnly }
@@ -9963,6 +10742,8 @@ struct Template {
 }
 fn create_certificate(r: Rand, t: Template, public_key: crypto.PublicKey,
   parent: Certificate?, key: crypto.PrivateKey) -> Certificate ! CertErr uses rand
+fn create_certificate_with(r: Rand[rand], t: Template, public_key: crypto.PublicKey,
+  parent: Certificate?, signer: crypto.Signer) -> Certificate ! CertErr uses rand  // Go's CreateCertificate with any crypto.Signer
 fn self_signed(r: Rand, hosts: List[Str], now: Time, days: Int = 30) -> (Bytes, Bytes) ! CertErr uses rand
 
 struct CertificateRequest {
@@ -9970,11 +10751,13 @@ struct CertificateRequest {
   public_key: crypto.PublicKey?, dns_names: List[Str], ip_addresses: List[netip.Addr],
   email_addresses: List[Str], uris: List[Str], extensions: List[Extension],
   attributes: List[CsrAttribute] = []   // PKCS #10 attributes (Go's Attributes and challengePassword)
+  raw_tbs_certificate_request: Bytes = b"", raw_subject_public_key_info: Bytes = b"", signature: Bytes = b""
 }
 struct CsrAttribute { oid: Str, values: List[Bytes] }   // each value's DER
 struct RequestTemplate {
   subject: Name, dns_names: List[Str] = [], ip_addresses: List[netip.Addr] = [],
-  email_addresses: List[Str] = [], uris: List[Str] = [], extra_extensions: List[Extension] = []
+  email_addresses: List[Str] = [], uris: List[Str] = [], extra_extensions: List[Extension] = [],
+  signature_algorithm: Str = ""   // Go's name, as Template's; empty: the key's default
 }
 fn create_request(r: Rand, t: RequestTemplate, key: crypto.PrivateKey) -> CertificateRequest ! CertErr uses rand
 fn parse_request(der: Bytes) -> CertificateRequest ! CertErr
@@ -9985,7 +10768,8 @@ struct RevokedCertificate { serial: Bytes, revoked_at: Time, reason: Int, extens
 struct RevocationList {
   raw: Bytes, signature_algorithm: Str, issuer: Name, number: Bytes,
   this_update: Time, next_update: Time?, revoked: List[RevokedCertificate],
-  authority_key_id: Bytes, extensions: List[Extension]
+  authority_key_id: Bytes, extensions: List[Extension],
+  raw_tbs_revocation_list: Bytes = b"", signature: Bytes = b""
 }
 fn parse_revocation_list(der: Bytes) -> RevocationList ! CertErr
 fn (l: RevocationList) check_signature_from(issuer: Certificate) -> () ! CertErr
@@ -11533,6 +12317,14 @@ struct Config { path: Str, uri: Bool, keys: List[Str], busy_ms: Int, pragmas: Li
 fn driver(fs: Fs) -> sql.Driver[fs]                     // performs fs (decision 0534)
 fn config(dsn: Str) -> Config ! sql.SqlErr               // the DSN's parts, as connect reads them
 fn version() -> Str uses net.dial                       // "3.54.1"
+struct Backup {}                                         // decision 0804
+fn backup(fs: Fs, dest_dsn: Str, src_dsn: Str, name: Str = "main") -> Backup ! sql.SqlErr uses fs
+fn (b: Backup) step(pages: Int) -> Bool ! sql.SqlErr uses fs   // true when done; -1 copies the rest
+fn (b: Backup) remaining() -> Int uses fs
+fn (b: Backup) page_count() -> Int uses fs
+fn (b: Backup) finish() -> () ! sql.SqlErr uses fs       // closes its two connections
+fn serialize(fs: Fs, dsn: Str, name: Str = "main") -> Bytes ! sql.SqlErr uses fs
+fn from_image(fs: Fs, image: Bytes) -> sql.Driver[fs] ! sql.SqlErr uses fs
 ```
 
 ```
@@ -11562,6 +12354,15 @@ let db = sql.open_driver(os.net, sqlite.driver(os.fs), "file:app.db?_busy_timeou
   `PRAGMA query_only` until it ends. `copy_from` runs one prepared INSERT per row.
 - Effects: each call is a database call, `uses net.dial` as std/sql's Db names every driver's work; the files
   are reached through the Fs given to `driver` (decision 0534 records this for the owner).
+- Cancellation: a statement of a canceled task stops with `Canceled`, both while it waits out the busy timeout
+  and while it runs (a progress handler asks the task every 1000 virtual machine steps; mattn's
+  `sqlite3_interrupt` on a done context).
+- Backup and images (decision 0804, mattn's `SQLiteBackup`, `Serialize` and `Deserialize`): `backup` opens
+  its own two connections through the Fs and copies database `name` of the source into the destination with
+  SQLite's online backup; `step` with a busy or locked source copies nothing and is no error. `serialize`
+  gives a database's file image (empty for a database with no pages). `from_image` gives a driver whose
+  connections all share one in-memory database loaded from an image (SQLite's memdb VFS); the DSN it is
+  opened with gives driver keys only, and the database lives as long as the driver.
 
 ## 67. std/timego
 
@@ -11705,6 +12506,12 @@ struct RetryThrottling { max_tokens: Float, token_ratio: Float }
 fn service_config_json(text: Str) -> ServiceConfig ! Str          // grpc-go's JSON and its validation
 fn (c: Client) with_service_config(cfg: ServiceConfig, clock: Clock, rand: Rand) -> Client   // WithDefaultServiceConfig
 fn (c: Client) with_disable_retry() -> Client
+// connecting before the first call (decision 0802 item 4)
+struct Backoff { base_delay: Duration = 1s, multiplier: Float = 1.6, jitter: Float = 0.2, max_delay: Duration = 120s }   // backoff.DefaultConfig
+struct ConnectParams { backoff: Backoff = Backoff{}, min_connect_timeout: Duration = 20s }
+fn (c: Client) with_connect_params(p: ConnectParams) -> Client   // WithConnectParams
+fn (c: Client) connect(clock: Clock, timeout: Duration) -> () ! Status uses (net.dial, clock)   // Dial with WithBlock: the connection ready once the server's SETTINGS came; each attempt gets max(min_connect_timeout, its backoff), a failed one waits out the backoff; DeadlineExceeded when timeout passes
+fn (c: Client) reset_connect_backoff()                         // ResetConnectBackoff: the next attempt starts at once
 enum Balancer { PickFirst, RoundRobin }                         // grpc-go's pick_first and round_robin (decision 0707)
 fn (c: Client) with_balancer(b: Balancer) -> Client            // PickFirst by default; a service config's balancer wins
 fn (c: Client) with_addrs(addrs: List[Str]) -> Client          // manual resolver: "host:port" or "unix:PATH" each
@@ -11742,6 +12549,8 @@ fn (c: Client) with_call_creds(cr: PerRpcCreds) -> Client      // the PerRPCCred
 fn (c: Client) with_authority(a: Str) -> Client           // WithAuthority: every call's :authority, over https the server name too
 fn (c: Client) with_call_authority(a: Str) -> Client      // CallAuthority: the calls' :authority, checked against the server's certificate
 fn (a: AuthInfo) validate_authority(authority: Str) -> () ! Str   // AuthorityValidator (TLSInfo's and insecure's ValidateAuthority)
+fn (a: AuthInfo) spiffe_id() -> url.Url?     // TLSInfo.SPIFFEID: the peer leaf's one spiffe:// URI SAN, else None
+fn spiffe_id_from_uris(uris: List[url.Url]) -> url.Url?   // grpc-go's SPIFFEIDFromCert rules (2048 bytes, host 1..255, a path, the only URI SAN)
 ```
 
 Balancing (decision 0707): a client given addresses (with_addrs, with_dns,
@@ -11895,6 +12704,7 @@ struct ParseErr { line: Int, col: Int, msg: Str }              // 1 based; displ
 fn tokens(src: Str) -> List[Token] ! ParseErr
 fn lex(src: Str) -> Lexed ! ParseErr                           // tokens, comments, and the end's position
 fn parse(src: Str) -> File ! ParseErr
+fn parse_report(src: Str) -> ParseReport ! ParseErr             // every check's error, by protocompile stage; a syntax error still Err
 fn gen(f: File) -> Str ! ParseErr
 fn gen_set(files: List[(Str, File)]) -> List[Str] ! ParseErr   // (import path, File) each; one source per file
 fn aggregate_pairs(v: Bytes) -> List[(Str, Bytes)]             // an aggregate option value's (key, value) pairs
@@ -12057,8 +12867,17 @@ their wire reader and writers are the internal module `std/protowire` (not for p
 fn encode(f: FileDesc) -> Bytes
 fn decode(data: Bytes) -> FileDesc ! protobuf.ProtoErr
 fn build(f: protoparse.File, name: Str, deps: List[FileDesc] = []) -> FileDesc ! protoparse.ParseErr
+fn build_report(src: Str, name: Str, deps: List[FileDesc] = []) -> Report    // Report{desc: FileDesc?, errors, warnings}
 fn build_with_source_info(src: Str, name: Str, deps: List[FileDesc] = [], extra_comments: Bool = false, extra_option_locations: Bool = false) -> FileDesc ! protoparse.ParseErr
 ```
+
+`build_report` is protocompile's Compiler with a Reporter that keeps going (decision #933): it reports every error
+of the first stage that has any (the parser's checks; then linking: imports, names, types; then option
+interpretation; then the linker's last checks: packed, JSON name conflicts, an open enum's first value, an
+extension's number), and with no error before the last stage, its warnings: an unused import, a deprecated custom feature or feature value (`feature_support`), and the JSON name
+conflicts proto2 allows (default names, and an enum value's camel-case name with the enum's prefix removed). A
+syntax error is the only error. `desc` is the descriptor when there is no error. `parse` and `build` stay strict
+and as protodesc.NewFile: a proto3 default JSON name conflict is `build_report`'s error only.
 
 `encode` writes fields in field number order, the order protobuf-go's Deterministic marshaling uses; a proto2 file has an
 empty `syntax`. Unknown fields other than a `FieldDesc`'s are dropped.
@@ -12328,7 +13147,7 @@ Go's `image/gif` over whole buffers (decision 0578 step 5), with Go's error text
 
 ```xo
 struct GifErr { msg: Str }
-struct Config { width: Int, height: Int, palette: List[Int] }
+struct Config { width: Int, height: Int, palette: List[Int], model: image.Model = image.Model.Paletted }  // model: Go's ColorModel, always the palette
 struct Gif { frames: List[image.Image], delay: List[Int], disposal: List[Int], loop_count: Int,
              width: Int, height: Int, palette: List[Int], background_index: Int }
 fn decode(data: Bytes, max_pixels: Int = 100000000) -> image.Image ! GifErr   // gif.Decode: the first frame
@@ -13800,12 +14619,18 @@ fn (t: Tree) pids() -> List[Int] ! ProcErr uses proc
 fn (t: Tree) close()
 fn list(p: Proc) -> List[ProcInfo] ! ProcErr uses proc
 fn descendants(p: Proc, pid: Int) -> List[ProcInfo] ! ProcErr uses proc
+struct ProcStats { pid: Int, started: Time?, user_cpu: Duration?, system_cpu: Duration?, resident: Int? }
+fn stats(p: Proc, pid: Int) -> ProcStats ! ProcErr uses proc
+fn list_stats(p: Proc) -> List[(ProcInfo, ProcStats)] ! ProcErr uses proc
 ```
 
 - `spawn` starts the child in a new process group on Unix (as `Cmd.new_group`), or with `session` in a new session
   with no controlling terminal (setsid); on Windows in a new job object with kill-on-close: the child is created
-  suspended, put in the job, then resumed, so none of its processes runs outside it. `session` does nothing on
-  Windows. The Child works as any other, `Child.kill_group` included.
+  suspended, put in the job, then resumed, so none of its processes runs outside it. With `session: true` on Windows
+  the child instead starts outside the parent's job (CREATE_BREAKAWAY_FROM_JOB, DETACHED_PROCESS,
+  CREATE_NEW_PROCESS_GROUP), so the tree outlives the program as it does on Unix; no job is created, and `Tree.kill`,
+  `Tree.signal("KILL")` and `Tree.pids` act on the root and its descendants in the process listing (decision 0829).
+  The Child works as any other, `Child.kill_group` included.
 - `kill` on Unix stops the group (SIGSTOP), then in up to 10 rounds every process descended from a stopped one that
   left the group, so none forks or is handed to init meanwhile, then sends SIGKILL to the group and to each. On
   Windows the job ends with status 137, wherever its processes moved. It may follow the root's wait; a tree with no
@@ -13821,6 +14646,15 @@ fn descendants(p: Proc, pid: Int) -> List[ProcInfo] ! ProcErr uses proc
 - A test's FakeProc records the tree's kill and signals as `Child.kill_group` does ("KILL group") and lists nothing;
   a recording keeps the listing, the walk's result and the job's answers, and a replay signals nothing. On wasm every
   call returns `ProcErr.Io` "process trees are not supported on this system".
+- `stats` (decision 0810) is one process's resource use now: its start (wall clock; with the pid it names the process
+  across samples), cumulative user and system CPU time, and resident bytes (the working set on Windows). Linux reads
+  /proc/PID/stat and status, macOS proc_pidinfo, FreeBSD sysctl kern.proc.pid, Windows OpenProcess with
+  GetProcessTimes and K32GetProcessMemoryInfo. A measure the system does not give this program (another user's
+  process on macOS, a protected process on Windows, a kernel thread's resident size) is None; a pid no process has is
+  `ProcErr.NotFound("pid N")`. `list_stats` is every process with its stats, by pid: on Windows one
+  NtQuerySystemInformation snapshot (no handle per process, so every measure is there), on FreeBSD the listing's
+  sysctl, on Linux and macOS each process read during the walk (one that ends meanwhile is left out). Both need "ps"
+  as `list` does; a FakeProc has none (`NotFound`, `[]`); a recording keeps their answers.
 
 ## 97. std/ndarray
 
@@ -14021,3 +14855,42 @@ fn dequantize_affine_f64(w_raw: Bytes, s_raw: Bytes, b_raw: Bytes, d_out: Int, d
 fn quantize_affine_ndarray(w: ndarray.NdArray[Float32], bits: Int, group_size: Int = 64) -> AffineQuantized ! Str
 fn dequantize_affine_ndarray(q: AffineQuantized) -> ndarray.NdArray[Float32] ! Str
 ```
+
+## 101. std/grapheme
+
+Status: implemented on every backend (2026-12-11, decision 0811 stage 1): `std/grapheme.xo`, merged (decision 0588). Extended grapheme clusters of UAX #29, Unicode 15.0.0 (the version of std/norm and std/uniclass), ported from github.com/rivo/uniseg v0.4.7, the segmentation Go terminal programs use (Go's standard library and x/text have none). Pure.
+
+```xo
+fn unicode_version() -> Str                    // "15.0.0"
+fn clusters(s: Str) -> List[Str]               // uniseg's Graphemes: views into s, joined they are s
+fn count(s: Str) -> Int                        // uniseg's GraphemeClusterCount
+fn next_break(s: Str, at: Int) -> Int          // the end of the cluster starting at byte offset at
+fn is_break(s: Str, at: Int) -> Bool           // whether byte offset at is a cluster boundary
+fn cluster_width(c: Str, ambiguous_wide: Bool = false) -> Int  // terminal columns, uniseg's StringWidth
+```
+
+- A cluster is what a reader sees as one character: `e` and a combining accent, a flag (two regional indicators), an emoji with a skin tone or a ZWJ sequence (`👨‍👩‍👧` is one cluster of five runes), a Hangul syllable written as jamo, CR LF. Cutting a Str at a boundary never splits one.
+- `next_break(s, at)` takes `at` as the start of a cluster (0 or an offset it returned before) and returns `s.len()` at or past the end. `is_break` walks from 0, so it is linear in `at`; it is false outside `0..=s.len()`.
+- The tables are 1104 ranges of Grapheme_Cluster_Break and Extended_Pictographic in 7.7 KB of byte records, generated by scripts/gengrapheme from uniseg's; Hangul syllables (LV, LVT) are computed, not stored.
+- `cluster_width` (2026-12-11, stage 2) is uniseg's StringWidth, cluster by cluster: a cluster is as wide as its first rune (0 for controls, marks and joiners; 2 for East Asian Wide and Fullwidth (std/width), a regional indicator, and an emoji with Emoji_Presentation; 2 for Ambiguous when `ambiguous_wide`, else 1; 1 otherwise); an emoji followed by VS15 is 1 and by VS16 is 2; the runes after the first add their widths except in an emoji, a flag or a cluster that starts with a Hangul leading jamo. U+2FFFE, U+2FFFF, U+3FFFE and U+3FFFF are 1, as in uniseg (x/text calls them Wide). std/term's `cells`, `clip` and `pad` (15) build on it.
+
+## 102. std/width
+
+Status: implemented on every backend (2026-12-11, decision 0811 stage 2): `std/width.xo`, merged (decision 0588). The East Asian Width property of UAX #11, as golang.org/x/text/width gives it (Unicode 15.0.0, the table of a go1.26 build). Pure.
+
+```xo
+enum Kind { Neutral, EastAsianAmbiguous, EastAsianWide, EastAsianNarrow, EastAsianFullwidth, EastAsianHalfwidth }
+fn unicode_version() -> Str              // "15.0.0"
+fn lookup(r: Rune) -> Kind               // Go's width.LookupRune(r).Kind()
+fn kind_index(r: Int) -> Int             // the Kind's index in Go's order (0 to 5), 0 outside 0..=0x10FFFF
+fn folded(r: Rune) -> Rune?              // Go's Properties.Folded (0 is None)
+fn narrowed(r: Rune) -> Rune?            // Go's Properties.Narrow
+fn widened(r: Rune) -> Rune?             // Go's Properties.Wide
+fn fold(s: Str) -> Str                   // Go's width.Fold.String
+fn narrow(s: Str) -> Str                 // Go's width.Narrow.String
+fn widen(s: Str) -> Str                  // Go's width.Widen.String
+```
+
+- `Kind` displays as Go's `Kind.String` (`EastAsianWide`).
+- The table is two stages, as x/text's trie: a byte index of 0x1100 blocks of 256 runes and 49 distinct blocks of 4-bit kinds (10.6 KB), generated by scripts/genwidth from x/text's LookupRune for every rune.
+- `fold` maps fullwidth runes to their narrow forms and halfwidth ones to their wide forms (`ＡＢ` to `AB`, `ｱ` to `ア`); `narrow` maps wide, fullwidth and ambiguous runes that have a narrow form; `widen` maps narrow and halfwidth runes that have a wide form (ASCII to fullwidth, a space to U+3000). Each returns `s` itself when no rune changes (2026-12-11, stage 3). The variants are 226 runes in 65 runs per table, generated by scripts/genwidth and checked rune by rune against x/text's transforms.

@@ -52,13 +52,16 @@ struct Config {
   width: Int
   height: Int
   palette: List[Int]
+  model: image.Model = image.Model.Paletted
 }
 ```
 
-What DecodeConfig returns: the logical screen and the global color
-table (empty when there is none).
+What DecodeConfig returns: the logical screen, the global color
+table (empty when there is none) and the color model, always Paletted
+(Go's ColorModel is the global color table, a color.Palette, even when
+it is empty; task #2355).
 
-[Source: `std/gif.xo:22`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L22)
+[Source: `std/gif.xo:24`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L24)
 
 ### Gif {#Gif}
 
@@ -82,7 +85,7 @@ loop count (-1: no loop extension, 0: forever, n: n times after the first
 run), the screen size and global palette (empty: none) and the
 background color index.
 
-[Source: `std/gif.xo:34`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L34)
+[Source: `std/gif.xo:37`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L37)
 
 ## Functions
 
@@ -95,7 +98,7 @@ fn decode(data: Bytes, max_pixels: Int = 100000000) -> image.Image ! GifErr
 Go's gif.Decode: the first frame. A screen or frame of more than
 max_pixels pixels is refused before anything is allocated.
 
-[Source: `std/gif.xo:47`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L47)
+[Source: `std/gif.xo:50`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L50)
 
 ### decode_all {#decode_all}
 
@@ -105,7 +108,7 @@ fn decode_all(data: Bytes, max_pixels: Int = 100000000) -> Gif ! GifErr
 
 Go's gif.DecodeAll.
 
-[Source: `std/gif.xo:49`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L49)
+[Source: `std/gif.xo:52`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L52)
 
 ### decode_config {#decode_config}
 
@@ -115,7 +118,7 @@ fn decode_config(data: Bytes) -> Config ! GifErr
 
 Go's gif.DecodeConfig.
 
-[Source: `std/gif.xo:51`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L51)
+[Source: `std/gif.xo:54`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L54)
 
 ### encode {#encode}
 
@@ -128,7 +131,7 @@ and its default Floyd-Steinberg drawer: a Paletted image with at most
 num_colors entries is written as it is, any other image is drawn onto
 the first num_colors entries of the Plan 9 palette.
 
-[Source: `std/gif.xo:57`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L57)
+[Source: `std/gif.xo:60`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L60)
 
 ### encode_all {#encode_all}
 
@@ -138,4 +141,4 @@ fn encode_all(g: Gif) -> Bytes ! GifErr
 
 Go's gif.EncodeAll.
 
-[Source: `std/gif.xo:59`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L59)
+[Source: `std/gif.xo:62`](https://github.com/xo-lang/xo/blob/main/std/gif.xo#L62)

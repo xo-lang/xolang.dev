@@ -7,6 +7,8 @@ module: "std/jsonrpc"
 source: "https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo"
 generated: "scripts/sync-content.py from `xo doc std/jsonrpc`; edit the doc comments in the Xo repo, not this file"
 ---
+19 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`PARSE_ERROR`](#PARSE_ERROR)
@@ -32,40 +34,24 @@ generated: "scripts/sync-content.py from `xo doc std/jsonrpc`; edit the doc comm
 - type [`HeaderReader`](#HeaderReader)
   - method [`HeaderReader.feed`](#HeaderReader.feed)
   - method [`HeaderReader.partial`](#HeaderReader.partial)
-  - method [`HeaderReader.fail`](#HeaderReader.fail)
 - type [`CallErr`](#CallErr)
   - method [`CallErr.display`](#CallErr.display)
 - type [`Cancel`](#Cancel)
 - type [`Conn`](#Conn)
-  - method [`Conn.send`](#Conn.send)
-  - method [`Conn.write_now`](#Conn.write_now)
-  - method [`Conn.write_loop`](#Conn.write_loop)
   - method [`Conn.call`](#Conn.call)
-  - method [`Conn.abandon`](#Conn.abandon)
   - method [`Conn.notify`](#Conn.notify)
   - method [`Conn.in_flight`](#Conn.in_flight)
   - method [`Conn.close`](#Conn.close)
   - method [`Conn.serve`](#Conn.serve)
-  - method [`Conn.read_loop`](#Conn.read_loop)
-  - method [`Conn.take_pending`](#Conn.take_pending)
-  - method [`Conn.take_running`](#Conn.take_running)
-  - method [`Conn.add_running`](#Conn.add_running)
-  - method [`Conn.run_call`](#Conn.run_call)
-- type [`Out`](#Out)
-- type [`ConnState`](#ConnState)
 - type [`Methods`](#Methods)
   - method [`Methods.on`](#Methods.on)
   - method [`Methods.handler`](#Methods.handler)
 - fn [`error_of`](#error_of)
 - fn [`encode`](#encode)
 - fn [`encode_batch`](#encode_batch)
-- fn [`error_value`](#error_value)
 - fn [`decode`](#decode)
-- fn [`too_deep`](#too_deep)
 - fn [`decode_value`](#decode_value)
-- fn [`decode_error`](#decode_error)
 - fn [`answer`](#answer)
-- fn [`answer_one`](#answer_one)
 - fn [`line_reader`](#line_reader)
 - fn [`line_frame`](#line_frame)
 - fn [`header_reader`](#header_reader)
@@ -73,9 +59,6 @@ generated: "scripts/sync-content.py from `xo doc std/jsonrpc`; edit the doc comm
 - fn [`mcp_cancel`](#mcp_cancel)
 - fn [`lsp_cancel`](#lsp_cancel)
 - fn [`conn`](#conn)
-- fn [`key`](#key)
-- fn [`sdk_id`](#sdk_id)
-- fn [`id_of`](#id_of)
 - fn [`methods`](#methods)
 
 ## Constants
@@ -271,11 +254,7 @@ pub fn (e: FrameErr) display() -> Str
 ### LineReader {#LineReader}
 
 ```xo
-pub struct LineReader {
-  max: Int
-  buf: Bytes = b""
-  failed: FrameErr? = None
-}
+pub struct LineReader {}
 ```
 
 The newline delimited framing (MCP's stdio transport): one message a
@@ -306,12 +285,7 @@ break): at the end of the input, a truncated message.
 ### HeaderReader {#HeaderReader}
 
 ```xo
-pub struct HeaderReader {
-  max: Int
-  buf: Bytes = b""
-  want: Int = -1
-  failed: FrameErr? = None
-}
+pub struct HeaderReader {}
 ```
 
 The Content-Length framing (LSP's base protocol): header lines ending
@@ -340,14 +314,6 @@ Whether a message has begun and not ended (header bytes, or a body
 not complete yet): at the end of the input, a truncated message.
 
 [Source: `std/jsonrpc.xo:512`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L512)
-
-#### HeaderReader.fail {#HeaderReader.fail}
-
-```xo
-fn (var r: HeaderReader) fail(e: FrameErr) -> List[Str] ! FrameErr
-```
-
-[Source: `std/jsonrpc.xo:514`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L514)
 
 ### CallErr {#CallErr}
 
@@ -390,13 +356,7 @@ gets (None: no answer). mcp_cancel and lsp_cancel are the two in use.
 ### Conn {#Conn}
 
 ```xo
-pub struct Conn[fx: Effects] {
-  write: fn(Str) -> () ! IoErr uses fx
-  cancel: Cancel?
-  st: Mutex[ConnState]
-  wl: Mutex[Int]
-  wake: Chan[()]
-}
+pub struct Conn[fx: Effects] {}
 ```
 
 A JSON-RPC connection over one message transport, both ways: calls and
@@ -408,30 +368,6 @@ and the peer's cancel notification cancels the task handling that
 request. A handle: copies share the connection.
 
 [Source: `std/jsonrpc.xo:572`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L572)
-
-#### Conn.send {#Conn.send}
-
-```xo
-fn (c: Conn[fx]) send(text: Str) -> () ! IoErr uses fx
-```
-
-[Source: `std/jsonrpc.xo:640`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L640)
-
-#### Conn.write_now {#Conn.write_now}
-
-```xo
-fn (c: Conn[fx]) write_now(text: Str) -> () ! IoErr uses fx
-```
-
-[Source: `std/jsonrpc.xo:656`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L656)
-
-#### Conn.write_loop {#Conn.write_loop}
-
-```xo
-fn (c: Conn[fx]) write_loop() uses fx
-```
-
-[Source: `std/jsonrpc.xo:665`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L665)
 
 #### Conn.call {#Conn.call}
 
@@ -446,19 +382,6 @@ while it waits, the call is dropped and, with a Cancel, the peer is
 sent its cancel notification.
 
 [Source: `std/jsonrpc.xo:706`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L706)
-
-#### Conn.abandon {#Conn.abandon}
-
-```xo
-fn (c: Conn[fx]) abandon(n: Int) uses fx
-```
-
-Drops call n when it is still waiting (its request failed to write, or
-its task was cancelled) and then tells the peer, with a Cancel. The id
-is this call's alone (ids are never reused), so no other task acts on
-it.
-
-[Source: `std/jsonrpc.xo:736`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L736)
 
 #### Conn.notify {#Conn.notify}
 
@@ -511,83 +434,10 @@ connection closes.
 
 [Source: `std/jsonrpc.xo:782`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L782)
 
-#### Conn.read_loop {#Conn.read_loop}
-
-```xo
-fn (c: Conn[fx]) read_loop(g: task.Group, read: fn() -> Str? ! IoErr uses fx, handle: fn(Request) -> json.Value ! RpcError uses fx) uses fx
-```
-
-[Source: `std/jsonrpc.xo:796`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L796)
-
-#### Conn.take_pending {#Conn.take_pending}
-
-```xo
-fn (c: Conn[fx]) take_pending(id: Id) -> Chan[Response]?
-```
-
-[Source: `std/jsonrpc.xo:852`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L852)
-
-#### Conn.take_running {#Conn.take_running}
-
-```xo
-fn (c: Conn[fx]) take_running(id: Id) -> Chan[()]?
-```
-
-[Source: `std/jsonrpc.xo:856`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L856)
-
-#### Conn.add_running {#Conn.add_running}
-
-```xo
-fn (c: Conn[fx]) add_running(id: Id, stop: Chan[()])
-```
-
-[Source: `std/jsonrpc.xo:860`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L860)
-
-#### Conn.run_call {#Conn.run_call}
-
-```xo
-fn (c: Conn[fx]) run_call(r: Request, id: Id, stop: Chan[()], handle: fn(Request) -> json.Value ! RpcError uses fx) uses fx
-```
-
-Handles the peer's call r in a task of its own, until it finishes or
-stop closes (the peer cancelled it), and answers it.
-
-[Source: `std/jsonrpc.xo:866`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L866)
-
-### Out {#Out}
-
-```xo
-struct Out {
-  text: Str
-  done: Chan[Result[(), IoErr]]
-}
-```
-
-A message waiting for the writer task, and where its result goes.
-
-[Source: `std/jsonrpc.xo:583`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L583)
-
-### ConnState {#ConnState}
-
-```xo
-struct ConnState {
-  next: Int = 1
-  pending: Map[Str, Chan[Response]] = {}
-  running: Map[Str, Chan[()]] = {}
-  closed: Bool = false
-  writer: Bool = false
-  queue: List[Out] = []
-}
-```
-
-[Source: `std/jsonrpc.xo:588`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L588)
-
 ### Methods {#Methods}
 
 ```xo
-pub struct Methods[fx: Effects] {
-  fns: Map[Str, fn(json.Value?) -> json.Value ! RpcError uses fx] = {}
-}
+pub struct Methods[fx: Effects] {}
 ```
 
 A handler that dispatches on the method: each registered method's
@@ -652,14 +502,6 @@ A batch's JSON text: the messages' texts in an array.
 
 [Source: `std/jsonrpc.xo:133`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L133)
 
-### error_value {#error_value}
-
-```xo
-fn error_value(e: RpcError) -> json.Value
-```
-
-[Source: `std/jsonrpc.xo:141`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L141)
-
 ### decode {#decode}
 
 ```xo
@@ -688,19 +530,6 @@ error (the SDK writes both when both came in).
 
 [Source: `std/jsonrpc.xo:168`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L168)
 
-### too_deep {#too_deep}
-
-```xo
-fn too_deep(text: Str) -> Bool
-```
-
-Whether text's objects and arrays nest past MAX_DEPTH, the go-sdk's
-checkMaxDepth (internal/json/json.go): one pass counting `{` and `[`
-against `}` and `]` outside strings, before any parse (task #352: 1000
-nested params decoded here, the SDK refuses them).
-
-[Source: `std/jsonrpc.xo:186`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L186)
-
 ### decode_value {#decode_value}
 
 ```xo
@@ -710,14 +539,6 @@ pub fn decode_value(v: json.Value) -> Message ! RpcError
 decode of a parsed value.
 
 [Source: `std/jsonrpc.xo:220`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L220)
-
-### decode_error {#decode_error}
-
-```xo
-fn decode_error(v: json.Value) -> RpcError ! RpcError
-```
-
-[Source: `std/jsonrpc.xo:284`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L284)
 
 ### answer {#answer}
 
@@ -735,14 +556,6 @@ request is an INVALID_REQUEST with a null id. Responses among the
 input are not answered. None when there is nothing to send.
 
 [Source: `std/jsonrpc.xo:308`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L308)
-
-### answer_one {#answer_one}
-
-```xo
-fn answer_one[fx: Effects](v: json.Value, handle: fn(Request) -> json.Value ! RpcError uses fx) -> Response? uses fx
-```
-
-[Source: `std/jsonrpc.xo:342`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L342)
 
 ### line_reader {#line_reader}
 
@@ -818,35 +631,6 @@ A connection writing each message's text (already encoded, one
 message a call) with write; frame it there (line_frame, header_frame).
 
 [Source: `std/jsonrpc.xo:601`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L601)
-
-### key {#key}
-
-```xo
-fn key(id: Id) -> Str
-```
-
-[Source: `std/jsonrpc.xo:605`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L605)
-
-### sdk_id {#sdk_id}
-
-```xo
-fn sdk_id(f: Float) -> Int
-```
-
-A number id as the go-sdk reads it: a float64 converted with int64(v)
-(internal/jsonrpc2/messages.go), so an id past 2^53 rounds to the
-nearest Float and one past Int's range is Int's bound, as Go's
-conversion on arm64 (it faulted, task #352).
-
-[Source: `std/jsonrpc.xo:616`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L616)
-
-### id_of {#id_of}
-
-```xo
-fn id_of(v: json.Value?) -> Id?
-```
-
-[Source: `std/jsonrpc.xo:626`](https://github.com/xo-lang/xo/blob/main/std/jsonrpc.xo#L626)
 
 ### methods {#methods}
 

@@ -7,51 +7,21 @@ module: "std/httpproxy"
 source: "https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo"
 generated: "scripts/sync-content.py from `xo doc std/httpproxy`; edit the doc comments in the Xo repo, not this file"
 ---
+17 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`CGI_REFUSAL`](#CGI_REFUSAL)
-- const [`PORTS`](#PORTS)
 - type [`Config`](#Config)
   - method [`Config.proxy_func`](#Config.proxy_func)
 - type [`Matcher`](#Matcher)
 - type [`Rules`](#Rules)
   - method [`Rules.proxy_for`](#Rules.proxy_for)
-  - method [`Rules.use_proxy_url`](#Rules.use_proxy_url)
   - method [`Rules.use_proxy`](#Rules.use_proxy)
-  - method [`Rules.use_host_port`](#Rules.use_host_port)
 - fn [`from_env`](#from_env)
-- fn [`env_any`](#env_any)
 - fn [`proxy_from_env`](#proxy_from_env)
 - fn [`parse_proxy`](#parse_proxy)
-- fn [`unusable`](#unusable)
-- fn [`cidr_bits`](#cidr_bits)
 - fn [`rules_of`](#rules_of)
-- fn [`parse_ip`](#parse_ip)
-- fn [`ascii_name`](#ascii_name)
 - fn [`canonical_addr`](#canonical_addr)
-- fn [`may_be_ip`](#may_be_ip)
-- fn [`port_is`](#port_is)
-- fn [`matches`](#matches)
-
-## Constants
-
-### CGI_REFUSAL {#CGI_REFUSAL}
-
-```xo
-const CGI_REFUSAL: Str = "refusing to use HTTP_PROXY value in CGI environment; see golang.org/s/cgihttpproxy"
-```
-
-Go's error for an http request under CGI with HTTP_PROXY set.
-
-[Source: `std/httpproxy.xo:103`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L103)
-
-### PORTS {#PORTS}
-
-```xo
-const PORTS: Map[Str, Str] = {"http": "80", "https": "443", "socks5": "1080"}
-```
-
-[Source: `std/httpproxy.xo:223`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L223)
 
 ## Types
 
@@ -95,7 +65,7 @@ pub enum Matcher {
 
 One NO_PROXY entry (Go's matchers).
 
-[Source: `std/httpproxy.xo:106`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L106)
+[Source: `std/httpproxy.xo:124`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L124)
 
 ### Rules {#Rules}
 
@@ -113,7 +83,7 @@ pub struct Rules {
 
 The parsed settings (Go's config).
 
-[Source: `std/httpproxy.xo:116`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L116)
+[Source: `std/httpproxy.xo:134`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L134)
 
 #### Rules.proxy_for {#Rules.proxy_for}
 
@@ -126,20 +96,7 @@ when the setting for u's scheme is set but unusable and NO_PROXY does
 not exclude u, or for an http request under CGI with HTTP_PROXY set
 (decision 0685).
 
-[Source: `std/httpproxy.xo:243`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L243)
-
-#### Rules.use_proxy_url {#Rules.use_proxy_url}
-
-```xo
-fn (r: Rules) use_proxy_url(u: http.Url) -> Bool
-```
-
-use_proxy(canonical_addr(u)) without building the address and
-splitting it again: for an ASCII host with no `[` or `]` that split
-gives back the host and port joined (bench/perf/httpproxy_rules
-route). The rest take the full path.
-
-[Source: `std/httpproxy.xo:268`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L268)
+[Source: `std/httpproxy.xo:261`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L261)
 
 #### Rules.use_proxy {#Rules.use_proxy}
 
@@ -150,19 +107,7 @@ pub fn (r: Rules) use_proxy(addr: Str) -> Bool
 Whether a request to addr (`host:port`) goes through the proxy (Go's
 useProxy).
 
-[Source: `std/httpproxy.xo:300`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L300)
-
-#### Rules.use_host_port {#Rules.use_host_port}
-
-```xo
-fn (r: Rules) use_host_port(host: Str, port: Str, pnum: Int, ipish: Bool, plain: Bool) -> Bool
-```
-
-use_proxy of an address split into host and port; ipish is
-may_be_ip(host), plain that host has no space and no upper case ASCII
-letter (and no other byte at or above 0x80), so trim and to_lower keep it.
-
-[Source: `std/httpproxy.xo:314`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L314)
+[Source: `std/httpproxy.xo:340`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L340)
 
 ## Functions
 
@@ -178,14 +123,6 @@ REQUEST_METHOD is set.
 
 [Source: `std/httpproxy.xo:53`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L53)
 
-### env_any {#env_any}
-
-```xo
-fn env_any(env: Env, a: Str, b: Str) -> Str uses env
-```
-
-[Source: `std/httpproxy.xo:62`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L62)
-
 ### proxy_from_env {#proxy_from_env}
 
 ```xo
@@ -195,7 +132,7 @@ pub fn proxy_from_env(env: Env) -> (fn(http.Url) -> http.Url? ! Str) uses env
 The proxy for requests of the environment's settings:
 `from_env(env).proxy_func()`.
 
-[Source: `std/httpproxy.xo:80`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L80)
+[Source: `std/httpproxy.xo:98`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L98)
 
 ### parse_proxy {#parse_proxy}
 
@@ -208,29 +145,7 @@ The proxy URL of a setting (Go's parseProxy): the URL, or with
 does not parse, when its scheme is not http or https, or when it has
 no host.
 
-[Source: `std/httpproxy.xo:86`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L86)
-
-### unusable {#unusable}
-
-```xo
-fn unusable(name: Str) -> Str
-```
-
-The error of a setting that is set but unusable (decision 0685): its
-name, never its value.
-
-[Source: `std/httpproxy.xo:100`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L100)
-
-### cidr_bits {#cidr_bits}
-
-```xo
-fn cidr_bits(p: Str) -> Str
-```
-
-Go's net.ParseCIDR reads the mask with dtoi, which takes leading zeros
-("10.0.0.0/08"); netip.parse_prefix does not, so they are dropped first.
-
-[Source: `std/httpproxy.xo:130`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L130)
+[Source: `std/httpproxy.xo:104`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L104)
 
 ### rules_of {#rules_of}
 
@@ -240,28 +155,7 @@ pub fn rules_of(c: Config) -> Rules
 
 Go's config.init.
 
-[Source: `std/httpproxy.xo:142`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L142)
-
-### parse_ip {#parse_ip}
-
-```xo
-fn parse_ip(s: Str) -> netip.Addr?
-```
-
-net.ParseIP: an address without a zone, an IPv4 one unmapped.
-
-[Source: `std/httpproxy.xo:202`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L202)
-
-### ascii_name {#ascii_name}
-
-```xo
-fn ascii_name(s: Str) -> Str
-```
-
-Go's idnaASCII: s unchanged when ASCII, else its IDNA lookup form, or s
-when that fails.
-
-[Source: `std/httpproxy.xo:214`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L214)
+[Source: `std/httpproxy.xo:160`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L160)
 
 ### canonical_addr {#canonical_addr}
 
@@ -272,37 +166,4 @@ pub fn canonical_addr(u: http.Url) -> Str
 Go's canonicalAddr: the host in ASCII and the port, the scheme's when
 the URL has none.
 
-[Source: `std/httpproxy.xo:227`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L227)
-
-### may_be_ip {#may_be_ip}
-
-```xo
-fn may_be_ip(host: Str) -> Bool
-```
-
-Whether host can be an IP address (Go's net.ParseIP gives nil for the
-rest without building an error): an IPv6 one has a colon, an IPv4 one
-only digits and dots. A host name is neither, so it skips
-netip.parse_addr and its error text (bench/perf/httpproxy_rules route).
-
-[Source: `std/httpproxy.xo:346`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L346)
-
-### port_is {#port_is}
-
-```xo
-fn port_is(wport: Str, port: Str, pnum: Int) -> Bool
-```
-
-Whether a rule's port wport is the request's: port, or when pnum is not
-negative the decimal of pnum (with port empty), compared as the text
-Go compares ("08080" is not 8080) without formatting pnum.
-
-[Source: `std/httpproxy.xo:362`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L362)
-
-### matches {#matches}
-
-```xo
-fn matches(m: Matcher, host: Str, port: Str, pnum: Int, ip: netip.Addr?) -> Bool
-```
-
-[Source: `std/httpproxy.xo:379`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L379)
+[Source: `std/httpproxy.xo:245`](https://github.com/xo-lang/xo/blob/main/std/httpproxy.xo#L245)

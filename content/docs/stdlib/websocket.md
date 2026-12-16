@@ -427,7 +427,7 @@ way: each message is deflated alone.
 ### dial {#dial}
 
 ```xo
-fn dial(net: Net, url: Str, headers: Map[Str, Str] = {}, protocols: List[Str] = [], max_message: Int = 1048576, roots: Bytes = b"", compress: Bool = false) -> WsConn ! WsErr uses net.dial
+fn dial(net: Net, url: Str, headers: Map[Str, Str] = {}, protocols: List[Str] = [], max_message: Int = 1048576, roots: Bytes = b"", compress: Bool = false, proxy: http.Url? = None) -> WsConn ! WsErr uses net.dial
 ```
 
 A client connection to url (`ws://host[:port]/path?query`, or
@@ -439,5 +439,12 @@ offers permessage-deflate with no context takeover; an answer whose
 server keeps context (no server_no_context_takeover) is
 Handshake(101, "websocket: invalid compression negotiation"), one
 without client_no_context_takeover is taken (gorilla refuses it).
+proxy (gorilla's Dialer.Proxy) connects through a proxy: `http://`
+with a CONNECT tunnel (Proxy-Authorization: Basic when the URL has a
+password), `socks5://` (RFC 1928, with RFC 1929's user and password);
+another scheme is Net(`proxy: unknown scheme: S`). A refused CONNECT
+is Net with the proxy's reason phrase, as gorilla's. For gorilla's
+default ProxyFromEnvironment pass `httpproxy.proxy_from_env(env)` of
+the URL with ws mapped to http and wss to https.
 
-[Source: `std/websocket.xo:150`](https://github.com/xo-lang/xo/blob/main/std/websocket.xo#L150)
+[Source: `std/websocket.xo:157`](https://github.com/xo-lang/xo/blob/main/std/websocket.xo#L157)

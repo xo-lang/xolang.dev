@@ -44,6 +44,7 @@ The same reference, searchable and with each module's source, is at [pkg.xolang.
 | [`std/fnv`](fnv/) | The Fowler-Noll-Vo hashes FNV-1 and FNV-1a, 32, 64 and 128 bits (port of Go's hash/fnv). |
 | [`std/gguf`](gguf/) | The GGUF model file format (github.com/ggml-org/ggml, docs/gguf.md; versions 2 and 3, little endian): a header, typed metadata (the model's settings and its tokenizer), a table of tensors, then the tensors' bytes, aligned. |
 | [`std/gif`](gif/) | Go's image/gif over whole buffers: Decode, DecodeAll, DecodeConfig, Encode and EncodeAll, with Go's error texts, frames as std/image Paletted images (palette entries 0xRRGGBBAA, not premultiplied, as std/image's palettes are) and LZW from std/compress. |
+| [`std/grapheme`](grapheme/) | Extended grapheme clusters of UAX #29: the user-perceived characters of a Str, so text is cut, counted or reversed without splitting a character made of several runes (`e` and a combining accent, a flag of two regional indicators, an emoji ZWJ sequence, a Hangul syllable of jamo). |
 | [`std/grpc`](grpc/) | gRPC over std/http's HTTP/2. |
 | [`std/grpchealth`](grpchealth/) | The gRPC health checking service, grpc.health.v1.Health: Check, List and Watch served on a grpc.Server with a status per service, and a client for the three. |
 | [`std/grpcreflect`](grpcreflect/) | gRPC server reflection, grpc.reflection.v1 and v1alpha ServerReflection (task #236, grpc.behavior.reflection): a server lists its services and serves the FileDescriptorProtos of the files it was given, so that grpcurl and grpc-go's reflection client can call it without the .proto files. |
@@ -113,6 +114,7 @@ The same reference, searchable and with each module's source, is at [pkg.xolang.
 | [`std/url`](url/) | Go's net/url query and path escaping and url.Values. |
 | [`std/uuid`](uuid/) | RFC 9562 UUIDs, following github.com/google/uuid: random (v4) and time ordered (v7) ones from the Rand and Clock capabilities, and parsing. |
 | [`std/websocket`](websocket/) | WebSockets (RFC 6455) with gorilla/websocket's behavior: a handler upgrades its request, a client dials, and either side reads and writes messages. |
+| [`std/width`](width/) | The East Asian Width property of UAX #11, as golang.org/x/text/width gives it: whether a rune is wide, narrow, fullwidth, halfwidth or ambiguous in East Asian text, which is what a terminal's column count starts from (std/term's cells, through std/grapheme's cluster_width). |
 | [`std/x509`](x509/) | Parsing X.509 certificates (RFC 5280) and verifying chains, as std/tls does for every server it connects to (port of Go's crypto/x509). |
 | [`std/xml`](xml/) | The Decoder's tokens (namespaces resolved, entities and CDATA decoded, Go's errors), an element tree built from them, and the Encoder's output (port of Go's encoding/xml). |
 | [`std/xmlcodec`](xmlcodec/) | The helpers the code `derive Xml` generates calls: it builds a struct's element tree from pieces and reads one back, with Go's encoding/xml Marshal and Unmarshal rules (attributes, character data, `a>b>c` paths, text of numbers and booleans). |

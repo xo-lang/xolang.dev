@@ -146,9 +146,11 @@ A JSON value of any shape (decision 0299; Go's decoding into `any`):
 an object keeps its keys in the order of the text (each key once, at
 its first position, with its last value, as `decode` reads objects),
 and a number without a fraction or exponent that fits an Int is `Int`,
-any other number `Num`.
+any other number `Num`. `-0` is the one exception: it is `Num(-0.0)`,
+so a Float keeps the sign of zero and `encode` writes it `-0`, as Go's
+encoding/json writes a float64 -0 (xo-lang/xo#8).
 
-[Source: `std/json.xo:65`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L65)
+[Source: `std/json.xo:67`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L67)
 
 #### Value.encode {#Value.encode}
 
@@ -159,7 +161,7 @@ fn (v: Value) encode() -> Str
 The JSON text of v, as `encode` writes its parts (strings escaped,
 numbers, objects in their order).
 
-[Source: `std/json.xo:88`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L88)
+[Source: `std/json.xo:90`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L90)
 
 #### Value.get {#Value.get}
 
@@ -170,7 +172,7 @@ fn (v: Value) get(key: Str) -> Value?
 The value of an object's field key; None for a missing key or a value
 that is not an object.
 
-[Source: `std/json.xo:91`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L91)
+[Source: `std/json.xo:93`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L93)
 
 ### Number {#Number}
 
@@ -190,7 +192,7 @@ writes an empty text as 0 (Go's rule) and a text that is not a JSON
 number as null (encoding cannot fail; Go returns `json: invalid number
 literal`).
 
-[Source: `std/json.xo:102`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L102)
+[Source: `std/json.xo:104`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L104)
 
 #### Number.int {#Number.int}
 
@@ -201,7 +203,7 @@ fn (n: Number) int() -> Int ! DecodeErr
 The text as an Int (Go's Int64: strconv.ParseInt's base 10 rules and
 error texts, at `$`).
 
-[Source: `std/json.xo:107`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L107)
+[Source: `std/json.xo:109`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L109)
 
 #### Number.float {#Number.float}
 
@@ -212,7 +214,7 @@ fn (n: Number) float() -> Float ! DecodeErr
 The text as a Float (Go's Float64: strconv.ParseFloat's rules and
 error texts, at `$`).
 
-[Source: `std/json.xo:110`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L110)
+[Source: `std/json.xo:112`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L112)
 
 #### Number.display {#Number.display}
 
@@ -220,7 +222,7 @@ error texts, at `$`).
 fn (n: Number) display() -> Str
 ```
 
-[Source: `std/json.xo:111`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L111)
+[Source: `std/json.xo:113`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L113)
 
 ### Decoder {#Decoder}
 
@@ -233,7 +235,7 @@ decision 0309): bytes in, the values completed so far out; push style,
 no I/O of its own.
 @move_only
 
-[Source: `std/json.xo:117`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L117)
+[Source: `std/json.xo:119`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L119)
 
 #### Decoder.write {#Decoder.write}
 
@@ -244,7 +246,7 @@ fn (var d: Decoder) write(data: Bytes) -> List[Value] ! DecodeErr
 The values the input so far completes (a number at the very end waits
 for what follows it).
 
-[Source: `std/json.xo:123`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L123)
+[Source: `std/json.xo:125`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L125)
 
 #### Decoder.finish {#Decoder.finish}
 
@@ -255,7 +257,7 @@ fn (var d: Decoder) finish() -> List[Value] ! DecodeErr
 The rest; a value that did not end is `invalid JSON: unexpected EOF`.
 @moves
 
-[Source: `std/json.xo:126`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L126)
+[Source: `std/json.xo:128`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L128)
 
 ### Token {#Token}
 
@@ -276,7 +278,7 @@ enum Token {
 One token of a JSON text (decision 0495; Go's Decoder.Token). An object
 member's name is `Key`; a number keeps its text as written.
 
-[Source: `std/json.xo:132`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L132)
+[Source: `std/json.xo:134`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L134)
 
 ### TokenReader {#TokenReader}
 
@@ -291,7 +293,7 @@ unescaped as `decode` does (invalid UTF-8 and lone surrogate escapes
 become U+FFFD); errors are `DecodeErr` at `$` with `decode`'s texts.
 @move_only
 
-[Source: `std/json.xo:150`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L150)
+[Source: `std/json.xo:152`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L152)
 
 #### TokenReader.write {#TokenReader.write}
 
@@ -302,7 +304,7 @@ fn (var r: TokenReader) write(data: Bytes) -> List[Token] ! DecodeErr
 The tokens the input so far completes (a number at the very end waits
 for what follows it).
 
-[Source: `std/json.xo:160`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L160)
+[Source: `std/json.xo:162`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L162)
 
 #### TokenReader.finish {#TokenReader.finish}
 
@@ -314,7 +316,7 @@ The rest; input that ends inside an array, an object or a token is
 `invalid JSON: unexpected EOF`. An error found after the tokens it
 returns is the next call's (of `finish` or `next`).
 
-[Source: `std/json.xo:164`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L164)
+[Source: `std/json.xo:166`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L166)
 
 #### TokenReader.next {#TokenReader.next}
 
@@ -325,7 +327,7 @@ fn (var r: TokenReader) next() -> Token? ! DecodeErr
 The next token; None at the end of the input (or, in push style, when
 the next token is not complete yet).
 
-[Source: `std/json.xo:167`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L167)
+[Source: `std/json.xo:169`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L169)
 
 #### TokenReader.more {#TokenReader.more}
 
@@ -336,7 +338,7 @@ fn (var r: TokenReader) more() -> Bool
 Go's Decoder.More: another element or member follows in the current
 array or object (false at the end of the input).
 
-[Source: `std/json.xo:170`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L170)
+[Source: `std/json.xo:172`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L172)
 
 #### TokenReader.offset {#TokenReader.offset}
 
@@ -346,7 +348,7 @@ fn (r: TokenReader) offset() -> Int
 
 Go's Decoder.InputOffset: the byte offset after the last token.
 
-[Source: `std/json.xo:172`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L172)
+[Source: `std/json.xo:174`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L174)
 
 #### TokenReader.skip {#TokenReader.skip}
 
@@ -357,7 +359,7 @@ fn (var r: TokenReader) skip() -> () ! DecodeErr
 Skips the value that starts at the next token: a scalar, or an array or
 object through its end.
 
-[Source: `std/json.xo:175`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L175)
+[Source: `std/json.xo:177`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L177)
 
 #### TokenReader.value {#TokenReader.value}
 
@@ -365,9 +367,12 @@ object through its end.
 fn (var r: TokenReader) value() -> Value ! DecodeErr
 ```
 
-The value that starts at the next token, as `parse_value` reads it.
+The value that starts at the next token, as `parse_value` reads it. A
+number outside Float's range is a token whose text is kept (as Go's
+Decoder.Token reads it) but it has no `Value`: value gives
+parse_value's error for it.
 
-[Source: `std/json.xo:177`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L177)
+[Source: `std/json.xo:182`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L182)
 
 ### JsonWriter {#JsonWriter}
 
@@ -384,7 +389,7 @@ call out of order (a value where a key is due, an unclosed array at
 `finish`) faults: it is a bug in the caller.
 @move_only
 
-[Source: `std/json.xo:187`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L187)
+[Source: `std/json.xo:192`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L192)
 
 #### JsonWriter.object_start {#JsonWriter.object_start}
 
@@ -392,7 +397,7 @@ call out of order (a value where a key is due, an unclosed array at
 fn (var w: JsonWriter) object_start()
 ```
 
-[Source: `std/json.xo:190`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L190)
+[Source: `std/json.xo:195`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L195)
 
 #### JsonWriter.object_end {#JsonWriter.object_end}
 
@@ -400,7 +405,7 @@ fn (var w: JsonWriter) object_start()
 fn (var w: JsonWriter) object_end()
 ```
 
-[Source: `std/json.xo:191`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L191)
+[Source: `std/json.xo:196`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L196)
 
 #### JsonWriter.array_start {#JsonWriter.array_start}
 
@@ -408,7 +413,7 @@ fn (var w: JsonWriter) object_end()
 fn (var w: JsonWriter) array_start()
 ```
 
-[Source: `std/json.xo:192`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L192)
+[Source: `std/json.xo:197`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L197)
 
 #### JsonWriter.array_end {#JsonWriter.array_end}
 
@@ -416,7 +421,7 @@ fn (var w: JsonWriter) array_start()
 fn (var w: JsonWriter) array_end()
 ```
 
-[Source: `std/json.xo:193`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L193)
+[Source: `std/json.xo:198`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L198)
 
 #### JsonWriter.key {#JsonWriter.key}
 
@@ -424,7 +429,7 @@ fn (var w: JsonWriter) array_end()
 fn (var w: JsonWriter) key(name: Str)
 ```
 
-[Source: `std/json.xo:194`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L194)
+[Source: `std/json.xo:199`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L199)
 
 #### JsonWriter.str {#JsonWriter.str}
 
@@ -432,7 +437,7 @@ fn (var w: JsonWriter) key(name: Str)
 fn (var w: JsonWriter) str(s: Str)
 ```
 
-[Source: `std/json.xo:195`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L195)
+[Source: `std/json.xo:200`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L200)
 
 #### JsonWriter.int {#JsonWriter.int}
 
@@ -440,7 +445,7 @@ fn (var w: JsonWriter) str(s: Str)
 fn (var w: JsonWriter) int(n: Int)
 ```
 
-[Source: `std/json.xo:196`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L196)
+[Source: `std/json.xo:201`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L201)
 
 #### JsonWriter.float {#JsonWriter.float}
 
@@ -450,7 +455,7 @@ fn (var w: JsonWriter) float(f: Float) -> () ! DecodeErr
 
 NaN and infinities are refused (Go's UnsupportedValueError).
 
-[Source: `std/json.xo:198`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L198)
+[Source: `std/json.xo:203`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L203)
 
 #### JsonWriter.number {#JsonWriter.number}
 
@@ -460,7 +465,7 @@ fn (var w: JsonWriter) number(text: Str) -> () ! DecodeErr
 
 A number as written, checked against the JSON grammar.
 
-[Source: `std/json.xo:200`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L200)
+[Source: `std/json.xo:205`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L205)
 
 #### JsonWriter.bool {#JsonWriter.bool}
 
@@ -468,7 +473,7 @@ A number as written, checked against the JSON grammar.
 fn (var w: JsonWriter) bool(b: Bool)
 ```
 
-[Source: `std/json.xo:201`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L201)
+[Source: `std/json.xo:206`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L206)
 
 #### JsonWriter.null {#JsonWriter.null}
 
@@ -476,7 +481,7 @@ fn (var w: JsonWriter) bool(b: Bool)
 fn (var w: JsonWriter) null()
 ```
 
-[Source: `std/json.xo:202`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L202)
+[Source: `std/json.xo:207`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L207)
 
 #### JsonWriter.raw {#JsonWriter.raw}
 
@@ -486,7 +491,7 @@ fn (var w: JsonWriter) raw(text: Str) -> () ! DecodeErr
 
 Go's RawMessage: a JSON text, written compacted.
 
-[Source: `std/json.xo:204`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L204)
+[Source: `std/json.xo:209`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L209)
 
 #### JsonWriter.value {#JsonWriter.value}
 
@@ -496,7 +501,7 @@ fn (var w: JsonWriter) value(v: Value) -> () ! DecodeErr
 
 A Value, token by token (a Num that is NaN or infinite is refused).
 
-[Source: `std/json.xo:206`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L206)
+[Source: `std/json.xo:211`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L211)
 
 #### JsonWriter.finish {#JsonWriter.finish}
 
@@ -508,7 +513,7 @@ The text written; every array and object must be closed. Values
 written at the top level are separated by a newline (Go's Encoder).
 @moves
 
-[Source: `std/json.xo:210`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L210)
+[Source: `std/json.xo:215`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L215)
 
 ## Functions
 
@@ -628,7 +633,7 @@ fn to_value[T: Json](v: T) -> Value
 The value of v's JSON encoding (`encode`): field names are its JSON
 names (`derive Json(case:)`, decision 0277).
 
-[Source: `std/json.xo:83`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L83)
+[Source: `std/json.xo:85`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L85)
 
 ### parse_value {#parse_value}
 
@@ -638,7 +643,7 @@ fn parse_value(text: Str) -> Value ! DecodeErr
 
 The value of a JSON text; `DecodeErr` at `$` with `decode`'s texts.
 
-[Source: `std/json.xo:85`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L85)
+[Source: `std/json.xo:87`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L87)
 
 ### decoder {#decoder}
 
@@ -648,7 +653,7 @@ fn decoder(max_value: Int = 67108864) -> Decoder
 
 One value may be at most max_value bytes.
 
-[Source: `std/json.xo:120`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L120)
+[Source: `std/json.xo:122`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L122)
 
 ### from_value {#from_value}
 
@@ -658,7 +663,7 @@ fn from_value[T: Json](v: Value) -> T ! DecodeErr
 
 The typed value of v, as decode reads it from v's text.
 
-[Source: `std/json.xo:128`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L128)
+[Source: `std/json.xo:130`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L130)
 
 ### token_reader {#token_reader}
 
@@ -669,7 +674,7 @@ fn token_reader(max_token: Int = 67108864) -> TokenReader
 One token may be at most max_token bytes (a string or number waiting
 for the rest of its text in push style).
 
-[Source: `std/json.xo:154`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L154)
+[Source: `std/json.xo:156`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L156)
 
 ### tokens {#tokens}
 
@@ -680,7 +685,7 @@ fn tokens(data: Bytes) -> TokenReader
 A reader over a whole text: `next` gives its tokens; the empty text and
 white space give None at once.
 
-[Source: `std/json.xo:157`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L157)
+[Source: `std/json.xo:159`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L159)
 
 ### json_writer {#json_writer}
 
@@ -688,4 +693,4 @@ white space give None at once.
 fn json_writer(escape_html: Bool = true) -> JsonWriter
 ```
 
-[Source: `std/json.xo:189`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L189)
+[Source: `std/json.xo:194`](https://github.com/xo-lang/xo/blob/main/std/json.xo#L194)

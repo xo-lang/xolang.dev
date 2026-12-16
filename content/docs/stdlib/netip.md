@@ -7,11 +7,10 @@ module: "std/netip"
 source: "https://github.com/xo-lang/xo/blob/main/std/netip.xo"
 generated: "scripts/sync-content.py from `xo doc std/netip`; edit the doc comments in the Xo repo, not this file"
 ---
+29 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`SIGN`](#SIGN)
-- const [`HEXVAL`](#HEXVAL)
-- const [`HEXD`](#HEXD)
 - type [`Addr`](#Addr)
   - method [`Addr.is_4`](#Addr.is_4)
   - method [`Addr.is_6`](#Addr.is_6)
@@ -31,6 +30,11 @@ generated: "scripts/sync-content.py from `xo doc std/netip`; edit the doc commen
   - method [`Addr.next`](#Addr.next)
   - method [`Addr.prev`](#Addr.prev)
   - method [`Addr.with_zone`](#Addr.with_zone)
+  - method [`Addr.bit_len`](#Addr.bit_len)
+  - method [`Addr.as16`](#Addr.as16)
+  - method [`Addr.as4`](#Addr.as4)
+  - method [`Addr.text`](#Addr.text)
+  - method [`Addr.binary`](#Addr.binary)
 - type [`Prefix`](#Prefix)
   - method [`Prefix.is_valid`](#Prefix.is_valid)
   - method [`Prefix.contains`](#Prefix.contains)
@@ -39,8 +43,12 @@ generated: "scripts/sync-content.py from `xo doc std/netip`; edit the doc commen
   - method [`Prefix.bits`](#Prefix.bits)
   - method [`Prefix.overlaps`](#Prefix.overlaps)
   - method [`Prefix.is_single_ip`](#Prefix.is_single_ip)
+  - method [`Prefix.text`](#Prefix.text)
+  - method [`Prefix.binary`](#Prefix.binary)
 - type [`AddrPort`](#AddrPort)
   - method [`AddrPort.display`](#AddrPort.display)
+  - method [`AddrPort.text`](#AddrPort.text)
+  - method [`AddrPort.binary`](#AddrPort.binary)
 - type [`ParseErr`](#ParseErr)
   - method [`ParseErr.display`](#ParseErr.display)
 - type [`HardwareAddr`](#HardwareAddr)
@@ -53,64 +61,14 @@ generated: "scripts/sync-content.py from `xo doc std/netip`; edit the doc commen
 - fn [`addr_port`](#addr_port)
 - fn [`join_host_port`](#join_host_port)
 - fn [`split_host_port`](#split_host_port)
-- fn [`host_port_err`](#host_port_err)
 - fn [`prefix_from`](#prefix_from)
-- fn [`addr_err`](#addr_err)
-- fn [`mk`](#mk)
-- fn [`hi_of`](#hi_of)
-- fn [`lo_of`](#lo_of)
-- fn [`v4_of`](#v4_of)
-- fn [`lsr`](#lsr)
-- fn [`shl`](#shl)
-- fn [`bits_mask`](#bits_mask)
-- fn [`words_bytes`](#words_bytes)
-- fn [`word_at`](#word_at)
-- fn [`from4`](#from4)
-- fn [`parse4_plain`](#parse4_plain)
-- fn [`ipv4_fields`](#ipv4_fields)
-- fn [`hexval`](#hexval)
-- fn [`rest_text`](#rest_text)
-- fn [`parse6_plain`](#parse6_plain)
-- fn [`parse_ipv6`](#parse_ipv6)
-- fn [`write_octet`](#write_octet)
-- fn [`string4`](#string4)
-- fn [`group`](#group)
-- fn [`write_hex16`](#write_hex16)
-- fn [`string6`](#string6)
-- fn [`prefix_err`](#prefix_err)
-- fn [`ap_err`](#ap_err)
+- fn [`addr_from_text`](#addr_from_text)
+- fn [`addr_from_binary`](#addr_from_binary)
+- fn [`addr_port_from_text`](#addr_port_from_text)
+- fn [`addr_port_from_binary`](#addr_port_from_binary)
+- fn [`prefix_from_text`](#prefix_from_text)
+- fn [`prefix_from_binary`](#prefix_from_binary)
 - fn [`parse_mac`](#parse_mac)
-- fn [`mac_xtoi2`](#mac_xtoi2)
-
-## Constants
-
-### SIGN {#SIGN}
-
-```xo
-const SIGN: Int = Int.min
-```
-
-The top bit of a word: flipped in an Addr's stored words so that the
-derived order of the signed words is the order of the address bytes
-(the same trick as std/uuid).
-
-[Source: `std/netip.xo:568`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L568)
-
-### HEXVAL {#HEXVAL}
-
-```xo
-const HEXVAL: Bytes = b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\xff\xff\xff\xff\xff\xff\xff\x0a\x0b\x0c\x0d\x0e\x0f\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x0a\x0b\x0c\x0d\x0e\x0f\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff"
-```
-
-[Source: `std/netip.xo:720`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L720)
-
-### HEXD {#HEXD}
-
-```xo
-const HEXD: Bytes = b"0123456789abcdef"
-```
-
-[Source: `std/netip.xo:1024`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1024)
 
 ## Types
 
@@ -301,6 +259,59 @@ address as it is.
 
 [Source: `std/netip.xo:518`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L518)
 
+#### Addr.bit_len {#Addr.bit_len}
+
+```xo
+pub fn (a: Addr) bit_len() -> Int
+```
+
+Go's BitLen: 32 for IPv4, 128 for IPv6, 0 for the zero Addr.
+
+[Source: `std/netip.xo:563`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L563)
+
+#### Addr.as16 {#Addr.as16}
+
+```xo
+pub fn (a: Addr) as16() -> Bytes
+```
+
+Go's As16: the 16 byte form (an IPv4 address as ::ffff:a.b.c.d), the
+zone dropped; 16 zero bytes for the zero Addr.
+
+[Source: `std/netip.xo:567`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L567)
+
+#### Addr.as4 {#Addr.as4}
+
+```xo
+pub fn (a: Addr) as4() -> Bytes?
+```
+
+Go's As4: the 4 byte form of an IPv4 or IPv4-in-IPv6 address; None
+where Go panics (the zero Addr, another IPv6 address).
+
+[Source: `std/netip.xo:576`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L576)
+
+#### Addr.text {#Addr.text}
+
+```xo
+pub fn (a: Addr) text() -> Str
+```
+
+Go's MarshalText: display, but "" for the zero Addr.
+
+[Source: `std/netip.xo:584`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L584)
+
+#### Addr.binary {#Addr.binary}
+
+```xo
+pub fn (a: Addr) binary() -> Bytes
+```
+
+Go's MarshalBinary: nothing for the zero Addr, 4 bytes for IPv4, 16
+and then the zone's bytes for IPv6.
+
+[Source: `std/netip.xo:596`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L596)
+
 ### Prefix {#Prefix}
 
 ```xo
@@ -379,6 +390,28 @@ Go's Prefix.IsSingleIP: the length is the family's.
 
 [Source: `std/netip.xo:560`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L560)
 
+#### Prefix.text {#Prefix.text}
+
+```xo
+pub fn (p: Prefix) text() -> Str
+```
+
+Go's Prefix.MarshalText: display, but "" for the zero Prefix (an
+invalid one is "invalid Prefix").
+
+[Source: `std/netip.xo:654`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L654)
+
+#### Prefix.binary {#Prefix.binary}
+
+```xo
+pub fn (p: Prefix) binary() -> Bytes
+```
+
+Go's Prefix.MarshalBinary: the address's binary without its zone, then
+the length as a byte (255 for an invalid prefix, Go's Bits of -1).
+
+[Source: `std/netip.xo:667`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L667)
+
 ### AddrPort {#AddrPort}
 
 ```xo
@@ -402,6 +435,27 @@ pub fn (p: AddrPort) display() -> Str
 Go's AddrPort.String: `1.2.3.4:80`, `[2001:db8::1]:443`.
 
 [Source: `std/netip.xo:449`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L449)
+
+#### AddrPort.text {#AddrPort.text}
+
+```xo
+pub fn (p: AddrPort) text() -> Str
+```
+
+Go's AddrPort.MarshalText: display, but "" for a zero address.
+
+[Source: `std/netip.xo:621`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L621)
+
+#### AddrPort.binary {#AddrPort.binary}
+
+```xo
+pub fn (p: AddrPort) binary() -> Bytes
+```
+
+Go's AddrPort.MarshalBinary: the address's binary, then the port as 2
+little-endian bytes.
+
+[Source: `std/netip.xo:634`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L634)
 
 ### ParseErr {#ParseErr}
 
@@ -440,7 +494,7 @@ pub struct HardwareAddr {
 A hardware (MAC) address: 6 bytes (EUI-48), 8 (EUI-64) or 20
 (IP over InfiniBand link-layer), as Go's net.HardwareAddr.
 
-[Source: `std/netip.xo:1089`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1089)
+[Source: `std/netip.xo:1218`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1218)
 
 #### HardwareAddr.display {#HardwareAddr.display}
 
@@ -451,7 +505,7 @@ pub fn (a: HardwareAddr) display() -> Str
 Go's HardwareAddr.String: the bytes as lower case hex pairs joined by
 colons, "" for no bytes.
 
-[Source: `std/netip.xo:1176`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1176)
+[Source: `std/netip.xo:1305`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1305)
 
 ## Functions
 
@@ -541,16 +595,6 @@ The host (a name or an IP literal, with any `%zone`) and the port of
 
 [Source: `std/netip.xo:399`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L399)
 
-### host_port_err {#host_port_err}
-
-```xo
-fn host_port_err(addr: Str, why: Str) -> ParseErr
-```
-
-Go's AddrError text.
-
-[Source: `std/netip.xo:441`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L441)
-
 ### prefix_from {#prefix_from}
 
 ```xo
@@ -562,243 +606,70 @@ for bits below 0 or past the family's.
 
 [Source: `std/netip.xo:527`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L527)
 
-### addr_err {#addr_err}
+### addr_from_text {#addr_from_text}
 
 ```xo
-fn addr_err(input: Str, msg: Str, at: Bytes) -> ParseErr
+pub fn addr_from_text(s: Str) -> Addr ! ParseErr
 ```
 
-at is the input's rest from where parsing stopped, as bytes.
+Go's UnmarshalText: "" is the zero Addr, anything else parse_addr.
 
-[Source: `std/netip.xo:563`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L563)
+[Source: `std/netip.xo:587`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L587)
 
-### mk {#mk}
+### addr_from_binary {#addr_from_binary}
 
 ```xo
-fn mk(bits: Int, hi: Int, lo: Int, zone: Str) -> Addr
+pub fn addr_from_binary(b: Bytes) -> Addr ! ParseErr
 ```
 
-The Addr of the words hi and lo (the 16 bytes, the first highest).
-
-[Source: `std/netip.xo:571`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L571)
-
-### hi_of {#hi_of}
-
-```xo
-fn hi_of(a: Addr) -> Int
-```
-
-[Source: `std/netip.xo:575`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L575)
-
-### lo_of {#lo_of}
-
-```xo
-fn lo_of(a: Addr) -> Int
-```
-
-[Source: `std/netip.xo:577`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L577)
-
-### v4_of {#v4_of}
-
-```xo
-fn v4_of(a: Addr) -> Int
-```
-
-The IPv4 value (the last 4 bytes) of an address.
-
-[Source: `std/netip.xo:580`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L580)
-
-### lsr {#lsr}
-
-```xo
-fn lsr(x: Int, n: Int) -> Int
-```
-
-x shifted right by n bits, zeros coming in (0 \<= n).
-
-[Source: `std/netip.xo:583`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L583)
-
-### shl {#shl}
-
-```xo
-fn shl(x: Int, n: Int) -> Int
-```
-
-x shifted left by n bits (0 \<= n).
-
-[Source: `std/netip.xo:594`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L594)
-
-### bits_mask {#bits_mask}
-
-```xo
-fn bits_mask(k: Int) -> Int
-```
-
-The word with its first k bits set (0 \<= k \<= 64 is clamped).
+Go's UnmarshalBinary: 0 bytes the zero Addr, 4 IPv4, 16 IPv6, more
+than 16 IPv6 with the rest as its zone; other lengths are an error.
 
 [Source: `std/netip.xo:605`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L605)
 
-### words_bytes {#words_bytes}
+### addr_port_from_text {#addr_port_from_text}
 
 ```xo
-fn words_bytes(hi: Int, lo: Int) -> Bytes
+pub fn addr_port_from_text(s: Str) -> AddrPort ! ParseErr
 ```
 
-The 16 bytes of the words hi and lo.
+Go's AddrPort.UnmarshalText: "" is the zero AddrPort, anything else
+parse_addr_port.
 
-[Source: `std/netip.xo:616`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L616)
+[Source: `std/netip.xo:625`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L625)
 
-### word_at {#word_at}
+### addr_port_from_binary {#addr_port_from_binary}
 
 ```xo
-fn word_at(b: Bytes, i: Int) -> Int
+pub fn addr_port_from_binary(b: Bytes) -> AddrPort ! ParseErr
 ```
 
-[Source: `std/netip.xo:627`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L627)
-
-### from4 {#from4}
-
-```xo
-fn from4(v: Int) -> Addr
-```
-
-The IPv4 address v (the four octets as an Int), as Go keeps it:
-::ffff:a.b.c.d.
-
-[Source: `std/netip.xo:637`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L637)
-
-### parse4_plain {#parse4_plain}
-
-```xo
-fn parse4_plain(b: Bytes) -> Int
-```
-
-The value of b when it is a plain dotted quad (four fields of 1 to 3
-digits, no leading zero, each at most 255), else -1: one pass for the
-usual address; anything else, an error included, takes parse_addr's
-general path and its error text.
+Go's AddrPort.UnmarshalBinary.
 
 [Source: `std/netip.xo:643`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L643)
 
-### ipv4_fields {#ipv4_fields}
+### prefix_from_text {#prefix_from_text}
 
 ```xo
-fn ipv4_fields(input: Str, off: Int, end: Int) -> Int ! ParseErr
+pub fn prefix_from_text(s: Str) -> Prefix ! ParseErr
 ```
 
-parseIPv4Fields over input[off..end]: the four octets as an Int (the
-first highest) or the error.
+Go's Prefix.UnmarshalText: "" is the zero Prefix, anything else
+parse_prefix.
 
-[Source: `std/netip.xo:680`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L680)
+[Source: `std/netip.xo:658`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L658)
 
-### hexval {#hexval}
+### prefix_from_binary {#prefix_from_binary}
 
 ```xo
-fn hexval(c: UInt8) -> Int
+pub fn prefix_from_binary(b: Bytes) -> Prefix ! ParseErr
 ```
 
-The value of hex digit c, -1 for another byte (one table load).
+Go's Prefix.UnmarshalBinary: the address and its length, as Go's
+PrefixFrom (the zone dropped; a length past the family's gives an
+invalid prefix, its len -1, not an error).
 
-[Source: `std/netip.xo:723`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L723)
-
-### rest_text {#rest_text}
-
-```xo
-fn rest_text(b: Bytes, p: Int) -> Bytes
-```
-
-The text of b from p (an error's `at`).
-
-[Source: `std/netip.xo:733`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L733)
-
-### parse6_plain {#parse6_plain}
-
-```xo
-fn parse6_plain(b: Bytes) -> Addr
-```
-
-The address of b when it is a plain IPv6 address (hex groups of 1 to 4
-digits, at most one ::, no zone, no embedded IPv4), else an Addr with
-bits 0: one pass for the usual address; anything else, an error
-included, takes parse_ipv6 and its error text (bench/perf/netip parse6
-was 1.52 of Go's wall on host 1, 2026-11-16).
-
-[Source: `std/netip.xo:740`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L740)
-
-### parse_ipv6 {#parse_ipv6}
-
-```xo
-fn parse_ipv6(input: Str) -> Addr ! ParseErr
-```
-
-[Source: `std/netip.xo:818`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L818)
-
-### write_octet {#write_octet}
-
-```xo
-fn write_octet(var out: BytesBuilder, v: Int)
-```
-
-The octet v (0 to 255) in decimal.
-
-[Source: `std/netip.xo:951`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L951)
-
-### string4 {#string4}
-
-```xo
-fn string4(v: Int) -> Str
-```
-
-The dotted decimal of the IPv4 address v: each octet's digits and dot are
-packed into the little endian words lo and hi by shifts and ors (no
-builder call a byte: bench/perf/netip display4 was 1.98 of Go's wall),
-appended to a 16 byte builder with write_le.
-
-[Source: `std/netip.xo:965`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L965)
-
-### group {#group}
-
-```xo
-fn group(hi: Int, lo: Int, i: Int) -> Int
-```
-
-Group i (0 to 7) of the words hi and lo.
-
-[Source: `std/netip.xo:1017`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1017)
-
-### write_hex16 {#write_hex16}
-
-```xo
-fn write_hex16(var out: BytesBuilder, v: Int)
-```
-
-v (a group of 16 bits) in lower case hex without leading zeros.
-
-[Source: `std/netip.xo:1027`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1027)
-
-### string6 {#string6}
-
-```xo
-fn string6(a: Addr) -> Str
-```
-
-[Source: `std/netip.xo:1040`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1040)
-
-### prefix_err {#prefix_err}
-
-```xo
-fn prefix_err(input: Str, msg: Str) -> ParseErr
-```
-
-[Source: `std/netip.xo:1083`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1083)
-
-### ap_err {#ap_err}
-
-```xo
-fn ap_err(msg: Str) -> ParseErr
-```
-
-[Source: `std/netip.xo:1085`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1085)
+[Source: `std/netip.xo:677`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L677)
 
 ### parse_mac {#parse_mac}
 
@@ -812,15 +683,4 @@ InfiniBand address as `00:00:5e:00:53:01`, `00-00-5e-00-53-01` or
 new in Go 1.26). The error is Go's AddrError text: `address 01:23:
 invalid MAC address`.
 
-[Source: `std/netip.xo:1098`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1098)
-
-### mac_xtoi2 {#mac_xtoi2}
-
-```xo
-fn mac_xtoi2(b: Bytes, x: Int, e: Int) -> Int
-```
-
-Go's xtoi2: the two hex digits of b at x as a byte, -1 when either is
-not a hex digit or the byte after them (when there is one) is not e.
-
-[Source: `std/netip.xo:1162`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1162)
+[Source: `std/netip.xo:1227`](https://github.com/xo-lang/xo/blob/main/std/netip.xo#L1227)

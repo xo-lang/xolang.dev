@@ -7,30 +7,19 @@ module: "std/ui"
 source: "https://github.com/xo-lang/xo/blob/main/std/ui.xo"
 generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments in the Xo repo, not this file"
 ---
+101 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`PATH_KEY`](#PATH_KEY)
-- const [`NOT_FOUND_ATTR`](#NOT_FOUND_ATTR)
-- const [`NOT_FOUND_MARK`](#NOT_FOUND_MARK)
 - const [`SERVER_CLIENT`](#SERVER_CLIENT)
-- const [`commit_tries`](#commit_tries)
-- const [`FIELD_MARK`](#FIELD_MARK)
-- const [`forwarded`](#forwarded)
-- const [`USER_SCOPE`](#USER_SCOPE)
-- const [`RUNTIME_JS`](#RUNTIME_JS)
-- const [`ROOM_JS`](#ROOM_JS)
 - type [`App`](#App)
-  - method [`App.public_user`](#App.public_user)
   - method [`App.with_server`](#App.with_server)
-  - method [`App.step`](#App.step)
   - method [`App.confirming`](#App.confirming)
   - method [`App.with_path_view`](#App.with_path_view)
   - method [`App.with_url_view`](#App.with_url_view)
   - method [`App.with_user`](#App.with_user)
   - method [`App.with_user_path_view`](#App.with_user_path_view)
-  - method [`App.user_part`](#App.user_part)
-  - method [`App.show`](#App.show)
-- type [`UserPart`](#UserPart)
 - type [`Html`](#Html)
 - type [`Attr`](#Attr)
 - type [`Envelope`](#Envelope)
@@ -47,24 +36,15 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
   - method [`Server.applied`](#Server.applied)
   - method [`Server.receive`](#Server.receive)
   - method [`Server.receive_as`](#Server.receive_as)
-  - method [`Server.is_forgotten`](#Server.is_forgotten)
   - method [`Server.forget`](#Server.forget)
   - method [`Server.clients`](#Server.clients)
   - method [`Server.apply`](#Server.apply)
   - method [`Server.reply`](#Server.reply)
-  - method [`Server.batch`](#Server.batch)
   - method [`Server.compact`](#Server.compact)
-  - method [`Server.replay`](#Server.replay)
 - type [`Batch`](#Batch)
 - type [`Store`](#Store)
-- type [`Snap`](#Snap)
-- type [`Logged`](#Logged)
 - type [`Scope`](#Scope)
-  - method [`Scope.load_snapshot`](#Scope.load_snapshot)
   - method [`Scope.catch_up`](#Scope.catch_up)
-  - method [`Scope.commit`](#Scope.commit)
-  - method [`Scope.commit_all`](#Scope.commit_all)
-  - method [`Scope.back`](#Scope.back)
   - method [`Scope.receive`](#Scope.receive)
   - method [`Scope.receive_as`](#Scope.receive_as)
   - method [`Scope.apply`](#Scope.apply)
@@ -73,8 +53,6 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
   - method [`Scope.model`](#Scope.model)
   - method [`Scope.version`](#Scope.version)
   - method [`Scope.compact`](#Scope.compact)
-  - method [`Scope.fresh`](#Scope.fresh)
-- type [`Change`](#Change)
 - type [`Objects`](#Objects)
 - type [`Bus`](#Bus)
 - type [`Replica`](#Replica)
@@ -88,70 +66,29 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
   - method [`Replica.receive`](#Replica.receive)
   - method [`Replica.forgotten`](#Replica.forgotten)
   - method [`Replica.renew`](#Replica.renew)
-  - method [`Replica.drop_through`](#Replica.drop_through)
 - type [`PageState`](#PageState)
 - type [`Sync`](#Sync)
 - type [`ClientIn`](#ClientIn)
 - type [`ClientOut`](#ClientOut)
 - type [`Lease`](#Lease)
 - type [`Commands`](#Commands)
-- type [`Held`](#Held)
-- type [`LeaseRec`](#LeaseRec)
 - type [`Host`](#Host)
-  - method [`Host.slot`](#Host.slot)
-  - method [`Host.uslot`](#Host.uslot)
-  - method [`Host.held`](#Host.held)
-  - method [`Host.shown`](#Host.shown)
-  - method [`Host.shaped`](#Host.shaped)
-  - method [`Host.digest`](#Host.digest)
-  - method [`Host.subscribe`](#Host.subscribe)
-  - method [`Host.news`](#Host.news)
-  - method [`Host.uwoken`](#Host.uwoken)
-  - method [`Host.unsubscribe`](#Host.unsubscribe)
   - method [`Host.live`](#Host.live)
   - method [`Host.apply`](#Host.apply)
   - method [`Host.try_apply`](#Host.try_apply)
-  - method [`Host.planned`](#Host.planned)
-  - method [`Host.run_commands`](#Host.run_commands)
   - method [`Host.commands_running`](#Host.commands_running)
   - method [`Host.model`](#Host.model)
   - method [`Host.forget`](#Host.forget)
-  - method [`Host.version_of`](#Host.version_of)
-  - method [`Host.leader`](#Host.leader)
-  - method [`Host.try_lease`](#Host.try_lease)
-  - method [`Host.take_lease`](#Host.take_lease)
-  - method [`Host.read_lease`](#Host.read_lease)
   - method [`Host.poll`](#Host.poll)
   - method [`Host.poll_every`](#Host.poll_every)
-  - method [`Host.user_state`](#Host.user_state)
-  - method [`Host.user_sync`](#Host.user_sync)
-  - method [`Host.write_queued`](#Host.write_queued)
-  - method [`Host.scope_for`](#Host.scope_for)
   - method [`Host.mount`](#Host.mount)
-  - method [`Host.frame`](#Host.frame)
-- type [`Slot`](#Slot)
-- type [`Frame`](#Frame)
-- type [`Push`](#Push)
-- type [`Waiting`](#Waiting)
-- type [`Sub`](#Sub)
 - type [`RoomEvent`](#RoomEvent)
 - type [`Game`](#Game)
-- type [`Inbox`](#Inbox)
-- type [`RoomOut`](#RoomOut)
-- type [`RoomConn`](#RoomConn)
-- type [`Room`](#Room)
-- type [`RoomUp`](#RoomUp)
 - type [`Rooms`](#Rooms)
   - method [`Rooms.stats`](#Rooms.stats)
   - method [`Rooms.tick_of`](#Rooms.tick_of)
-  - method [`Rooms.join`](#Rooms.join)
-  - method [`Rooms.leave`](#Rooms.leave)
-  - method [`Rooms.snapshot`](#Rooms.snapshot)
-  - method [`Rooms.run`](#Rooms.run)
   - method [`Rooms.mount`](#Rooms.mount)
 - type [`RoomStats`](#RoomStats)
-- fn [`split_path`](#split_path)
-- fn [`from_client`](#from_client)
 - fn [`app`](#app)
 - fn [`text`](#text)
 - fn [`el`](#el)
@@ -159,44 +96,17 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
 - fn [`flag`](#flag)
 - fn [`not_found`](#not_found)
 - fn [`refusal`](#refusal)
-- fn [`public_json`](#public_json)
 - fn [`on`](#on)
 - fn [`on_user`](#on_user)
-- fn [`name_ok`](#name_ok)
-- fn [`void_tag`](#void_tag)
-- fn [`url_attr`](#url_attr)
-- fn [`safe_url`](#safe_url)
 - fn [`render`](#render)
-- fn [`write_html`](#write_html)
 - fn [`server`](#server)
 - fn [`memory_store`](#memory_store)
 - fn [`scope`](#scope)
-- fn [`ui_scope`](#ui_scope)
 - fn [`dir_store`](#dir_store)
 - fn [`sql_store`](#sql_store)
-- fn [`sql_create`](#sql_create)
-- fn [`sql_top`](#sql_top)
-- fn [`sql_msg`](#sql_msg)
-- fn [`fs_msg`](#fs_msg)
 - fn [`object_store`](#object_store)
-- fn [`obj_dir`](#obj_dir)
-- fn [`obj_name`](#obj_name)
-- fn [`obj_starts`](#obj_starts)
-- fn [`note_from`](#note_from)
-- fn [`obj_fetch`](#obj_fetch)
-- fn [`obj_snap_decode`](#obj_snap_decode)
-- fn [`dir_scope`](#dir_scope)
-- fn [`dir_name`](#dir_name)
-- fn [`dir_batches`](#dir_batches)
-- fn [`dir_top`](#dir_top)
-- fn [`dir_encode`](#dir_encode)
-- fn [`dir_decode`](#dir_decode)
 - fn [`local_bus`](#local_bus)
-- fn [`local_bus_of`](#local_bus_of)
 - fn [`pg_bus`](#pg_bus)
-- fn [`pg_pending_put`](#pg_pending_put)
-- fn [`pg_notify_batches`](#pg_notify_batches)
-- fn [`pg_listen`](#pg_listen)
 - fn [`replica`](#replica)
 - fn [`page`](#page)
 - fn [`field`](#field)
@@ -205,22 +115,13 @@ generated: "scripts/sync-content.py from `xo doc std/ui`; edit the doc comments 
 - fn [`serve_runtime`](#serve_runtime)
 - fn [`runtime_url`](#runtime_url)
 - fn [`plain`](#plain)
-- fn [`runtime_stamp`](#runtime_stamp)
-- fn [`cache_control`](#cache_control)
-- fn [`accepts_gzip`](#accepts_gzip)
 - fn [`commands`](#commands)
 - fn [`host`](#host)
 - fn [`host_with`](#host_with)
-- fn [`waker`](#waker)
-- fn [`host_core`](#host_core)
-- fn [`slot_in`](#slot_in)
-- fn [`lease_key`](#lease_key)
-- fn [`serve_live`](#serve_live)
 - fn [`game`](#game)
 - fn [`rooms`](#rooms)
 - fn [`room_frame`](#room_frame)
 - fn [`room_view`](#room_view)
-- fn [`serve_room`](#serve_room)
 
 ## Constants
 
@@ -236,22 +137,6 @@ and a view never sees it.
 
 [Source: `std/ui.xo:61`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L61)
 
-### NOT_FOUND_ATTR {#NOT_FOUND_ATTR}
-
-```xo
-const NOT_FOUND_ATTR = "data-xo-status"
-```
-
-[Source: `std/ui.xo:267`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L267)
-
-### NOT_FOUND_MARK {#NOT_FOUND_MARK}
-
-```xo
-const NOT_FOUND_MARK = " data-xo-status=\"404\""
-```
-
-[Source: `std/ui.xo:268`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L268)
-
 ### SERVER_CLIENT {#SERVER_CLIENT}
 
 ```xo
@@ -264,614 +149,6 @@ refused.
 
 [Source: `std/ui.xo:622`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L622)
 
-### commit_tries {#commit_tries}
-
-```xo
-const commit_tries = 100
-```
-
-[Source: `std/ui.xo:852`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L852)
-
-### FIELD_MARK {#FIELD_MARK}
-
-```xo
-const FIELD_MARK = "\u{E000}"
-```
-
-[Source: `std/ui.xo:1744`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1744)
-
-### forwarded {#forwarded}
-
-```xo
-const forwarded = "X-Xo-Ui-Forwarded"
-```
-
-[Source: `std/ui.xo:1998`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1998)
-
-### USER_SCOPE {#USER_SCOPE}
-
-```xo
-const USER_SCOPE = "~user/"
-```
-
-[Source: `std/ui.xo:2058`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2058)
-
-### RUNTIME_JS {#RUNTIME_JS}
-
-```xo
-const RUNTIME_JS = r#"""(function(){
-"use strict";
-// morph-begin
-// The new view is patched into the live one instead of replacing it: a
-// node that matches (same tag, and same data-key or id when it has one)
-// is kept and updated, so what the view does not describe survives: focus,
-// the text of the input being typed in, scroll positions, an open
-// <details>, a selection.
-function xoKey(n){return n.nodeType===1?(n.getAttribute("data-key")||n.id||null):null;}
-function xoSame(x,y){return x.nodeType===y.nodeType&&(x.nodeType!==1||(x.tagName===y.tagName&&xoKey(x)===xoKey(y)));}
-function xoPatch(x,y,focus){
-  if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return;}
-  var i,at=y.attributes;
-  for(i=0;i<at.length;i++){if(x.getAttribute(at[i].name)!==at[i].value)x.setAttribute(at[i].name,at[i].value);}
-  var old=[];for(i=0;i<x.attributes.length;i++)old.push(x.attributes[i].name);
-  for(i=0;i<old.length;i++){if(!y.hasAttribute(old[i])&&!(x.tagName==="DETAILS"&&old[i]==="open"))x.removeAttribute(old[i]);}
-  var t=x.tagName;
-  if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT"){
-    if(x!==focus){
-      if(t==="TEXTAREA"){if(x.value!==y.textContent)x.value=y.textContent;}
-      else if(t==="INPUT"&&(x.type==="checkbox"||x.type==="radio"))x.checked=y.hasAttribute("checked");
-      else if(t==="INPUT"){var v=y.getAttribute("value")||"";if(x.value!==v)x.value=v;}
-    }
-    if(t==="TEXTAREA")return;
-  }
-  // an option's live selection follows its selected attribute (0787)
-  if(t==="OPTION"&&!(focus&&focus.tagName==="SELECT"&&focus.contains(x)))x.selected=y.hasAttribute("selected");
-  xoMorph(x,y,focus);
-}
-function xoMorph(cur,next,focus){
-  var a=cur.firstChild,b=next.firstChild;
-  while(b){
-    var nb=b.nextSibling,k=xoKey(b),m=a;
-    if(k!==null){m=null;for(var x=a;x;x=x.nextSibling){if(xoKey(x)===k){m=x;break;}}if(m&&m!==a)cur.insertBefore(m,a);}
-    if(m&&xoSame(m,b)){xoPatch(m,b,focus);a=m.nextSibling;}
-    else cur.insertBefore(b,a);
-    b=nb;
-  }
-  while(a){var na=a.nextSibling;cur.removeChild(a);a=na;}
-}
-// morph-end
-var drainers={},mods={};
-function boot(){
-  var root=document.getElementById("xo-ui");
-  // the page's query; with_path_view adds its path under data-xo-base
-  // as xo-path (decision 0787), so every sync, frame and render has it
-  function pq(){var s=location.search.slice(1),b=root&&root.getAttribute?root.getAttribute("data-xo-base"):null;if(b==null)return s;var p=location.pathname;if(p.indexOf(b)===0)p=p.slice(b.length);if(p.charAt(0)!=="/")p="/"+p;var k="xo-path="+encodeURIComponent(p);return s?k+"&"+s:k;}
-  var stEl=document.getElementById("xo-state");
-  if(!root||!stEl)return null;
-  var url=root.getAttribute("data-xo-sync")||"/_xo/sync";
-  var live=root.getAttribute("data-xo-live");
-  var ws=null,wsUp=false,backoff=1000,tick=0;
-  var st=JSON.parse(stEl.textContent);
-  var wasmUrl=root.getAttribute("data-xo-wasm");
-  // a query subscription (Host subset): this page holds only its query's
-  // part of the model
-  var subset=root.hasAttribute("data-xo-subset");
-  var build=root.getAttribute("data-xo-build")||"",stale=false;
-  function editing(){var a=document.activeElement;return !!(a&&root.contains(a)&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&a.value!=="");}
-  var mod=null,full=false,confirmed=st.model;
-  var KEY="xo-ui:"+location.pathname+":"+url;
-  if(drainers[KEY])drainers[KEY]();
-  // stopped: navigated away (no view, listeners or socket; the queue still
-  // drains); dead: replaced by a new instance for the same page
-  var stopped=false,dead=false,offs=[],iv=0;
-  function on(t,n,f,c){t.addEventListener(n,f,c);offs.push(function(){t.removeEventListener(n,f,c);});}
-  var NOATTR={setAttribute:function(){},removeAttribute:function(){}};
-  function H(){return stopped?NOATTR:document.documentElement;}
-  var MARK="";
-  // Each tab is its own client: its id lives in sessionStorage (a reload
-  // keeps it), its queue in localStorage under KEY|id. A new tab adopts the
-  // queue a closed tab left (marked free on pagehide, or not seen for 10
-  // minutes), so offline work survives closing the tab. Two tabs never
-  // share an id: the server keeps one seq per client.
-  function ls(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
-  var client=null;
-  try{client=sessionStorage.getItem(KEY);}catch(e){}
-  if(!client){
-    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(KEY+"|")===0){var e=ls(k);if(e&&e.client&&(e.free||Date.now()-(e.seen||0)>600000)){client=e.client;e.free=false;e.seen=Date.now();localStorage.setItem(k,JSON.stringify(e));break;}}}}catch(e){}
-  }
-  function newId(){return "c"+Math.random().toString(36).slice(2)+Date.now().toString(36);}
-  if(!client)client=newId();
-  try{sessionStorage.setItem(KEY,client);}catch(e){}
-  var saved=ls(KEY+"|"+client);
-  var next=(saved&&saved.next)||1;
-  var queue=(saved&&saved.queue)||[];
-  var acked=(saved&&saved.acked)||0;
-  // the principal's own actions (App.with_user, decision 0672), sent
-  // with their own seqs; predict folds them (ClientIn.upending)
-  var hasUser=typeof st.user==="string"&&st.user!=="";
-  var uconfirmed=hasUser?st.user:null,uver=st.uver||0;
-  var unext=(saved&&saved.unext)||1;
-  var uqueue=(saved&&saved.uqueue)||[];
-  var uacked=(saved&&saved.uacked)||0;
-  function waiting(){return queue.length+uqueue.length;}
-  // The server forgot this id (Host.forget, Down.forgotten): the tab takes
-  // a new id and sends what it still holds again, numbered from 1.
-  function renew(){
-    var old=client;client=newId();
-    try{localStorage.removeItem(KEY+"|"+old);sessionStorage.setItem(KEY,client);}catch(e){}
-    var ren={};queue.forEach(function(e,i){ren[e.seq]=i+1;});
-    if(typeof resets!=="undefined")resets=resets.filter(function(f){return ren[f.seq]!=null;}).map(function(f){return {seq:ren[f.seq],form:f.form};});
-    queue=queue.map(function(e,i){return {seq:i+1,msg:e.msg};});next=queue.length+1;acked=0;
-    uqueue=uqueue.map(function(e,i){return {seq:i+1,msg:e.msg};});unext=uqueue.length+1;uacked=0;
-    again=true;
-  }
-  // the digest of the page shown (Sync.seen): a Host with redact answers
-  // `same` while this viewer's page did not change
-  var dg=root.getAttribute("data-xo-seen")||"";
-  var ver=st.ver;
-  var last=root.innerHTML;
-  var busy=false,again=false,heard=0,uheard=0;
-  function save(free){try{localStorage.setItem(KEY+"|"+client,JSON.stringify({client:client,next:next,queue:queue,acked:acked,unext:unext,uqueue:uqueue,uacked:uacked,seen:Date.now(),free:!!free}));}catch(e){}}
-  // decision 0787: a submitting form is reset once the server accepts its
-  // Msg; a refused one keeps its input, and the reason shows in every
-  // [data-xo-reason] element of the view (ui.refusal) until the next
-  // accepted Msg
-  var resets=[],reason="";
-  function showReason(){var h=H();if(reason)h.setAttribute("data-xo-refused-reason",reason);else h.removeAttribute("data-xo-refused-reason");if(!root.querySelectorAll)return;var r=root.querySelectorAll("[data-xo-reason]");for(var i=0;i<r.length;i++){if(r[i].textContent!==reason)r[i].textContent=reason;}}
-  function settle(down){
-    var bad={},i;var rs=down.refusals||[];
-    for(i=0;i<rs.length;i++)bad[rs[i].seq]=rs[i].reason||"refused";
-    var keep=[],took=false;
-    for(i=0;i<resets.length;i++){var f=resets[i];if(f.seq>acked){keep.push(f);continue;}if(bad[f.seq]!=null)reason=bad[f.seq];else{took=true;if(f.form.reset)f.form.reset();}}
-    resets=keep;
-    if(rs.length)reason=bad[rs[rs.length-1].seq];else if(took)reason="";
-    showReason();
-  }
-  function mark(){var h=H();if(waiting())h.setAttribute("data-xo-pending","");else h.removeAttribute("data-xo-pending");}
-  // Other tabs' queues of this page: a tab killed without pagehide (an iOS
-  // app kill, a tab crash) leaves its entry looking live, so no tab adopts
-  // it for 10 minutes (task #760). Its unconfirmed Msgs are sent here
-  // under its own id: the server applies a (client, seq) once, so this is
-  // safe while that tab lives and sends them too. Its entry keeps its seen
-  // time, so it is still adopted after 10 minutes.
-  var draining={};
-  function drainOthers(){
-    var ks=[];
-    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(KEY+"|")===0&&k!==KEY+"|"+client)ks.push(k);}}catch(e){return;}
-    ks.forEach(function(k){
-      var e=ls(k);if(!e||!e.client||draining[k])return;
-      var ms=(e.queue||[]).filter(function(m){return m.seq>(e.acked||0);});
-      var us=(e.uqueue||[]).filter(function(m){return m.seq>(e.uacked||0);});
-      if(!ms.length&&!us.length)return;
-      draining[k]=true;
-      var up={client:e.client,ver:ver,msgs:ms,seen:"",query:pq()};
-      if(us.length)up.user={ver:uver,msgs:us};
-      fetch(url+(url.indexOf("?")<0?"?":"&")+"thin=1",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(up),credentials:"same-origin"})
-      .then(function(r){if(r.status===403){try{localStorage.removeItem(k);}catch(x){}return null;}return r.ok?r.json():null;})
-      .then(function(s){
-        if(!s||!s.down)return;
-        // read again: its own tab may have written since
-        var c=ls(k);if(!c)return;
-        if(s.down.acked>(c.acked||0))c.acked=s.down.acked;
-        if(s.user&&s.user.acked>(c.uacked||0))c.uacked=s.user.acked;
-        c.queue=(c.queue||[]).filter(function(m){return m.seq>(c.acked||0);});
-        c.uqueue=(c.uqueue||[]).filter(function(m){return m.seq>(c.uacked||0);});
-        try{localStorage.setItem(k,JSON.stringify(c));}catch(x){}
-        if(!stopped)sync();
-      })
-      .catch(function(){})
-      .then(function(){delete draining[k];});
-    });
-  }
-  // The last state the server confirmed, kept for a cold start from an
-  // older copy of the page with no network (decision 0752's shell, a
-  // browser's cached page; task #761): its version, model, the
-  // principal's state and the server's view ("" when the wasm client
-  // renders). One per page and query, shared by tabs (the newest wins),
-  // used only by the same build; dropped on 401 and 403.
-  var CKEY=KEY+"#confirmed:"+pq();
-  function keep(html){
-    var o=ls(CKEY);
-    if(o&&o.build===build&&(o.ver>ver||(o.ver===ver&&(o.uver||0)>uver)))return;
-    if(!html&&o&&o.build===build&&o.ver===ver)html=o.html||"";
-    try{localStorage.setItem(CKEY,JSON.stringify({build:build,ver:ver,model:confirmed,uver:uver,user:uconfirmed,html:html}));}catch(e){}
-  }
-  var restored=false;
-  function restore(){
-    var o=ls(CKEY);
-    if(!o||o.build!==build||!(o.ver>ver||(o.ver===ver&&(o.uver||0)>uver)))return;
-    ver=o.ver;confirmed=o.model;dg="";
-    if(hasUser&&o.user!=null){uconfirmed=o.user;uver=o.uver||0;}
-    restored=true;
-    if(o.html)show(o.html);
-  }
-  function fill(v,get){
-    if(typeof v==="string"&&v.charAt(0)===MARK){var x=get(v.slice(1));return x==null?"":String(x);}
-    if(Array.isArray(v))return v.map(function(e){return fill(e,get);});
-    if(v&&typeof v==="object"){var o={};for(var k in v)if(Object.prototype.hasOwnProperty.call(v,k))o[k]=fill(v[k],get);return o;}
-    return v;
-  }
-  function run(input){
-    var enc=new TextEncoder(),inb=enc.encode(input),pos=0,out=[],mem;
-    var dv=function(){return new DataView(mem.buffer);},u8=function(){return new Uint8Array(mem.buffer);};
-    function Exit(c){this.code=c;}
-    var w={
-      fd_read:function(fd,iovs,n,nr){if(fd!==0)return 8;var t=0,v=dv();for(var i=0;i<n;i++){var p=v.getUint32(iovs+i*8,true),l=v.getUint32(iovs+i*8+4,true),k=Math.min(l,inb.length-pos);u8().set(inb.subarray(pos,pos+k),p);pos+=k;t+=k;if(k<l)break;}v.setUint32(nr,t,true);return 0;},
-      fd_write:function(fd,iovs,n,nw){var t=0,v=dv();for(var i=0;i<n;i++){var p=v.getUint32(iovs+i*8,true),l=v.getUint32(iovs+i*8+4,true);if(fd===1)out.push(u8().slice(p,p+l));t+=l;}v.setUint32(nw,t,true);return 0;},
-      proc_exit:function(c){throw new Exit(c);},
-      args_sizes_get:function(a,b){dv().setUint32(a,0,true);dv().setUint32(b,0,true);return 0;},
-      args_get:function(){return 0;},
-      environ_sizes_get:function(a,b){dv().setUint32(a,0,true);dv().setUint32(b,0,true);return 0;},
-      environ_get:function(){return 0;},
-      clock_time_get:function(id,pr,p){dv().setBigUint64(p,BigInt(Math.round(performance.now()*1e6)),true);return 0;},
-      random_get:function(p,l){crypto.getRandomValues(u8().subarray(p,p+l));return 0;}
-    };
-    var imp={wasi_snapshot_preview1:new Proxy(w,{get:function(o,k){return o[k]||function(){return 52;};}})};
-    var inst=new WebAssembly.Instance(mod,imp);mem=inst.exports.memory;var code=0;
-    try{inst.exports._start();}catch(e){if(e instanceof Exit)code=e.code;else throw e;}
-    if(code!==0)throw new Error("xo-ui client exit "+code);
-    var len=0;out.forEach(function(b){len+=b.length;});var all=new Uint8Array(len),o=0;out.forEach(function(b){all.set(b,o);o+=b.length;});
-    return new TextDecoder().decode(all);
-  }
-  // a replace between pointerdown and pointerup removes the element under
-  // the pointer, so its click never fires: hold it until the click is done
-  // (at most a second: a pointerup outside the window may never arrive).
-  // A page script that moves the view itself (a drag) sets data-xo-hold
-  // on the html element: views wait while it is there, however long, and
-  // the last one shows at the next pointerup or view after it is gone.
-  var down=false,downAt=0,held=null;
-  on(document,"pointerdown",function(){down=true;downAt=Date.now();},true);
-  function release(){down=false;if(held!==null){setTimeout(function(){if(!down&&held!==null){var h=held;held=null;show(h);}},0);}}
-  on(document,"pointerup",release,true);
-  on(document,"pointercancel",release,true);
-  function show(html){
-    if(stopped||html===last)return;
-    var hd=document.documentElement;
-    if(down&&Date.now()-downAt<1000||hd&&hd.hasAttribute&&hd.hasAttribute("data-xo-hold")){held=html;return;}
-    held=null;
-    if(document.createElement){
-      var t=document.createElement("template");t.innerHTML=html;
-      xoMorph(root,t.content,document.activeElement);
-    }else root.innerHTML=html;
-    last=html;
-    if(reason)showReason();
-  }
-  function predict(q){
-    if(!mod||stopped)return false;
-    var r;
-    try{r=JSON.parse(run(JSON.stringify({model:confirmed,user:uconfirmed,pending:queue.map(function(e){return e.msg;}),upending:uqueue.map(function(e){return e.msg;}),query:q==null?pq():q})));}catch(e){return false;}
-    show(r.html);
-    var h=H();if(r.awaiting>0)h.setAttribute("data-xo-awaiting",String(r.awaiting));else h.removeAttribute("data-xo-awaiting");
-    return true;
-  }
-  function send(msg){queue.push({seq:next++,msg:msg});save();mark();predict();sync();}
-  function usend(msg){uqueue.push({seq:unext++,msg:JSON.stringify(msg)});save();mark();predict();sync();}
-  function sync(){
-    if(dead)return;
-    if(busy){again=true;return;}
-    busy=true;
-    var msgs=queue.filter(function(e){return e.seq>acked;});
-    var up={client:client,ver:ver,msgs:msgs,seen:dg,query:pq()};
-    if(hasUser||uqueue.length)up.user={ver:uver,msgs:uqueue.filter(function(e){return e.seq>uacked;})};
-    // with its module a wasm client renders the reply's model itself (view=0);
-    // after a render that failed it asks for the server's view (full)
-    var nv=!!mod&&!full;
-    fetch(url+(url.indexOf("?")<0?"?":"&")+(mod?(nv?"thin=1&model=1&view=0":"thin=1&model=1"):"thin=1"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(up),credentials:"same-origin"})
-    .then(function(r){
-      var h=H();
-      if(dead)throw new Error("sync dead");
-      if(r.status===403){try{localStorage.removeItem(KEY+"|"+client);localStorage.removeItem(CKEY);sessionStorage.removeItem(KEY);}catch(e){}queue=[];uqueue=[];if(!stopped)location.reload();throw new Error("sync 403");}
-      if(r.status===401){try{localStorage.removeItem(CKEY);}catch(e){}h.setAttribute("data-xo-signed-out","");throw new Error("sync 401");}
-      h.removeAttribute("data-xo-signed-out");
-      if(!r.ok)throw new Error("sync "+r.status);return r.json();})
-    .then(function(s){
-      if(dead)return;
-      if(s.down.acked>acked)acked=s.down.acked;
-      if(s.down.refused>0)H().setAttribute("data-xo-refused",String(s.down.refused));else H().removeAttribute("data-xo-refused");
-      settle(s.down);
-      queue=queue.filter(function(e){return e.seq>acked;});
-      if(s.user){if(s.user.acked>uacked)uacked=s.user.acked;uqueue=uqueue.filter(function(e){return e.seq>uacked;});uver=s.user.ver;uconfirmed=s.user.state;hasUser=true;}
-      if(s.down.forgotten||(s.user&&s.user.forgotten))renew();
-      ver=s.ver;dg=s.seen||"";
-      if(s.model!=null)confirmed=s.model;
-      if(!s.same)keep(nv?"":s.html);
-      if(!(queue.length&&predict())){if(!s.same){if(!nv)show(s.html);else if(!predict()){full=true;again=true;}}H().removeAttribute("data-xo-awaiting");}
-      H().removeAttribute("data-xo-offline");
-      save();mark();
-      // a new build is served: reload once nothing waits to be sent and no
-      // input is being typed in (the new page runs the new runtime)
-      if(s.build&&build&&s.build!==build&&!stopped){stale=true;H().setAttribute("data-xo-stale","");}
-      if(stale&&!stopped&&!waiting()&&!editing())location.reload();
-    })
-    .catch(function(e){if(!/sync (40[13]|dead)/.test(String(e)))H().setAttribute("data-xo-offline","");})
-    .then(function(){busy=false;if(again||heard>ver||uheard>uver){again=false;heard=0;uheard=0;sync();}});
-  }
-  // a live notice while a sync is in flight: that sync's reply may bring
-  // the version it names (the tab's own Msg made it), so it is only noted
-  // and synced for after the reply when still newer (task #500: each
-  // action made two syncs)
-  function heardWhileBusy(v,u){if(v>heard)heard=v;if(u>uheard)uheard=u;}
-  function handler(ev,name,u){
-    var at="data-xo-"+(u?"u":"")+name;
-    var t=ev.target&&ev.target.closest?ev.target.closest("["+at+"]"):null;
-    if(!t||!root.contains(t))return;
-    var msg;
-    try{msg=JSON.parse(t.getAttribute(at));}catch(e){return;}
-    var get;
-    if(name==="submit"){ev.preventDefault();var fd=new FormData(t);get=function(k){return fd.get(k);};}
-    else{if(name==="click")ev.preventDefault();get=function(k){if(t.name===k)return t.type==="checkbox"?(t.checked?"on":""):t.value;var f=t.form;var e=f&&f.elements[k];return e?e.value:null;};}
-    if(u)usend(fill(msg,get));else send(fill(msg,get));
-    // a user act is not asked of allow: its form resets at once (0787)
-    if(name==="submit"&&t.reset){if(u)t.reset();else resets.push({seq:next-1,form:t});}
-  }
-  ["click","submit","change"].forEach(function(n){on(root,n,function(ev){handler(ev,n,false);handler(ev,n,true);});});
-  function connect(){
-    if(!live||!window.WebSocket)return;
-    // a thin page is sent each new view (decision 0689)
-    var lu=live+(live.indexOf("?")<0?"?":"&")+(wasmUrl?"":"push=1&")+"q="+encodeURIComponent(pq());
-    try{ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+lu);}catch(e){return;}
-    ws.onopen=function(){wsUp=true;backoff=1000;sync();};// catch up on what changed while the socket was down
-    ws.onmessage=function(ev){
-      var d=String(ev.data);
-      if(d.charAt(0)==="u"){if(busy)heardWhileBusy(0,+d.slice(1));else if(+d.slice(1)>uver||waiting())sync();return;}
-      if(d.charAt(0)!=="{"){if(busy)heardWhileBusy(+d,0);else if(+d>ver||waiting())sync();return;}
-      var f;try{f=JSON.parse(d);}catch(e){sync();return;}
-      // a page with Msgs to send, a sync in flight, a predicting client or
-      // another query syncs instead
-      if(busy){heardWhileBusy(f.ver,f.uver||0);return;}
-      if(waiting()||mod||f.q!==pq()){if(f.ver>ver||(f.uver||0)!==uver||waiting())sync();return;}
-      if(f.ver<ver||(f.ver===ver&&(f.uver||0)===uver))return;
-      ver=f.ver;uver=f.uver||0;dg=f.seen||"";show(f.html);
-      if(f.build&&build&&f.build!==build&&!stopped){stale=true;H().setAttribute("data-xo-stale","");}
-      if(stale&&!stopped&&!waiting()&&!editing())location.reload();
-    };
-    ws.onclose=function(){wsUp=false;if(stopped)return;setTimeout(connect,backoff);backoff=Math.min(backoff*2,30000);};
-  }
-  on(window,"online",function(){sync();drainOthers();});
-  on(window,"pagehide",function(){save(true);});
-  on(window,"pageshow",function(){save();});
-  on(document,"visibilitychange",function(){if(!document.hidden){save();sync();}});
-  iv=setInterval(function(){if(stopped){if(dead||!waiting()){clearInterval(iv);if(drainers[KEY]===kill)delete drainers[KEY];}else sync();return;}if(stale&&!waiting()&&!editing()){location.reload();return;}tick++;if(tick%15===0){save();drainOthers();}if(!document.hidden&&(!wsUp||tick%15===0))sync();},2000);
-  restore();
-  connect();
-  save();
-  mark();
-  drainOthers();
-  if(wasmUrl&&window.WebAssembly){
-    var mp=mods[wasmUrl]||(mods[wasmUrl]=fetch(wasmUrl).then(function(r){if(!r.ok)throw new Error("wasm "+r.status);return WebAssembly.compileStreaming?WebAssembly.compileStreaming(r):r.arrayBuffer().then(function(b){return WebAssembly.compile(b);});}));
-    mp.then(function(m){if(stopped)return;mod=m;if(waiting()||restored)predict();sync();})
-    .catch(function(){delete mods[wasmUrl];});
-  }
-  if(waiting())sync();
-  function kill(){dead=true;stopped=true;clearInterval(iv);}
-  // leave this page: the view, listeners and socket go; Msgs still queued
-  // keep syncing to this page's endpoint until they drain
-  var stop=function(){
-    stopped=true;
-    offs.forEach(function(f){f();});offs=[];
-    if(ws){ws.onclose=null;try{ws.close();}catch(e){}}
-    save();
-    if(waiting())drainers[KEY]=kill;else kill();
-  };
-  // another query of this page (tab state, App.with_url_view): with the
-  // client loaded, the view for it is rendered here, without a fetch; the
-  // server would render the same from the same model
-  stop.path=location.pathname;
-  // the same path (the page layer checks), so with_path_view's xo-path
-  // goes first as pq() gives it (0787)
-  stop.local=function(search){var s=search.replace(/^\?/,""),k=pq();if(k.indexOf("xo-path=")===0){var e=k.indexOf("&");if(e>=0)k=k.slice(0,e);s=s?k+"&"+s:k;}return !subset&&predict(s);};
-  return stop;
-}
-var cur=boot();
-// a page the runtime takes over: a std/ui App page, or a server page
-// whose body carries data-xo-page (decision 0670)
-function isPage(d){return !!((d.body&&d.body.hasAttribute&&d.body.hasAttribute("data-xo-page"))||(d.getElementById("xo-ui")&&d.getElementById("xo-state")));}
-if(!cur&&!isPage(document))return;
-// nav-begin
-// Links, forms and frames between pages that load the runtime are
-// followed without a full load (decisions 0668, 0670): fetch the page,
-// patch its head and body (or one frame) in, and boot the runtime for
-// it. Anything else (another origin, a page without the runtime or with
-// another build of it, a failed fetch, data-xo-reload, a modifier key, a
-// target) is an ordinary navigation.
-var navN=0,ctl=null,deb=0;
-// While a navigation or form waits, the root element carries data-xo-busy
-// and aria-busy, a submitted POST form's buttons are disabled (no double
-// submit), and after 150 ms a thin bar shows at the top: an in-place swap
-// gets no spinner from the browser. The bar is outside <body>, so a patch
-// never removes it; --xo-progress sets its color.
-var busyT=0,barT=0,bar=null,barW=0,held=[];
-function busy(on,f){
-  var h=document.documentElement;
-  clearTimeout(busyT);clearInterval(barT);
-  held.forEach(function(b){b.disabled=false;});held=[];
-  if(on){
-    h.setAttribute("data-xo-busy","");h.setAttribute("aria-busy","true");
-    if(f){var bs=f.querySelectorAll("button,input[type=submit]");for(var i=0;i<bs.length;i++)if(!bs[i].disabled){bs[i].disabled=true;held.push(bs[i]);}}
-    busyT=setTimeout(function(){
-      if(!bar){bar=document.createElement("div");bar.id="xo-progress";bar.setAttribute("aria-hidden","true");bar.style.cssText="position:fixed;top:0;left:0;height:3px;width:0;z-index:2147483647;background:var(--xo-progress,#29d);transition:width .2s ease-out,opacity .3s;pointer-events:none";}
-      if(bar.parentNode!==h)h.appendChild(bar);
-      barW=8;bar.style.opacity="1";bar.style.width=barW+"%";
-      barT=setInterval(function(){barW+=(90-barW)*0.1;bar.style.width=barW+"%";},200);
-    },150);
-  }else{
-    h.removeAttribute("data-xo-busy");h.removeAttribute("aria-busy");
-    if(bar&&bar.parentNode){bar.style.width="100%";bar.style.opacity="0";var b=bar;setTimeout(function(){if(!h.hasAttribute("data-xo-busy")&&b.parentNode)b.parentNode.removeChild(b);},300);}
-  }
-}
-try{history.scrollRestoration="manual";history.replaceState({xo:1,y:0},"",location.href);}catch(e){}
-function here(){return location.pathname+location.search;}
-// the stamp of the runtime a document loads: null when it loads none
-function stampOf(d){var x=d.querySelector&&d.querySelector('script[src*="/_xo/ui.js"]');if(!x)return null;var m=/[?&]v=([^&#]+)/.exec(x.getAttribute("src")||"");return m?m[1]:"";}
-var mine=stampOf(document);
-function app(){return document.getElementById("xo-ui");}
-// o.mode: push (a new entry), replace (this entry: typing in a search
-// box), pop (back or forward: no entry, the entry's scroll); o.method and
-// o.body for a POST form; o.frame: the id of the only element to patch
-function visit(href,o){
-  // a GET of this App page with another query renders locally when the
-  // client can (no round trip for a filter); the URL changes as usual
-  if((!o.method||o.method==="GET")&&!o.frame&&cur&&cur.local&&app()){
-    var lu=new URL(href,location.href);
-    // (the path the App runs on: on back and forward location is already
-    // the entry's)
-    if(lu.origin===location.origin&&lu.pathname===cur.path&&!lu.hash&&cur.local(lu.search)){
-      ++navN;if(ctl){try{ctl.abort();}catch(e){}}busy(false);
-      if(o.mode==="push"&&lu.pathname+lu.search!==here()){try{history.replaceState({xo:1,y:window.scrollY},"",location.href);}catch(e){}history.pushState({xo:1,y:0},"",lu.href);}
-      else if(o.mode!=="pop"){try{history.replaceState({xo:1,y:window.scrollY},"",lu.href);}catch(e){}}
-      at=here();
-      return Promise.resolve();
-    }
-  }
-  var n=++navN;
-  if(ctl){try{ctl.abort();}catch(e){}}
-  ctl=window.AbortController?new AbortController():null;
-  var init={credentials:"same-origin",headers:{"Accept":"text/html"}};
-  if(ctl)init.signal=ctl.signal;
-  if(o.method==="POST"){init.method="POST";init.body=o.body;}
-  busy(true,o.method==="POST"?o.form:null);
-  function done(){if(n===navN)busy(false);}
-  return fetch(href,init).then(function(r){
-    var ct=r.headers.get("Content-Type")||"";
-    // a 422 is a form shown again with its errors (Turbo's rule)
-    if((!r.ok&&r.status!==422)||ct.indexOf("text/html")<0)throw 0;
-    return r.text().then(function(t){return {url:r.url||href,text:t,redirected:!!r.redirected,status:r.status};});
-  }).then(function(p){
-    if(n!==navN)return;
-    var d=new DOMParser().parseFromString(p.text,"text/html");
-    if(new URL(p.url,location.href).origin!==location.origin||!isPage(d)||stampOf(d)!==mine)throw 0;
-    var mode=o.mode;
-    // a POST answered by a redirect is the page it went to; answered in
-    // place (422 or 200) it is shown without a new URL
-    if(o.method==="POST")mode=p.redirected?"push":"none";
-    if(p.status===422)mode="none";
-    var nu=new URL(p.url,location.href);
-    if(mode==="push"&&nu.pathname+nu.search===here())mode="replace";
-    if(mode==="push"){try{history.replaceState({xo:1,y:window.scrollY},"",location.href);}catch(e){}history.pushState({xo:1,y:0},"",p.url);}
-    else if(mode==="replace"){try{history.replaceState({xo:1,y:window.scrollY},"",p.url);}catch(e){}}
-    at=here();
-    var focus=document.activeElement;
-    if(o.frame){
-      var nf=d.getElementById(o.frame),cf=document.getElementById(o.frame);
-      // a frame outside a running App's view: patch only it
-      if(nf&&cf&&cf.hasAttribute("data-xo-frame")&&!(app()&&app().contains(cf))){xoPatch(cf,nf,focus);done();return;}
-    }
-    if(cur)cur();
-    document.title=d.title;
-    xoMorph(document.head,d.head,null);
-    xoPatch(document.body,d.body,focus);
-    var st=history.state;
-    if(mode==="push")window.scrollTo(0,0);else if(mode==="pop")window.scrollTo(0,(st&&st.y)||0);
-    cur=boot();
-    done();
-  }).catch(function(e){
-    if(n!==navN||(e&&e.name==="AbortError"))return;
-    done();
-    // a POST is never repeated as a GET: submit the form for real
-    if(o.method==="POST"&&o.form)HTMLFormElement.prototype.submit.call(o.form);
-    else location.href=href;
-  });
-}
-function skip(el){return el.hasAttribute("data-xo-reload")||el.hasAttribute("download");}
-document.addEventListener("click",function(ev){
-  if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
-  var a=ev.target&&ev.target.closest?ev.target.closest("a[href]"):null;
-  if(!a||skip(a)||(a.target&&a.target!=="_self"))return;
-  var u=new URL(a.href,location.href);
-  if(u.origin!==location.origin)return;
-  if(u.pathname+u.search===here()&&u.hash)return;
-  ev.preventDefault();
-  visit(u.href,{mode:a.getAttribute("data-xo-action")==="replace"?"replace":"push",frame:a.getAttribute("data-xo-frame")});
-});
-// the URL and body a form submits (its submitter's formaction,
-// formmethod and name=value count)
-function formReq(f,s){
-  var method=((s&&s.getAttribute("formmethod"))||f.getAttribute("method")||"get").toUpperCase();
-  var u=new URL((s&&s.getAttribute("formaction"))||f.getAttribute("action")||location.href,location.href);
-  var fd;try{fd=s?new FormData(f,s):new FormData(f);}catch(e){fd=new FormData(f);}
-  if(method==="GET"){u.search=new URLSearchParams(fd).toString();u.hash="";return {url:u,method:"GET"};}
-  var multi=(f.getAttribute("enctype")||"").toLowerCase()==="multipart/form-data";
-  return {url:u,method:method,body:multi?fd:new URLSearchParams(fd)};
-}
-document.addEventListener("submit",function(ev){
-  var f=ev.target,s=ev.submitter||null;
-  if(ev.defaultPrevented||!f||f.tagName!=="FORM"||skip(f)||(s&&s.hasAttribute&&s.hasAttribute("data-xo-reload")))return;
-  var tg=(s&&s.getAttribute("formtarget"))||f.getAttribute("target");
-  if(tg&&tg!=="_self")return;
-  var q=formReq(f,s);
-  if(q.url.origin!==location.origin||(q.method!=="GET"&&q.method!=="POST"))return;
-  ev.preventDefault();
-  clearTimeout(deb);
-  visit(q.url.href,{mode:f.getAttribute("data-xo-action")==="replace"?"replace":"push",method:q.method,body:q.body,frame:f.getAttribute("data-xo-frame"),form:f});
-});
-// a GET form with data-xo-submit-on-input="MS" submits MS ms after the
-// last input (search as you type), replacing this history entry
-document.addEventListener("input",function(ev){
-  var f=ev.target&&ev.target.form;
-  if(!f||!f.hasAttribute("data-xo-submit-on-input"))return;
-  clearTimeout(deb);
-  deb=setTimeout(function(){
-    var q=formReq(f,null);
-    if(q.method!=="GET"||q.url.origin!==location.origin)return;
-    visit(q.url.href,{mode:"replace",frame:f.getAttribute("data-xo-frame"),form:f});
-  },(+f.getAttribute("data-xo-submit-on-input"))||250);
-});
-var at=here();
-window.addEventListener("popstate",function(ev){
-  if(here()===at)return;
-  at=here();
-  visit(location.href,{mode:"pop"});
-});
-// nav-end
-})();
-"""#
-```
-
-The browser runtime (served at prefix/_xo/ui.js). Thin until decision
-0659 stage 3: it sends the Msgs of `on` events (click, submit, change;
-`field` placeholders filled from the form or the element), keeps
-unacknowledged Msgs in localStorage, syncs after each event, when the
-live websocket announces a newer version, every 2 s while the page is
-visible and the websocket is down (every 30 s while it is up), when it
-becomes visible and when the browser comes back online,
-and replaces the view with the server's when it changed. The html
-element carries data-xo-pending while Msgs wait and data-xo-offline
-after a failed sync, for the app's CSS.
-
-[Source: `std/ui.xo:3130`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3130)
-
-### ROOM_JS {#ROOM_JS}
-
-```xo
-const ROOM_JS = r#"""(function(){
-"use strict";
-function uv(b,o){var x=0,s=1,c;do{c=b[o.i++];x+=(c&127)*s;s*=128;}while(c&128);return x;}
-window.xoRoom=function(url,onframe){
-  var last=new Uint8Array(0),seq=0,ws=null,wait=250,q=[];
-  function open(){
-    ws=new WebSocket(url);ws.binaryType="arraybuffer";
-    ws.onopen=function(){wait=250;last=new Uint8Array(0);while(q.length)ws.send(q.shift());};
-    ws.onmessage=function(e){
-      var f=new Uint8Array(e.data),o={i:1},kind=f[0],tick=uv(f,o),ack=uv(f,o),v;
-      if(kind===0){v=f.slice(o.i);}
-      else{var n=uv(f,o),pos=0;v=new Uint8Array(n);
-        while(o.i<f.length){var k=uv(f,o),c=uv(f,o);v.set(last.subarray(pos,pos+k),pos);pos+=k;v.set(f.subarray(o.i,o.i+c),pos);pos+=c;o.i+=c;}
-        if(pos<n)v.set(last.subarray(pos,n),pos);}
-      last=v;onframe(v,tick,ack);
-    };
-    ws.onclose=function(){setTimeout(open,wait);wait=Math.min(wait*2,5000);};
-  }
-  open();
-  return{send:function(input){seq++;var t=JSON.stringify({s:seq,i:input});if(ws&&ws.readyState===1)ws.send(t);else q.push(t);return seq;}};
-};
-})();
-"""#
-```
-
-The browser's room client (served at prefix/_xo/room.js).
-
-[Source: `std/ui.xo:4079`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L4079)
-
 ## Types
 
 ### App {#App}
@@ -883,23 +160,12 @@ pub struct App[M, E, sx: Effects] {
   pub view: fn(M) -> Html
   pub url_view: (fn(M, url.Values) -> Html)?
   pub confirm: fn(E) -> Bool
-  user: UserPart[M, E]? = None
-  serve: (fn(M, E) -> M uses sx)? = None
-  paths: Bool = false
 }
 ```
 
 A UI program.
 
 [Source: `std/ui.xo:34`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L34)
-
-#### App.public_user {#App.public_user}
-
-```xo
-fn (a: App[M, E, sx]) public_user(u: Str) -> Str
-```
-
-[Source: `std/ui.xo:93`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L93)
 
 #### App.with_server {#App.with_server}
 
@@ -913,14 +179,6 @@ serve may read and write the model's `server` fields, which update and
 view cannot (decision 0659 point 5, task #200).
 
 [Source: `std/ui.xo:104`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L104)
-
-#### App.step {#App.step}
-
-```xo
-fn (a: App[M, E, sx]) step(m: M, e: E) -> M uses sx
-```
-
-[Source: `std/ui.xo:109`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L109)
 
 #### App.confirming {#App.confirming}
 
@@ -991,35 +249,6 @@ an App with detail pages. The Host serves every path under its prefix,
 and `not_found(page)` answers 404.
 
 [Source: `std/ui.xo:167`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L167)
-
-#### App.user_part {#App.user_part}
-
-```xo
-fn (a: App[M, E, sx]) user_part[U: Json, UA: Json](init: U, update: fn(M, U, UA) -> (U, List[E]), view: fn(M, U, url.Values) -> Html, paths: Bool) -> App[M, E, sx]
-```
-
-[Source: `std/ui.xo:176`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L176)
-
-#### App.show {#App.show}
-
-```xo
-fn (a: App[M, E, sx]) show(m: M, query: Str, user: Str? = None) -> Html
-```
-
-[Source: `std/ui.xo:197`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L197)
-
-### UserPart {#UserPart}
-
-```xo
-struct UserPart[M, E] {
-  init: Str
-  step: fn(M, Str, Str) -> (Str, List[E])?
-  view: fn(M, Str, url.Values) -> Html
-  public: fn(Str) -> Str
-}
-```
-
-[Source: `std/ui.xo:76`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L76)
 
 ### Html {#Html}
 
@@ -1181,17 +410,7 @@ client's version (at most the server's batch).
 ### Server {#Server}
 
 ```xo
-pub struct Server[M, E, sx: Effects] {
-  app: App[M, E, sx]
-  model: M
-  base: Int
-  base_model: M
-  base_seqs: Map[Str, Int]
-  log: List[Entry[E]]
-  last_seq: Map[Str, Int]
-  max_batch: Int
-  owners: Map[Str, Str] = {}
-}
+pub struct Server[M, E, sx: Effects] {}
 ```
 
 The authority: the model, the log, and each client's last seq.
@@ -1258,17 +477,6 @@ the reply's refusals and logged as refused with the reason, not applied.
 
 [Source: `std/ui.xo:554`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L554)
 
-#### Server.is_forgotten {#Server.is_forgotten}
-
-```xo
-fn (s: Server[M, E, sx]) is_forgotten(up: Up[E]) -> Bool
-```
-
-Whether up comes from a client id the server forgot (or never knew)
-that carries on past seq 1.
-
-[Source: `std/ui.xo:585`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L585)
-
 #### Server.forget {#Server.forget}
 
 ```xo
@@ -1320,14 +528,6 @@ The reply for a client at version ver, without new Msgs.
 
 [Source: `std/ui.xo:635`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L635)
 
-#### Server.batch {#Server.batch}
-
-```xo
-fn (s: Server[M, E, sx]) batch(from: Int) -> List[Entry[E]]
-```
-
-[Source: `std/ui.xo:644`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L644)
-
 #### Server.compact {#Server.compact}
 
 ```xo
@@ -1338,14 +538,6 @@ Drops all but the newest keep log entries; a client older than the
 rest gets a snapshot.
 
 [Source: `std/ui.xo:651`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L651)
-
-#### Server.replay {#Server.replay}
-
-```xo
-fn (var s: Server[M, E, sx]) replay(e: Entry[E], principal: Str) uses sx
-```
-
-[Source: `std/ui.xo:797`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L797)
 
 ### Batch {#Batch}
 
@@ -1381,43 +573,10 @@ took that version first.
 
 [Source: `std/ui.xo:685`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L685)
 
-### Snap {#Snap}
-
-```xo
-struct Snap[M] {
-  model: M
-  seqs: Map[Str, Int]
-  owners: Map[Str, Str]
-} derive Json
-```
-
-[Source: `std/ui.xo:746`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L746)
-
-### Logged {#Logged}
-
-```xo
-struct Logged[E] {
-  entry: Entry[E]
-  principal: Str
-  forget: List[Str] = []
-} derive Json
-```
-
-[Source: `std/ui.xo:754`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L754)
-
 ### Scope {#Scope}
 
 ```xo
-pub struct Scope[M: Json, E: Json, fx: Effects, sx: Effects] {
-  s: Server[M, E, sx]
-  store: Store[fx]
-  key: Str
-  loaded: Bool = false
-  lost: Int = 0
-  done: List[Entry[E]] = []
-  done_from: M? = None
-  forgets: List[Str] = []
-}
+pub struct Scope[M: Json, E: Json, fx: Effects, sx: Effects] {}
 ```
 
 A Server kept in step with one scope of a store: any number of Scopes
@@ -1429,14 +588,6 @@ batch and applies the Msgs again.
 
 [Source: `std/ui.xo:769`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L769)
 
-#### Scope.load_snapshot {#Scope.load_snapshot}
-
-```xo
-fn (var c: Scope[M, E, fx, sx]) load_snapshot() -> Bool ! Str uses (sync, fx) uses sx
-```
-
-[Source: `std/ui.xo:809`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L809)
-
 #### Scope.catch_up {#Scope.catch_up}
 
 ```xo
@@ -1447,30 +598,6 @@ Reads and applies the entries other Scopes appended (from the store's
 snapshot first when this copy is older than the batches kept).
 
 [Source: `std/ui.xo:821`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L821)
-
-#### Scope.commit {#Scope.commit}
-
-```xo
-fn (var c: Scope[M, E, fx, sx]) commit[T](principal: Str, change: fn(var Server[M, E, sx]) -> T uses sx) -> T ! Str uses (sync, fx, sx)
-```
-
-[Source: `std/ui.xo:857`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L857)
-
-#### Scope.commit_all {#Scope.commit_all}
-
-```xo
-fn (var c: Scope[M, E, fx, sx]) commit_all[T](changes: List[Change[M, E, T, sx]]) -> List[T] ! Str uses (sync, fx, sx)
-```
-
-[Source: `std/ui.xo:870`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L870)
-
-#### Scope.back {#Scope.back}
-
-```xo
-fn (var c: Scope[M, E, fx, sx]) back(before: Server[M, E, sx], v: Int)
-```
-
-[Source: `std/ui.xo:937`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L937)
 
 #### Scope.receive {#Scope.receive}
 
@@ -1557,25 +684,6 @@ for the store (which may then drop the batches before it).
 
 [Source: `std/ui.xo:994`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L994)
 
-#### Scope.fresh {#Scope.fresh}
-
-```xo
-fn (var c: Scope[M, E, fx, sx]) fresh(latest: Int, again: Bool = false) -> () ! Str uses (sync, fx) uses sx
-```
-
-[Source: `std/ui.xo:1005`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1005)
-
-### Change {#Change}
-
-```xo
-struct Change[M: Json, E: Json, T, sx: Effects] {
-  principal: Str
-  run: fn(var Server[M, E, sx]) -> T uses sx
-}
-```
-
-[Source: `std/ui.xo:862`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L862)
-
 ### Objects {#Objects}
 
 ```xo
@@ -1615,16 +723,7 @@ the store before it trusts any copy again.
 ### Replica {#Replica}
 
 ```xo
-pub struct Replica[M, E] {
-  app: App[M, E]
-  client: Str
-  confirmed: M
-  ver: Int
-  pending: List[Envelope[E]]
-  next_seq: Int
-  acked: Int
-  lost: Bool = false
-}
+pub struct Replica[M, E] {}
 ```
 
 A client's copy: the confirmed model at a log version and its own
@@ -1740,14 +839,6 @@ next outbox.
 
 [Source: `std/ui.xo:1641`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1641)
 
-#### Replica.drop_through {#Replica.drop_through}
-
-```xo
-fn (var r: Replica[M, E]) drop_through(seq: Int)
-```
-
-[Source: `std/ui.xo:1653`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1653)
-
 ### PageState {#PageState}
 
 ```xo
@@ -1840,11 +931,7 @@ a clock).
 ### Commands {#Commands}
 
 ```xo
-pub struct Commands[M, E, cx: Effects] {
-  plan: fn(M, E) -> List[fn() -> E? uses cx]
-  tasks: task.Group
-  running: Atomic[Int]
-}
+pub struct Commands[M, E, cx: Effects] {}
 ```
 
 Side effects a Msg asks for (decision 0692): the commands planned for
@@ -1856,145 +943,16 @@ loses it.
 
 [Source: `std/ui.xo:1960`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1960)
 
-### Held {#Held}
-
-```xo
-struct Held {
-  term: Int = 0
-  holder: Str = ""
-  until: Int = 0
-}
-```
-
-[Source: `std/ui.xo:1985`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1985)
-
-### LeaseRec {#LeaseRec}
-
-```xo
-struct LeaseRec {
-  holder: Str
-  ms: Int
-} derive Json
-```
-
-[Source: `std/ui.xo:1992`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1992)
-
 ### Host {#Host}
 
 ```xo
-pub struct Host[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Effects, sx: Effects] {
-  app: App[M, E, sx]
-  store: Store[fx]
-  bus: Bus[bx]
-  key: Str
-  scope_of: (fn(Str, Str) -> Str?)?
-  max_batch: Int
-  slots: Mutex[Map[Str, Slot[M, E, fx, sx]]]
-  max_scopes: Int
-  tick: Atomic[Int]
-  title: Str
-  css: Str
-  client: Bytes
-  client_gz: Bytes
-  client_tag: Str
-  auth: (fn(http.Request) -> Str? uses sync)?
-  allow: (fn(M, Str, E) -> Str?)?
-  redact: (fn(M, Str) -> M)?
-  subset: (fn(M, url.Values) -> M)?
-  signin_url: Str
-  keep: Int
-  subs: Mutex[Map[Int, Sub]]
-  next_sub: Atomic[Int]
-  lease: Lease[lx]?
-  commands: Commands[M, E, cx]?
-  uslots: Mutex[Map[Str, Slot[Str, Str, fx, ()]]]
-}
+pub struct Host[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Effects, sx: Effects] {}
 ```
 
 An App served over HTTP (decision 0686): its state in scopes of a
 store, each scope this instance serves cached here behind its own lock.
 
 [Source: `std/ui.xo:2002`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2002)
-
-#### Host.slot {#Host.slot}
-
-```xo
-fn (h: Host[M, E, fx, bx, lx, cx, sx]) slot(key: Str) -> Slot[M, E, fx, sx]
-```
-
-[Source: `std/ui.xo:2195`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2195)
-
-#### Host.uslot {#Host.uslot}
-
-```xo
-fn (h: Host[M, E, fx, bx, lx, cx, sx]) uslot(p: Str) -> Slot[Str, Str, fx, ()]
-```
-
-[Source: `std/ui.xo:2209`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2209)
-
-#### Host.held {#Host.held}
-
-```xo
-fn (h: Host[M, E]) held() -> Int
-```
-
-[Source: `std/ui.xo:2258`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2258)
-
-#### Host.shown {#Host.shown}
-
-```xo
-fn (h: Host[M, E]) shown(m: M, p: Str, q: Str = "") -> M
-```
-
-[Source: `std/ui.xo:2264`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2264)
-
-#### Host.shaped {#Host.shaped}
-
-```xo
-fn (h: Host[M, E]) shaped() -> Bool
-```
-
-[Source: `std/ui.xo:2278`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2278)
-
-#### Host.digest {#Host.digest}
-
-```xo
-fn (h: Host[M, E]) digest(m: M, p: Str, q: Str = "") -> Str
-```
-
-[Source: `std/ui.xo:2284`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2284)
-
-#### Host.subscribe {#Host.subscribe}
-
-```xo
-fn (h: Host[M, E]) subscribe(p: Str = "", scope: Str? = None) -> (Int, Chan[Int])
-```
-
-[Source: `std/ui.xo:2291`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2291)
-
-#### Host.news {#Host.news}
-
-```xo
-fn (h: Host[M, E]) news(p: Str, last: Str, key: Str? = None, q: Str = "") -> Str?
-```
-
-[Source: `std/ui.xo:2307`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2307)
-
-#### Host.uwoken {#Host.uwoken}
-
-```xo
-fn (h: Host[M, E]) uwoken(id: Int) -> Bool
-```
-
-[Source: `std/ui.xo:2316`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2316)
-
-#### Host.unsubscribe {#Host.unsubscribe}
-
-```xo
-fn (h: Host[M, E]) unsubscribe(id: Int)
-```
-
-[Source: `std/ui.xo:2325`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2325)
 
 #### Host.live {#Host.live}
 
@@ -2027,22 +985,6 @@ pub fn (h: Host[M, E, fx, bx, lx, cx, sx]) try_apply(msg: E, scope: Str? = None)
 Host.apply, with the store's error (decision 0686).
 
 [Source: `std/ui.xo:2342`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2342)
-
-#### Host.planned {#Host.planned}
-
-```xo
-fn (h: Host[M, E, fx, bx, lx, cx, sx]) planned(c: Scope[M, E, fx, sx]) -> List[fn() -> E? uses cx]
-```
-
-[Source: `std/ui.xo:2375`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2375)
-
-#### Host.run_commands {#Host.run_commands}
-
-```xo
-fn (h: Host[M, E, fx, bx, lx, cx, sx]) run_commands(key: Str, jobs: List[fn() -> E? uses cx]) uses (sync, fx, bx, lx, cx, sx)
-```
-
-[Source: `std/ui.xo:2394`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2394)
 
 #### Host.commands_running {#Host.commands_running}
 
@@ -2082,46 +1024,6 @@ its queued Msgs again, numbered from 1.
 
 [Source: `std/ui.xo:2438`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2438)
 
-#### Host.version_of {#Host.version_of}
-
-```xo
-fn (h: Host[M, E]) version_of(key: Str) -> Int
-```
-
-[Source: `std/ui.xo:2458`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2458)
-
-#### Host.leader {#Host.leader}
-
-```xo
-fn (h: Host[M, E]) leader(key: Str) -> Str?
-```
-
-[Source: `std/ui.xo:2465`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2465)
-
-#### Host.try_lease {#Host.try_lease}
-
-```xo
-fn (h: Host[M, E]) try_lease(key: Str)
-```
-
-[Source: `std/ui.xo:2489`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2489)
-
-#### Host.take_lease {#Host.take_lease}
-
-```xo
-fn (h: Host[M, E]) take_lease(key: Str, term: Int)
-```
-
-[Source: `std/ui.xo:2505`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2505)
-
-#### Host.read_lease {#Host.read_lease}
-
-```xo
-fn (h: Host[M, E]) read_lease(key: Str, term: Int) -> Held
-```
-
-[Source: `std/ui.xo:2533`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2533)
-
 #### Host.poll {#Host.poll}
 
 ```xo
@@ -2148,38 +1050,6 @@ within `every`, at one store read per held scope each time.
 
 [Source: `std/ui.xo:2607`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2607)
 
-#### Host.user_state {#Host.user_state}
-
-```xo
-fn (h: Host[M, E]) user_state(p: Str) -> (Str, Int) uses sync
-```
-
-[Source: `std/ui.xo:2621`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2621)
-
-#### Host.user_sync {#Host.user_sync}
-
-```xo
-fn (h: Host[M, E]) user_sync(p: Str, client: Str, uu: UserUp, shown: M) -> (UserDown, List[E])? ! Str uses sync
-```
-
-[Source: `std/ui.xo:2635`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2635)
-
-#### Host.write_queued {#Host.write_queued}
-
-```xo
-fn (h: Host[M, E, fx, bx, lx, cx, sx]) write_queued(key: Str, sl: Slot[M, E, fx, sx]) uses (bx, fx, lx, cx, sx)
-```
-
-[Source: `std/ui.xo:2700`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2700)
-
-#### Host.scope_for {#Host.scope_for}
-
-```xo
-fn (h: Host[M, E]) scope_for(page: Str, p: Str) -> Str?
-```
-
-[Source: `std/ui.xo:2761`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2761)
-
 #### Host.mount {#Host.mount}
 
 ```xo
@@ -2199,82 +1069,6 @@ predicts from, and `?model=1&view=0` leaves the rendered view out, for
 a wasm client that renders its own (task #451).
 
 [Source: `std/ui.xo:2781`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2781)
-
-#### Host.frame {#Host.frame}
-
-```xo
-fn (h: Host[M, E]) frame(key: Str, p: Str, q: Str, build: Str) -> Str
-```
-
-[Source: `std/ui.xo:3009`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3009)
-
-### Slot {#Slot}
-
-```xo
-struct Slot[M: Json, E: Json, fx: Effects, sx: Effects] {
-  state: Mutex[Scope[M, E, fx, sx]]
-  latest: Atomic[Int]
-  resync: Atomic[Int]
-  used: Atomic[Int]
-  held: Mutex[Held]
-  queue: Mutex[List[Waiting[M, E, sx]]]
-  writing: Atomic[Int]
-  frames: Mutex[Map[Str, Frame]]
-}
-```
-
-[Source: `std/ui.xo:2063`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2063)
-
-### Frame {#Frame}
-
-```xo
-struct Frame {
-  ver: Int
-  uver: Int
-  text: Str
-}
-```
-
-[Source: `std/ui.xo:2080`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2080)
-
-### Push {#Push}
-
-```xo
-struct Push {
-  ver: Int
-  html: Str
-  seen: Str
-  build: Str
-  q: Str
-  uver: Int = 0
-} derive Json
-```
-
-[Source: `std/ui.xo:2089`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2089)
-
-### Waiting {#Waiting}
-
-```xo
-struct Waiting[M: Json, E: Json, sx: Effects] {
-  change: Change[M, E, Down[M, E]?, sx]
-  out: Chan[Result[Down[M, E]?, Str]]
-}
-```
-
-[Source: `std/ui.xo:2100`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2100)
-
-### Sub {#Sub}
-
-```xo
-struct Sub {
-  p: Str
-  key: Str
-  ch: Chan[Int]
-  uwake: Atomic[Int]
-}
-```
-
-[Source: `std/ui.xo:2185`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2185)
 
 ### RoomEvent {#RoomEvent}
 
@@ -2309,84 +1103,10 @@ fixed layout keeps deltas small).
 
 [Source: `std/ui.xo:3675`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3675)
 
-### Inbox {#Inbox}
-
-```xo
-struct Inbox[I] {
-  events: List[RoomEvent[I]]
-  seqs: Map[Int, Int]
-}
-```
-
-[Source: `std/ui.xo:3687`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3687)
-
-### RoomOut {#RoomOut}
-
-```xo
-struct RoomOut {
-  tick: Int
-  ack: Int
-  view: Bytes
-}
-```
-
-[Source: `std/ui.xo:3695`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3695)
-
-### RoomConn {#RoomConn}
-
-```xo
-struct RoomConn {
-  player: Str
-  out: Chan[RoomOut]
-}
-```
-
-[Source: `std/ui.xo:3701`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3701)
-
-### Room {#Room}
-
-```xo
-struct Room[I] {
-  key: Str
-  inbox: Mutex[Inbox[I]]
-  conns: Mutex[Map[Int, RoomConn]]
-  tick: Atomic[Int]
-}
-```
-
-[Source: `std/ui.xo:3708`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3708)
-
-### RoomUp {#RoomUp}
-
-```xo
-struct RoomUp[I] {
-  s: Int
-  i: I
-} derive Json
-```
-
-[Source: `std/ui.xo:3716`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3716)
-
 ### Rooms {#Rooms}
 
 ```xo
-pub struct Rooms[S: Json, I: Json, fx: Effects] {
-  game: Game[S, I]
-  store: Store[fx]
-  tasks: task.Group
-  clock: Clock
-  hz: Int
-  snapshot_ms: Int
-  idle_ms: Int
-  auth: (fn(http.Request) -> Str? uses sync)?
-  room_of: (fn(Str, Str) -> Str?)?
-  open: Mutex[Map[Str, Room[I]]]
-  next: Atomic[Int]
-  ticks: Atomic[Int]
-  step_us: Atomic[Int]
-  late: Atomic[Int]
-  snaps: Atomic[Int]
-}
+pub struct Rooms[S: Json, I: Json, fx: Effects] {}
 ```
 
 The rooms of a Game (decision 0695), each stepped hz times a second by
@@ -2416,38 +1136,6 @@ pub fn (r: Rooms[S, I, fx]) tick_of(key: Str) -> Int? uses sync
 The tick room key is at, None when it is not open.
 
 [Source: `std/ui.xo:3778`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3778)
-
-#### Rooms.join {#Rooms.join}
-
-```xo
-fn (r: Rooms[S, I, fx]) join(key: Str, player: Str) -> (Room[I], Int, RoomConn) uses (sync, fx, clock)
-```
-
-[Source: `std/ui.xo:3784`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3784)
-
-#### Rooms.leave {#Rooms.leave}
-
-```xo
-fn (r: Rooms[S, I, fx]) leave(room: Room[I], id: Int, player: Str) uses sync
-```
-
-[Source: `std/ui.xo:3805`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3805)
-
-#### Rooms.snapshot {#Rooms.snapshot}
-
-```xo
-fn (r: Rooms[S, I, fx]) snapshot(key: Str, s: S, tick: Int) uses fx
-```
-
-[Source: `std/ui.xo:3814`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3814)
-
-#### Rooms.run {#Rooms.run}
-
-```xo
-fn (r: Rooms[S, I, fx]) run(room: Room[I]) uses (sync, fx, clock)
-```
-
-[Source: `std/ui.xo:3823`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3823)
 
 #### Rooms.mount {#Rooms.mount}
 
@@ -2481,22 +1169,6 @@ What the rooms did: open rooms, ticks stepped, time in step and view
 [Source: `std/ui.xo:3765`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3765)
 
 ## Functions
-
-### split_path {#split_path}
-
-```xo
-fn split_path(q: url.Values) -> (Str, url.Values)
-```
-
-[Source: `std/ui.xo:64`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L64)
-
-### from_client {#from_client}
-
-```xo
-fn from_client[T: Json](v: T) -> T ! json.DecodeErr
-```
-
-[Source: `std/ui.xo:88`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L88)
 
 ### app {#app}
 
@@ -2583,14 +1255,6 @@ empty again after the next accepted Msg. The root element carries
 
 [Source: `std/ui.xo:274`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L274)
 
-### public_json {#public_json}
-
-```xo
-fn public_json[T: Json](status: Int, v: T) -> http.Response
-```
-
-[Source: `std/ui.xo:281`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L281)
-
 ### on {#on}
 
 ```xo
@@ -2615,38 +1279,6 @@ placeholders work as in `on`.
 
 [Source: `std/ui.xo:295`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L295)
 
-### name_ok {#name_ok}
-
-```xo
-fn name_ok(s: Str) -> Bool
-```
-
-[Source: `std/ui.xo:299`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L299)
-
-### void_tag {#void_tag}
-
-```xo
-fn void_tag(t: Str) -> Bool
-```
-
-[Source: `std/ui.xo:319`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L319)
-
-### url_attr {#url_attr}
-
-```xo
-fn url_attr(n: Str) -> Bool
-```
-
-[Source: `std/ui.xo:326`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L326)
-
-### safe_url {#safe_url}
-
-```xo
-fn safe_url(v: Str) -> Bool
-```
-
-[Source: `std/ui.xo:330`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L330)
-
 ### render {#render}
 
 ```xo
@@ -2656,14 +1288,6 @@ pub fn render(h: Html) -> Str
 The HTML text of a view.
 
 [Source: `std/ui.xo:349`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L349)
-
-### write_html {#write_html}
-
-```xo
-fn write_html(var b: BytesBuilder, h: Html)
-```
-
-[Source: `std/ui.xo:355`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L355)
 
 ### server {#server}
 
@@ -2697,14 +1321,6 @@ A Scope of store's log key, for app.
 
 [Source: `std/ui.xo:788`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L788)
 
-### ui_scope {#ui_scope}
-
-```xo
-fn ui_scope[M: Json, E: Json, fx: Effects, sx: Effects](app: App[M, E, sx], store: Store[fx], key: Str, max_batch: Int) -> Scope[M, E, fx, sx]
-```
-
-[Source: `std/ui.xo:792`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L792)
-
 ### dir_store {#dir_store}
 
 ```xo
@@ -2735,38 +1351,6 @@ closes and redials connections until it runs out of local ports.
 
 [Source: `std/ui.xo:1088`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1088)
 
-### sql_create {#sql_create}
-
-```xo
-fn sql_create[fx: Effects](db: sql.Db[fx], q: Str) -> () ! Str uses (net.dial, fx)
-```
-
-[Source: `std/ui.xo:1152`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1152)
-
-### sql_top {#sql_top}
-
-```xo
-fn sql_top[fx: Effects](db: sql.Db[fx], t: Str, ts: Str, scope: Str) -> Int ! Str uses (net.dial, fx)
-```
-
-[Source: `std/ui.xo:1166`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1166)
-
-### sql_msg {#sql_msg}
-
-```xo
-fn sql_msg(e: sql.SqlErr) -> Str
-```
-
-[Source: `std/ui.xo:1178`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1178)
-
-### fs_msg {#fs_msg}
-
-```xo
-fn fs_msg(e: FsErr) -> Str
-```
-
-[Source: `std/ui.xo:1182`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1182)
-
 ### object_store {#object_store}
 
 ```xo
@@ -2785,102 +1369,6 @@ old ones are not read.
 
 [Source: `std/ui.xo:1212`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1212)
 
-### obj_dir {#obj_dir}
-
-```xo
-fn obj_dir(prefix: Str, scope: Str) -> Str
-```
-
-[Source: `std/ui.xo:1282`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1282)
-
-### obj_name {#obj_name}
-
-```xo
-fn obj_name(after: Int) -> Str
-```
-
-[Source: `std/ui.xo:1287`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1287)
-
-### obj_starts {#obj_starts}
-
-```xo
-fn obj_starts[fx: Effects](o: Objects[fx], d: Str, low: Int) -> List[Int] ! Str uses fx
-```
-
-[Source: `std/ui.xo:1292`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1292)
-
-### note_from {#note_from}
-
-```xo
-fn note_from(froms: Mutex[Map[Str, Int]], scope: Str, from: Int)
-```
-
-[Source: `std/ui.xo:1305`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1305)
-
-### obj_fetch {#obj_fetch}
-
-```xo
-fn obj_fetch[fx: Effects](o: Objects[fx], d: Str, scope: Str, ns: List[Int], after: Int) -> List[Batch] ! Str uses fx
-```
-
-[Source: `std/ui.xo:1314`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1314)
-
-### obj_snap_decode {#obj_snap_decode}
-
-```xo
-fn obj_snap_decode(raw: Bytes) -> (Int, Batch) ! Str
-```
-
-[Source: `std/ui.xo:1327`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1327)
-
-### dir_scope {#dir_scope}
-
-```xo
-fn dir_scope(f: Fs, dir: Str, scope: Str) -> Str ! Str uses fs
-```
-
-[Source: `std/ui.xo:1334`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1334)
-
-### dir_name {#dir_name}
-
-```xo
-fn dir_name(after: Int) -> Str
-```
-
-[Source: `std/ui.xo:1341`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1341)
-
-### dir_batches {#dir_batches}
-
-```xo
-fn dir_batches(f: Fs, d: Str) -> List[Int] ! Str uses fs.read
-```
-
-[Source: `std/ui.xo:1345`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1345)
-
-### dir_top {#dir_top}
-
-```xo
-fn dir_top(f: Fs, d: Str) -> Int ! Str uses fs.read
-```
-
-[Source: `std/ui.xo:1358`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1358)
-
-### dir_encode {#dir_encode}
-
-```xo
-fn dir_encode(b: Batch) -> Bytes
-```
-
-[Source: `std/ui.xo:1371`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1371)
-
-### dir_decode {#dir_decode}
-
-```xo
-fn dir_decode(raw: Bytes) -> Batch ! Str
-```
-
-[Source: `std/ui.xo:1375`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1375)
-
 ### local_bus {#local_bus}
 
 ```xo
@@ -2890,14 +1378,6 @@ pub fn local_bus() -> Bus[sync]
 A bus within this process: every Host given it hears the others.
 
 [Source: `std/ui.xo:1400`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1400)
-
-### local_bus_of {#local_bus_of}
-
-```xo
-fn local_bus_of(first: List[fn(Str, Int) uses sync]) -> Bus[sync]
-```
-
-[Source: `std/ui.xo:1406`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1406)
 
 ### pg_bus {#pg_bus}
 
@@ -2918,30 +1398,6 @@ reconnect, a second apart while the database is away) the subscribers
 hear -1 and read the store, since notices sent meanwhile are lost.
 
 [Source: `std/ui.xo:1431`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1431)
-
-### pg_pending_put {#pg_pending_put}
-
-```xo
-fn pg_pending_put(var m: Map[Str, Int], scope: Str, v: Int)
-```
-
-[Source: `std/ui.xo:1495`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1495)
-
-### pg_notify_batches {#pg_notify_batches}
-
-```xo
-fn pg_notify_batches(channel: Str, pending: Map[Str, Int]) -> List[(Str, List[sql.SqlValue])]
-```
-
-[Source: `std/ui.xo:1504`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1504)
-
-### pg_listen {#pg_listen}
-
-```xo
-fn pg_listen[fx: Effects](db: sql.Db[fx], channel: Str, listening: Atomic[Int], deliver: fn(Str, Int) uses sync) -> () ! sql.SqlErr uses (sync, net.dial, fx)
-```
-
-[Source: `std/ui.xo:1526`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1526)
 
 ### replica {#replica}
 
@@ -3043,39 +1499,6 @@ mount).
 
 [Source: `std/ui.xo:1880`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1880)
 
-### runtime_stamp {#runtime_stamp}
-
-```xo
-fn runtime_stamp() -> Str
-```
-
-The runtime's stamp: a SHA-256 prefix of RUNTIME_JS.
-
-[Source: `std/ui.xo:1898`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1898)
-
-### cache_control {#cache_control}
-
-```xo
-fn cache_control(req: http.Request, v: Str) -> Str
-```
-
-Cache-Control for an asset whose current stamp is v: cached for good
-when the request names that stamp (a new build has a new URL), else
-revalidated, so an old or missing stamp never pins today's bytes.
-
-[Source: `std/ui.xo:1905`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1905)
-
-### accepts_gzip {#accepts_gzip}
-
-```xo
-fn accepts_gzip(v: Str) -> Bool
-```
-
-Whether an Accept-Encoding value accepts gzip (a `gzip` or `*` token
-whose q is not 0).
-
-[Source: `std/ui.xo:1911`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L1911)
-
 ### commands {#commands}
 
 ```xo
@@ -3114,46 +1537,6 @@ scope_of. The Host performs what the store and bus perform (a memory
 store: sync; a networked one: net).
 
 [Source: `std/ui.xo:2121`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2121)
-
-### waker {#waker}
-
-```xo
-fn waker[M: Json, E: Json, fx: Effects, sx: Effects](slots: Mutex[Map[Str, Slot[M, E, fx, sx]]], uslots: Mutex[Map[Str, Slot[Str, Str, fx, ()]]], subs: Mutex[Map[Int, Sub]]) -> fn(Str, Int) uses sync
-```
-
-[Source: `std/ui.xo:2132`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2132)
-
-### host_core {#host_core}
-
-```xo
-fn host_core[M: Json, E: Json, fx: Effects, bx: Effects, lx: Effects, cx: Effects, sx: Effects](app: App[M, E, sx], st: Store[fx], b: Bus[bx], scope: Str, scope_of: (fn(Str, Str) -> Str?)?, max_scopes: Int, slots: Mutex[Map[Str, Slot[M, E, fx, sx]]], uslots: Mutex[Map[Str, Slot[Str, Str, fx, ()]]], subs: Mutex[Map[Int, Sub]], title: Str, css: Str, max_batch: Int, client: Bytes, auth: (fn(http.Request) -> Str? uses sync)?, allow: (fn(M, Str, E) -> Str?)?, redact: (fn(M, Str) -> M)?, signin_url: Str, keep: Int, subset: (fn(M, url.Values) -> M)?) -> Host[M, E, fx, bx, lx, cx, sx]
-```
-
-[Source: `std/ui.xo:2177`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2177)
-
-### slot_in {#slot_in}
-
-```xo
-fn slot_in[M: Json, E: Json, fx: Effects, sx: Effects](slots: Mutex[Map[Str, Slot[M, E, fx, sx]]], app: App[M, E, sx], st: Store[fx], key: Str, mb: Int, cap: Int, t: Int, busy: Set[Str]) -> Slot[M, E, fx, sx]
-```
-
-[Source: `std/ui.xo:2231`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2231)
-
-### lease_key {#lease_key}
-
-```xo
-fn lease_key(key: Str) -> Str
-```
-
-[Source: `std/ui.xo:2555`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L2555)
-
-### serve_live {#serve_live}
-
-```xo
-fn serve_live[M: Json, E: Json](h: Host[M, E], conn: websocket.WsConn, p: Str, key: Str, push: Str? = None, build: Str = "", q: Str = "")
-```
-
-[Source: `std/ui.xo:3064`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3064)
 
 ### game {#game}
 
@@ -3199,11 +1582,3 @@ A room frame read against the view last read (room_frame): its tick,
 ack and view; None when it is not a frame of that view.
 
 [Source: `std/ui.xo:3972`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L3972)
-
-### serve_room {#serve_room}
-
-```xo
-fn serve_room[S: Json, I: Json, fx: Effects](r: Rooms[S, I, fx], conn: websocket.WsConn, key: Str, player: Str) uses (sync, fx, clock)
-```
-
-[Source: `std/ui.xo:4016`](https://github.com/xo-lang/xo/blob/main/std/ui.xo#L4016)

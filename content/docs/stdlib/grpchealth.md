@@ -7,17 +7,16 @@ module: "std/grpchealth"
 source: "https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo"
 generated: "scripts/sync-content.py from `xo doc std/grpchealth`; edit the doc comments in the Xo repo, not this file"
 ---
+10 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`CHECK`](#CHECK)
 - const [`LIST`](#LIST)
 - const [`WATCH`](#WATCH)
-- const [`MAX_LIST`](#MAX_LIST)
 - type [`ServingStatus`](#ServingStatus)
   - method [`ServingStatus.number`](#ServingStatus.number)
   - method [`ServingStatus.name`](#ServingStatus.name)
-- type [`Watcher`](#Watcher)
-- type [`State`](#State)
 - type [`Health`](#Health)
   - method [`Health.set_serving_status`](#Health.set_serving_status)
   - method [`Health.shutdown`](#Health.shutdown)
@@ -27,15 +26,8 @@ generated: "scripts/sync-content.py from `xo doc std/grpchealth`; edit the doc c
   - method [`Health.register`](#Health.register)
 - fn [`status_of`](#status_of)
 - fn [`new`](#new)
-- fn [`set_locked`](#set_locked)
-- fn [`unmarshal_err`](#unmarshal_err)
-- fn [`read_request`](#read_request)
-- fn [`request`](#request)
-- fn [`response`](#response)
-- fn [`read_response`](#read_response)
 - fn [`check`](#check)
 - fn [`list`](#list)
-- fn [`read_list`](#read_list)
 - fn [`watch`](#watch)
 
 ## Constants
@@ -65,16 +57,6 @@ pub const WATCH: Str = "/grpc.health.v1.Health/Watch"
 ```
 
 [Source: `std/grpchealth.xo:15`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L15)
-
-### MAX_LIST {#MAX_LIST}
-
-```xo
-const MAX_LIST: Int = 100
-```
-
-grpc-go's maxAllowedServices: a List of more services is ResourceExhausted.
-
-[Source: `std/grpchealth.xo:18`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L18)
 
 ## Types
 
@@ -115,36 +97,10 @@ The enum value's name as grpc-go prints it (`SERVING`), the number for one it do
 
 [Source: `std/grpchealth.xo:54`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L54)
 
-### Watcher {#Watcher}
-
-```xo
-struct Watcher {
-  id: Int
-  ch: Chan[Int]
-}
-```
-
-[Source: `std/grpchealth.xo:64`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L64)
-
-### State {#State}
-
-```xo
-struct State {
-  shutdown: Bool
-  statuses: Map[Str, Int]
-  watchers: Map[Str, List[Watcher]]
-  next: Int
-}
-```
-
-[Source: `std/grpchealth.xo:69`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L69)
-
 ### Health {#Health}
 
 ```xo
-pub struct Health {
-  st: Mutex[State]
-}
+pub struct Health {}
 ```
 
 The health service's state: a status for each service ("" is the
@@ -239,60 +195,6 @@ A health service whose overall status ("") is SERVING (grpc-go's NewServer).
 
 [Source: `std/grpchealth.xo:83`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L83)
 
-### set_locked {#set_locked}
-
-```xo
-fn set_locked(var s: State, service: Str, n: Int)
-```
-
-[Source: `std/grpchealth.xo:96`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L96)
-
-### unmarshal_err {#unmarshal_err}
-
-```xo
-fn unmarshal_err(e: protobuf.ProtoErr) -> grpc.Status
-```
-
-[Source: `std/grpchealth.xo:220`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L220)
-
-### read_request {#read_request}
-
-```xo
-fn read_request(req: Bytes) -> Str ! grpc.Status
-```
-
-HealthCheckRequest's service (field 1, the last one on the wire wins).
-
-[Source: `std/grpchealth.xo:225`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L225)
-
-### request {#request}
-
-```xo
-fn request(service: Str) -> Bytes
-```
-
-[Source: `std/grpchealth.xo:242`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L242)
-
-### response {#response}
-
-```xo
-fn response(n: Int) -> Bytes
-```
-
-HealthCheckResponse with status n (proto3: UNKNOWN is left out).
-
-[Source: `std/grpchealth.xo:249`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L249)
-
-### read_response {#read_response}
-
-```xo
-fn read_response(b: Bytes) -> ServingStatus ! grpc.Status
-```
-
-The status in a HealthCheckResponse (the last field 1 wins).
-
-[Source: `std/grpchealth.xo:256`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L256)
-
 ### check {#check}
 
 ```xo
@@ -312,18 +214,6 @@ pub fn list(c: grpc.Client, timeout: Duration? = None) -> Map[Str, ServingStatus
 Asks the server for every service's status.
 
 [Source: `std/grpchealth.xo:276`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L276)
-
-### read_list {#read_list}
-
-```xo
-fn read_list(b: Bytes) -> Map[Str, ServingStatus] ! grpc.Status
-```
-
-The statuses in a HealthListResponse: a map field, its entries' keys
-checked as UTF-8 and its values read as HealthCheckResponses (the last
-entry of a key wins).
-
-[Source: `std/grpchealth.xo:283`](https://github.com/xo-lang/xo/blob/main/std/grpchealth.xo#L283)
 
 ### watch {#watch}
 

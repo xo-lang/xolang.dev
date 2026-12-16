@@ -7,6 +7,8 @@ module: "std/mmap"
 source: "https://github.com/xo-lang/xo/blob/main/std/mmap.xo"
 generated: "scripts/sync-content.py from `xo doc std/mmap`; edit the doc comments in the Xo repo, not this file"
 ---
+2 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`CHUNK`](#CHUNK)
@@ -18,7 +20,6 @@ generated: "scripts/sync-content.py from `xo doc std/mmap`; edit the doc comment
   - method [`Mmap.offset`](#Mmap.offset)
   - method [`Mmap.len`](#Mmap.len)
   - method [`Mmap.is_empty`](#Mmap.is_empty)
-  - method [`Mmap.check_range`](#Mmap.check_range)
   - method [`Mmap.slice`](#Mmap.slice)
   - method [`Mmap.bytes`](#Mmap.bytes)
   - method [`Mmap.all_bytes`](#Mmap.all_bytes)
@@ -47,15 +48,7 @@ Size of one mapping chunk (1 GiB). Slices within one chunk are zero-copy.
 ### Mmap {#Mmap}
 
 ```xo
-pub struct Mmap {
-  chunks: List[Bytes]
-  base: Int
-  size: Int
-  file_path: Str
-  file_offset: Int
-  mapped: Bool
-  closed: Bool
-}
+pub struct Mmap {}
 ```
 
 A read-only memory-mapped file view with deterministic `close()` support.
@@ -71,7 +64,7 @@ pub fn (var m: Mmap) close()
 Deterministically releases references to mapped pages. Safe to call multiple
 times (including via `defer m.close()`).
 
-[Source: `std/mmap.xo:69`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L69)
+[Source: `std/mmap.xo:96`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L96)
 
 #### Mmap.is_closed {#Mmap.is_closed}
 
@@ -81,7 +74,7 @@ pub fn (m: Mmap) is_closed() -> Bool
 
 Reports whether `close()` has been called on this handle.
 
-[Source: `std/mmap.xo:77`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L77)
+[Source: `std/mmap.xo:104`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L104)
 
 #### Mmap.is_mapped {#Mmap.is_mapped}
 
@@ -92,7 +85,7 @@ pub fn (m: Mmap) is_mapped() -> Bool
 Reports whether this handle is backed by OS memory mapping (true on native
 macOS/Linux real `Fs`; false on buffered fallback).
 
-[Source: `std/mmap.xo:81`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L81)
+[Source: `std/mmap.xo:108`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L108)
 
 #### Mmap.path {#Mmap.path}
 
@@ -102,7 +95,7 @@ pub fn (m: Mmap) path() -> Str
 
 Original file path passed to `open` / `open_range`.
 
-[Source: `std/mmap.xo:84`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L84)
+[Source: `std/mmap.xo:111`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L111)
 
 #### Mmap.offset {#Mmap.offset}
 
@@ -112,7 +105,7 @@ pub fn (m: Mmap) offset() -> Int
 
 Starting byte offset in the underlying file.
 
-[Source: `std/mmap.xo:87`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L87)
+[Source: `std/mmap.xo:114`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L114)
 
 #### Mmap.len {#Mmap.len}
 
@@ -122,7 +115,7 @@ pub fn (m: Mmap) len() -> Int
 
 Mapped byte length.
 
-[Source: `std/mmap.xo:90`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L90)
+[Source: `std/mmap.xo:117`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L117)
 
 #### Mmap.is_empty {#Mmap.is_empty}
 
@@ -132,15 +125,7 @@ pub fn (m: Mmap) is_empty() -> Bool
 
 Reports whether the mapped length is zero.
 
-[Source: `std/mmap.xo:93`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L93)
-
-#### Mmap.check_range {#Mmap.check_range}
-
-```xo
-fn (m: Mmap) check_range(offset: Int, len: Int) -> () ! Str
-```
-
-[Source: `std/mmap.xo:95`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L95)
+[Source: `std/mmap.xo:120`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L120)
 
 #### Mmap.slice {#Mmap.slice}
 
@@ -150,7 +135,7 @@ pub fn (m: Mmap) slice(offset: Int, len: Int) -> Mmap ! Str
 
 O(1) bounds-checked sub-view sharing the same mapped pages.
 
-[Source: `std/mmap.xo:106`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L106)
+[Source: `std/mmap.xo:137`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L137)
 
 #### Mmap.bytes {#Mmap.bytes}
 
@@ -161,7 +146,7 @@ pub fn (m: Mmap) bytes(offset: Int, len: Int) -> Bytes ! Str
 Returns `len` bytes starting at `offset` as a `Bytes` view (zero-copy when
 contained within a single 1 GiB chunk).
 
-[Source: `std/mmap.xo:121`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L121)
+[Source: `std/mmap.xo:152`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L152)
 
 #### Mmap.all_bytes {#Mmap.all_bytes}
 
@@ -171,7 +156,7 @@ pub fn (m: Mmap) all_bytes() -> Bytes ! Str
 
 Returns the entire mapped range as `Bytes` (zero-copy within one chunk).
 
-[Source: `std/mmap.xo:150`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L150)
+[Source: `std/mmap.xo:181`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L181)
 
 #### Mmap.view {#Mmap.view}
 
@@ -182,7 +167,7 @@ pub fn (m: Mmap) view[T: Packed](offset: Int, count: Int) -> View[T] ! Str
 Returns a zero-copy typed `View[T]` over `count` elements of `T` starting at
 byte `offset`.
 
-[Source: `std/mmap.xo:156`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L156)
+[Source: `std/mmap.xo:187`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L187)
 
 #### Mmap.u8 {#Mmap.u8}
 
@@ -192,7 +177,7 @@ pub fn (m: Mmap) u8(offset: Int) -> UInt8 ! Str
 
 Reads a single byte at `offset`.
 
-[Source: `std/mmap.xo:167`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L167)
+[Source: `std/mmap.xo:198`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L198)
 
 #### Mmap.u32_le {#Mmap.u32_le}
 
@@ -202,7 +187,7 @@ pub fn (m: Mmap) u32_le(offset: Int) -> UInt32 ! Str
 
 Reads a little-endian `UInt32` at `offset`.
 
-[Source: `std/mmap.xo:173`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L173)
+[Source: `std/mmap.xo:204`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L204)
 
 #### Mmap.u64_le {#Mmap.u64_le}
 
@@ -212,7 +197,7 @@ pub fn (m: Mmap) u64_le(offset: Int) -> UInt64 ! Str
 
 Reads a little-endian `UInt64` at `offset`.
 
-[Source: `std/mmap.xo:179`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L179)
+[Source: `std/mmap.xo:210`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L210)
 
 #### Mmap.f32_le {#Mmap.f32_le}
 
@@ -222,7 +207,7 @@ pub fn (m: Mmap) f32_le(offset: Int) -> Float32 ! Str
 
 Reads a little-endian `Float32` at `offset`.
 
-[Source: `std/mmap.xo:185`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L185)
+[Source: `std/mmap.xo:216`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L216)
 
 ## Functions
 
@@ -245,4 +230,4 @@ pub fn open_range(fs: Fs, path: Str, offset: Int, len: Int) -> Mmap ! FsErr uses
 Maps `[offset, offset + len)` bytes of `path` for read-only zero-copy access
 (`uses fs.read`). Fails if `offset` or `len` is negative or extends past EOF.
 
-[Source: `std/mmap.xo:37`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L37)
+[Source: `std/mmap.xo:57`](https://github.com/xo-lang/xo/blob/main/std/mmap.xo#L57)

@@ -7,6 +7,8 @@ module: "std/sse"
 source: "https://github.com/xo-lang/xo/blob/main/std/sse.xo"
 generated: "scripts/sync-content.py from `xo doc std/sse`; edit the doc comments in the Xo repo, not this file"
 ---
+5 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`MAX_LINE`](#MAX_LINE)
@@ -15,12 +17,10 @@ generated: "scripts/sync-content.py from `xo doc std/sse`; edit the doc comments
   - method [`SseErr.display`](#SseErr.display)
 - type [`Parser`](#Parser)
   - method [`Parser.feed`](#Parser.feed)
-  - method [`Parser.fail`](#Parser.fail)
   - method [`Parser.last_event_id`](#Parser.last_event_id)
   - method [`Parser.retry`](#Parser.retry)
   - method [`Parser.dispatched_id`](#Parser.dispatched_id)
   - method [`Parser.set_last_event_id`](#Parser.set_last_event_id)
-  - method [`Parser.line`](#Parser.line)
 - type [`ReadErr`](#ReadErr)
 - type [`Reader`](#Reader)
   - method [`Reader.next`](#Reader.next)
@@ -35,11 +35,8 @@ generated: "scripts/sync-content.py from `xo doc std/sse`; edit the doc comments
   - method [`Source.last_event_id`](#Source.last_event_id)
   - method [`Source.retry_ms`](#Source.retry_ms)
 - fn [`parser`](#parser)
-- fn [`utf8`](#utf8)
-- fn [`digits`](#digits)
 - fn [`reader`](#reader)
 - fn [`encode`](#encode)
-- fn [`no_break`](#no_break)
 - fn [`comment`](#comment)
 - fn [`send`](#send)
 - fn [`headers`](#headers)
@@ -100,21 +97,7 @@ pub fn (e: SseErr) display() -> Str
 ### Parser {#Parser}
 
 ```xo
-pub struct Parser {
-  max_line: Int = MAX_LINE
-  buf: Bytes = b""
-  started: Bool = false
-  skip_lf: Bool = false
-  event: Str = ""
-  data: BytesBuilder = BytesBuilder.new()
-  have_data: Bool = false
-  last_id: Str = ""
-  pending: List[Bytes] = []
-  pending_len: Int = 0
-  dispatched_id: Str = ""
-  retry_ms: Int? = None
-  failed: SseErr? = None
-}
+pub struct Parser {}
 ```
 
 The event-stream parser: bytes in, events out. Lines end at CRLF, LF or
@@ -133,14 +116,6 @@ The events chunk completes, in order. A line over the limit is an
 error, and every later feed returns it too.
 
 [Source: `std/sse.xo:86`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L86)
-
-#### Parser.fail {#Parser.fail}
-
-```xo
-fn (var p: Parser) fail(e: SseErr) -> List[Event] ! SseErr
-```
-
-[Source: `std/sse.xo:188`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L188)
 
 #### Parser.last_event_id {#Parser.last_event_id}
 
@@ -189,17 +164,6 @@ reconnected stream does.
 
 [Source: `std/sse.xo:213`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L213)
 
-#### Parser.line {#Parser.line}
-
-```xo
-fn (var p: Parser) line(l: Bytes) -> Event?
-```
-
-One line, its terminator removed: a field, a comment, or the empty line
-that dispatches.
-
-[Source: `std/sse.xo:220`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L220)
-
 ### ReadErr {#ReadErr}
 
 ```xo
@@ -216,14 +180,7 @@ Why a Reader stopped: the stream's format or its source.
 ### Reader {#Reader}
 
 ```xo
-pub struct Reader[E, fx: Effects] {
-  src: fn(Int) -> Bytes? ! E uses fx
-  read_size: Int
-  p: Parser
-  pending: List[Event] = []
-  at: Int = 0
-  done: Bool = false
-}
+pub struct Reader[E, fx: Effects] {}
 ```
 
 Events read from a byte source as they arrive: `next` until None. At
@@ -316,18 +273,7 @@ pub fn (e: SourceErr[E]) display() -> Str
 ### Source {#Source}
 
 ```xo
-pub struct Source[E, fx: Effects] {
-  connect: fn(Str) -> Attempt[E, fx] uses fx
-  clock: Clock[clock]
-  retry_ms: Int
-  max_retries: Int
-  max_line: Int
-  last_id: Str
-  r: Reader[E, fx]? = None
-  failures: Int = 0
-  got: Bool = false
-  done: Bool = false
-}
+pub struct Source[E, fx: Effects] {}
 ```
 
 An event stream that reconnects, as the standard's EventSource: when
@@ -381,27 +327,6 @@ A parser whose lines may be max_line bytes long (at least 1).
 
 [Source: `std/sse.xo:77`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L77)
 
-### utf8 {#utf8}
-
-```xo
-fn utf8(b: Bytes) -> Str
-```
-
-b decoded as the WHATWG Encoding Standard's UTF-8 decoder does: each
-maximal subpart of an invalid sequence is one U+FFFD (`\xE2\x80a` is
-one, then `a`), where Bytes.to_str_lossy, as Go's []rune, gives one per
-byte.
-
-[Source: `std/sse.xo:275`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L275)
-
-### digits {#digits}
-
-```xo
-fn digits(b: Bytes) -> Bool
-```
-
-[Source: `std/sse.xo:343`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L343)
-
 ### reader {#reader}
 
 ```xo
@@ -427,14 +352,6 @@ name or id with a line break, an id with NUL, or a negative retry:
 each would change the stream's meaning.
 
 [Source: `std/sse.xo:435`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L435)
-
-### no_break {#no_break}
-
-```xo
-fn no_break(s: Str, what: Str)
-```
-
-[Source: `std/sse.xo:461`](https://github.com/xo-lang/xo/blob/main/std/sse.xo#L461)
 
 ### comment {#comment}
 

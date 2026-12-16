@@ -7,14 +7,14 @@ module: "std/uuid"
 source: "https://github.com/xo-lang/xo/blob/main/std/uuid.xo"
 generated: "scripts/sync-content.py from `xo doc std/uuid`; edit the doc comments in the Xo repo, not this file"
 ---
+11 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`TOP`](#TOP)
 - const [`NAMESPACE_DNS`](#NAMESPACE_DNS)
 - const [`NAMESPACE_URL`](#NAMESPACE_URL)
 - const [`NAMESPACE_OID`](#NAMESPACE_OID)
 - const [`NAMESPACE_X500`](#NAMESPACE_X500)
-- const [`G1582`](#G1582)
 - type [`Uuid`](#Uuid)
   - method [`Uuid.bytes`](#Uuid.bytes)
   - method [`Uuid.version`](#Uuid.version)
@@ -30,15 +30,8 @@ generated: "scripts/sync-content.py from `xo doc std/uuid`; edit the doc comment
   - method [`UuidErr.display`](#UuidErr.display)
 - type [`Variant`](#Variant)
   - method [`Variant.display`](#Variant.display)
-- fn [`json_text`](#json_text)
-- fn [`fail`](#fail)
-- fn [`of_words`](#of_words)
-- fn [`word_of`](#word_of)
-- fn [`with_bits`](#with_bits)
 - fn [`v4`](#v4)
 - fn [`v7`](#v7)
-- fn [`urn_at`](#urn_at)
-- fn [`decode`](#decode)
 - fn [`parse`](#parse)
 - fn [`from_bytes`](#from_bytes)
 - fn [`nil`](#nil)
@@ -46,23 +39,10 @@ generated: "scripts/sync-content.py from `xo doc std/uuid`; edit the doc comment
 - fn [`hash`](#hash)
 - fn [`v3`](#v3)
 - fn [`v5`](#v5)
-- fn [`seq_node`](#seq_node)
-- fn [`ticks`](#ticks)
 - fn [`v1`](#v1)
 - fn [`v6`](#v6)
 
 ## Constants
-
-### TOP {#TOP}
-
-```xo
-const TOP: Int = Int.min
-```
-
-The top bit of a word: flipped in a Uuid's stored words so that their
-signed order is the bytes' order.
-
-[Source: `std/uuid.xo:42`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L42)
 
 ### NAMESPACE_DNS {#NAMESPACE_DNS}
 
@@ -100,26 +80,12 @@ pub const NAMESPACE_X500: Uuid = Uuid{hi: -1466000755001585199, lo: 506663217809
 
 [Source: `std/uuid.xo:147`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L147)
 
-### G1582 {#G1582}
-
-```xo
-const G1582: Int = 122192928000000000
-```
-
-100 nanosecond intervals from 1582-10-15 (the Gregorian reform) to the
-Unix epoch (google/uuid's g1582ns100).
-
-[Source: `std/uuid.xo:174`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L174)
-
 ## Types
 
 ### Uuid {#Uuid}
 
 ```xo
-pub struct Uuid {
-  hi: Int
-  lo: Int
-} derive Ord, Json(via: Str, to: json_text, from: parse)
+pub struct Uuid {} derive Ord, Json(via: Str, to: json_text, from: parse)
 ```
 
 A UUID: its 16 bytes as two words. `u.display()` (or `"${u}"`) is its
@@ -276,56 +242,6 @@ Invalid, RFC4122, Reserved, Microsoft or Future (google/uuid's String).
 
 ## Functions
 
-### json_text {#json_text}
-
-```xo
-fn json_text(u: Uuid) -> Str
-```
-
-A Uuid's JSON form: its canonical text as a string (google/uuid's
-MarshalText, pgx pgtype.UUID's MarshalJSON); decoding takes any form
-`parse` does.
-
-[Source: `std/uuid.xo:28`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L28)
-
-### fail {#fail}
-
-```xo
-fn fail(msg: Str) -> UuidErr
-```
-
-[Source: `std/uuid.xo:38`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L38)
-
-### of_words {#of_words}
-
-```xo
-fn of_words(hi: Int, lo: Int) -> Uuid
-```
-
-The Uuid of the words hi and lo (the bytes, the first highest).
-
-[Source: `std/uuid.xo:45`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L45)
-
-### word_of {#word_of}
-
-```xo
-fn word_of(b: Bytes, i: Int) -> Int
-```
-
-The word of b[i..i + 8], the first byte highest (one load natively).
-
-[Source: `std/uuid.xo:48`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L48)
-
-### with_bits {#with_bits}
-
-```xo
-fn with_bits(hi: Int, lo: Int, version: Int) -> Uuid
-```
-
-The version and the RFC 9562 variant (10xx) set in the words.
-
-[Source: `std/uuid.xo:51`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L51)
-
 ### v4 {#v4}
 
 ```xo
@@ -346,26 +262,6 @@ A time ordered UUID (version 7): the Unix time in milliseconds, then 74
 random bits, so keys made later sort later (to the millisecond).
 
 [Source: `std/uuid.xo:65`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L65)
-
-### urn_at {#urn_at}
-
-```xo
-fn urn_at(s: Bytes, off: Int) -> Bool
-```
-
-Whether s[off..off + 9] is "urn:uuid:" in any case.
-
-[Source: `std/uuid.xo:73`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L73)
-
-### decode {#decode}
-
-```xo
-fn decode(s: Bytes, off: Int, dashed: Bool) -> Uuid ! UuidErr
-```
-
-The Uuid of the text in s from off (internal.uuid_half), or the error.
-
-[Source: `std/uuid.xo:88`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L88)
 
 ### parse {#parse}
 
@@ -440,26 +336,6 @@ A version 5 UUID: SHA-1 of the namespace and name (google/uuid's
 NewSHA1), the name based version RFC 9562 prefers.
 
 [Source: `std/uuid.xo:170`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L170)
-
-### seq_node {#seq_node}
-
-```xo
-fn seq_node(r: Rand) -> Int uses rand
-```
-
-The clock sequence (with the variant's bits) and node of a v1 or v6
-UUID: random for each, the node's multicast bit set (RFC 9562 6.10), as
-there is no package state to keep a sequence or a hardware address in.
-
-[Source: `std/uuid.xo:179`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L179)
-
-### ticks {#ticks}
-
-```xo
-fn ticks(c: Clock) -> Int uses clock
-```
-
-[Source: `std/uuid.xo:185`](https://github.com/xo-lang/xo/blob/main/std/uuid.xo#L185)
 
 ### v1 {#v1}
 

@@ -7,6 +7,8 @@ module: "std/float16"
 source: "https://github.com/xo-lang/xo/blob/main/std/float16.xo"
 generated: "scripts/sync-content.py from `xo doc std/float16`; edit the doc comments in the Xo repo, not this file"
 ---
+3 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - fn [`half_bits`](#half_bits)
@@ -17,7 +19,6 @@ generated: "scripts/sync-content.py from `xo doc std/float16`; edit the doc comm
 - fn [`bf16_values`](#bf16_values)
 - fn [`half_list`](#half_list)
 - fn [`bf16_list`](#bf16_list)
-- fn [`narrow`](#narrow)
 
 ## Functions
 
@@ -100,11 +101,3 @@ pub fn bf16_list(xs: List[Float32]) -> List[UInt16]
 Each value narrowed to bfloat16.
 
 [Source: `std/float16.xo:90`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L90)
-
-### narrow {#narrow}
-
-```xo
-fn narrow(x: Float, mbits: Int, bias: Int) -> Int
-```
-
-[Source: `std/float16.xo:100`](https://github.com/xo-lang/xo/blob/main/std/float16.xo#L100)

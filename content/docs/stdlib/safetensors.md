@@ -7,6 +7,8 @@ module: "std/safetensors"
 source: "https://github.com/xo-lang/xo/blob/main/std/safetensors.xo"
 generated: "scripts/sync-content.py from `xo doc std/safetensors`; edit the doc comments in the Xo repo, not this file"
 ---
+2 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`MAX_HEADER`](#MAX_HEADER)
@@ -22,9 +24,7 @@ generated: "scripts/sync-content.py from `xo doc std/safetensors`; edit the doc 
 - fn [`elem_bits`](#elem_bits)
 - fn [`elem_size`](#elem_size)
 - fn [`load`](#load)
-- fn [`tensor_of`](#tensor_of)
 - fn [`align`](#align)
-- fn [`quoted`](#quoted)
 
 ## Constants
 
@@ -92,10 +92,6 @@ The number of elements: the product of the shape (1 for a scalar).
 pub struct File {
   pub tensors: List[Tensor]
   pub metadata: Map[Str, Str]
-  index: Map[Str, Int]
-  data: region.Region
-  path: Str
-  start: Int
 }
 ```
 
@@ -187,14 +183,6 @@ size), no tensor read.
 
 [Source: `std/safetensors.xo:90`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L90)
 
-### tensor_of {#tensor_of}
-
-```xo
-fn tensor_of(name: Str, t: json.Value, limit: Int) -> Tensor ! SafetensorsErr
-```
-
-[Source: `std/safetensors.xo:155`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L155)
-
 ### align {#align}
 
 ```xo
@@ -210,11 +198,3 @@ padded with spaces, and each gap is covered by a U8 tensor named
 `__pad_N`. The count of those. Tensors keep their order and bytes.
 
 [Source: `std/safetensors.xo:266`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L266)
-
-### quoted {#quoted}
-
-```xo
-fn quoted(s: Str) -> Str
-```
-
-[Source: `std/safetensors.xo:324`](https://github.com/xo-lang/xo/blob/main/std/safetensors.xo#L324)

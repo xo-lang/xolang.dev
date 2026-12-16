@@ -7,6 +7,8 @@ module: "std/heap"
 source: "https://github.com/xo-lang/xo/blob/main/std/heap.xo"
 generated: "scripts/sync-content.py from `xo doc std/heap`; edit the doc comments in the Xo repo, not this file"
 ---
+3 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`Heap`](#Heap)
@@ -19,9 +21,6 @@ generated: "scripts/sync-content.py from `xo doc std/heap`; edit the doc comment
   - method [`Heap.len`](#Heap.len)
   - method [`Heap.is_empty`](#Heap.is_empty)
   - method [`Heap.to_list`](#Heap.to_list)
-  - method [`Heap.swap`](#Heap.swap)
-  - method [`Heap.up`](#Heap.up)
-  - method [`Heap.down`](#Heap.down)
 - fn [`new`](#new)
 - fn [`tracked`](#tracked)
 - fn [`from_list`](#from_list)
@@ -31,11 +30,7 @@ generated: "scripts/sync-content.py from `xo doc std/heap`; edit the doc comment
 ### Heap {#Heap}
 
 ```xo
-pub struct Heap[T] {
-  _items: List[T]
-  _less: fn(T, T) -> Bool
-  _moved: fn(T, Int) uses sync
-}
+pub struct Heap[T] {}
 ```
 
 A binary heap: the element for which `less` holds against all others
@@ -131,34 +126,6 @@ pub fn (h: Heap[T]) to_list() -> List[T]
 The elements in heap order (the least first, the rest not sorted).
 
 [Source: `std/heap.xo:96`](https://github.com/xo-lang/xo/blob/main/std/heap.xo#L96)
-
-#### Heap.swap {#Heap.swap}
-
-```xo
-fn (var h: Heap[T]) swap(i: Int, j: Int)
-```
-
-Swaps positions i and j and reports both.
-
-[Source: `std/heap.xo:99`](https://github.com/xo-lang/xo/blob/main/std/heap.xo#L99)
-
-#### Heap.up {#Heap.up}
-
-```xo
-fn (var h: Heap[T]) up(j0: Int)
-```
-
-[Source: `std/heap.xo:108`](https://github.com/xo-lang/xo/blob/main/std/heap.xo#L108)
-
-#### Heap.down {#Heap.down}
-
-```xo
-fn (var h: Heap[T]) down(i0: Int, n: Int) -> Bool
-```
-
-Go's down: sifts position i0 down within the first n; true if it moved.
-
-[Source: `std/heap.xo:121`](https://github.com/xo-lang/xo/blob/main/std/heap.xo#L121)
 
 ## Functions
 

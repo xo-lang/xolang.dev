@@ -7,6 +7,8 @@ module: "std/deque"
 source: "https://github.com/xo-lang/xo/blob/main/std/deque.xo"
 generated: "scripts/sync-content.py from `xo doc std/deque`; edit the doc comments in the Xo repo, not this file"
 ---
+1 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`Deque`](#Deque)
@@ -20,7 +22,6 @@ generated: "scripts/sync-content.py from `xo doc std/deque`; edit the doc commen
   - method [`Deque.len`](#Deque.len)
   - method [`Deque.is_empty`](#Deque.is_empty)
   - method [`Deque.to_list`](#Deque.to_list)
-  - method [`Deque.grow`](#Deque.grow)
 - fn [`new`](#new)
 
 ## Types
@@ -28,11 +29,7 @@ generated: "scripts/sync-content.py from `xo doc std/deque`; edit the doc commen
 ### Deque {#Deque}
 
 ```xo
-pub struct Deque[T] {
-  ring: List[T?]
-  head: Int
-  n: Int
-}
+pub struct Deque[T] {}
 ```
 
 A double ended queue. A value, as List: a copy shares the elements
@@ -127,16 +124,6 @@ pub fn (d: Deque[T]) to_list() -> List[T]
 The elements front to back (iterate with `for x in d.to_list()`).
 
 [Source: `std/deque.xo:91`](https://github.com/xo-lang/xo/blob/main/std/deque.xo#L91)
-
-#### Deque.grow {#Deque.grow}
-
-```xo
-fn (var d: Deque[T]) grow()
-```
-
-The ring in order from the front, twice as large (at least 8 slots).
-
-[Source: `std/deque.xo:102`](https://github.com/xo-lang/xo/blob/main/std/deque.xo#L102)
 
 ## Functions
 

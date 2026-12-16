@@ -111,6 +111,10 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
   - method [`Request.header_values`](#Request.header_values)
   - method [`Request.host`](#Request.host)
   - method [`Request.protocol`](#Request.protocol)
+  - method [`Request.proto`](#Request.proto)
+  - method [`Request.proto_major`](#Request.proto_major)
+  - method [`Request.proto_minor`](#Request.proto_minor)
+  - method [`Request.pattern`](#Request.pattern)
   - method [`Request.tls`](#Request.tls)
   - method [`Request.tls_state`](#Request.tls_state)
   - method [`Request.raw_query`](#Request.raw_query)
@@ -147,6 +151,10 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
   - method [`Response.cookies`](#Response.cookies)
   - method [`Response.text`](#Response.text)
   - method [`Response.tls_state`](#Response.tls_state)
+  - method [`Response.proto`](#Response.proto)
+  - method [`Response.proto_major`](#Response.proto_major)
+  - method [`Response.proto_minor`](#Response.proto_minor)
+  - method [`Response.uncompressed`](#Response.uncompressed)
   - method [`Response.decode_json`](#Response.decode_json)
 - type [`BodyReader`](#BodyReader)
   - method [`BodyReader.read`](#BodyReader.read)
@@ -175,10 +183,15 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
   - method [`Server.with_read_timeout`](#Server.with_read_timeout)
   - method [`Server.with_read_header_timeout`](#Server.with_read_header_timeout)
   - method [`Server.with_idle_timeout`](#Server.with_idle_timeout)
+  - method [`Server.with_write_timeout`](#Server.with_write_timeout)
+  - method [`Server.with_stopper`](#Server.with_stopper)
   - method [`Server.with_max_header_bytes`](#Server.with_max_header_bytes)
   - method [`Server.with_max_body`](#Server.with_max_body)
   - method [`Server.with_protocols`](#Server.with_protocols)
   - method [`Server.with_h2_config`](#Server.with_h2_config)
+- type [`Stopper`](#Stopper)
+  - method [`Stopper.stop`](#Stopper.stop)
+  - method [`Stopper.stopped`](#Stopper.stopped)
 - type [`Protocol`](#Protocol)
 - type [`H2Config`](#H2Config)
 - type [`CrossOrigin`](#CrossOrigin)
@@ -203,10 +216,19 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
   - method [`Client.with_cert`](#Client.with_cert)
   - method [`Client.with_protocols`](#Client.with_protocols)
   - method [`Client.with_h2_config`](#Client.with_h2_config)
+  - method [`Client.h2_config`](#Client.h2_config)
+  - method [`Client.h2_connect`](#Client.h2_connect)
   - method [`Client.with_idle_pings`](#Client.with_idle_pings)
   - method [`Client.open`](#Client.open)
   - method [`Client.with_redirects`](#Client.with_redirects)
   - method [`Client.with_max_idle_per_host`](#Client.with_max_idle_per_host)
+  - method [`Client.with_compression`](#Client.with_compression)
+  - method [`Client.with_keep_alives`](#Client.with_keep_alives)
+  - method [`Client.with_response_header_timeout`](#Client.with_response_header_timeout)
+  - method [`Client.with_tls_handshake_timeout`](#Client.with_tls_handshake_timeout)
+  - method [`Client.with_idle_conn_timeout`](#Client.with_idle_conn_timeout)
+  - method [`Client.with_proxy_connect_header`](#Client.with_proxy_connect_header)
+  - method [`Client.with_proxy_connect_header_func`](#Client.with_proxy_connect_header_func)
   - method [`Client.with_max_response_header_bytes`](#Client.with_max_response_header_bytes)
   - method [`Client.with_dial_addr`](#Client.with_dial_addr)
   - method [`Client.with_proxy`](#Client.with_proxy)
@@ -216,6 +238,7 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
 - type [`TlsOptions`](#TlsOptions)
 - type [`ReverseProxy`](#ReverseProxy)
   - method [`ReverseProxy.with_rewrite`](#ReverseProxy.with_rewrite)
+  - method [`ReverseProxy.with_error_handler`](#ReverseProxy.with_error_handler)
   - method [`ReverseProxy.serve`](#ReverseProxy.serve)
 - type [`ResponseHead`](#ResponseHead)
 - type [`ClientStream`](#ClientStream)
@@ -258,6 +281,7 @@ generated: "scripts/sync-content.py from `xo doc std/http`; edit the doc comment
 - fn [`stream`](#stream)
 - fn [`pipe`](#pipe)
 - fn [`server`](#server)
+- fn [`stopper`](#stopper)
 - fn [`max_body`](#max_body)
 - fn [`timeout_handler`](#timeout_handler)
 - fn [`cross_origin`](#cross_origin)
@@ -1176,7 +1200,7 @@ fn (r: Request) header_values(name: Str) -> List[Str]
 
 Every field of name, in order (decision 0288).
 
-[Source: `std/http.xo:254`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L254)
+[Source: `std/http.xo:267`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L267)
 
 #### Request.host {#Request.host}
 
@@ -1188,7 +1212,7 @@ Go's Request.Host: the Host header as sent (host, or host:port;
 HTTP/2's :authority); `url.host` is the name alone. "" for a request
 built as a struct literal (std.md 4.3).
 
-[Source: `std/http.xo:258`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L258)
+[Source: `std/http.xo:271`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L271)
 
 #### Request.protocol {#Request.protocol}
 
@@ -1200,7 +1224,47 @@ RFC 8441's `:protocol` of an HTTP/2 extended CONNECT (Go's
 `r.Header[":protocol"]`; decision 0687), such as "websocket"; "" for
 any other request.
 
-[Source: `std/http.xo:262`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L262)
+[Source: `std/http.xo:275`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L275)
+
+#### Request.proto {#Request.proto}
+
+```xo
+fn (r: Request) proto() -> Str
+```
+
+The HTTP version the request came over (Go's Request.Proto, ProtoMajor
+and ProtoMinor, task #2349): "HTTP/1.1", "HTTP/1.0", "HTTP/2.0"; 1.1
+for a request built in the program, as Go's NewRequest.
+
+[Source: `std/http.xo:279`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L279)
+
+#### Request.proto_major {#Request.proto_major}
+
+```xo
+fn (r: Request) proto_major() -> Int
+```
+
+[Source: `std/http.xo:280`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L280)
+
+#### Request.proto_minor {#Request.proto_minor}
+
+```xo
+fn (r: Request) proto_minor() -> Int
+```
+
+[Source: `std/http.xo:281`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L281)
+
+#### Request.pattern {#Request.pattern}
+
+```xo
+fn (r: Request) pattern() -> Str
+```
+
+The router's pattern that matched the request, as it was registered
+(Go 1.23's Request.Pattern), such as "GET /items/{id}"; a mounted
+route's is rebuilt with its prefix. "" outside a Router's handler.
+
+[Source: `std/http.xo:285`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L285)
 
 #### Request.tls {#Request.tls}
 
@@ -1211,7 +1275,7 @@ fn (r: Request) tls() -> Bool
 Whether the request came over TLS (Go's `r.TLS != nil`); `url.scheme`
 is then "https".
 
-[Source: `std/http.xo:265`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L265)
+[Source: `std/http.xo:288`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L288)
 
 #### Request.tls_state {#Request.tls_state}
 
@@ -1223,7 +1287,7 @@ Go's r.TLS (a tls.ConnectionState): what the connection's handshake
 negotiated; None for a plain connection or a request built as a
 struct literal.
 
-[Source: `std/http.xo:269`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L269)
+[Source: `std/http.xo:292`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L292)
 
 #### Request.raw_query {#Request.raw_query}
 
@@ -1233,7 +1297,7 @@ fn (r: Request) raw_query() -> Str
 
 Go's URL.RawQuery: the query as sent, before any unescaping.
 
-[Source: `std/http.xo:271`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L271)
+[Source: `std/http.xo:294`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L294)
 
 #### Request.escaped_path {#Request.escaped_path}
 
@@ -1244,7 +1308,7 @@ fn (r: Request) escaped_path() -> Str
 Go's URL.EscapedPath: the path as sent when it is a valid escaping of
 `path`, else `path` escaped (std/url's path_escape).
 
-[Source: `std/http.xo:274`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L274)
+[Source: `std/http.xo:297`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L297)
 
 #### Request.add_header {#Request.add_header}
 
@@ -1254,7 +1318,7 @@ fn (r: Request) add_header(name: Str, value: Str) -> Request
 
 The request with one more field of name.
 
-[Source: `std/http.xo:276`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L276)
+[Source: `std/http.xo:299`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L299)
 
 #### Request.client_ip {#Request.client_ip}
 
@@ -1267,7 +1331,7 @@ The client's address behind trusted proxies (std.md 4.3): the peer
 rightmost address of header (every field of it, in order) that is not
 inside one; None when an address does not parse.
 
-[Source: `std/http.xo:281`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L281)
+[Source: `std/http.xo:304`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L304)
 
 #### Request.with_value {#Request.with_value}
 
@@ -1275,7 +1339,7 @@ inside one; None when an address does not parse.
 fn (r: Request) with_value[T](k: Key[T], v: T) -> Request
 ```
 
-[Source: `std/http.xo:291`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L291)
+[Source: `std/http.xo:314`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L314)
 
 #### Request.value {#Request.value}
 
@@ -1283,7 +1347,7 @@ fn (r: Request) with_value[T](k: Key[T], v: T) -> Request
 fn (r: Request) value[T](k: Key[T]) -> T?
 ```
 
-[Source: `std/http.xo:292`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L292)
+[Source: `std/http.xo:315`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L315)
 
 #### Request.cookie {#Request.cookie}
 
@@ -1294,7 +1358,7 @@ fn (r: Request) cookie(name: Str) -> Cookie?
 The first cookie of that name in the Cookie fields (Go's
 Request.Cookie, decision 0288).
 
-[Source: `std/http.xo:295`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L295)
+[Source: `std/http.xo:318`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L318)
 
 #### Request.cookies {#Request.cookies}
 
@@ -1304,7 +1368,7 @@ fn (r: Request) cookies() -> List[Cookie]
 
 Every cookie of the Cookie fields that parses (Go's Request.Cookies).
 
-[Source: `std/http.xo:297`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L297)
+[Source: `std/http.xo:320`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L320)
 
 #### Request.with_cookie {#Request.with_cookie}
 
@@ -1315,7 +1379,7 @@ fn (r: Request) with_cookie(c: Cookie) -> Request
 The request with name=value appended to its Cookie field (Go's
 Request.AddCookie).
 
-[Source: `std/http.xo:300`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L300)
+[Source: `std/http.xo:323`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L323)
 
 ### TraceEvent {#TraceEvent}
 
@@ -1333,6 +1397,9 @@ enum TraceEvent {
   WroteRequest(err: Str?, at: Time)
   GotFirstResponseByte(at: Time)
   Got100Continue(at: Time)
+  Got1xxResponse(code: Int, headers: Map[Str, List[Str]], at: Time)
+  Wait100Continue(at: Time)
+  WroteHeaderField(key: Str, values: List[Str], at: Time)
   PutIdleConn(err: Str?, at: Time)
 }
 ```
@@ -1351,7 +1418,7 @@ fn (e: TraceEvent) at() -> Time
 
 The event's at.
 
-[Source: `std/http.xo:247`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L247)
+[Source: `std/http.xo:259`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L259)
 
 #### TraceEvent.name {#TraceEvent.name}
 
@@ -1362,9 +1429,10 @@ fn (e: TraceEvent) name() -> Str
 The event's Go hook name: "GetConn", "GotConn", "DNSStart", "DNSDone",
 "ConnectStart", "ConnectDone", "TLSHandshakeStart", "TLSHandshakeDone",
 "WroteHeaders", "WroteRequest", "GotFirstResponseByte",
-"Got100Continue", "PutIdleConn".
+"Got100Continue", "Got1xxResponse", "Wait100Continue",
+"WroteHeaderField", "PutIdleConn".
 
-[Source: `std/http.xo:252`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L252)
+[Source: `std/http.xo:265`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L265)
 
 ### ProxyHeader {#ProxyHeader}
 
@@ -1380,7 +1448,7 @@ The header a server's trusted proxies write the client chain to:
 for=client, for=proxy1`. Only that one is read: a proxy that writes one
 passes a client's own copy of the other through.
 
-[Source: `std/http.xo:287`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L287)
+[Source: `std/http.xo:310`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L310)
 
 ### TlsState {#TlsState}
 
@@ -1398,7 +1466,7 @@ struct TlsState {
 What a TLS connection's handshake negotiated (std.md 4.3; Go's
 tls.ConnectionState).
 
-[Source: `std/http.xo:304`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L304)
+[Source: `std/http.xo:327`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L327)
 
 ### Cookie {#Cookie}
 
@@ -1420,7 +1488,7 @@ struct Cookie {
 
 An HTTP cookie (std.md 4.3, decision 0288; net/http's Cookie).
 
-[Source: `std/http.xo:323`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L323)
+[Source: `std/http.xo:346`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L346)
 
 #### Cookie.display {#Cookie.display}
 
@@ -1431,7 +1499,7 @@ fn (c: Cookie) display() -> Str
 The Set-Cookie value (Go's Cookie.String); "" for a name that is not
 a token.
 
-[Source: `std/http.xo:351`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L351)
+[Source: `std/http.xo:374`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L374)
 
 ### SameSite {#SameSite}
 
@@ -1444,7 +1512,7 @@ enum SameSite {
 } derive Display
 ```
 
-[Source: `std/http.xo:342`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L342)
+[Source: `std/http.xo:365`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L365)
 
 ### CookieErr {#CookieErr}
 
@@ -1454,7 +1522,7 @@ struct CookieErr {
 }
 ```
 
-[Source: `std/http.xo:357`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L357)
+[Source: `std/http.xo:380`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L380)
 
 #### CookieErr.display {#CookieErr.display}
 
@@ -1464,7 +1532,7 @@ fn (e: CookieErr) display() -> Str
 
 The message (decision 0358).
 
-[Source: `std/http.xo:362`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L362)
+[Source: `std/http.xo:385`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L385)
 
 ### Key {#Key}
 
@@ -1474,7 +1542,7 @@ struct Key[T] {}
 
 A typed request value key (std.md 4.3).
 
-[Source: `std/http.xo:365`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L365)
+[Source: `std/http.xo:388`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L388)
 
 #### Key.name {#Key.name}
 
@@ -1482,7 +1550,7 @@ A typed request value key (std.md 4.3).
 fn (k: Key[T]) name() -> Str
 ```
 
-[Source: `std/http.xo:367`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L367)
+[Source: `std/http.xo:390`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L390)
 
 ### Response {#Response}
 
@@ -1494,7 +1562,7 @@ struct Response {
 }
 ```
 
-[Source: `std/http.xo:388`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L388)
+[Source: `std/http.xo:411`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L411)
 
 #### Response.with_trailer_names {#Response.with_trailer_names}
 
@@ -1505,7 +1573,7 @@ fn (r: Response) with_trailer_names(names: List[Str]) -> Response
 The response declaring trailer names in its `Trailer` header (HTTP/1.1;
 decision 0433); set_trailer sends a name whether declared or not.
 
-[Source: `std/http.xo:480`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L480)
+[Source: `std/http.xo:503`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L503)
 
 #### Response.with_full_duplex {#Response.with_full_duplex}
 
@@ -1520,7 +1588,7 @@ follows it (net/http's rule, GO-2021-0224): a client waiting for one
 sends the body after its own timeout. HTTP/1.1 only needs it; an
 HTTP/2 stream always is.
 
-[Source: `std/http.xo:487`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L487)
+[Source: `std/http.xo:510`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L510)
 
 #### Response.with_late_head {#Response.with_late_head}
 
@@ -1532,7 +1600,7 @@ A full duplex response whose head waits for the first write or flush, or the fun
 EnableFullDuplex (decision 0699), so `BodyWriter.set_header` can still add to it: for a protocol whose client
 sends without waiting for the head (gRPC).
 
-[Source: `std/http.xo:491`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L491)
+[Source: `std/http.xo:514`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L514)
 
 #### Response.with_header {#Response.with_header}
 
@@ -1540,7 +1608,7 @@ sends without waiting for the head (gRPC).
 fn (r: Response) with_header(name: Str, value: Str) -> Response
 ```
 
-[Source: `std/http.xo:504`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L504)
+[Source: `std/http.xo:527`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L527)
 
 #### Response.without_header {#Response.without_header}
 
@@ -1550,7 +1618,7 @@ fn (r: Response) without_header(name: Str) -> Response
 
 Go's Header.Del on a response: a copy without the header.
 
-[Source: `std/http.xo:506`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L506)
+[Source: `std/http.xo:529`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L529)
 
 #### Response.header {#Response.header}
 
@@ -1558,7 +1626,7 @@ Go's Header.Del on a response: a copy without the header.
 fn (r: Response) header(name: Str) -> Str?
 ```
 
-[Source: `std/http.xo:507`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L507)
+[Source: `std/http.xo:530`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L530)
 
 #### Response.header_values {#Response.header_values}
 
@@ -1568,7 +1636,7 @@ fn (r: Response) header_values(name: Str) -> List[Str]
 
 Every field of name, in order (decision 0288).
 
-[Source: `std/http.xo:509`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L509)
+[Source: `std/http.xo:532`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L532)
 
 #### Response.add_header {#Response.add_header}
 
@@ -1578,7 +1646,7 @@ fn (r: Response) add_header(name: Str, value: Str) -> Response
 
 The response with one more field of name.
 
-[Source: `std/http.xo:511`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L511)
+[Source: `std/http.xo:534`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L534)
 
 #### Response.with_cookie {#Response.with_cookie}
 
@@ -1588,7 +1656,7 @@ fn (r: Response) with_cookie(c: Cookie) -> Response
 
 One more Set-Cookie field (Go's SetCookie); none for an invalid name.
 
-[Source: `std/http.xo:513`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L513)
+[Source: `std/http.xo:536`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L536)
 
 #### Response.cookies {#Response.cookies}
 
@@ -1598,7 +1666,7 @@ fn (r: Response) cookies() -> List[Cookie]
 
 Every Set-Cookie field that parses (Go's Response.Cookies).
 
-[Source: `std/http.xo:515`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L515)
+[Source: `std/http.xo:538`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L538)
 
 #### Response.text {#Response.text}
 
@@ -1608,7 +1676,7 @@ fn (r: Response) text() -> Str?
 
 The body as text; None if it is not valid UTF-8 (std.md 4.3).
 
-[Source: `std/http.xo:517`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L517)
+[Source: `std/http.xo:540`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L540)
 
 #### Response.tls_state {#Response.tls_state}
 
@@ -1620,7 +1688,48 @@ A client's response over TLS: what its connection negotiated (Go's
 Response.TLS), the server's certificates in peer_certificates; None over
 a plain connection and for a response the program built.
 
-[Source: `std/http.xo:521`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L521)
+[Source: `std/http.xo:544`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L544)
+
+#### Response.proto {#Response.proto}
+
+```xo
+fn (r: Response) proto() -> Str
+```
+
+The HTTP version a client's response came over (Go's Response.Proto,
+ProtoMajor, ProtoMinor, task #2349): "HTTP/2.0" over HTTP/2, else the
+status line's ("HTTP/1.1", "HTTP/1.0"); "HTTP/1.1" for a response the
+program built.
+
+[Source: `std/http.xo:549`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L549)
+
+#### Response.proto_major {#Response.proto_major}
+
+```xo
+fn (r: Response) proto_major() -> Int
+```
+
+[Source: `std/http.xo:550`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L550)
+
+#### Response.proto_minor {#Response.proto_minor}
+
+```xo
+fn (r: Response) proto_minor() -> Int
+```
+
+[Source: `std/http.xo:551`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L551)
+
+#### Response.uncompressed {#Response.uncompressed}
+
+```xo
+fn (r: Response) uncompressed() -> Bool
+```
+
+Whether the client asked for gzip and decoded the body (Go's
+Response.Uncompressed): Content-Encoding and Content-Length are then
+gone from headers. False for a response the program built.
+
+[Source: `std/http.xo:555`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L555)
 
 #### Response.decode_json {#Response.decode_json}
 
@@ -1628,7 +1737,7 @@ a plain connection and for a response the program built.
 fn (r: Response) decode_json[T: Json]() -> T ! json.DecodeErr
 ```
 
-[Source: `std/http.xo:522`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L522)
+[Source: `std/http.xo:556`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L556)
 
 ### BodyReader {#BodyReader}
 
@@ -1638,7 +1747,7 @@ struct BodyReader {}
 
 The body of a request to a handle_stream route (decision 0310).
 
-[Source: `std/http.xo:431`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L431)
+[Source: `std/http.xo:454`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L454)
 
 #### BodyReader.read {#BodyReader.read}
 
@@ -1648,7 +1757,7 @@ fn (b: BodyReader) read(max: Int = 32768) -> Bytes? ! IoErr
 
 The next bytes of the body (at most max, at least 1), None at its end.
 
-[Source: `std/http.xo:433`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L433)
+[Source: `std/http.xo:456`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L456)
 
 #### BodyReader.read_all {#BodyReader.read_all}
 
@@ -1658,7 +1767,7 @@ fn (b: BodyReader) read_all() -> Bytes ! IoErr
 
 The rest of the body.
 
-[Source: `std/http.xo:435`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L435)
+[Source: `std/http.xo:458`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L458)
 
 #### BodyReader.multipart {#BodyReader.multipart}
 
@@ -1670,7 +1779,7 @@ The body as `multipart/form-data` parts, read as they arrive
 (decision 0310 phase 3; Go's Request.MultipartReader): MultipartErr
 as Request.multipart_form's for another Content-Type or no boundary.
 
-[Source: `std/http.xo:439`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L439)
+[Source: `std/http.xo:462`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L462)
 
 #### BodyReader.trailers {#BodyReader.trailers}
 
@@ -1681,7 +1790,7 @@ fn (b: BodyReader) trailers() -> Map[Str, Str]
 The request's trailers (Go's Request.Trailer, decision 0433), names
 canonical; empty until read has returned None.
 
-[Source: `std/http.xo:442`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L442)
+[Source: `std/http.xo:465`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L465)
 
 ### PartReader {#PartReader}
 
@@ -1691,7 +1800,7 @@ struct PartReader {}
 
 A multipart body read part by part (Go's multipart.Reader).
 
-[Source: `std/http.xo:445`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L445)
+[Source: `std/http.xo:468`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L468)
 
 #### PartReader.next {#PartReader.next}
 
@@ -1702,7 +1811,7 @@ fn (p: PartReader) next() -> StreamPart? ! multipart.MultipartErr
 The next part, the open part's unread data dropped (NextPart); None
 after the last part. An error sticks.
 
-[Source: `std/http.xo:448`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L448)
+[Source: `std/http.xo:471`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L471)
 
 #### PartReader.read {#PartReader.read}
 
@@ -1714,7 +1823,7 @@ The open part's next bytes (at most max, at least 1; decoded when
 quoted-printable, as Go's NextPart), None at its end or before the
 first next.
 
-[Source: `std/http.xo:452`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L452)
+[Source: `std/http.xo:475`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L475)
 
 ### StreamPart {#StreamPart}
 
@@ -1729,7 +1838,7 @@ struct StreamPart {
 A part of a PartReader: multipart.Part's fields but its data, which
 PartReader.read reads; headers holds each header's first value.
 
-[Source: `std/http.xo:456`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L456)
+[Source: `std/http.xo:479`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L479)
 
 #### StreamPart.header_values {#StreamPart.header_values}
 
@@ -1740,7 +1849,7 @@ fn (p: StreamPart) header_values(name: Str) -> List[Str]
 Every value of the part's header name, in order (MIMEHeader's
 values); [] when it has none.
 
-[Source: `std/http.xo:463`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L463)
+[Source: `std/http.xo:486`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L486)
 
 ### BodyWriter {#BodyWriter}
 
@@ -1750,7 +1859,7 @@ struct BodyWriter {}
 
 The body of a streamed response (std.md 4.3).
 
-[Source: `std/http.xo:466`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L466)
+[Source: `std/http.xo:489`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L489)
 
 #### BodyWriter.write {#BodyWriter.write}
 
@@ -1758,7 +1867,7 @@ The body of a streamed response (std.md 4.3).
 fn (w: BodyWriter) write(data: Bytes) -> () ! IoErr
 ```
 
-[Source: `std/http.xo:467`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L467)
+[Source: `std/http.xo:490`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L490)
 
 #### BodyWriter.flush {#BodyWriter.flush}
 
@@ -1766,7 +1875,7 @@ fn (w: BodyWriter) write(data: Bytes) -> () ! IoErr
 fn (w: BodyWriter) flush() -> () ! IoErr
 ```
 
-[Source: `std/http.xo:468`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L468)
+[Source: `std/http.xo:491`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L491)
 
 #### BodyWriter.set_trailer {#BodyWriter.set_trailer}
 
@@ -1779,7 +1888,7 @@ the name made canonical; a name Go forbids in a trailer (Content-Length,
 Host, Trailer, ...) is dropped. Not sent on a response with a
 Content-Length.
 
-[Source: `std/http.xo:473`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L473)
+[Source: `std/http.xo:496`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L496)
 
 #### BodyWriter.set_header {#BodyWriter.set_header}
 
@@ -1791,7 +1900,7 @@ Sets response header name to value while the head has not gone out (Go's `w.Head
 Write or Flush, decision 0699): before the first write or flush, or the function's end; false once the head is
 sent (the header is not sent then). A full duplex response sends its head at once unless `with_late_head`.
 
-[Source: `std/http.xo:477`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L477)
+[Source: `std/http.xo:500`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L500)
 
 ### PipeWriter {#PipeWriter}
 
@@ -1801,7 +1910,7 @@ struct PipeWriter {}
 
 The writing end of http.pipe.
 
-[Source: `std/http.xo:497`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L497)
+[Source: `std/http.xo:520`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L520)
 
 #### PipeWriter.write {#PipeWriter.write}
 
@@ -1811,7 +1920,7 @@ fn (w: PipeWriter) write(data: Bytes) -> () ! IoErr
 
 Io("io: read/write on closed pipe") once either end is closed.
 
-[Source: `std/http.xo:499`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L499)
+[Source: `std/http.xo:522`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L522)
 
 #### PipeWriter.close {#PipeWriter.close}
 
@@ -1821,7 +1930,7 @@ fn (w: PipeWriter) close()
 
 The reader's next read is None (the body's end).
 
-[Source: `std/http.xo:501`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L501)
+[Source: `std/http.xo:524`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L524)
 
 #### PipeWriter.close_with_error {#PipeWriter.close_with_error}
 
@@ -1831,7 +1940,7 @@ fn (w: PipeWriter) close_with_error(e: IoErr)
 
 The reader's next read is Err(e) (Go's CloseWithError).
 
-[Source: `std/http.xo:503`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L503)
+[Source: `std/http.xo:526`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L526)
 
 ### Server {#Server}
 
@@ -1839,7 +1948,7 @@ The reader's next read is Err(e) (Go's CloseWithError).
 struct Server {}
 ```
 
-[Source: `std/http.xo:524`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L524)
+[Source: `std/http.xo:558`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L558)
 
 #### Server.serve {#Server.serve}
 
@@ -1847,7 +1956,7 @@ struct Server {}
 fn (s: Server) serve() -> () ! HttpErr uses net.listen
 ```
 
-[Source: `std/http.xo:526`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L526)
+[Source: `std/http.xo:560`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L560)
 
 #### Server.addr {#Server.addr}
 
@@ -1855,7 +1964,7 @@ fn (s: Server) serve() -> () ! HttpErr uses net.listen
 fn (s: Server) addr() -> Str
 ```
 
-[Source: `std/http.xo:527`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L527)
+[Source: `std/http.xo:561`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L561)
 
 #### Server.with_tls {#Server.with_tls}
 
@@ -1866,7 +1975,7 @@ fn (s: Server) with_tls(certs: List[TlsCert]) -> Server
 The server with HTTPS (std.md 4.6): certs[0] unless SNI names another
 certificate's host.
 
-[Source: `std/http.xo:530`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L530)
+[Source: `std/http.xo:564`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L564)
 
 #### Server.with_client_auth {#Server.with_client_auth}
 
@@ -1879,7 +1988,7 @@ tls.Config.ClientAuth and ClientCAs; decision 0433): roots verify it,
 the system's when None. A request's tls_state has the client's
 certificates and verified chains.
 
-[Source: `std/http.xo:535`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L535)
+[Source: `std/http.xo:569`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L569)
 
 #### Server.with_read_timeout {#Server.with_read_timeout}
 
@@ -1892,7 +2001,7 @@ to arrive, from its first byte; a connection whose request is late
 closes without a reply, as net/http's does; over TLS the handshake's
 waits count too.
 
-[Source: `std/http.xo:540`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L540)
+[Source: `std/http.xo:574`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L574)
 
 #### Server.with_read_header_timeout {#Server.with_read_header_timeout}
 
@@ -1902,7 +2011,7 @@ fn (s: Server) with_read_header_timeout(d: Duration) -> Server
 
 Go's Server.ReadHeaderTimeout: the time the head alone may take.
 
-[Source: `std/http.xo:542`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L542)
+[Source: `std/http.xo:576`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L576)
 
 #### Server.with_idle_timeout {#Server.with_idle_timeout}
 
@@ -1913,7 +2022,30 @@ fn (s: Server) with_idle_timeout(d: Duration) -> Server
 Go's Server.IdleTimeout: how long a kept alive connection waits for
 its next request's first byte (the read timeout when 0).
 
-[Source: `std/http.xo:545`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L545)
+[Source: `std/http.xo:579`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L579)
+
+#### Server.with_write_timeout {#Server.with_write_timeout}
+
+```xo
+fn (s: Server) with_write_timeout(d: Duration) -> Server
+```
+
+The longest a response may take to write once its request's head is
+read (Go's Server.WriteTimeout, task #2349): set anew for each request
+on the connection; a write past it fails and the connection closes.
+Zero or less: none (the default). HTTP/1.1.
+
+[Source: `std/http.xo:584`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L584)
+
+#### Server.with_stopper {#Server.with_stopper}
+
+```xo
+fn (s: Server) with_stopper(st: Stopper) -> Server
+```
+
+The server stopped by st (decision 0802 item 5).
+
+[Source: `std/http.xo:600`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L600)
 
 #### Server.with_max_header_bytes {#Server.with_max_header_bytes}
 
@@ -1925,7 +2057,7 @@ Go's Server.MaxHeaderBytes (plus net/http's 4096 bytes of slack): a
 longer head is `431 Request Header Fields Too Large` (1 MB when 0, as
 Go's DefaultMaxHeaderBytes).
 
-[Source: `std/http.xo:549`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L549)
+[Source: `std/http.xo:604`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L604)
 
 #### Server.with_max_body {#Server.with_max_body}
 
@@ -1937,7 +2069,7 @@ The largest request body the server reads before a handler (64 MB when
 0, XO_HTTP_MAX_BODY's default); a longer one is `413 Content Too
 Large`. A route that needs a smaller cap wraps `max_body(n)`.
 
-[Source: `std/http.xo:553`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L553)
+[Source: `std/http.xo:608`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L608)
 
 #### Server.with_protocols {#Server.with_protocols}
 
@@ -1950,7 +2082,7 @@ decision 0434): #{Http1, Http2} by default; UnencryptedHttp2 serves
 h2c with prior knowledge on a plain listener. serve fails on an empty
 set or a TLS server with neither Http1 nor Http2.
 
-[Source: `std/http.xo:619`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L619)
+[Source: `std/http.xo:686`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L686)
 
 #### Server.with_h2_config {#Server.with_h2_config}
 
@@ -1960,7 +2092,43 @@ fn (s: Server) with_h2_config(c: H2Config) -> Server
 
 The server's HTTP/2 settings (Go's Server.HTTP2; decision 0434).
 
-[Source: `std/http.xo:621`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L621)
+[Source: `std/http.xo:688`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L688)
+
+### Stopper {#Stopper}
+
+```xo
+struct Stopper {}
+```
+
+A handle that stops servers from another task (decision 0802 item 5;
+grpc-go's GracefulStop, Go's Server.Shutdown): `stop()` stops each
+server given it with `with_stopper` as a process stop request does
+(core 7.5): no new connections, GOAWAY on HTTP/2 connections, idle
+connections close, the requests in flight finish, then `serve` returns
+Ok. A server whose `serve` starts after `stop()` returns
+`Err(Io("http: Server closed"))` at once (Go's ErrServerClosed). To end
+the requests in flight too (grpc-go's Stop), cancel the scope serving
+the server. `stop()` again does nothing.
+
+[Source: `std/http.xo:594`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L594)
+
+#### Stopper.stop {#Stopper.stop}
+
+```xo
+fn (s: Stopper) stop()
+```
+
+[Source: `std/http.xo:596`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L596)
+
+#### Stopper.stopped {#Stopper.stopped}
+
+```xo
+fn (s: Stopper) stopped() -> Bool
+```
+
+Whether stop() was called.
+
+[Source: `std/http.xo:598`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L598)
 
 ### Protocol {#Protocol}
 
@@ -1975,7 +2143,7 @@ enum Protocol {
 The protocols a server or client speaks (Go's http.Protocols,
 decision 0434).
 
-[Source: `std/http.xo:556`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L556)
+[Source: `std/http.xo:611`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L611)
 
 ### H2Config {#H2Config}
 
@@ -1995,13 +2163,15 @@ struct H2Config {
   ping_without_stream: Bool = false
   max_connection_age: Duration = 0s
   max_connection_age_grace: Duration = 0s
+  strict_max_concurrent_streams: Bool = false
+  conns_per_host: Int = 1
 }
 ```
 
 HTTP/2 settings (Go's http.HTTP2Config, decision 0434); 0 is the
 default of each, and an out of range value is clamped as Go does.
 
-[Source: `std/http.xo:567`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L567)
+[Source: `std/http.xo:622`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L622)
 
 ### CrossOrigin {#CrossOrigin}
 
@@ -2018,7 +2188,7 @@ field, or by an Origin whose host is not the request's Host when the
 browser sends no Sec-Fetch-Site. A request from a trusted origin, or one
 a bypass pattern (a Router pattern, `"POST /hook"`) matches, passes.
 
-[Source: `std/http.xo:643`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L643)
+[Source: `std/http.xo:710`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L710)
 
 #### CrossOrigin.check {#CrossOrigin.check}
 
@@ -2028,7 +2198,7 @@ fn (c: CrossOrigin) check(req: Request) -> () ! CrossOriginErr
 
 Go's CrossOriginProtection.Check: Ok for a request it lets through.
 
-[Source: `std/http.xo:660`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L660)
+[Source: `std/http.xo:727`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L727)
 
 #### CrossOrigin.middleware {#CrossOrigin.middleware}
 
@@ -2039,7 +2209,7 @@ fn (c: CrossOrigin) middleware() -> fn(Request, Next) -> Response
 CrossOriginProtection.Handler as a middleware: 403 with check's text,
 as Go's http.Error writes it, for a request check rejects.
 
-[Source: `std/http.xo:663`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L663)
+[Source: `std/http.xo:730`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L730)
 
 ### CrossOriginErr {#CrossOriginErr}
 
@@ -2051,7 +2221,7 @@ struct CrossOriginErr {
 
 The error of cross_origin and CrossOrigin.check: Go's texts.
 
-[Source: `std/http.xo:649`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L649)
+[Source: `std/http.xo:716`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L716)
 
 #### CrossOriginErr.display {#CrossOriginErr.display}
 
@@ -2059,7 +2229,7 @@ The error of cross_origin and CrossOrigin.check: Go's texts.
 fn (e: CrossOriginErr) display() -> Str
 ```
 
-[Source: `std/http.xo:653`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L653)
+[Source: `std/http.xo:720`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L720)
 
 ### TlsCert {#TlsCert}
 
@@ -2070,7 +2240,7 @@ type TlsCert = tls.TlsCert
 A certificate chain with its private key (std.md 4.6): std/tls's
 (decision 0433).
 
-[Source: `std/http.xo:667`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L667)
+[Source: `std/http.xo:734`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L734)
 
 ### TlsErr {#TlsErr}
 
@@ -2080,7 +2250,7 @@ struct TlsErr {
 }
 ```
 
-[Source: `std/http.xo:671`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L671)
+[Source: `std/http.xo:738`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L738)
 
 #### TlsErr.display {#TlsErr.display}
 
@@ -2090,7 +2260,7 @@ fn (e: TlsErr) display() -> Str
 
 The message (decision 0358).
 
-[Source: `std/http.xo:676`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L676)
+[Source: `std/http.xo:743`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L743)
 
 ### HttpErr {#HttpErr}
 
@@ -2101,7 +2271,7 @@ enum HttpErr {
 }
 ```
 
-[Source: `std/http.xo:678`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L678)
+[Source: `std/http.xo:745`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L745)
 
 #### HttpErr.display {#HttpErr.display}
 
@@ -2111,7 +2281,7 @@ fn (e: HttpErr) display() -> Str
 
 MSG for an Io, `canceled` (decision 0358).
 
-[Source: `std/http.xo:684`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L684)
+[Source: `std/http.xo:751`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L751)
 
 ### Client {#Client}
 
@@ -2119,7 +2289,7 @@ MSG for an Io, `canceled` (decision 0358).
 struct Client {}
 ```
 
-[Source: `std/http.xo:686`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L686)
+[Source: `std/http.xo:753`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L753)
 
 #### Client.get {#Client.get}
 
@@ -2127,7 +2297,7 @@ struct Client {}
 fn (c: Client) get(url: Str) -> Response ! ClientErr uses net.dial
 ```
 
-[Source: `std/http.xo:688`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L688)
+[Source: `std/http.xo:755`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L755)
 
 #### Client.send {#Client.send}
 
@@ -2135,7 +2305,7 @@ fn (c: Client) get(url: Str) -> Response ! ClientErr uses net.dial
 fn (c: Client) send(req: Request) -> Response ! ClientErr uses net.dial
 ```
 
-[Source: `std/http.xo:689`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L689)
+[Source: `std/http.xo:756`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L756)
 
 #### Client.post_json {#Client.post_json}
 
@@ -2143,7 +2313,7 @@ fn (c: Client) send(req: Request) -> Response ! ClientErr uses net.dial
 fn (c: Client) post_json[T: Json](url: Str, v: T) -> Response ! ClientErr uses net.dial
 ```
 
-[Source: `std/http.xo:690`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L690)
+[Source: `std/http.xo:757`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L757)
 
 #### Client.with_roots {#Client.with_roots}
 
@@ -2154,7 +2324,7 @@ fn (c: Client) with_roots(pem: Bytes) -> Client ! TlsErr
 The client trusting the certificates of pem instead of the system's
 roots for https (std.md 4.6).
 
-[Source: `std/http.xo:693`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L693)
+[Source: `std/http.xo:760`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L760)
 
 #### Client.with_server_name {#Client.with_server_name}
 
@@ -2165,7 +2335,7 @@ fn (c: Client) with_server_name(name: Str) -> Client
 The client's name for the server (Go's tls.Config.ServerName): sent as SNI and verified against the certificate in
 place of the URL's host; "" keeps the URL's. A client with one has its own connections (decision 0541).
 
-[Source: `std/http.xo:696`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L696)
+[Source: `std/http.xo:763`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L763)
 
 #### Client.with_verify_conn {#Client.with_verify_conn}
 
@@ -2178,7 +2348,7 @@ any request byte is sent (Go's tls.Config.VerifyConnection); Err(text) fails the
 on every new connection, so a pinning check works with a self signed server. A client with one has its own
 connections.
 
-[Source: `std/http.xo:701`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L701)
+[Source: `std/http.xo:768`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L768)
 
 #### Client.with_verify {#Client.with_verify}
 
@@ -2192,7 +2362,7 @@ certificate, so a request on such a client fails ("tls: Verify.None needs a veri
 with_verify_conn is set, which should pin the certificate (tls.pin_sha256, tls.pin_sha1). A client with one has
 its own connections.
 
-[Source: `std/http.xo:707`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L707)
+[Source: `std/http.xo:774`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L774)
 
 #### Client.tls_options {#Client.tls_options}
 
@@ -2200,7 +2370,7 @@ its own connections.
 fn (c: Client) tls_options() -> TlsOptions
 ```
 
-[Source: `std/http.xo:716`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L716)
+[Source: `std/http.xo:783`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L783)
 
 #### Client.with_cert {#Client.with_cert}
 
@@ -2211,7 +2381,7 @@ fn (c: Client) with_cert(cert: TlsCert) -> Client
 The client presenting cert when an https server asks for a
 certificate (Go's tls.Config.Certificates on a client; decision 0433).
 
-[Source: `std/http.xo:719`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L719)
+[Source: `std/http.xo:786`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L786)
 
 #### Client.with_protocols {#Client.with_protocols}
 
@@ -2223,7 +2393,7 @@ The client speaking the protocols of p (Go's Transport.Protocols;
 decision 0434): with UnencryptedHttp2 and not Http1, an http:// URL
 opens HTTP/2 with prior knowledge.
 
-[Source: `std/http.xo:723`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L723)
+[Source: `std/http.xo:790`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L790)
 
 #### Client.with_h2_config {#Client.with_h2_config}
 
@@ -2233,7 +2403,33 @@ fn (c: Client) with_h2_config(cfg: H2Config) -> Client
 
 The client's HTTP/2 settings (Go's Transport.HTTP2; decision 0434).
 
-[Source: `std/http.xo:725`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L725)
+[Source: `std/http.xo:792`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L792)
+
+#### Client.h2_config {#Client.h2_config}
+
+```xo
+fn (c: Client) h2_config() -> H2Config
+```
+
+The client's HTTP/2 settings: the defaults when none were set.
+
+[Source: `std/http.xo:794`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L794)
+
+#### Client.h2_connect {#Client.h2_connect}
+
+```xo
+fn (c: Client) h2_connect(url: Str, timeout: Duration? = None) -> () ! ClientErr uses net.dial
+```
+
+An HTTP/2 connection to url's host made ready with no request (ADR
+0802 item 4, grpc-go's Dial with WithBlock): one the client shares
+with the host's requests is taken, or dialed, and the call returns once
+the server's SETTINGS came. It fails when the server does not take
+HTTP/2, and with Timeout when no SETTINGS come within timeout (the
+client's when None; the connection is then not used). Later requests
+to the host share the connection.
+
+[Source: `std/http.xo:802`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L802)
 
 #### Client.with_idle_pings {#Client.with_idle_pings}
 
@@ -2256,7 +2452,7 @@ task's group has ended. On the Go backend, Go's Transport pings idle connections
 itself, with or without this call, so it adds nothing; on wasm
 nothing either.
 
-[Source: `std/http.xo:740`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L740)
+[Source: `std/http.xo:817`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L817)
 
 #### Client.open {#Client.open}
 
@@ -2267,7 +2463,7 @@ fn (c: Client) open(req: Request) -> ClientStream ! ClientErr uses net.dial
 The request sent and the response's head read; its body follows on
 the stream (redirects followed as send follows them).
 
-[Source: `std/http.xo:775`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L775)
+[Source: `std/http.xo:858`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L858)
 
 #### Client.with_redirects {#Client.with_redirects}
 
@@ -2279,7 +2475,7 @@ The client following at most max redirects (10 by default); 0 returns
 a 3xx response as it came, its Location as the server sent it (Go's
 ErrUseLastResponse; decision 0404).
 
-[Source: `std/http.xo:794`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L794)
+[Source: `std/http.xo:877`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L877)
 
 #### Client.with_max_idle_per_host {#Client.with_max_idle_per_host}
 
@@ -2295,7 +2491,99 @@ many concurrent calls to one backend raises it so connections are
 reused instead of redialed. At most 100 idle connections are kept in
 all (Go's MaxIdleConns).
 
-[Source: `std/http.xo:802`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L802)
+[Source: `std/http.xo:885`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L885)
+
+#### Client.with_compression {#Client.with_compression}
+
+```xo
+fn (c: Client) with_compression(on: Bool) -> Client
+```
+
+on false: the client neither asks for gzip (no Accept-Encoding: gzip
+of its own) nor decodes a gzip body (Go's Transport.DisableCompression,
+task #2349); true, the default, does both.
+
+[Source: `std/http.xo:889`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L889)
+
+#### Client.with_keep_alives {#Client.with_keep_alives}
+
+```xo
+fn (c: Client) with_keep_alives(on: Bool) -> Client
+```
+
+on false: each request asks to close its connection (Connection:
+close, unless it names a Connection of its own), so none is reused
+(Go's Transport.DisableKeepAlives, task #2349); true, the default,
+keeps idle connections.
+
+[Source: `std/http.xo:894`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L894)
+
+#### Client.with_response_header_timeout {#Client.with_response_header_timeout}
+
+```xo
+fn (c: Client) with_response_header_timeout(d: Duration) -> Client
+```
+
+The longest wait for the response's head once the request is written
+(Go's Transport.ResponseHeaderTimeout, task #2349): past it the
+request fails as Timeout and its connection is closed; the body then
+reads within the request's own timeout. Zero or less: none (the
+default). HTTP/1.1.
+
+[Source: `std/http.xo:900`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L900)
+
+#### Client.with_tls_handshake_timeout {#Client.with_tls_handshake_timeout}
+
+```xo
+fn (c: Client) with_tls_handshake_timeout(d: Duration) -> Client
+```
+
+The longest a new connection's TLS handshake may take (Go's
+Transport.TLSHandshakeTimeout, task #2349): past it the request fails
+as Timeout. Zero or less: none (the default; the request's timeout
+still bounds it).
+
+[Source: `std/http.xo:905`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L905)
+
+#### Client.with_idle_conn_timeout {#Client.with_idle_conn_timeout}
+
+```xo
+fn (c: Client) with_idle_conn_timeout(d: Duration) -> Client
+```
+
+The longest a pooled connection may sit idle and still serve this
+client's next request (Go's Transport.IdleConnTimeout, and
+http2.Transport's, task #2349): an older one closes and the request
+dials. Zero or less, or longer than 90 s: the pool's own 90 s (Go's
+DefaultTransport value), which ends every idle connection.
+
+[Source: `std/http.xo:911`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L911)
+
+#### Client.with_proxy_connect_header {#Client.with_proxy_connect_header}
+
+```xo
+fn (c: Client) with_proxy_connect_header(h: Map[Str, Str]) -> Client
+```
+
+The fields every proxy CONNECT carries (Go's
+Transport.ProxyConnectHeader, task #2349): a User-Agent replaces
+Go-http-client/1.1 ("" sends none); the proxy URL's user sets
+Proxy-Authorization over h's.
+
+[Source: `std/http.xo:916`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L916)
+
+#### Client.with_proxy_connect_header_func {#Client.with_proxy_connect_header_func}
+
+```xo
+fn (c: Client) with_proxy_connect_header_func(f: fn(Url, Str) -> Map[Str, Str] ! Str) -> Client
+```
+
+f gives each CONNECT's fields from the proxy's URL (without its user)
+and the target host:port (Go's GetProxyConnectHeader); it wins over
+with_proxy_connect_header, and its Err fails the request as
+`Get "URL": MESSAGE`.
+
+[Source: `std/http.xo:921`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L921)
 
 #### Client.with_max_response_header_bytes {#Client.with_max_response_header_bytes}
 
@@ -2308,9 +2596,14 @@ and the blank line) is over n bytes (Go's
 Transport.MaxResponseHeaderBytes): the request fails with `net/http:
 server response headers exceeded N bytes; aborted`. 0 or less is the
 default, 1052672 (1 MiB plus 4096, the server's own cap), a deliberate
-difference from Go's 10 MiB (decision #764).
+difference from Go's 10 MiB (decision #764). On HTTP/2, n plus 320 caps
+the response's header list (each field's name, value and 32, as Go's
+Transport.maxHeaderListSize), sent as SETTINGS_MAX_HEADER_LIST_SIZE; a
+response past it fails with `stream error: stream ID N;
+PROTOCOL_ERROR; http2: response header list larger than advertised
+limit`. Unset, the HTTP/2 cap is Go's 10 MiB.
 
-[Source: `std/http.xo:809`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L809)
+[Source: `std/http.xo:933`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L933)
 
 #### Client.with_dial_addr {#Client.with_dial_addr}
 
@@ -2322,7 +2615,7 @@ The client dialing addr for every request (Go's Transport.DialContext to one add
 `unix:PATH` for a Unix domain socket; the URL still gives the Host header, :authority and the TLS name. No proxy
 is used, and an attenuated Net (Net.only) must admit addr.
 
-[Source: `std/http.xo:813`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L813)
+[Source: `std/http.xo:937`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L937)
 
 #### Client.with_proxy {#Client.with_proxy}
 
@@ -2336,7 +2629,7 @@ through a CONNECT tunnel with TLS to the server inside; the URL's
 user and password become Proxy-Authorization: Basic. An attenuated
 Net must admit the proxy as well as each request's target.
 
-[Source: `std/http.xo:819`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L819)
+[Source: `std/http.xo:943`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L943)
 
 #### Client.with_proxy_for {#Client.with_proxy_for}
 
@@ -2347,7 +2640,7 @@ fn (c: Client) with_proxy_for(f: fn(Url) -> Url?) -> Client
 The client asking f for each request's proxy, None to connect
 directly, again for each redirect (Go's Transport.Proxy).
 
-[Source: `std/http.xo:822`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L822)
+[Source: `std/http.xo:946`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L946)
 
 #### Client.with_proxy_func {#Client.with_proxy_func}
 
@@ -2361,7 +2654,7 @@ directly, again for each redirect (Go's Transport.Proxy, decision
 `proxyconnect: MESSAGE`. `httpproxy.proxy_from_env(env)` is one; it
 follows HTTP_PROXY, HTTPS_PROXY and NO_PROXY.
 
-[Source: `std/http.xo:828`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L828)
+[Source: `std/http.xo:952`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L952)
 
 #### Client.with_jar {#Client.with_jar}
 
@@ -2378,7 +2671,7 @@ and `clock`; send, get and open stay `uses net.dial`. Use
 `cookiejar.new_with()` (the public suffix list) for a jar a client
 shares across sites.
 
-[Source: `std/http.xo:844`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L844)
+[Source: `std/http.xo:968`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L968)
 
 ### TlsOptions {#TlsOptions}
 
@@ -2394,7 +2687,7 @@ struct TlsOptions {
 
 What a client's TLS settings are, for tests and diagnostics.
 
-[Source: `std/http.xo:709`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L709)
+[Source: `std/http.xo:776`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L776)
 
 ### ReverseProxy {#ReverseProxy}
 
@@ -2402,7 +2695,7 @@ What a client's TLS settings are, for tests and diagnostics.
 struct ReverseProxy {}
 ```
 
-[Source: `std/http.xo:750`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L750)
+[Source: `std/http.xo:827`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L827)
 
 #### ReverseProxy.with_rewrite {#ReverseProxy.with_rewrite}
 
@@ -2419,7 +2712,21 @@ so f checks a key that may repeat with query_all or raw_query. A query
 that does not parse is forwarded rebuilt from what parsed (Go's
 cleanQueryParams).
 
-[Source: `std/http.xo:759`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L759)
+[Source: `std/http.xo:836`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L836)
+
+#### ReverseProxy.with_error_handler {#ReverseProxy.with_error_handler}
+
+```xo
+fn (p: ReverseProxy) with_error_handler(f: fn(Request, ClientErr) -> Response uses sync) -> ReverseProxy
+```
+
+f answers in place of the default when the target cannot be reached
+(Go's ReverseProxy.ErrorHandler, task #2349): given the outgoing
+request and the client's error (a client's invalid Upgrade as
+Protocol), with no log line; the default logs `http: proxy error` and
+answers 502 (504 on a timeout).
+
+[Source: `std/http.xo:842`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L842)
 
 #### ReverseProxy.serve {#ReverseProxy.serve}
 
@@ -2430,7 +2737,7 @@ fn (p: ReverseProxy) serve(req: Request, body: BodyReader) -> Response uses net.
 Forwards req, its body read from body, and returns the target's
 response with its body streamed back.
 
-[Source: `std/http.xo:762`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L762)
+[Source: `std/http.xo:845`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L845)
 
 ### ResponseHead {#ResponseHead}
 
@@ -2443,7 +2750,7 @@ struct ResponseHead {
 
 A response's status and header, without its body (decision 0404).
 
-[Source: `std/http.xo:764`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L764)
+[Source: `std/http.xo:847`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L847)
 
 ### ClientStream {#ClientStream}
 
@@ -2456,7 +2763,7 @@ Client.open, read with read or read_all and released with close (or
 when the last copy goes): a body read to its end gives its connection
 back to the client's pool, any other is closed.
 
-[Source: `std/http.xo:772`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L772)
+[Source: `std/http.xo:855`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L855)
 
 #### ClientStream.head {#ClientStream.head}
 
@@ -2464,7 +2771,7 @@ back to the client's pool, any other is closed.
 fn (s: ClientStream) head() -> ResponseHead
 ```
 
-[Source: `std/http.xo:776`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L776)
+[Source: `std/http.xo:859`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L859)
 
 #### ClientStream.tls_state {#ClientStream.tls_state}
 
@@ -2476,7 +2783,7 @@ What the response's TLS connection negotiated (Go's Response.TLS): the
 server's certificates in peer_certificates and the chains that verified
 them; None over a plain connection.
 
-[Source: `std/http.xo:780`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L780)
+[Source: `std/http.xo:863`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L863)
 
 #### ClientStream.read {#ClientStream.read}
 
@@ -2487,7 +2794,7 @@ fn (s: ClientStream) read(max: Int = 32768) -> Bytes? ! ClientErr uses net.dial
 The next bytes of the body, at most max, None at its end; a body cut
 short is Protocol (unexpected EOF), never an end.
 
-[Source: `std/http.xo:783`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L783)
+[Source: `std/http.xo:866`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L866)
 
 #### ClientStream.read_all {#ClientStream.read_all}
 
@@ -2497,7 +2804,7 @@ fn (s: ClientStream) read_all(max_size: Int = 1073741824) -> Bytes ! ClientErr u
 
 The rest of the body; Protocol past max_size bytes.
 
-[Source: `std/http.xo:785`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L785)
+[Source: `std/http.xo:868`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L868)
 
 #### ClientStream.close {#ClientStream.close}
 
@@ -2507,7 +2814,7 @@ fn (s: ClientStream) close()
 
 Releases the stream's connection; again does nothing.
 
-[Source: `std/http.xo:787`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L787)
+[Source: `std/http.xo:870`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L870)
 
 #### ClientStream.trailers {#ClientStream.trailers}
 
@@ -2518,7 +2825,7 @@ fn (s: ClientStream) trailers() -> Map[Str, Str]
 The response's trailers (Go's Response.Trailer, decision 0433), names
 canonical; empty until read has returned None.
 
-[Source: `std/http.xo:790`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L790)
+[Source: `std/http.xo:873`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L873)
 
 ### CookieStore {#CookieStore}
 
@@ -2533,7 +2840,7 @@ Where a Client keeps cookies between requests (decision 0617 B;
 Go's http.CookieJar): `cookiejar.Jar` is one. The store is given the
 time (`now`) rather than reading a clock.
 
-[Source: `std/http.xo:832`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L832)
+[Source: `std/http.xo:956`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L956)
 
 ### ClientErr {#ClientErr}
 
@@ -2548,7 +2855,7 @@ enum ClientErr {
 }
 ```
 
-[Source: `std/http.xo:846`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L846)
+[Source: `std/http.xo:970`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L970)
 
 #### ClientErr.display {#ClientErr.display}
 
@@ -2559,7 +2866,7 @@ fn (e: ClientErr) display() -> Str
 `invalid URL: MSG`, MSG for a Connect, `request timed out`, `protocol
 error: MSG` (a Tls error's msg too), `canceled` (decision 0358).
 
-[Source: `std/http.xo:861`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L861)
+[Source: `std/http.xo:985`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L985)
 
 ### Url {#Url}
 
@@ -2575,7 +2882,7 @@ struct Url {
 }
 ```
 
-[Source: `std/http.xo:865`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L865)
+[Source: `std/http.xo:989`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L989)
 
 #### Url.display {#Url.display}
 
@@ -2587,7 +2894,7 @@ The URL's text with its userinfo (Go's URL.String writes
 Userinfo.String: the user and the password escaped, `@`, `/`, `?`
 and `:` among them). Logs should use redacted.
 
-[Source: `std/http.xo:882`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L882)
+[Source: `std/http.xo:1006`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1006)
 
 #### Url.redacted {#Url.redacted}
 
@@ -2597,7 +2904,7 @@ fn (u: Url) redacted() -> Str
 
 display with a set password as `xxxxx` (Go's URL.Redacted).
 
-[Source: `std/http.xo:885`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L885)
+[Source: `std/http.xo:1009`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1009)
 
 #### Url.to_url {#Url.to_url}
 
@@ -2613,7 +2920,7 @@ it is (decoded, so raw_path is empty and escaped_path is Go's escape
 of it), and the query as raw_query, Values.encode of its pairs (keys
 sorted). http.Url keeps no fragment.
 
-[Source: `std/http.xo:894`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L894)
+[Source: `std/http.xo:1018`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1018)
 
 ### UrlErr {#UrlErr}
 
@@ -2623,7 +2930,7 @@ struct UrlErr {
 }
 ```
 
-[Source: `std/http.xo:896`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L896)
+[Source: `std/http.xo:1020`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1020)
 
 #### UrlErr.display {#UrlErr.display}
 
@@ -2633,7 +2940,7 @@ fn (e: UrlErr) display() -> Str
 
 The message (decision 0358).
 
-[Source: `std/http.xo:901`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L901)
+[Source: `std/http.xo:1025`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1025)
 
 ### BodyCoder {#BodyCoder}
 
@@ -2650,7 +2957,7 @@ call returns the encoded bytes it made, as std/compress's and
 std/brotli's Compressor do (write, flush, finish). The functions may
 lock (`uses sync`): a coder keeps its compressor behind a Mutex.
 
-[Source: `std/http.xo:911`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L911)
+[Source: `std/http.xo:1035`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1035)
 
 ## Functions
 
@@ -2693,7 +3000,7 @@ fn parse_cookie(line: Str) -> List[Cookie] ! CookieErr
 
 The cookies of a Cookie field's value (Go's ParseCookie).
 
-[Source: `std/http.xo:353`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L353)
+[Source: `std/http.xo:376`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L376)
 
 ### parse_set_cookie {#parse_set_cookie}
 
@@ -2703,7 +3010,7 @@ fn parse_set_cookie(line: Str) -> Cookie ! CookieErr
 
 The cookie of a Set-Cookie field's value (Go's ParseSetCookie).
 
-[Source: `std/http.xo:355`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L355)
+[Source: `std/http.xo:378`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L378)
 
 ### key {#key}
 
@@ -2711,7 +3018,7 @@ The cookie of a Set-Cookie field's value (Go's ParseSetCookie).
 fn key[T](name: Str) -> Key[T]
 ```
 
-[Source: `std/http.xo:366`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L366)
+[Source: `std/http.xo:389`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L389)
 
 ### new_request {#new_request}
 
@@ -2719,7 +3026,7 @@ fn key[T](name: Str) -> Key[T]
 fn new_request(method: Str, url: Str, headers: Map[Str, Str] = {}, body: Bytes = b"") -> Request
 ```
 
-[Source: `std/http.xo:369`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L369)
+[Source: `std/http.xo:392`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L392)
 
 ### dump_request {#dump_request}
 
@@ -2732,7 +3039,7 @@ request line with the URL's path and query, Host, the header fields
 sorted by name (Transfer-Encoding and Trailer left out), a blank line,
 and the body when body. For debugging; the output is Go's byte for byte.
 
-[Source: `std/http.xo:374`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L374)
+[Source: `std/http.xo:397`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L397)
 
 ### dump_request_out {#dump_request_out}
 
@@ -2746,7 +3053,7 @@ the other fields sorted by name, then the client's Accept-Encoding:
 gzip, a blank line, and the body when body. ClientErr.Protocol for a
 URL the client cannot send (another scheme, no host).
 
-[Source: `std/http.xo:380`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L380)
+[Source: `std/http.xo:403`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L403)
 
 ### dump_response {#dump_response}
 
@@ -2760,7 +3067,7 @@ the status line, Content-Length, the fields sorted by name
 out), a blank line, and the body when body. A stream's body is not
 included.
 
-[Source: `std/http.xo:386`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L386)
+[Source: `std/http.xo:409`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L409)
 
 ### json {#json}
 
@@ -2768,7 +3075,7 @@ included.
 fn json[T: Json](status: Int, v: T) -> Response
 ```
 
-[Source: `std/http.xo:393`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L393)
+[Source: `std/http.xo:416`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L416)
 
 ### serve_content {#serve_content}
 
@@ -2784,7 +3091,7 @@ Content-Type from headers, name's extension, or the content, and
 Last-Modified, Accept-Ranges, Content-Length. headers are the fields
 a Go handler sets on its ResponseWriter before the call.
 
-[Source: `std/http.xo:401`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L401)
+[Source: `std/http.xo:424`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L424)
 
 ### file_server {#file_server}
 
@@ -2798,7 +3105,7 @@ sandbox), `index.html` for a directory, Go's redirects and directory
 listing, files through serve_content, and Go's error texts (`404 page
 not found`, `403 Forbidden`, `500 Internal Server Error`).
 
-[Source: `std/http.xo:407`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L407)
+[Source: `std/http.xo:430`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L430)
 
 ### text {#text}
 
@@ -2806,7 +3113,7 @@ not found`, `403 Forbidden`, `500 Internal Server Error`).
 fn text(status: Int, s: Str) -> Response
 ```
 
-[Source: `std/http.xo:408`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L408)
+[Source: `std/http.xo:431`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L431)
 
 ### empty {#empty}
 
@@ -2814,7 +3121,7 @@ fn text(status: Int, s: Str) -> Response
 fn empty(status: Int) -> Response
 ```
 
-[Source: `std/http.xo:409`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L409)
+[Source: `std/http.xo:432`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L432)
 
 ### redirect {#redirect}
 
@@ -2829,7 +3136,7 @@ kept, the query kept apart), non ASCII bytes of the Location percent
 encoded; a GET or HEAD gets `text/html; charset=utf-8` and a GET the
 body `<a href="URL">Status Text</a>.` and two newlines (Go prints the body with Fprintln).
 
-[Source: `std/http.xo:416`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L416)
+[Source: `std/http.xo:439`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L439)
 
 ### status_text {#status_text}
 
@@ -2839,7 +3146,7 @@ fn status_text(code: Int) -> Str
 
 The text of an HTTP status code, as Go's http.StatusText (`Not Found` for 404); empty for a code Go does not name.
 
-[Source: `std/http.xo:419`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L419)
+[Source: `std/http.xo:442`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L442)
 
 ### error_page {#error_page}
 
@@ -2850,7 +3157,7 @@ fn error_page(status: Int, msg: Str) -> Response
 Go's Error: `text/plain; charset=utf-8`, `X-Content-Type-Options:
 nosniff`, the body msg and a newline.
 
-[Source: `std/http.xo:422`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L422)
+[Source: `std/http.xo:445`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L445)
 
 ### not_found {#not_found}
 
@@ -2860,7 +3167,7 @@ fn not_found() -> Response
 
 Go's NotFound: error_page(404, "404 page not found").
 
-[Source: `std/http.xo:424`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L424)
+[Source: `std/http.xo:447`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L447)
 
 ### error_html {#error_html}
 
@@ -2871,7 +3178,7 @@ fn error_html(status: Int, title: Str, detail: Str) -> Response
 An HTML error page: text/html (nosniff), the title in \<title> and
 \<h1>, the detail in \<p>, both escaped (std.md 4.3).
 
-[Source: `std/http.xo:427`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L427)
+[Source: `std/http.xo:450`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L450)
 
 ### stream {#stream}
 
@@ -2879,7 +3186,7 @@ An HTML error page: text/html (nosniff), the title in \<title> and
 fn stream[fx: Effects](status: Int, f: fn(BodyWriter) -> () ! IoErr uses fx) -> Response uses fx
 ```
 
-[Source: `std/http.xo:428`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L428)
+[Source: `std/http.xo:451`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L451)
 
 ### pipe {#pipe}
 
@@ -2891,7 +3198,7 @@ A body written by one task while another sends it (Go's io.Pipe,
 decision 0433): the reader goes to Request.with_body_reader, each
 write waits until the request has taken its bytes.
 
-[Source: `std/http.xo:495`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L495)
+[Source: `std/http.xo:518`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L518)
 
 ### server {#server}
 
@@ -2899,7 +3206,15 @@ write waits until the request has taken its bytes.
 fn server(l: Listener, r: Router) -> Server
 ```
 
-[Source: `std/http.xo:525`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L525)
+[Source: `std/http.xo:559`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L559)
+
+### stopper {#stopper}
+
+```xo
+fn stopper() -> Stopper
+```
+
+[Source: `std/http.xo:595`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L595)
 
 ### max_body {#max_body}
 
@@ -2911,7 +3226,7 @@ A middleware that answers `413` with Go's MaxBytesReader text
 (`http: request body too large`) for a body over n bytes (a streamed
 body is capped at n as it is read).
 
-[Source: `std/http.xo:626`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L626)
+[Source: `std/http.xo:693`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L693)
 
 ### timeout_handler {#timeout_handler}
 
@@ -2929,7 +3244,7 @@ handler is canceled at its next cancellation point (core 7.2): one
 that computes without blocking answers when it reaches one, where Go
 answers 503 at the deadline and leaves its goroutine running.
 
-[Source: `std/http.xo:636`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L636)
+[Source: `std/http.xo:703`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L703)
 
 ### cross_origin {#cross_origin}
 
@@ -2941,7 +3256,7 @@ A CrossOrigin trusting the origins `scheme://host[:port]` given (Go's
 AddTrustedOrigin, whose errors these are) and passing requests the
 bypass patterns match (AddInsecureBypassPattern).
 
-[Source: `std/http.xo:658`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L658)
+[Source: `std/http.xo:725`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L725)
 
 ### tls_cert {#tls_cert}
 
@@ -2951,7 +3266,7 @@ fn tls_cert(cert_pem: Bytes, key_pem: Bytes) -> TlsCert ! TlsErr
 
 Parses a PEM certificate chain and its PEM private key (std.md 4.6).
 
-[Source: `std/http.xo:669`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L669)
+[Source: `std/http.xo:736`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L736)
 
 ### client {#client}
 
@@ -2959,7 +3274,7 @@ Parses a PEM certificate chain and its PEM private key (std.md 4.6).
 fn client(net: Net, timeout: Duration = 30s) -> Client
 ```
 
-[Source: `std/http.xo:687`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L687)
+[Source: `std/http.xo:754`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L754)
 
 ### reverse_proxy {#reverse_proxy}
 
@@ -2976,7 +3291,7 @@ ways; X-Forwarded-For, -Host and -Proto set; rewrite applied last;
 the body streamed both ways, redirects returned as they came. A
 failure to reach the target is 502, a timeout 504.
 
-[Source: `std/http.xo:749`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L749)
+[Source: `std/http.xo:826`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L826)
 
 ### parse_url {#parse_url}
 
@@ -2984,7 +3299,7 @@ failure to reach the target is 502, a timeout 504.
 fn parse_url(s: Str) -> Url ! UrlErr
 ```
 
-[Source: `std/http.xo:863`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L863)
+[Source: `std/http.xo:987`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L987)
 
 ### gzip_responses {#gzip_responses}
 
@@ -2995,7 +3310,7 @@ fn gzip_responses(min_size: Int = 1024, level: compress.Level = compress.Level.D
 A middleware that compresses responses with gzip when the request
 accepts it (std.md 4.7, decision 0305): `r.wrap(http.gzip_responses())`.
 
-[Source: `std/http.xo:905`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L905)
+[Source: `std/http.xo:1029`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1029)
 
 ### encoded_responses {#encoded_responses}
 
@@ -3012,4 +3327,4 @@ encodes a buffered body; `stream` makes a coder for each streamed
 response, which its writes go through (a flush after the coder's).
 std/brotli's `responses` is `encoded_responses("br", ...)`.
 
-[Source: `std/http.xo:925`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L925)
+[Source: `std/http.xo:1049`](https://github.com/xo-lang/xo/blob/main/std/http.xo#L1049)

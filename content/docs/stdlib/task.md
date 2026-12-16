@@ -7,6 +7,8 @@ module: "std/task"
 source: "https://github.com/xo-lang/xo/blob/main/std/task.xo"
 generated: "scripts/sync-content.py from `xo doc std/task`; edit the doc comments in the Xo repo, not this file"
 ---
+7 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`Timed`](#Timed)
@@ -17,14 +19,11 @@ generated: "scripts/sync-content.py from `xo doc std/task`; edit the doc comment
 - type [`Group`](#Group)
   - method [`Group.spawn`](#Group.spawn)
   - method [`Group.spawn_background`](#Group.spawn_background)
+  - method [`Group.spawn_pinned`](#Group.spawn_pinned)
 - type [`Semaphore`](#Semaphore)
   - method [`Semaphore.with`](#Semaphore.with)
-  - method [`Semaphore.take`](#Semaphore.take)
-  - method [`Semaphore.wait`](#Semaphore.wait)
-  - method [`Semaphore.give`](#Semaphore.give)
 - type [`Once`](#Once)
   - method [`Once.get`](#Once.get)
-  - method [`Once.get_slow`](#Once.get_slow)
 - fn [`budget`](#budget)
 - fn [`with_budget`](#with_budget)
 - fn [`with_timeout`](#with_timeout)
@@ -32,13 +31,12 @@ generated: "scripts/sync-content.py from `xo doc std/task`; edit the doc comment
 - fn [`is_canceled`](#is_canceled)
 - fn [`stop_requested`](#stop_requested)
 - fn [`stopping`](#stopping)
+- fn [`pin_main`](#pin_main)
 - fn [`deadline`](#deadline)
 - fn [`map_concurrent`](#map_concurrent)
 - fn [`map_concurrent_until`](#map_concurrent_until)
 - fn [`semaphore`](#semaphore)
 - fn [`once`](#once)
-- fn [`once_addr`](#once_addr)
-- fn [`once_at`](#once_at)
 
 ## Types
 
@@ -115,7 +113,7 @@ pub struct Group {}
 A task group (core 7.1): created by `s.group()` or given as `os.tasks`.
 Its tasks belong to the scope that created it.
 
-[Source: `std/task.xo:160`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L160)
+[Source: `std/task.xo:174`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L174)
 
 #### Group.spawn {#Group.spawn}
 
@@ -123,7 +121,7 @@ Its tasks belong to the scope that created it.
 pub fn (g: Group) spawn[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
 ```
 
-[Source: `std/task.xo:161`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L161)
+[Source: `std/task.xo:175`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L175)
 
 #### Group.spawn_background {#Group.spawn_background}
 
@@ -131,19 +129,31 @@ pub fn (g: Group) spawn[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, 
 pub fn (g: Group) spawn_background[E, fx: Effects](f: fn() -> () ! E uses fx) uses fx
 ```
 
-[Source: `std/task.xo:162`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L162)
+[Source: `std/task.xo:176`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L176)
+
+#### Group.spawn_pinned {#Group.spawn_pinned}
+
+```xo
+pub fn (g: Group) spawn_pinned[T, E, fx: Effects](f: fn() -> T ! E uses fx) -> Task[T, E] uses fx
+```
+
+Group.spawn on an OS thread of its own (decision 0816 and its
+addendum): f runs on that thread from its first line to its last, the
+thread runs nothing else, waits park it, and it is not counted in the
+worker limit. A foreground task of the group's creating scope as any
+(no background form: a pinned thread in a C call would hold the scope's
+close); its defers run on its thread. Send it requests on channels. On
+wasm, spawn.
+
+[Source: `std/task.xo:184`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L184)
 
 ### Semaphore {#Semaphore}
 
 ```xo
-pub struct Semaphore {
-  handoff: Chan[()]
-  free: Atomic[Int]
-  waiters: Atomic[Int]
-}
+pub struct Semaphore {}
 ```
 
-[Source: `std/task.xo:172`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L172)
+[Source: `std/task.xo:194`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L194)
 
 #### Semaphore.with {#Semaphore.with}
 
@@ -151,44 +161,12 @@ pub struct Semaphore {
 pub fn (s: Semaphore) with[R, E, fx: Effects](f: fn() -> R ! E uses fx) -> R ! E uses fx
 ```
 
-[Source: `std/task.xo:185`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L185)
-
-#### Semaphore.take {#Semaphore.take}
-
-```xo
-fn (s: Semaphore) take() -> Bool
-```
-
-Takes a permit from free if one is there.
-
-[Source: `std/task.xo:194`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L194)
-
-#### Semaphore.wait {#Semaphore.wait}
-
-```xo
-fn (s: Semaphore) wait()
-```
-
-Waits for a permit (a cancellation point while it blocks; a canceled
-waiter holds none).
-
 [Source: `std/task.xo:207`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L207)
-
-#### Semaphore.give {#Semaphore.give}
-
-```xo
-fn (s: Semaphore) give()
-```
-
-[Source: `std/task.xo:218`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L218)
 
 ### Once {#Once}
 
 ```xo
-pub struct Once[T, E] {
-  st: Mutex[Option[Result[List[T], Isolated[E]]]]
-  done: Secret[Atomic[Int]]
-}
+pub struct Once[T, E] {}
 ```
 
 Single flight with a shared result (decision 0043): the first caller of
@@ -196,7 +174,7 @@ Single flight with a shared result (decision 0043): the first caller of
 If the running caller is cancelled before f finishes, the next waiter
 runs f instead. A failed result is shared too.
 
-[Source: `std/task.xo:229`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L229)
+[Source: `std/task.xo:251`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L251)
 
 #### Once.get {#Once.get}
 
@@ -204,19 +182,7 @@ runs f instead. A failed result is shared too.
 pub fn (o: Once[T, E]) get[fx: Effects](f: fn() -> T ! E uses fx) -> T ! E uses fx
 ```
 
-[Source: `std/task.xo:254`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L254)
-
-#### Once.get_slow {#Once.get_slow}
-
-```xo
-fn (o: Once[T, E]) get_slow[fx: Effects](a: Int, f: fn() -> T ! E uses fx) -> T ! E uses fx
-```
-
-get when no box address is published (kept out of get, so get's load
-and test inline at the caller without this body's frame): a is Once.done,
--1 for a done Once whose box has no address (the Go backend), else 0.
-
-[Source: `std/task.xo:267`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L267)
+[Source: `std/task.xo:281`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L281)
 
 ## Functions
 
@@ -284,6 +250,23 @@ A channel closed when a stop is requested (core 7.5).
 
 [Source: `std/task.xo:61`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L61)
 
+### pin_main {#pin_main}
+
+```xo
+pub fn pin_main(at: rt.Loc)
+```
+
+Keeps main on the process's main thread (decision 0816): returns once
+main runs there (moving it back if a worker had taken it), and from
+then main's code resumes only there, across every wait, for thread
+bound APIs such as AppKit's. Callable anywhere in main, more than
+once; a fault in a task (see Scope.spawn_pinned). Main's waits keep
+running other tasks on the main thread; a program that never calls it
+lets an idle worker resume a woken main (decision 0286). On wasm, one
+thread, it does nothing.
+
+[Source: `std/task.xo:71`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L71)
+
 ### deadline {#deadline}
 
 ```xo
@@ -294,7 +277,7 @@ The nearest with_timeout deadline the current task works under, as an
 instant on clock, or None (decision 0430). A task keeps the deadline
 in force where it was spawned.
 
-[Source: `std/task.xo:66`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L66)
+[Source: `std/task.xo:80`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L80)
 
 ### map_concurrent {#map_concurrent}
 
@@ -302,7 +285,7 @@ in force where it was spawned.
 pub fn map_concurrent[T, R, E, fx: Effects](items: List[T], limit: Int, f: fn(T) -> R ! E uses fx, at: rt.Loc) -> List[Result[R, E]] uses fx
 ```
 
-[Source: `std/task.xo:74`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L74)
+[Source: `std/task.xo:88`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L88)
 
 ### map_concurrent_until {#map_concurrent_until}
 
@@ -313,7 +296,7 @@ pub fn map_concurrent_until[T, R, E, fx: Effects](clock: Clock, d: Duration, ite
 Like map_concurrent, but items not finished after d are cancelled and
 give Err(TimedOut); finished results are kept, in input order.
 
-[Source: `std/task.xo:123`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L123)
+[Source: `std/task.xo:137`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L137)
 
 ### semaphore {#semaphore}
 
@@ -321,7 +304,7 @@ give Err(TimedOut); finished results are kept, in input order.
 pub fn semaphore(permits: Int, at: rt.Loc) -> Semaphore
 ```
 
-[Source: `std/task.xo:178`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L178)
+[Source: `std/task.xo:200`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L200)
 
 ### once {#once}
 
@@ -329,28 +312,4 @@ pub fn semaphore(permits: Int, at: rt.Loc) -> Semaphore
 pub fn once[T, E]() -> Once[T, E]
 ```
 
-[Source: `std/task.xo:242`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L242)
-
-### once_addr {#once_addr}
-
-```xo
-fn once_addr[T](box: List[T]) -> Int
-```
-
-The address of box's object, for Once.done (decision 0597 part 2:
-native rt.obj_addr in std/native/task_native.xo; 0 on the Go backend,
-whose collector keeps no address in an Int, so its gets take the read
-lock as before).
-
-[Source: `std/task.xo:248`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L248)
-
-### once_at {#once_at}
-
-```xo
-fn once_at[T](a: Int) -> T
-```
-
-The value in the box at address a (once_addr) of a done Once, which
-the caller holds (native only: the Go backend never publishes one).
-
-[Source: `std/task.xo:252`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L252)
+[Source: `std/task.xo:264`](https://github.com/xo-lang/xo/blob/main/std/task.xo#L264)

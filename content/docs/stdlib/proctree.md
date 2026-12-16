@@ -15,9 +15,12 @@ generated: "scripts/sync-content.py from `xo doc std/proctree`; edit the doc com
   - method [`Tree.pids`](#Tree.pids)
   - method [`Tree.close`](#Tree.close)
 - type [`ProcInfo`](#ProcInfo)
+- type [`ProcStats`](#ProcStats)
 - fn [`spawn`](#spawn)
 - fn [`list`](#list)
 - fn [`descendants`](#descendants)
+- fn [`stats`](#stats)
+- fn [`list_stats`](#list_stats)
 
 ## Types
 
@@ -96,6 +99,25 @@ One process in a listing.
 
 [Source: `std/proctree.xo:17`](https://github.com/xo-lang/xo/blob/main/std/proctree.xo#L17)
 
+### ProcStats {#ProcStats}
+
+```xo
+struct ProcStats {
+  pid: Int
+  started: Time?
+  user_cpu: Duration?
+  system_cpu: Duration?
+  resident: Int?
+}
+```
+
+One process's resource use as the system reports it (decision 0810).
+A measure the system does not give this program (access denied, a
+protected process, a kernel thread's resident size) is None; the
+others are still read.
+
+[Source: `std/proctree.xo:65`](https://github.com/xo-lang/xo/blob/main/std/proctree.xo#L65)
+
 ## Functions
 
 ### spawn {#spawn}
@@ -136,3 +158,31 @@ The descendants of pid in one listing (pid itself not among them), by
 pid.
 
 [Source: `std/proctree.xo:59`](https://github.com/xo-lang/xo/blob/main/std/proctree.xo#L59)
+
+### stats {#stats}
+
+```xo
+fn stats(p: Proc, pid: Int) -> ProcStats ! ProcErr uses proc
+```
+
+pid's stats now: Linux /proc/PID/stat and status, macOS proc_pidinfo,
+FreeBSD sysctl kern.proc.pid, Windows OpenProcess with
+GetProcessTimes and K32GetProcessMemoryInfo. ProcErr.NotFound("pid N")
+when no such process exists (it ended); ProcErr.Denied("ps") for a Proc
+narrowed with only() that does not admit "ps", as list's.
+
+[Source: `std/proctree.xo:83`](https://github.com/xo-lang/xo/blob/main/std/proctree.xo#L83)
+
+### list_stats {#list_stats}
+
+```xo
+fn list_stats(p: Proc) -> List[(ProcInfo, ProcStats)] ! ProcErr uses proc
+```
+
+Every process with its stats, by pid, in one call: on Windows one
+NtQuerySystemInformation snapshot (no handle per process, so protected
+and other users' processes have their measures), on FreeBSD list's
+sysctl, on Linux and macOS each process read in the walk (a process
+that ends meanwhile is left out). Denied as list's.
+
+[Source: `std/proctree.xo:89`](https://github.com/xo-lang/xo/blob/main/std/proctree.xo#L89)

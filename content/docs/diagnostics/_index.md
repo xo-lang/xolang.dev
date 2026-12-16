@@ -41,7 +41,7 @@ prints the explanation below in a terminal.
 | [`XO0176`](xo0176/) | error | parser | `pub` before something that cannot be exported |
 | [`XO0177`](xo0177/) | error | parser | syntax from another language (Go, Rust, TypeScript, Python, Swift, Kotlin); names the habit and the Xo form (decision 0087) |
 | [`XO0178`](xo0178/) | error | parser | a line starts with a binary operator (`\|\|`, `&&`, `+`, `==`, ...); end the previous line with it (core 1.3, decision 0136) |
-| [`XO0180`](xo0180/) | error | parser, checker | a format spec in an interpolation (`${x:SPEC}`, core 1.6, decision 0617 A) that does not parse, or that the value's type does not take (a precision on an integer, `x` on a Float, `+` on text, `0` with an alignment, a base on `UInt64`); the note lists the spec forms |
+| [`XO0180`](xo0180/) | error | parser, checker | a format spec in an interpolation (`${x:SPEC}`, core 1.6, decision 0617 A) that does not parse, or that the value's type does not take (a precision on an integer, `x` on a Float, `+` on text, `0` with an alignment); the note lists the spec forms |
 | [`XO0179`](xo0179/) | error | parser | retired, never reported; was: `var` with a tuple or list pattern; decision 0384 allows `var PATTERN = e` (the code stays reserved) |
 | [`XO0201`](xo0201/) | error | checker | Result value is never used (core 2.6) |
 | [`XO0202`](xo0202/) | error | checker | error type does not convert to the enclosing error type (core 2.6) |
@@ -52,6 +52,7 @@ prints the explanation below in a terminal.
 | [`XO0207`](xo0207/) | warning | vet | method chain on the right of `??` starts at a literal, so it applies only to the default (core 15 precedence) |
 | [`XO0208`](xo0208/) | note | vet | `.ignore_err("reason")` discards an error; listed with its reason for review (core 2.6) |
 | [`XO0209`](xo0209/) | error | checker | an expression statement discards the result of a call that only computes it, such as `xs.reverse()` (core 2.6) |
+| [`XO0210`](xo0210/) | error | SSA (after reference counting; `xo check` and builds) | a `MutBytes.with_bytes` function may keep its `Bytes` past the call: returns, stores, captures or sends it, a slice or `to_str` of it, or passes it to a function that takes it owned, an interface method or a function value (decision 0821 (c)); copy with `b.clone()` |
 | [`XO0301`](xo0301/) | error | checker | match does not cover every case (core 2.3) |
 | [`XO0302`](xo0302/) | error | checker | pattern does not fit the type of the matched value (core 3.5) |
 | [`XO0303`](xo0303/) | error | checker | refutable pattern where an irrefutable one is required (core 3.5), and an assignment's list target other than `[..]` (core 5.2, decision 0538) |
@@ -117,6 +118,7 @@ prints the explanation below in a terminal.
 | [`XO0540`](xo0540/) | warning | checker | a `Mutex.with` closure writes its `var` value, then a path returns `Err`, which undoes the write (core 5.4) |
 | [`XO0541`](xo0541/) | warning | vet | a slice of a `raw.bytes_buf` buffer that a loop reads into again is kept past the iteration (pushed, stored outside the loop, returned) without `.clone()`: the next read changes it (decision 0330 views) |
 | [`XO0542`](xo0542/) | warning | vet | `x ?? lit <op> z`: an operator binding tighter than `??` after a literal default applies only to the default (`x ?? (lit <op> z)`); `(x ?? lit) <op> z` is likely meant (core 15 precedence) |
+| [`XO0543`](xo0543/) | error | checker | an argument of a `var` parameter needs an implicit conversion (a value to an interface, Some wrapping): the place must have the parameter's type (core 5.2) |
 | [`XO0601`](xo0601/) | error | checker | name does not resolve (core 4.3) |
 | [`XO0602`](xo0602/) | error | checker | import path does not yield a valid local name (core 4.1) |
 | [`XO0603`](xo0603/) | error | checker | name declared twice in one scope, or a predeclared name redefined (core 3.1, 1.4) |
@@ -126,6 +128,8 @@ prints the explanation below in a terminal.
 | [`XO0607`](xo0607/) | error | checker | `break` or `continue` outside a loop, or an unknown label (core 3.5) |
 | [`XO0608`](xo0608/) | error | checker | two C ABI export modules of the native std (std/native/llrt/cabi*.xo) define the same function name, one symbol `xo_x_<name>` (decision 0207) |
 | [`XO0609`](xo0609/) | error | checker | a merged std module calls an intrinsic of native/rt that is not portable (decision 0597: only `rt.cast`) |
+| [`XO0610`](xo0610/) | error | checker | a program's `main` takes parameters other than one `Os`, returns something other than `()` or `ExitCode`, or has type parameters (core 2.6, 6.3) |
+| [`XO0611`](xo0611/) | error | checker | `ExitCode(n)` of a constant outside 0 to 255 (core 2.6, decision 0826) |
 | [`XO0701`](xo0701/) | error | checker | effect performed outside the declared set, including `sync` for a closure that captures shared state (core 6.1, 6.2) |
 | [`XO0702`](xo0702/) | error | checker | unknown effect label (core 6.1) |
 | [`XO0703`](xo0703/) | warning | vet | effect declared in `uses` is never performed (core 6.2) |
@@ -162,6 +166,9 @@ prints the explanation below in a terminal.
 | [`XO0926`](xo0926/) | error | checker | an `// xo:deprecated` or `// xo:removed` marker that does not read, marks no declaration, names a `use` target the file cannot reach, asks `use inline` of what is not a one expression function, or (std) gives a SINCE later than the minor after std/VERSION (decision 0775) |
 | [`XO0927`](xo0927/) | warning | vet | a `while` loop whose condition reads locals and calls nothing, with no `bound`, whose body never changes any of those locals (an assignment, a `var` method, a `var` argument) and cannot leave the loop (no break, return, `?`, or call that never returns): once the condition holds the loop never ends; `// xo:allow XO0927 REASON` keeps one (task #1189) |
 | [`XO0928`](xo0928/) | warning | vet | a function that calls itself on every path through its body before it can return (an `if` with the call in both branches, a `match` with it in every arm; not in a loop body, a closure, or the right side of `&&`, `\|\|` or `??`): no call returns and the stack overflows; `// xo:allow XO0928 REASON` keeps one (task #1189) |
+| [`XO0929`](xo0929/) | warning | vet | `Db.exec`, `Db.query` or `Db.query_row` of std/sql given a compile time string whose first statement (after spaces and `--` or `/* */` comments, any case) is `BEGIN`, `START TRANSACTION` or `SET autocommit = 0`: the pool closes a connection given back inside a transaction (task #1806), so the transaction ends with the call; use `Db.begin` or `Db.conn` (`Tx` and `Conn` are not reported; owner decision xw #815 C, task #1848) |
+| [`XO0930`](xo0930/) | note | vet --cost | a `Mutex.with` closure that can return `Err` or be canceled at a wait (5.4) while its value holds a Bytes, List or Map: it keeps the value it was given, so its first write to that collection copies it on every call; do the waits and the fallible work outside `with` |
+| [`XO0931`](xo0931/) | note | vet | a `while true`, `while { }` or `for _ in RANGE` loop whose body is only a match with an arm that only breaks (`None`, `Err`, `_`) and a `Some` or `Ok` arm with the work: write `while let PATTERN = EXPR { work }` (3.5); on a range the note says the range also caps the drain |
 | [`XO1001`](xo1001/) | error | reserved | `std/sys/<os>` used outside the matching target arm (core 12.2) |
 | [`XO1101`](xo1101/) | error | checker | Go package cannot be bound (not found, does not build, main package, or binding error) (retired in 0.56 with `use go`, decision 0746) |
 | [`XO1102`](xo1102/) | error | checker | Go name exists but its signature does not map to Xo, so the binding skipped it (retired in 0.56 with `use go`, decision 0746) |
@@ -175,6 +182,7 @@ prints the explanation below in a terminal.
 | [`XO1112`](xo1112/) | error | checker | a `nullable` clause of `use c` names a function the header does not declare, a position past its parameters, or a parameter that is not a pointer to a flat struct (xw decision #575 on ADR 0748) |
 | [`XO1110`](xo1110/) | error | checker | an `in` clause of `use c` names a function the header does not declare, a position past its parameters, or a parameter that is not a pointer (decision 0748 part 7) |
 | [`XO1201`](xo1201/) | error | no GC check | construct, std API, or effect not available on the native backends (arm64, amd64, LLVM); planned or impossible |
+| [`XO1202`](xo1202/) | error | native build | internal compiler error: an expression the checker recorded no type for reached the native build (a compiler bug; the build stops at its position instead of faulting) |
 | [`XO1301`](xo1301/) | error | modules | malformed xo.mod require or deny line, xo.lock, or xo.work line, or a deny rule naming a package that does not exist (core 4.2, 4.3) |
 | [`XO1302`](xo1302/) | error | modules | module version cannot be fetched from git or a module proxy (XO_PROXY): repository, tag, or version missing, or its xo.mod declares another path |
 | [`XO1303`](xo1303/) | error | modules | module version is not in the module cache and the build is offline (XO_OFFLINE, --offline) |
@@ -234,6 +242,7 @@ prints the explanation below in a terminal.
 | [`XO1526`](xo1526/) | error | checker | a buffer whose field is tagged `@kernel_buf: TYPE` is passed to a kernel slot of another element type (decision 0770 stage 2) |
 | [`XO1530`](xo1530/) | error | checker | a tensor expression's static or symbolic dimension disagrees with the expected shape contract (`@shape`, `matmul`, `rmsnorm`, broadcast; decision 0794) |
 | [`XO1531`](xo1531/) | error | checker | a tensor expression's rank differs from what a `@shape` contract or fixed-rank `std/ndarray` operation requires (decision 0794) |
+| [`XO1533`](xo1533/) | error | build | `xo cover`: the coverage profile names a source file that is not under the directory (positional or `--dir=DIR`, default the working directory) or the std in use (decision 0808) |
 | [`XO1532`](xo1532/) | error | checker | invalid static `reshape`, `permute`, axis index, or element count on a `std/ndarray` operation (decision 0794) |
 | [`XO1521`](xo1521/) | error | build | a Linux program linked with no C library (no `use c`, decision 0206), built with the LLVM backend and `$XO_CLANG`, whose link adds an object (a clang wrapper's) that calls a symbol such a link does not define; found before the compile by a probe link through that clang, and names the object and the symbol (`XO_NOLIBC=0` links the C library) |
 {.codes}

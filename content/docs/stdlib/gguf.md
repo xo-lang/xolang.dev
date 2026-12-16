@@ -7,6 +7,8 @@ module: "std/gguf"
 source: "https://github.com/xo-lang/xo/blob/main/std/gguf.xo"
 generated: "scripts/sync-content.py from `xo doc std/gguf`; edit the doc comments in the Xo repo, not this file"
 ---
+6 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`GgufErr`](#GgufErr)
@@ -20,13 +22,7 @@ generated: "scripts/sync-content.py from `xo doc std/gguf`; edit the doc comment
   - method [`File.region`](#File.region)
   - method [`File.str`](#File.str)
   - method [`File.int`](#File.int)
-- type [`Cur`](#Cur)
-  - method [`Cur.int`](#Cur.int)
-  - method [`Cur.text`](#Cur.text)
-  - method [`Cur.value`](#Cur.value)
 - fn [`kind_info`](#kind_info)
-- fn [`short`](#short)
-- fn [`signed`](#signed)
 - fn [`load`](#load)
 
 ## Types
@@ -103,9 +99,6 @@ pub struct File {
   pub alignment: Int
   pub metadata: Map[Str, Value]
   pub tensors: List[Tensor]
-  index: Map[Str, Int]
-  data: region.Region
-  start: Int
 }
 ```
 
@@ -121,7 +114,7 @@ pub fn (f: File) get(name: Str) -> Tensor?
 
 The tensor named name, or None.
 
-[Source: `std/gguf.xo:310`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L310)
+[Source: `std/gguf.xo:316`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L316)
 
 #### File.data_start {#File.data_start}
 
@@ -135,7 +128,7 @@ has no tensors). A tensor's bytes are at data_start() + its offset, for
 a reader that reads them from the file rather than through region
 (task #942).
 
-[Source: `std/gguf.xo:320`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L320)
+[Source: `std/gguf.xo:326`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L326)
 
 #### File.region {#File.region}
 
@@ -145,7 +138,7 @@ pub fn (f: File) region(t: Tensor) -> region.Region
 
 A tensor's bytes, in place.
 
-[Source: `std/gguf.xo:323`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L323)
+[Source: `std/gguf.xo:329`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L329)
 
 #### File.str {#File.str}
 
@@ -155,7 +148,7 @@ pub fn (f: File) str(key: Str) -> Str?
 
 A metadata string, or None when the key is missing or not a string.
 
-[Source: `std/gguf.xo:326`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L326)
+[Source: `std/gguf.xo:332`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L332)
 
 #### File.int {#File.int}
 
@@ -165,42 +158,7 @@ pub fn (f: File) int(key: Str) -> Int?
 
 A metadata integer, or None.
 
-[Source: `std/gguf.xo:334`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L334)
-
-### Cur {#Cur}
-
-```xo
-struct Cur {
-  r: region.Region
-  at: Int
-}
-```
-
-[Source: `std/gguf.xo:112`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L112)
-
-#### Cur.int {#Cur.int}
-
-```xo
-fn (var c: Cur) int(n: Int, what: Str) -> Int ! GgufErr
-```
-
-[Source: `std/gguf.xo:121`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L121)
-
-#### Cur.text {#Cur.text}
-
-```xo
-fn (var c: Cur) text(what: Str) -> Str ! GgufErr
-```
-
-[Source: `std/gguf.xo:130`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L130)
-
-#### Cur.value {#Cur.value}
-
-```xo
-fn (var c: Cur) value(kind: Int) -> Value ! GgufErr
-```
-
-[Source: `std/gguf.xo:145`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L145)
+[Source: `std/gguf.xo:340`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L340)
 
 ## Functions
 
@@ -216,22 +174,6 @@ a number this module does not know.
 
 [Source: `std/gguf.xo:71`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L71)
 
-### short {#short}
-
-```xo
-fn short(what: Str) -> GgufErr
-```
-
-[Source: `std/gguf.xo:117`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L117)
-
-### signed {#signed}
-
-```xo
-fn signed(v: Int, bits: Int) -> Int
-```
-
-[Source: `std/gguf.xo:140`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L140)
-
 ### load {#load}
 
 ```xo
@@ -241,4 +183,4 @@ pub fn load(fs: Fs, path: Str) -> File ! GgufErr uses fs.read
 Opens the file at path: header, metadata and tensor table read and
 checked (every tensor's bytes inside the file), no tensor read.
 
-[Source: `std/gguf.xo:181`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L181)
+[Source: `std/gguf.xo:187`](https://github.com/xo-lang/xo/blob/main/std/gguf.xo#L187)

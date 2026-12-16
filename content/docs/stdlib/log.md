@@ -32,6 +32,7 @@ generated: "scripts/sync-content.py from `xo doc std/log`; edit the doc comments
 - type [`Format`](#Format)
 - type [`Record`](#Record)
   - method [`Record.with_fields`](#Record.with_fields)
+- type [`Source`](#Source)
 - type [`Value`](#Value)
   - method [`Value.text`](#Value.text)
   - method [`Value.kind`](#Value.kind)
@@ -189,7 +190,7 @@ empty name changes nothing, and a group no field reaches is left out.
 #### Logger.debug {#Logger.debug}
 
 ```xo
-fn (l: Logger) debug(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn (l: Logger) debug(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:98`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L98)
@@ -197,7 +198,7 @@ fn (l: Logger) debug(msg: Str, fields: Map[Str, Debug] = {}) uses log
 #### Logger.info {#Logger.info}
 
 ```xo
-fn (l: Logger) info(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn (l: Logger) info(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:99`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L99)
@@ -205,7 +206,7 @@ fn (l: Logger) info(msg: Str, fields: Map[Str, Debug] = {}) uses log
 #### Logger.warn {#Logger.warn}
 
 ```xo
-fn (l: Logger) warn(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn (l: Logger) warn(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:100`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L100)
@@ -213,7 +214,7 @@ fn (l: Logger) warn(msg: Str, fields: Map[Str, Debug] = {}) uses log
 #### Logger.error {#Logger.error}
 
 ```xo
-fn (l: Logger) error(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn (l: Logger) error(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:101`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L101)
@@ -305,6 +306,8 @@ struct Record {
   module: Str
   time: Time = Time.UNIX_EPOCH
   values: Map[Str, Value] = {}
+  source: Source? = None
+  attrs: List[(Str, Value)] = []
 }
 ```
 
@@ -325,7 +328,22 @@ decision 0799), a field of the same name replaced: for a handler that
 adds fields before it passes a record on. A Record is a value, so the
 original keeps its fields (Record.Clone's purpose).
 
-[Source: `std/log.xo:149`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L149)
+[Source: `std/log.xo:168`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L168)
+
+### Source {#Source}
+
+```xo
+struct Source {
+  function: Str
+  file: Str
+  line: Int
+}
+```
+
+Where a record was written (log/slog's Source): the function, the file
+relative to its module root (std/... for std), and the line.
+
+[Source: `std/log.xo:159`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L159)
 
 ### Value {#Value}
 
@@ -349,7 +367,7 @@ themselves, strings as text, any other type as its Display text (else
 its Debug text). configure's JSON writes Int, UInt, Float and Bool
 as JSON numbers and booleans, the others as strings.
 
-[Source: `std/log.xo:156`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L156)
+[Source: `std/log.xo:175`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L175)
 
 #### Value.text {#Value.text}
 
@@ -360,7 +378,7 @@ fn (v: Value) text() -> Str
 The value's text as the text handler writes it (log/slog's
 Value.String; decision 0799): a group's members dotted.
 
-[Source: `std/log.xo:171`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L171)
+[Source: `std/log.xo:190`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L190)
 
 #### Value.kind {#Value.kind}
 
@@ -371,7 +389,7 @@ fn (v: Value) kind() -> Str
 The value's kind as log/slog's Kind.String names it: Any, Bool,
 Duration, Float64, Int64, String, Time, Uint64, Group.
 
-[Source: `std/log.xo:174`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L174)
+[Source: `std/log.xo:193`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L193)
 
 #### Value.equal {#Value.equal}
 
@@ -382,7 +400,7 @@ fn (v: Value) equal(other: Value) -> Bool
 Whether two values are equal (log/slog's Value.Equal): the same kind
 and value, a group's members compared in order.
 
-[Source: `std/log.xo:177`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L177)
+[Source: `std/log.xo:196`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L196)
 
 ### Group {#Group}
 
@@ -398,7 +416,7 @@ group is left out. Its Debug text is the dotted form (`method=GET`);
 its Display text is the encoding the log functions read back, not
 meant for people.
 
-[Source: `std/log.xo:186`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L186)
+[Source: `std/log.xo:205`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L205)
 
 #### Group.debug {#Group.debug}
 
@@ -406,7 +424,7 @@ meant for people.
 fn (g: Group) debug() -> Str
 ```
 
-[Source: `std/log.xo:204`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L204)
+[Source: `std/log.xo:223`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L223)
 
 #### Group.display {#Group.display}
 
@@ -414,7 +432,7 @@ fn (g: Group) debug() -> Str
 fn (g: Group) display() -> Str
 ```
 
-[Source: `std/log.xo:205`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L205)
+[Source: `std/log.xo:224`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L224)
 
 ### LogValuer {#LogValuer}
 
@@ -427,7 +445,7 @@ interface LogValuer {
 A type's own logged form (log/slog's LogValuer; decision 0799): a
 secret's redaction, a struct's chosen fields as a group.
 
-[Source: `std/log.xo:191`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L191)
+[Source: `std/log.xo:210`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L210)
 
 ### Valued {#Valued}
 
@@ -442,7 +460,7 @@ whether its type implements LogValuer (decision 0799's note); like
 every argument, it is evaluated only when the level is enabled
 (decision 0558).
 
-[Source: `std/log.xo:200`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L200)
+[Source: `std/log.xo:219`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L219)
 
 #### Valued.debug {#Valued.debug}
 
@@ -450,7 +468,7 @@ every argument, it is evaluated only when the level is enabled
 fn (x: Valued) debug() -> Str
 ```
 
-[Source: `std/log.xo:202`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L202)
+[Source: `std/log.xo:221`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L221)
 
 #### Valued.display {#Valued.display}
 
@@ -458,14 +476,14 @@ fn (x: Valued) debug() -> Str
 fn (x: Valued) display() -> Str
 ```
 
-[Source: `std/log.xo:203`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L203)
+[Source: `std/log.xo:222`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L222)
 
 ## Functions
 
 ### debug {#debug}
 
 ```xo
-fn debug(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn debug(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:6`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L6)
@@ -473,7 +491,7 @@ fn debug(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ### info {#info}
 
 ```xo
-fn info(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn info(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:7`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L7)
@@ -481,7 +499,7 @@ fn info(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ### warn {#warn}
 
 ```xo
-fn warn(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn warn(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:8`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L8)
@@ -489,7 +507,7 @@ fn warn(msg: Str, fields: Map[Str, Debug] = {}) uses log
 ### error {#error}
 
 ```xo
-fn error(msg: Str, fields: Map[Str, Debug] = {}) uses log
+fn error(msg: Str, fields: Map[Str, Debug] = {}) uses log, caller
 ```
 
 [Source: `std/log.xo:9`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L9)
@@ -575,7 +593,7 @@ fn func_sink[fx: Effects](f: fn(Str) uses fx) -> Sink[fx]
 ### text_handler {#text_handler}
 
 ```xo
-fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None) -> Handler[fx]
+fn text_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None, add_source: Bool = false) -> Handler[fx]
 ```
 
 configure's text and JSON lines, at level and above, to out; with
@@ -596,7 +614,7 @@ field. It is effect free: a handler's effects are its sink's.
 ### json_handler {#json_handler}
 
 ```xo
-fn json_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None) -> Handler[fx]
+fn json_handler[fx: Effects](out: Sink[fx], level: Level = Level.Info, level_var: LevelVar? = None, replace: (fn(List[Str], Str, Value) -> (Str, Value)?)? = None, add_source: Bool = false) -> Handler[fx]
 ```
 
 [Source: `std/log.xo:59`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L59)
@@ -667,7 +685,7 @@ fn with(fields: Map[Str, Debug]) -> Logger
 fn group(fields: Map[Str, Debug]) -> Group
 ```
 
-[Source: `std/log.xo:187`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L187)
+[Source: `std/log.xo:206`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L206)
 
 ### valuer {#valuer}
 
@@ -675,4 +693,4 @@ fn group(fields: Map[Str, Debug]) -> Group
 fn valuer[T: LogValuer](v: T) -> Valued
 ```
 
-[Source: `std/log.xo:201`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L201)
+[Source: `std/log.xo:220`](https://github.com/xo-lang/xo/blob/main/std/log.xo#L220)

@@ -7,12 +7,12 @@ module: "std/xmlcodec"
 source: "https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo"
 generated: "scripts/sync-content.py from `xo doc std/xmlcodec`; edit the doc comments in the Xo repo, not this file"
 ---
+16 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
-- const [`MAX_UNMARSHAL_DEPTH`](#MAX_UNMARSHAL_DEPTH)
 - type [`Piece`](#Piece)
 - type [`Writer`](#Writer)
-- type [`OpenEl`](#OpenEl)
 - type [`Event`](#Event)
 - fn [`open_path`](#open_path)
 - fn [`leaf`](#leaf)
@@ -29,7 +29,6 @@ generated: "scripts/sync-content.py from `xo doc std/xmlcodec`; edit the doc com
 - fn [`write_end`](#write_end)
 - fn [`written`](#written)
 - fn [`parse_root`](#parse_root)
-- fn [`blank_text`](#blank_text)
 - fn [`depth_check`](#depth_check)
 - fn [`attr_of`](#attr_of)
 - fn [`events`](#events)
@@ -38,32 +37,6 @@ generated: "scripts/sync-content.py from `xo doc std/xmlcodec`; edit the doc com
 - fn [`int_of`](#int_of)
 - fn [`float_of`](#float_of)
 - fn [`bool_of`](#bool_of)
-- fn [`fail`](#fail)
-- fn [`nm`](#nm)
-- fn [`close_top`](#close_top)
-- fn [`indent_by`](#indent_by)
-- fn [`tag_open`](#tag_open)
-- fn [`tag_close`](#tag_close)
-- fn [`walk`](#walk)
-- fn [`digits_only`](#digits_only)
-- fn [`code_at`](#code_at)
-- fn [`lower_code_at`](#lower_code_at)
-- fn [`word_at_end`](#word_at_end)
-- fn [`underscore_ok`](#underscore_ok)
-- fn [`float_syntax`](#float_syntax)
-
-## Constants
-
-### MAX_UNMARSHAL_DEPTH {#MAX_UNMARSHAL_DEPTH}
-
-```xo
-const MAX_UNMARSHAL_DEPTH: Int = 10000
-```
-
-Go's maxUnmarshalDepth (encoding/xml read.go): an element nested this
-deep under the one Unmarshal was given is refused.
-
-[Source: `std/xmlcodec.xo:236`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L236)
 
 ## Types
 
@@ -105,20 +78,6 @@ stack), with no tree: `write_start` an element, then its fields'
 `write_end` it. Names and attributes have no namespace.
 
 [Source: `std/xmlcodec.xo:94`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L94)
-
-### OpenEl {#OpenEl}
-
-```xo
-struct OpenEl {
-  name: xml.Name
-  attrs: List[xml.Attr]
-  children: List[xml.Node] = []
-}
-```
-
-An element parse_root has opened: its start and the children so far.
-
-[Source: `std/xmlcodec.xo:218`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L218)
 
 ### Event {#Event}
 
@@ -295,16 +254,6 @@ is xml.parse's error.
 
 [Source: `std/xmlcodec.xo:167`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L167)
 
-### blank_text {#blank_text}
-
-```xo
-fn blank_text(s: Str) -> Bool
-```
-
-Only space, tab, CR, and LF (xml.parse's blank text).
-
-[Source: `std/xmlcodec.xo:225`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L225)
-
 ### depth_check {#depth_check}
 
 ```xo
@@ -391,130 +340,3 @@ pub fn bool_of(s: Str) -> Bool ! xml.XmlErr
 Go's strconv.ParseBool (false when empty).
 
 [Source: `std/xmlcodec.xo:326`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L326)
-
-### fail {#fail}
-
-```xo
-fn fail(msg: Str) -> xml.XmlErr
-```
-
-[Source: `std/xmlcodec.xo:338`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L338)
-
-### nm {#nm}
-
-```xo
-fn nm(local: Str) -> xml.Name
-```
-
-[Source: `std/xmlcodec.xo:340`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L340)
-
-### close_top {#close_top}
-
-```xo
-fn close_top(var names: List[Str], var kids: List[List[xml.Node]])
-```
-
-Closes the innermost open parent into the frame below it.
-
-[Source: `std/xmlcodec.xo:343`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L343)
-
-### indent_by {#indent_by}
-
-```xo
-fn indent_by(var w: Writer, delta: Int)
-```
-
-xml's Printer.write_indent.
-
-[Source: `std/xmlcodec.xo:352`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L352)
-
-### tag_open {#tag_open}
-
-```xo
-fn tag_open(var w: Writer, name: Str, attrs: List[xml.Attr])
-```
-
-[Source: `std/xmlcodec.xo:377`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L377)
-
-### tag_close {#tag_close}
-
-```xo
-fn tag_close(var w: Writer, name: Str)
-```
-
-[Source: `std/xmlcodec.xo:394`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L394)
-
-### walk {#walk}
-
-```xo
-fn walk(el: xml.Element, prefix: List[Str], paths: List[List[Str]], var out: List[Event])
-```
-
-The elements below el, in document order, whose path from the struct's
-element is one of paths (Go reads the document once, in order).
-
-[Source: `std/xmlcodec.xo:403`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L403)
-
-### digits_only {#digits_only}
-
-```xo
-fn digits_only(s: Str) -> Bool
-```
-
-[Source: `std/xmlcodec.xo:425`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L425)
-
-### code_at {#code_at}
-
-```xo
-fn code_at(b: Bytes, i: Int) -> Int
-```
-
-The byte of b at i as an Int, -1 past the end.
-
-[Source: `std/xmlcodec.xo:442`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L442)
-
-### lower_code_at {#lower_code_at}
-
-```xo
-fn lower_code_at(b: Bytes, i: Int) -> Int
-```
-
-code_at lowercased when it is an ASCII letter (Go's lower).
-
-[Source: `std/xmlcodec.xo:451`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L451)
-
-### word_at_end {#word_at_end}
-
-```xo
-fn word_at_end(b: Bytes, i: Int, w: Bytes) -> Bool
-```
-
-Whether the bytes of b from i are exactly the letters of w, case
-ignored, with nothing after them.
-
-[Source: `std/xmlcodec.xo:462`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L462)
-
-### underscore_ok {#underscore_ok}
-
-```xo
-fn underscore_ok(b: Bytes, n: Int) -> Bool
-```
-
-strconv.underscoreOK on the first n bytes of b: every underscore
-between digits, and a 0x prefix counts as a digit.
-
-[Source: `std/xmlcodec.xo:478`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L478)
-
-### float_syntax {#float_syntax}
-
-```xo
-fn float_syntax(s: Str) -> Bool
-```
-
-Whether s is a Float text Go's strconv.ParseFloat accepts on its way to
-a value: atof.go's special words, its decimal and hexadecimal forms,
-and its underscore rule. The value is not computed, so a text that
-overflows (which Float.parse answers None for, as it does a syntax
-error) is told from one that is malformed.
-
-[Source: `std/xmlcodec.xo:516`](https://github.com/xo-lang/xo/blob/main/std/xmlcodec.xo#L516)

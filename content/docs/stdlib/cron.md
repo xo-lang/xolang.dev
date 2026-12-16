@@ -7,6 +7,8 @@ module: "std/cron"
 source: "https://github.com/xo-lang/xo/blob/main/std/cron.xo"
 generated: "scripts/sync-content.py from `xo doc std/cron`; edit the doc comments in the Xo repo, not this file"
 ---
+24 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - const [`SECOND`](#SECOND)
@@ -18,39 +20,15 @@ generated: "scripts/sync-content.py from `xo doc std/cron`; edit the doc comment
 - const [`DOW`](#DOW)
 - const [`DOW_OPTIONAL`](#DOW_OPTIONAL)
 - const [`DESCRIPTOR`](#DESCRIPTOR)
-- const [`STANDARD`](#STANDARD)
-- const [`MONTHS`](#MONTHS)
-- const [`DOWS`](#DOWS)
-- const [`NONAMES`](#NONAMES)
 - type [`CronErr`](#CronErr)
   - method [`CronErr.display`](#CronErr.display)
 - type [`Schedule`](#Schedule)
   - method [`Schedule.next`](#Schedule.next)
   - method [`Schedule.zone`](#Schedule.zone)
-  - method [`Schedule.day_matches`](#Schedule.day_matches)
 - type [`Parser`](#Parser)
   - method [`Parser.parse`](#Parser.parse)
-- fn [`load_location`](#load_location)
 - fn [`parse`](#parse)
 - fn [`parser`](#parser)
-- fn [`fields_of`](#fields_of)
-- fn [`err_of`](#err_of)
-- fn [`bits`](#bits)
-- fn [`dec_above`](#dec_above)
-- fn [`atoi`](#atoi)
-- fn [`lower_names`](#lower_names)
-- fn [`int_or_name`](#int_or_name)
-- fn [`get_range`](#get_range)
-- fn [`get_field`](#get_field)
-- fn [`sched`](#sched)
-- fn [`descriptor`](#descriptor)
-- fn [`civ`](#civ)
-- fn [`local_secs`](#local_secs)
-- fn [`clock_field`](#clock_field)
-- fn [`date_go`](#date_go)
-- fn [`go_duration_err`](#go_duration_err)
-- fn [`go_quote`](#go_quote)
-- fn [`go_quote_bytes`](#go_quote_bytes)
 
 ## Constants
 
@@ -134,40 +112,6 @@ pub const DESCRIPTOR: Int = 256
 
 [Source: `std/cron.xo:94`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L94)
 
-### STANDARD {#STANDARD}
-
-```xo
-const STANDARD: Int = 380
-```
-
-`parse`'s fields: MINUTE, HOUR, DOM, MONTH, DOW and DESCRIPTOR.
-
-[Source: `std/cron.xo:97`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L97)
-
-### MONTHS {#MONTHS}
-
-```xo
-const MONTHS: List[(Str, Int)] = [("jan", 1), ("feb", 2), ("mar", 3), ("apr", 4), ("may", 5), ("jun", 6), ("jul", 7), ("aug", 8), ("sep", 9), ("oct", 10), ("nov", 11), ("dec", 12)]
-```
-
-[Source: `std/cron.xo:411`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L411)
-
-### DOWS {#DOWS}
-
-```xo
-const DOWS: List[(Str, Int)] = [("sun", 0), ("mon", 1), ("tue", 2), ("wed", 3), ("thu", 4), ("fri", 5), ("sat", 6)]
-```
-
-[Source: `std/cron.xo:413`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L413)
-
-### NONAMES {#NONAMES}
-
-```xo
-const NONAMES: List[(Str, Int)] = []
-```
-
-[Source: `std/cron.xo:415`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L415)
-
 ## Types
 
 ### CronErr {#CronErr}
@@ -194,18 +138,7 @@ pub fn (e: CronErr) display() -> Str
 ### Schedule {#Schedule}
 
 ```xo
-pub struct Schedule {
-  _every: Int
-  _second: Int
-  _minute: Int
-  _hour: Int
-  _dom: Int
-  _month: Int
-  _dow: Int
-  _dom_star: Bool
-  _dow_star: Bool
-  _loc: time.Zone
-}
+pub struct Schedule {}
 ```
 
 A parsed schedule: a value, never changes.
@@ -234,20 +167,10 @@ The zone the fields are read in.
 
 [Source: `std/cron.xo:327`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L327)
 
-#### Schedule.day_matches {#Schedule.day_matches}
-
-```xo
-fn (s: Schedule) day_matches(c: time.Civil) -> Bool
-```
-
-[Source: `std/cron.xo:557`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L557)
-
 ### Parser {#Parser}
 
 ```xo
-pub struct Parser {
-  _options: Int
-}
+pub struct Parser {}
 ```
 
 A spec parser for a chosen set of fields (robfig's Parser): a field not
@@ -270,27 +193,6 @@ error texts.
 
 ## Functions
 
-### load_location {#load_location}
-
-```xo
-fn load_location(name: Str) -> time.Zone ! CronErr
-```
-
-robfig's ParseStandard: five fields (minute 0-59, hour 0-23, day of month
-1-31, month 1-12 or jan-dec, day of week 0-6 or sun-sat), each a comma
-list of `*`, `?`, a number or name, a range `a-b` and a step `a-b/n`,
-`*/n` or `a/n`; or `@yearly`, `@annually`, `@monthly`, `@weekly`,
-`@daily`, `@midnight`, `@hourly`, `@every DURATION`; optionally led by
-`TZ=Name ` or `CRON_TZ=Name ` (the zone of the schedule; `zone` is the
-default). Day of month and day of week both restricted: either matches;
-either starred (`*` or `?`, alone or `/1`): both must. A step over 1
-(`*/10`) is restricted, as in robfig/cron v3 (issue #70; v1 counted it
-starred).
-robfig's time.LoadLocation of a `TZ=` name: the empty name is UTC, and
-an unknown one's text is Go's, the name not quoted (b92).
-
-[Source: `std/cron.xo:49`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L49)
-
 ### parse {#parse}
 
 ```xo
@@ -311,181 +213,3 @@ WithSeconds. SECOND_OPTIONAL with DOW_OPTIONAL faults, as NewParser
 panics.
 
 [Source: `std/cron.xo:110`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L110)
-
-### fields_of {#fields_of}
-
-```xo
-fn fields_of(given: List[Str], options0: Int, z: time.Zone) -> Schedule ! CronErr
-```
-
-normalizeFields then the six getField calls of Parser.Parse.
-
-[Source: `std/cron.xo:146`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L146)
-
-### err_of {#err_of}
-
-```xo
-fn err_of(msg: Str) -> CronErr
-```
-
-[Source: `std/cron.xo:329`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L329)
-
-### bits {#bits}
-
-```xo
-fn bits(lo: Int, hi: Int, step: Int) -> Int
-```
-
-The bits min..max stepping by step (getBits).
-
-[Source: `std/cron.xo:332`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L332)
-
-### dec_above {#dec_above}
-
-```xo
-fn dec_above(d: Str, m: Str) -> Bool
-```
-
-The decimal digits d (no leading zeros) above the decimal digits m.
-
-[Source: `std/cron.xo:349`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L349)
-
-### atoi {#atoi}
-
-```xo
-fn atoi(s: Str) -> Int ! CronErr
-```
-
-strconv.Atoi's value or its error text, for mustParseInt. Go's
-ParseUint scans the digits as a uint64 and stops at the first error: a
-range error once the digits so far pass 2^64 - 1, a syntax error at a
-byte that is not a digit; ParseInt then checks the int64 range.
-
-[Source: `std/cron.xo:355`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L355)
-
-### lower_names {#lower_names}
-
-```xo
-fn lower_names(expr: Str, names: List[(Str, Int)]) -> Int?
-```
-
-[Source: `std/cron.xo:394`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L394)
-
-### int_or_name {#int_or_name}
-
-```xo
-fn int_or_name(expr: Str, names: List[(Str, Int)]) -> Int ! CronErr
-```
-
-[Source: `std/cron.xo:404`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L404)
-
-### get_range {#get_range}
-
-```xo
-fn get_range(expr: Str, lo: Int, hi: Int, names: List[(Str, Int)]) -> (Int, Bool) ! CronErr
-```
-
-getRange: the bits of one expression and whether it started with * or ?
-(robfig's starBit).
-
-[Source: `std/cron.xo:419`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L419)
-
-### get_field {#get_field}
-
-```xo
-fn get_field(field: Str, lo: Int, hi: Int, names: List[(Str, Int)]) -> (Int, Bool) ! CronErr
-```
-
-getField: the comma separated ranges, empty ones dropped (FieldsFunc).
-
-[Source: `std/cron.xo:468`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L468)
-
-### sched {#sched}
-
-```xo
-fn sched(second: Int, minute: Int, hour: Int, dom: Int, month: Int, dow: Int, dom_star: Bool, dow_star: Bool, z: time.Zone) -> Schedule
-```
-
-[Source: `std/cron.xo:484`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L484)
-
-### descriptor {#descriptor}
-
-```xo
-fn descriptor(d: Str, z: time.Zone) -> Schedule ! CronErr
-```
-
-[Source: `std/cron.xo:488`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L488)
-
-### civ {#civ}
-
-```xo
-fn civ(t: Int, z: time.Zone) -> time.Civil
-```
-
-[Source: `std/cron.xo:521`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L521)
-
-### local_secs {#local_secs}
-
-```xo
-fn local_secs(t: Int, z: time.Zone) -> Int
-```
-
-t's civil time of day in z as seconds past the epoch, read as UTC (t plus
-the zone's offset at t): the minute and second civ gives, by remainders.
-
-[Source: `std/cron.xo:525`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L525)
-
-### clock_field {#clock_field}
-
-```xo
-fn clock_field(l: Int, unit: Int) -> Int
-```
-
-The minute (unit 60) or second (unit 1) of local seconds l, as civ's.
-
-[Source: `std/cron.xo:528`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L528)
-
-### date_go {#date_go}
-
-```xo
-fn date_go(z: time.Zone, y: Int, mo: Int, d: Int, h: Int, mi: Int, sec: Int) -> Int
-```
-
-Go's time.Date (time.go): the civil time read as if UTC, then the offset
-of the zone at that instant, checked once at the result (a time in a gap
-or an overlap thus takes whichever offset Go's lookup meets first).
-
-[Source: `std/cron.xo:536`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L536)
-
-### go_duration_err {#go_duration_err}
-
-```xo
-fn go_duration_err(text: Str) -> Str?
-```
-
-Go's time.ParseDuration error for text, or None where Go's syntax
-accepts it (an overflow is left to Duration.parse): robfig's @every
-error carries Go's text ("time: unknown unit ..."), and Go does not trim
-white space (Duration.parse does). 2026-11-16, found by
-internal/stdtest/cronfuzz_test.go.
-
-[Source: `std/cron.xo:572`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L572)
-
-### go_quote {#go_quote}
-
-```xo
-fn go_quote(s: Str) -> Str
-```
-
-Go's time package quote: `"`, a byte below 0x20 or from 0x80 as \xHH,
-`"` and `\` escaped.
-
-[Source: `std/cron.xo:626`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L626)
-
-### go_quote_bytes {#go_quote_bytes}
-
-```xo
-fn go_quote_bytes(b: Bytes) -> Str
-```
-
-[Source: `std/cron.xo:628`](https://github.com/xo-lang/xo/blob/main/std/cron.xo#L628)

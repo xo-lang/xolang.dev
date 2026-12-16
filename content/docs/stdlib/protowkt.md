@@ -7,6 +7,8 @@ module: "std/protowkt"
 source: "https://github.com/xo-lang/xo/blob/main/std/protowkt.xo"
 generated: "scripts/sync-content.py from `xo doc std/protowkt`; edit the doc comments in the Xo repo, not this file"
 ---
+14 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`Timestamp`](#Timestamp)
@@ -127,30 +129,16 @@ generated: "scripts/sync-content.py from `xo doc std/protowkt`; edit the doc com
 - fn [`proto_desc__ListValue`](#proto_desc__ListValue)
 - fn [`proto_descriptor__ListValue`](#proto_descriptor__ListValue)
 - fn [`proto_message_name__ListValue`](#proto_message_name__ListValue)
-- fn [`wkt_fd`](#wkt_fd)
-- fn [`wfix64`](#wfix64)
-- fn [`secs_nanos_text`](#secs_nanos_text)
 - fn [`timestamp_of`](#timestamp_of)
 - fn [`duration_from_nanos`](#duration_from_nanos)
 - fn [`pack_any`](#pack_any)
-- fn [`valid_full_name`](#valid_full_name)
-- fn [`ident_start`](#ident_start)
 - fn [`union_masks`](#union_masks)
 - fn [`intersect_masks`](#intersect_masks)
-- fn [`normalize_paths`](#normalize_paths)
-- fn [`has_path_prefix`](#has_path_prefix)
-- fn [`less_path`](#less_path)
 - fn [`value_from_json`](#value_from_json)
 - fn [`struct_from_json`](#struct_from_json)
 - fn [`list_from_json`](#list_from_json)
 - fn [`new_mask`](#new_mask)
 - fn [`new_field_mask`](#new_field_mask)
-- fn [`desc_valid_paths`](#desc_valid_paths)
-- fn [`mask_messages`](#mask_messages)
-- fn [`add_mask_message`](#add_mask_message)
-- fn [`valid_paths`](#valid_paths)
-- fn [`mask_field`](#mask_field)
-- fn [`group_name`](#group_name)
 - fn [`proto_zero__Timestamp`](#proto_zero__Timestamp)
 - fn [`proto_sizes__Timestamp`](#proto_sizes__Timestamp)
 - fn [`proto_size__Timestamp`](#proto_size__Timestamp)
@@ -1417,30 +1405,6 @@ pub fn proto_message_name__ListValue() -> Str
 
 [Source: `std/protowkt.xo:366`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L366)
 
-### wkt_fd {#wkt_fd}
-
-```xo
-fn wkt_fd(name: Str, json_name: Str, number: Int, kind: protobuf.FieldKind, card: protobuf.Cardinality, oneof: Str?, message: (fn() -> protobuf.MessageDesc)?) -> protobuf.FieldDesc
-```
-
-[Source: `std/protowkt.xo:368`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L368)
-
-### wfix64 {#wfix64}
-
-```xo
-fn wfix64(var o: BytesBuilder, num: Int, v: Int)
-```
-
-[Source: `std/protowkt.xo:372`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L372)
-
-### secs_nanos_text {#secs_nanos_text}
-
-```xo
-fn secs_nanos_text(secs: Int, nanos: Int) -> Str
-```
-
-[Source: `std/protowkt.xo:393`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L393)
-
 ### timestamp_of {#timestamp_of}
 
 ```xo
@@ -1475,24 +1439,6 @@ type has no descriptor, so the caller names it (`pkg.Msg`).
 
 [Source: `std/protowkt.xo:501`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L501)
 
-### valid_full_name {#valid_full_name}
-
-```xo
-fn valid_full_name(s: Str) -> Bool
-```
-
-protoreflect's FullName.IsValid.
-
-[Source: `std/protowkt.xo:536`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L536)
-
-### ident_start {#ident_start}
-
-```xo
-fn ident_start(c: UInt8) -> Bool
-```
-
-[Source: `std/protowkt.xo:559`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L559)
-
 ### union_masks {#union_masks}
 
 ```xo
@@ -1512,33 +1458,6 @@ pub fn intersect_masks(masks: List[FieldMask]) -> FieldMask
 fieldmaskpb.Intersect: the paths every mask covers, normalized.
 
 [Source: `std/protowkt.xo:577`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L577)
-
-### normalize_paths {#normalize_paths}
-
-```xo
-fn normalize_paths(paths: List[Str]) -> List[Str]
-```
-
-[Source: `std/protowkt.xo:605`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L605)
-
-### has_path_prefix {#has_path_prefix}
-
-```xo
-fn has_path_prefix(path: Str, prefix: Str) -> Bool
-```
-
-[Source: `std/protowkt.xo:619`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L619)
-
-### less_path {#less_path}
-
-```xo
-fn less_path(x: Str, y: Str) -> Bool
-```
-
-Go's lessPath: bytes compared after subtracting `.` (mod 256), so `.`
-sorts first; a prefix sorts before the longer path.
-
-[Source: `std/protowkt.xo:625`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L625)
 
 ### value_from_json {#value_from_json}
 
@@ -1602,65 +1521,6 @@ fieldmaskpb.New for a derive Proto message, from its descriptor
 full name.
 
 [Source: `std/protowkt.xo:757`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L757)
-
-### desc_valid_paths {#desc_valid_paths}
-
-```xo
-fn desc_valid_paths(md: protobuf.MessageDesc, paths: List[Str]) -> Int
-```
-
-numValidPaths over a derive Proto descriptor: how many of paths, from
-the first, are paths of md. A field is found by its .proto name; a
-repeated or map field, or one that holds no message, ends a path.
-
-[Source: `std/protowkt.xo:790`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L790)
-
-### mask_messages {#mask_messages}
-
-```xo
-fn mask_messages(files: List[protodesc.FileDesc]) -> Map[Str, protodesc.MessageDesc]
-```
-
-The messages of files by full name (`pkg.Outer.Inner`).
-
-[Source: `std/protowkt.xo:825`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L825)
-
-### add_mask_message {#add_mask_message}
-
-```xo
-fn add_mask_message(var out: Map[Str, protodesc.MessageDesc], prefix: Str, m: protodesc.MessageDesc)
-```
-
-[Source: `std/protowkt.xo:836`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L836)
-
-### valid_paths {#valid_paths}
-
-```xo
-fn valid_paths(msgs: Map[Str, protodesc.MessageDesc], name: Str, paths: List[Str]) -> Int
-```
-
-numValidPaths: how many of paths, from the first, are paths of message name.
-
-[Source: `std/protowkt.xo:845`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L845)
-
-### mask_field {#mask_field}
-
-```xo
-fn mask_field(msgs: Map[Str, protodesc.MessageDesc], m: protodesc.MessageDesc, seg: Str) -> protodesc.FieldDesc?
-```
-
-The field of m that a path segment names: a field by its name, except a
-group, whose segment is its message's name (the field's name lowercased).
-
-[Source: `std/protowkt.xo:872`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L872)
-
-### group_name {#group_name}
-
-```xo
-fn group_name(msgs: Map[Str, protodesc.MessageDesc], fd: protodesc.FieldDesc) -> Str
-```
-
-[Source: `std/protowkt.xo:890`](https://github.com/xo-lang/xo/blob/main/std/protowkt.xo#L890)
 
 ### proto_zero__Timestamp {#proto_zero__Timestamp}
 

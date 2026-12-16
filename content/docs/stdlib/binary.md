@@ -7,6 +7,8 @@ module: "std/binary"
 source: "https://github.com/xo-lang/xo/blob/main/std/binary.xo"
 generated: "scripts/sync-content.py from `xo doc std/binary`; edit the doc comments in the Xo repo, not this file"
 ---
+10 declarations that are not pub are not shown (`xo doc --all` shows them).
+
 ## Index
 
 - type [`BinaryErr`](#BinaryErr)
@@ -53,16 +55,6 @@ generated: "scripts/sync-content.py from `xo doc std/binary`; edit the doc comme
 - fn [`get_f64s_le`](#get_f64s_le)
 - fn [`bools`](#bools)
 - fn [`get_bools`](#get_bools)
-- fn [`words`](#words)
-- fn [`short`](#short)
-- fn [`check_size`](#check_size)
-- fn [`check_at`](#check_at)
-- fn [`swap16`](#swap16)
-- fn [`swap32`](#swap32)
-- fn [`swap64`](#swap64)
-- fn [`le`](#le)
-- fn [`be`](#be)
-- fn [`signed`](#signed)
 
 ## Types
 
@@ -468,86 +460,3 @@ pub fn get_bools(b: Bytes, at: Int, n: Int) -> List[Bool] ! BinaryErr
 n Bools from byte at (get_bool's rule); errs as get_uints_be.
 
 [Source: `std/binary.xo:233`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L233)
-
-### words {#words}
-
-```xo
-fn words(b: Bytes, at: Int, n: Int, size: Int, big: Bool, sign: Bool) -> List[Int] ! BinaryErr
-```
-
-[Source: `std/binary.xo:242`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L242)
-
-### short {#short}
-
-```xo
-fn short(b: Bytes, at: Int, need: Int) -> () ! BinaryErr
-```
-
-Eof when no byte is left at at, UnexpectedEof when fewer than need
-are (a negative at or n is a fault, as a get_ past the start).
-
-[Source: `std/binary.xo:263`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L263)
-
-### check_size {#check_size}
-
-```xo
-fn check_size(size: Int)
-```
-
-[Source: `std/binary.xo:275`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L275)
-
-### check_at {#check_at}
-
-```xo
-fn check_at(b: Bytes, at: Int, size: Int)
-```
-
-[Source: `std/binary.xo:281`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L281)
-
-### swap16 {#swap16}
-
-```xo
-fn swap16(n: Int) -> Int
-```
-
-[Source: `std/binary.xo:287`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L287)
-
-### swap32 {#swap32}
-
-```xo
-fn swap32(n: Int) -> Int
-```
-
-[Source: `std/binary.xo:289`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L289)
-
-### swap64 {#swap64}
-
-```xo
-fn swap64(n: Int) -> Int
-```
-
-[Source: `std/binary.xo:291`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L291)
-
-### le {#le}
-
-```xo
-fn le(n: Int, size: Int) -> Bytes
-```
-
-[Source: `std/binary.xo:293`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L293)
-
-### be {#be}
-
-```xo
-fn be(n: Int, size: Int) -> Bytes
-```
-
-[Source: `std/binary.xo:299`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L299)
-
-### signed {#signed}
-
-```xo
-fn signed(v: Int, bits: Int) -> Int
-```
-
-[Source: `std/binary.xo:305`](https://github.com/xo-lang/xo/blob/main/std/binary.xo#L305)
