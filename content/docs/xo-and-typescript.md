@@ -60,7 +60,7 @@ memory.
 |---|---|---|
 | Types at run time | Erased: "Type annotations never change the runtime behavior of your program" ([handbook](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)). Node runs `.ts` files by stripping the types, and "no type checking is performed" ([Node TypeScript docs](https://nodejs.org/api/typescript.html)); checking is a separate `tsc` step | Checked by the compiler; a program that does not check does not build or run |
 | Absent values | `null` and `undefined`; "By default, values like `null` and `undefined` are assignable to any other type", unless `strictNullChecks` is on ([handbook](https://www.typescriptlang.org/docs/handbook/2/basic-types.html)) | No null; `T?` is `Option[T]`, and the compiler makes you handle `None` ([core 2.5](../spec/core/)) |
-| Errors | Exceptions; a function's type does not say what it throws | `T ! E`; an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6, 11.1](../spec/core/)) |
+| Errors | Exceptions; a function's type does not say what it throws | `T ! E`; an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6](../spec/core/), [toolchain 11.1](../spec/toolchain/)) |
 | Sum types | Unions with narrowing, discriminated by a field; exhaustiveness by a `never` check | Enums with payloads and exhaustive `match`, with guards ([core 2, 3](../spec/core/)) |
 | Numbers | One `number` type, a double: integers are exact only up to 2^53 − 1 ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER)); `bigint` for more | `Int` (64 bit, overflow faults), sized integers, `Float`, and `BigInt` in std/big ([core 2.1](../spec/core/), [std 33](../spec/std/)) |
 | Values | Objects and arrays are shared references | Value semantics with copy-on-write; mutation is visible in signatures (`var` parameters) ([core 5](../spec/core/)) |
@@ -73,7 +73,7 @@ memory.
 - **Xo** native builds use reference counting: a value is freed when
   its last reference goes, with no collector pauses. HTTP handlers get
   request scoped arenas by default ([FAQ](../faq/),
-  [core 10](../spec/core/)).
+  [toolchain 10](../spec/toolchain/)).
 - Measured: a running Node program started at about 40 MB of RSS in
   these benchmarks, Xo's at 2.6 to 7.4 MB; the CRUD server peaked at
   63.5 MB against 18.4 MB (sources below).
@@ -98,7 +98,7 @@ memory.
   "Active development" ([SEA docs](https://nodejs.org/api/single-executable-applications.html)).
   Xo ships one static binary, and `xo build --targets=all` cross
   compiles for linux, darwin and windows on arm64 and x86-64, plus
-  WASI, from any host ([core 11](../spec/core/)).
+  WASI, from any host ([toolchain 11](../spec/toolchain/)).
 - **Browser.** TypeScript runs in every browser. Xo builds WASI
   programs, not browser front ends.
 

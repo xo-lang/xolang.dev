@@ -59,7 +59,7 @@ in the measurements below, at 1.5 times its CPU per request.
 | | Rust | Xo |
 |---|---|---|
 | Absent values | No null; `Option<T>` | No null; `T?` is `Option[T]`, and the compiler makes you handle `None` ([core 2.5](../spec/core/)) |
-| Errors | `Result<T, E>` and `?`. `Result` is `#[must_use]`: ignoring one is a warning by default, not an error ([std::result](https://doc.rust-lang.org/std/result/index.html)) | `T ! E`; an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6, 11.1](../spec/core/)) |
+| Errors | `Result<T, E>` and `?`. `Result` is `#[must_use]`: ignoring one is a warning by default, not an error ([std::result](https://doc.rust-lang.org/std/result/index.html)) | `T ! E`; an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6](../spec/core/), [toolchain 11.1](../spec/toolchain/)) |
 | Sum types | Enums with data and exhaustive `match` | Enums with payloads and exhaustive `match`, with guards ([core 2, 3](../spec/core/)) |
 | Generics | Generics with trait bounds, monomorphized | Generics with constraints ([core 2.7](../spec/core/)) |
 | Values and aliasing | Ownership and borrowing: one mutable reference or many shared ones, checked by the borrow checker, with lifetimes in signatures where needed | Value semantics with copy-on-write; no references to annotate; mutation is visible in signatures (`var` parameters) ([core 5](../spec/core/)) |
@@ -76,7 +76,7 @@ in the measurements below, at 1.5 times its CPU per request.
 - **Xo** native builds use reference counting for every heap value: a
   value is freed when its last reference goes, with no collector pauses.
   Value semantics leave no cycles to leak. HTTP handlers get request
-  scoped arenas by default ([FAQ](../faq/), [core 10](../spec/core/)).
+  scoped arenas by default ([FAQ](../faq/), [toolchain 10](../spec/toolchain/)).
 - The difference in practice: Rust moves and borrows without touching a
   count, so most Rust code pays nothing; Xo pays for counts as values
   move. `xo vet --cost` points at the loops where that, or a
@@ -135,7 +135,7 @@ with 0.88 of its memory (1.29 MB against 1.47 MB).
   for it. Xo: `xo build --targets=all` builds linux/amd64, linux/arm64,
   darwin/amd64, darwin/arm64, windows/amd64, and wasip1/wasm from any
   host with its own backends and linkers, no C toolchain
-  ([core 11](../spec/core/)).
+  ([toolchain 11](../spec/toolchain/)).
 - **Tests and fuzzing.** Rust has `cargo test`, doc tests, and fuzzing
   through external crates (cargo-fuzz). Xo has `test` blocks, property
   tests, deterministic concurrency tests (`xo test --explore=N`), and

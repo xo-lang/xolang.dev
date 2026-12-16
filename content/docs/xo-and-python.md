@@ -54,7 +54,7 @@ had lower p99.9 latency**.
 |---|---|---|
 | Types | Dynamic. "The Python runtime does not enforce function and variable type annotations"; type checkers, IDEs, and linters use them ([typing](https://docs.python.org/3/library/typing.html)) | Static, checked by the compiler; a program that does not check does not build or run |
 | Absent values | `None`, which any variable can hold | No null; `T?` is `Option[T]`, and the compiler makes you handle `None` ([core 2.5](../spec/core/)) |
-| Errors | Exceptions; a function's signature does not say what it raises | `T ! E`; an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6, 11.1](../spec/core/)) |
+| Errors | Exceptions; a function's signature does not say what it raises | `T ! E`; an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6](../spec/core/), [toolchain 11.1](../spec/toolchain/)) |
 | Sum types | Classes and unions in annotations; `match` (since 3.10) with no exhaustiveness check at run time | Enums with payloads and exhaustive `match`, with guards ([core 2, 3](../spec/core/)) |
 | Integers | "Integers have unlimited precision" ([built-in types](https://docs.python.org/3/library/stdtypes.html)) | `Int` is 64 bit and overflow faults; `BigInt` in std/big ([core 2.1](../spec/core/), [std 33](../spec/std/)) |
 | Values | Objects, lists, and dicts are shared references | Value semantics with copy-on-write; mutation is visible in signatures (`var` parameters) ([core 5](../spec/core/)) |
@@ -68,7 +68,7 @@ had lower p99.9 latency**.
   ([gc](https://docs.python.org/3/library/gc.html)).
 - **Xo** native builds use reference counting too, with no cycle
   collector: value semantics leave no cycles. HTTP handlers get request
-  scoped arenas by default ([FAQ](../faq/), [core 10](../spec/core/)).
+  scoped arenas by default ([FAQ](../faq/), [toolchain 10](../spec/toolchain/)).
 - Measured: Xo's programs peaked at 0.11 to 0.29 of Python's memory on
   every row; the asyncio CRUD server peaked at 23.1 MB against Xo's
   19.1 MB (sources below).
@@ -91,7 +91,7 @@ had lower p99.9 latency**.
   (often in a virtual environment or container), and an interpreter.
   Xo ships one static binary, and `xo build --targets=all` cross
   compiles for linux, darwin and windows on arm64 and x86-64, plus
-  WASI, from any host ([core 11](../spec/core/)).
+  WASI, from any host ([toolchain 11](../spec/toolchain/)).
 
 **Build, size and startup** (the CRUD server of the benchmarks below and
 a hello program; CPython 3.13.5; every cold build with its own empty

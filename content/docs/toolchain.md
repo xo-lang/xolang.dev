@@ -5,7 +5,7 @@ weight: 12
 ---
 
 Xo is experimental, and the commands and flags below may change before
-1.0. The specification's [section 10.1](/docs/spec/core/#101-commands)
+1.0. The specification's [section 10.1](/docs/spec/toolchain/#101-commands)
 is the authoritative list of commands and flags; this page is the
 practical guide to it.
 

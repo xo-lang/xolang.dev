@@ -64,7 +64,7 @@ Go's.
 | | Go | Xo |
 |---|---|---|
 | Absent values | `nil` is the zero value of pointers, slices, maps, channels, functions, and interfaces; assigning to a `nil` map panics ([spec](https://go.dev/ref/spec)) | No `nil`; `T?` is `Option[T]`, and the compiler makes you handle `None` ([core 2.5](../spec/core/)) |
-| Errors | Multiple results with an `error` value; ignoring it compiles. The Go team stopped pursuing new error syntax in 2025 ([blog](https://go.dev/blog/error-syntax)) | `T ! E` (`Result`); an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6, 11.1](../spec/core/)) |
+| Errors | Multiple results with an `error` value; ignoring it compiles. The Go team stopped pursuing new error syntax in 2025 ([blog](https://go.dev/blog/error-syntax)) | `T ! E` (`Result`); an unhandled `Result` does not compile; `?` propagates and records an error trace ([core 2.6](../spec/core/), [toolchain 11.1](../spec/toolchain/)) |
 | Sum types | None: "they overlap in confusing ways with interfaces" ([FAQ](https://go.dev/doc/faq)) | Enums with payloads and exhaustive `match`, with guards ([core 2, 3](../spec/core/)) |
 | Generics | Type parameters since Go 1.18 ([release notes](https://go.dev/doc/go1.18)) | Generics with constraints ([core 2.7](../spec/core/)) |
 | Values | Pointers and shared mutable slices and maps | Value semantics with copy-on-write; mutation is visible in signatures (`var` parameters) ([core 5](../spec/core/)) |
@@ -79,7 +79,7 @@ Go's.
 - **Xo** native builds (the default) use reference counting: a value is
   freed when its last reference goes, with no collector pauses. Value
   semantics leave no cycles to collect. HTTP handlers get request
-  scoped arenas by default ([FAQ](../faq/), [core 10](../spec/core/)).
+  scoped arenas by default ([FAQ](../faq/), [toolchain 10](../spec/toolchain/)).
 - Reference counting has a cost Go does not pay: counts go up and down
   as values move. `xo vet --cost` points at the loops where that, or a
   copy-on-write copy, is expensive.
@@ -150,7 +150,7 @@ These runs started at load 5.
   --targets=all` builds linux/amd64, linux/arm64, darwin/amd64,
   darwin/arm64, windows/amd64, windows/arm64, and wasip1/wasm from any
   host with its own backends, no C toolchain, and 64-bit RISC-V Linux
-  with `--backend=llvm` ([core 11](../spec/core/)).
+  with `--backend=llvm` ([toolchain 11](../spec/toolchain/)).
 - **Debug info.** Go writes compressed DWARF into the binary on every
   platform ([gdb docs](https://go.dev/doc/gdb)), which Delve reads; on
   macOS, Apple's own tools read none of it by default, and on Windows

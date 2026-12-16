@@ -54,7 +54,11 @@ def quote(s):
 def spec():
     for name, title, link, weight, desc in [
         ("core.md", "Xo language specification (core)", "Core language", 10,
-         "Syntax and semantics of Xo: types, errors, concurrency, effects, modules, diagnostics."),
+         "Syntax and semantics of Xo: types, errors, concurrency, effects, modules."),
+        ("toolchain.md", "Xo toolchain specification", "Toolchain", 12,
+         "The xo command, diagnostics and their codes, debugging, and targets: sections 10 to 12."),
+        ("changes.md", "Xo specification changes", "Changes by draft", 14,
+         "What each draft of the core specification changed, newest first."),
         ("std.md", "Xo standard library", "Standard library", 20,
          "Prelude methods and the standard library surface."),
         ("conventions.md", "Xo conventions", "Conventions", 30,
@@ -182,10 +186,11 @@ def stable_ids(body):
 
 def diagnostics():
     """One page per XOnnnn code: the spec's table row plus `xo explain --json`."""
-    spec = read("spec/core.md")
+    # section 10.6 is in spec/toolchain.md (xo decision 0830)
+    spec = read("spec/toolchain.md")
     rows = re.findall(r"^\| `(XO\d{4})` \| (\w+) \| ([^|]+?) \| (.+?) \|\s*$", spec, re.M)
     if not rows:
-        sys.exit("no diagnostic table rows found in spec/core.md")
+        sys.exit("no diagnostic table rows found in spec/toolchain.md")
     xo, tmp = xo_binary()
     out_dir = os.path.join(SITE, "content/docs/diagnostics")
     shutil.rmtree(out_dir, ignore_errors=True)
@@ -202,11 +207,11 @@ def diagnostics():
             if ex.get("fix"):
                 body += ["## Fix", "", "```xo", ex["fix"].rstrip("\n"), "```", ""]
             body += [f"Run `xo explain {code}` for this text in a terminal, or see",
-                     "[section 10.6 of the specification](../../spec/core/#106-diagnostic-codes).", ""]
+                     "[section 10.6 of the specification](../../spec/toolchain/#106-diagnostic-codes).", ""]
             write(f"content/docs/diagnostics/{slug}.md", front(
                 title=f"{code}: {ex['title']}", linkTitle=code, description=ex["summary"],
                 severity=severity, phase=phase.strip(),
-                generated="scripts/sync-content.py from xo explain and spec/core.md; edit the source, not this file",
+                generated="scripts/sync-content.py from xo explain and spec/toolchain.md; edit the source, not this file",
             ) + "\n".join(body))
     finally:
         if tmp:
