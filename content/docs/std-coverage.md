@@ -6,7 +6,7 @@ weight: 7
 toc: true
 ---
 
-As of Xo 0.61.0 (development, main 314bf171bf of 2026-12-13); Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
+As of Xo 0.64.0 (development, main a37d81c912 of 2026-12-16); Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
 
 ## Summary
 
@@ -23,1000 +23,177 @@ Beyond Go: modules with no Go standard library counterpart, or going past it, ar
 
 ## How std is tested
 
-Std is tested the way Go's standard library is: continuously, on every change and on a schedule, rather than by certifying modules one by one ([decision 0774](https://github.com/xo-lang/xo/blob/main/knowledgebase/decisions/0774-continuous-testing-replaces-proven.md)). A release ships when main is green on every target.
+Std is tested the way Go's standard library is: every push runs the checks its change needs, main runs every backend's full suites, race and long tests on a schedule, a fuzz rotation runs on idle hosts, and every bug fix lands with a test that fails before it ([decision 0774](https://github.com/xo-lang/xo/blob/main/knowledgebase/decisions/0774-continuous-testing-replaces-proven.md)). A release ships when main is green on every target.
 
-- **Every push** runs the checks its change needs: an xo build with the change, the module's own tests and the std checks, and the tests that prove the change.
-- **On main, on a schedule**: the full test suites on every backend, and race and long tests across targets.
-- **Fuzzing** runs as a rotation over the std fuzz harnesses on idle host time; a crash is filed as a bug and its input becomes a regression test.
-- **Stress** runs by hand when a flake or concurrency bug is suspected, and for a new concurrency heavy module, with the module's stress program checking every result against Go's answer.
-- **Every bug fix** lands with a test that fails before the fix and passes after it.
+The table's test marks, with how many of the 107 (the prelude and 106 modules) have each:
 
-What the 107 (the prelude and 106 modules) have at this commit:
-
-| Tests | Modules |
-|---|---|
-| Own tests (`xo test --std-module`) | 107 |
-| Go's tests ported (`internal/stdtest/testdata/corpus`) | 88 |
-| A Go differential, or Go's test tables run through Go and the module | 57 |
-| Own tests only | 16 |
-| Fuzz harnesses | 0 |
-| A stress program checked against Go | 107 |
-
-Earlier releases graded each module Early, Solid or Proven from committed race, stress, fuzz and review runs (decisions 0461, 0616 and 0760). Those grades no longer gate a release; the runs stay under `std/evidence/` as history and are listed in each module's note.
+- **own**: the module's own tests, `xo test --std-module` (107; 16 have only these).
+- **Go ported**: Go's tests ported, `internal/stdtest/testdata/corpus` (88).
+- **Go diff**: a differential test against Go (2).
+- **Go tables N**: N cases of Go's test tables run through Go and the module (51).
+- **race**, **stress**, **review**: a recorded run under `std/evidence/` (race 107, stress 107, review 20); a date in parentheses marks one older than the module's code, kept as history. Every module also has a stress program checked against Go, run by hand.
+- **fuzz**: a fuzz harness in the fuzz rotation or a recorded fuzz run, dated the same way (107).
 
 ### Per module
 
-Each module's coverage of its Go packages (mapped rows done of all), its tests, and its time against Go; times are multiples of Go's time, so lower is faster and 0.47x is better than Go. The prose behind each (which rows are partial, the timings, the test files) is under [Module notes](#module-notes); each module name links to its note.
-
-| Module | Go rows | Tests | Time against Go |
-|---|---|---|---|
-| [`prelude`](#mod-prelude) | 18/18 | Go's tests | 1.019x |
-| [`std/adler32`](#mod-adler32) | 1/1 | Go's tests | 0.969x |
-| [`std/amqp`](#mod-amqp) | 1/1 | Go's tests | no row |
-| [`std/amqptest`](#mod-amqptest) | 1/1 | own tests | no row |
-| [`std/archive`](#mod-archive) | 2/2 | Go's tests | 0.93 to 1.266x |
-| [`std/asn1`](#mod-asn1) | 1/1 | Go's tests | no row |
-| [`std/backoff`](#mod-backoff) | 1/1 | Go's tests | 0.776x |
-| [`std/base32`](#mod-base32) | 1/1 | Go's tests | 0.702x |
-| [`std/base64`](#mod-base64) | 1/1 | Go's tests | 0.875x |
-| [`std/bcrypt`](#mod-bcrypt) | 1/1 | Go's tests | 1.009x |
-| [`std/big`](#mod-big) | 2/2 | Go's tests | 0.49 to 1.23x |
-| [`std/binary`](#mod-binary) | 1/1 | Go's tests | 0.929x |
-| [`std/brotli`](#mod-brotli) | 1/1 | Go's tests | no row |
-| [`std/bufio`](#mod-bufio) | 1/1 | Go's tests | no row |
-| [`std/cbor`](#mod-cbor) | 1/1 | Go's tests | 1.001 to 2.934x |
-| [`std/charset`](#mod-charset) | 2/2 | Go's tests | no row |
-| [`std/cli`](#mod-cli) | 1/1 | Go's tests | no row |
-| [`std/compress`](#mod-compress) | 2/2 | Go's tests | 0.91 to 0.96x |
-| [`std/cookiejar`](#mod-cookiejar) | 1/1 | Go's tests | no row |
-| [`std/crc32`](#mod-crc32) | 1/1 | Go's tests | 0.37 to 0.96x |
-| [`std/crc64`](#mod-crc64) | 1/1 | Go's tests | 1.019x |
-| [`std/cron`](#mod-cron) | 1/1 | Go's tests | no row |
-| [`std/crypto`](#mod-crypto) | 18/18 | Go's tests | 1.12 to 1.2x |
-| [`std/csv`](#mod-csv) | 1/1 | Go's tests | 0.92 to 1.01x |
-| [`std/debug`](#mod-debug) | 1/1 | own tests | no row |
-| [`std/deque`](#mod-deque) | 1/1 | Go's tests | 0.13 to 0.17x |
-| [`std/dns`](#mod-dns) | 1/1 | own tests | 0.928x |
-| [`std/embed`](#mod-embed) | 1/1 | own tests | no row |
-| [`std/float16`](#mod-float16) | own domain | Go's tests | 1.041x |
-| [`std/fnv`](#mod-fnv) | 1/1 | Go's tests | 0.942x |
-| [`std/gguf`](#mod-gguf) | own domain | Go's tests | no row |
-| [`std/gif`](#mod-gif) | 1/1 | Go's tests | 0.909x |
-| [`std/grapheme`](#mod-grapheme) | own domain | own tests | no row |
-| [`std/grpc`](#mod-grpc) | 1/1 | Go's tests | no row |
-| [`std/grpchealth`](#mod-grpchealth) |  | own tests | no row |
-| [`std/grpcreflect`](#mod-grpcreflect) |  | own tests | no row |
-| [`std/heap`](#mod-heap) | 1/1 | Go's tests | 1.013x |
-| [`std/hpke`](#mod-hpke) | 1/1 | Go's tests | no row |
-| [`std/html`](#mod-html) | 1/1 | Go differential | 0.957x |
-| [`std/htmlent`](#mod-htmlent) | 1/1 | own tests | see notes |
-| [`std/htmlparse`](#mod-htmlparse) | 1/1 | Go's tests | no row |
-| [`std/htmltok`](#mod-htmltok) | 1/1 | Go's tests | 0.593x |
-| [`std/http`](#mod-http) | 7/7 | Go's tests | 0.943x |
-| [`std/httpproxy`](#mod-httpproxy) | 1/1 | Go's tests | no row |
-| [`std/idna`](#mod-idna) | 1/1 | Go's tests | 1.047x |
-| [`std/image`](#mod-image) | 4/4 | Go's tests | no row |
-| [`std/jpeg`](#mod-jpeg) | 1/1 | Go's tests | no row |
-| [`std/json`](#mod-json) | 1/1 | Go's tests | 0.33 to 0.49x instr. |
-| [`std/jsonrpc`](#mod-jsonrpc) | 1/1 | Go's tests | no row |
-| [`std/jwt`](#mod-jwt) | 1/1 | Go's tests | 1.028x |
-| [`std/log`](#mod-log) | 2/2 | own tests | 0.962x |
-| [`std/mail`](#mod-mail) | 1/1 | Go's tests | 0.45 to 1.15x |
-| [`std/metrics`](#mod-metrics) | 2/2 | Go's tests | 0.805x |
-| [`std/migrate`](#mod-migrate) | 1/1 | Go's tests | no row |
-| [`std/mime`](#mod-mime) | 2/2 | Go's tests | 0.925x |
-| [`std/mmap`](#mod-mmap) | own domain | Go's tests | 0.983x |
-| [`std/multipart`](#mod-multipart) | 1/1 | Go's tests | 1.15x instr. |
-| [`std/ndarray`](#mod-ndarray) | own domain | Go's tests | no row |
-| [`std/netip`](#mod-netip) | 2/2 | Go's tests | 0.996x |
-| [`std/norm`](#mod-norm) | 1/1 | Go's tests | 0.942x |
-| [`std/otlp`](#mod-otlp) | 1/1 | Go's tests | no row |
-| [`std/otp`](#mod-otp) | 1/1 | Go's tests | 0.928 to 1.272x |
-| [`std/path`](#mod-path) | 2/2 | Go's tests | 1.08 to 1.4x |
-| [`std/png`](#mod-png) | 1/1 | Go's tests | 0.94 to 1.04x |
-| [`std/proctree`](#mod-proctree) |  | Go's tests | 0.618x |
-| [`std/protobuf`](#mod-protobuf) | 1/1 | Go's tests | 0.49x |
-| [`std/protodesc`](#mod-protodesc) | 1/1 | Go's tests | no row |
-| [`std/protojson`](#mod-protojson) | 1/1 | Go's tests | no row |
-| [`std/protoparse`](#mod-protoparse) | 1/1 | Go's tests | no row |
-| [`std/prototext`](#mod-prototext) | 1/1 | Go's tests | no row |
-| [`std/protowire`](#mod-protowire) | 1/1 | Go's tests | see notes |
-| [`std/protowkt`](#mod-protowkt) | 1/1 | Go's tests | no row |
-| [`std/pty`](#mod-pty) |  | own tests | no row |
-| [`std/publicsuffix`](#mod-publicsuffix) | 1/1 | Go's tests | 0.77x |
-| [`std/quant`](#mod-quant) | own domain | Go's tests | 1.049x |
-| [`std/random`](#mod-random) | 1/1 | Go's tests | 0.787x |
-| [`std/rate`](#mod-rate) | 1/1 | Go's tests | 0.909x |
-| [`std/regexp`](#mod-regexp) | 2/2 | Go's tests | 0.987x |
-| [`std/region`](#mod-region) | own domain | Go's tests | no row |
-| [`std/safetensors`](#mod-safetensors) | own domain | Go's tests | no row |
-| [`std/simd`](#mod-simd) | own domain | Go's tests | 1.041x |
-| [`std/smtp`](#mod-smtp) | 1/1 | Go's tests | no row |
-| [`std/sql`](#mod-sql) | 4/4 | Go's tests | no row |
-| [`std/sqlite`](#mod-sqlite) | 1/1 | Go's tests | no row |
-| [`std/sse`](#mod-sse) | 1/1 | Go's tests | no row |
-| [`std/tabwriter`](#mod-tabwriter) | 1/1 | Go's tests | 0.873x |
-| [`std/task`](#mod-task) | 1/1 | own tests | no row |
-| [`std/template`](#mod-template) | 2/2 | Go's tests | 0.892 to 1.209x |
-| [`std/term`](#mod-term) | 1/1 | Go's tests | 1.027x |
-| [`std/testing`](#mod-testing) | 2/2 | own tests | no row |
-| [`std/textproto`](#mod-textproto) | 1/1 | Go's tests | 1.04x |
-| [`std/time`](#mod-time) | 1/1 | Go's tests | 1.9 to 3.7x |
-| [`std/timego`](#mod-timego) | 1/1 | Go's tests | 0.893x |
-| [`std/tls`](#mod-tls) | 1/1 | Go differential | see notes |
-| [`std/toml`](#mod-toml) | 1/1 | Go's tests | 0.483 to 1.135x |
-| [`std/trace`](#mod-trace) | 1/1 | own tests | no row |
-| [`std/udp`](#mod-udp) | 1/1 | own tests | no row |
-| [`std/ui`](#mod-ui) |  | Go's tests | no row |
-| [`std/uniclass`](#mod-uniclass) | 1/1 | Go differential | see notes |
-| [`std/url`](#mod-url) | 1/1 | Go's tests | no row |
-| [`std/uuid`](#mod-uuid) | 1/1 | Go's tests | no row |
-| [`std/websocket`](#mod-websocket) | 1/1 | own tests | 0.4 to 1.12x |
-| [`std/width`](#mod-width) | own domain | own tests | no row |
-| [`std/x509`](#mod-x509) | 2/2 | Go's tests | 0.98x |
-| [`std/xml`](#mod-xml) | 1/1 | Go's tests | 0.749x |
-| [`std/xmlcodec`](#mod-xmlcodec) | 1/1 | Go's tests | 0.57 to 1.13x |
-| [`std/yaml`](#mod-yaml) | 1/1 | Go's tests | no row |
-
-### Module notes
-
-One entry per module: its features against Go, its tests, its time against Go, and when it was added.
-
-#### `prelude` {#mod-prelude}
-
-Added go-compiler-final (2026-10-08).
-
-- Features: all 18 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/prelude)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/prelude/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-19, stress 2026-11-19, fuzz 2026-11-19.
-- Performance: worst case 1.019 of Go's wall over 107 cases of 13 twin directories (2026-11-19).
-
-#### `std/adler32` {#mod-adler32}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/adler32)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (32 cases from 1 table); a stress program checked against Go (`std/evidence/adler32/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-16, stress 2026-11-16, fuzz 2026-11-24.
-- Performance: worst case 0.969 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
-
-#### `std/amqp` {#mod-amqp}
-
-Added v0.41.0 (2026-11-05).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/amqp)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/amqp/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-12, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/amqptest` {#mod-amqptest}
-
-Added v0.41.0 (2026-11-05).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/amqptest/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-11-18, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/archive` {#mod-archive}
-
-Added v0.11.0 (2026-10-11).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/archive)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (65 cases from 2 tables); a stress program checked against Go (`std/evidence/archive/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: zip_writer 1.266, zip_open 0.93 of Go's wall (2026-11-04).
-
-#### `std/asn1` {#mod-asn1}
-
-Added v0.49.0 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/asn1)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (117 cases from 10 tables); a stress program checked against Go (`std/evidence/asn1/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/backoff` {#mod-backoff}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/backoff)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/backoff/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-01, stress 2026-12-01, fuzz 2026-12-06.
-- Performance: worst case 0.776 of Go's wall over 3 cases of 1 twin directories (2026-12-01).
-
-#### `std/base32` {#mod-base32}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/base32)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (53 cases from 3 tables); a stress program checked against Go (`std/evidence/base32/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-01, stress 2026-12-01, fuzz 2026-12-01.
-- Performance: worst case 0.702 of Go's wall over 3 cases of 1 twin directories (2026-12-01).
-
-#### `std/base64` {#mod-base64}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/base64)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (57 cases from 3 tables); a stress program checked against Go (`std/evidence/base64/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-01, stress 2026-12-01, fuzz 2026-12-06.
-- Performance: worst case 0.875 of Go's wall over 3 cases of 1 twin directories (2026-12-01).
-
-#### `std/bcrypt` {#mod-bcrypt}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/bcrypt)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (5 cases from 1 table); a stress program checked against Go (`std/evidence/bcrypt/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-11-17.
-- Performance: worst case 1.009 of Go's wall over 3 cases of 1 twin directories (2026-12-08).
-
-#### `std/big` {#mod-big}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/big)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (677 cases from 27 tables); a stress program checked against Go (`std/evidence/big/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-12.
-- Performance: mul 1.23, parse 0.49 of Go's wall (2026-11-03).
-
-#### `std/binary` {#mod-binary}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/binary)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (21 cases from 2 tables); a stress program checked against Go (`std/evidence/binary/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-09, fuzz 2026-12-09.
-- Performance: worst case 0.929 of Go's wall over 3 cases of 1 twin directories (2026-12-09).
-
-#### `std/brotli` {#mod-brotli}
-
-Added v0.53.0 (2026-11-15).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/brotli)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/brotli/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/bufio` {#mod-bufio}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/bufio)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (68 cases from 8 tables); a stress program checked against Go (`std/evidence/bufio/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/cbor` {#mod-cbor}
-
-Added v0.37.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/cbor)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (289 cases from 8 tables); a stress program checked against Go (`std/evidence/cbor/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: udecode 1.001, umarshal 2.934 of Go's wall (2026-11-06).
-
-#### `std/charset` {#mod-charset}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/charset)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (14 cases from 4 tables); a stress program checked against Go (`std/evidence/charset/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/cli` {#mod-cli}
-
-Added v0.11.0 (2026-10-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/cli)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (5 cases from 1 table); a stress program checked against Go (`std/evidence/cli/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/compress` {#mod-compress}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/compress)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (61 cases from 5 tables); a stress program checked against Go (`std/evidence/compress/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-12, review 2026-12-11.
-- Performance: gzip 0.96, gunzip 0.92, deflate 0.96, inflate 0.91 of Go's wall (2026-11-03).
-
-#### `std/cookiejar` {#mod-cookiejar}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/cookiejar)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (73 cases from 6 tables); a stress program checked against Go (`std/evidence/cookiejar/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/crc32` {#mod-crc32}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/crc32)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (31 cases from 1 table); a stress program checked against Go (`std/evidence/crc32/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: crc32 0.96, crc32c 0.37 of Go's wall (2026-11-03).
-
-#### `std/crc64` {#mod-crc64}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/crc64)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (32 cases from 1 table); a stress program checked against Go (`std/evidence/crc64/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-16, stress 2026-11-16, fuzz 2026-11-16.
-- Performance: worst case 1.019 of Go's wall over 4 cases of 1 twin directories (2026-11-15).
-
-#### `std/cron` {#mod-cron}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/cron)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (96 cases from 4 tables); a stress program checked against Go (`std/evidence/cron/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-09, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/crypto` {#mod-crypto}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 18 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/crypto)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (249 cases from 8 tables); a stress program checked against Go (`std/evidence/crypto/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-12, review 2026-12-12.
-- Performance: AES-GCM bulk loop 1.12, ChaCha20-Poly1305 1.2 of Go (2026-10-22).
-
-#### `std/csv` {#mod-csv}
-
-Added v0.11.0 (2026-10-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/csv)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (65 cases from 1 table); a stress program checked against Go (`std/evidence/csv/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10, review 2026-12-09.
-- Performance: parse 0.92, format 1.01 of Go's wall (2026-11-03).
-
-#### `std/debug` {#mod-debug}
-
-Added v0.25.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/debug/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-11-18, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/deque` {#mod-deque}
-
-Added v0.36.0 (2026-10-30).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/deque)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/deque/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-16, stress 2026-11-18, fuzz 2026-11-24.
-- Performance: queue and both-ends workloads 0.13 to 0.17 of Go's wall (2026-11-03).
-
-#### `std/dns` {#mod-dns}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/dns/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-01, fuzz 2026-12-11.
-- Performance: mx 0.928 of Go's wall (2026-11-03).
-
-#### `std/embed` {#mod-embed}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/embed/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/float16` {#mod-float16}
-
-Added v0.56.0 (2026-11-23).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/float16)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (456 cases from 2 tables); a stress program checked against Go (`std/evidence/float16/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-24, stress 2026-11-24, fuzz 2026-12-06, review 2026-11-24.
-- Performance: worst case 1.041 of Go's wall over 5 cases of 1 twin directories (2026-12-01).
-
-#### `std/fnv` {#mod-fnv}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/fnv)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (24 cases from 6 tables); a stress program checked against Go (`std/evidence/fnv/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-14, stress 2026-11-14, fuzz 2026-11-14, review 2026-11-14.
-- Performance: worst case 0.942 of Go's wall over 7 cases of 1 twin directories (2026-11-14).
-
-#### `std/gguf` {#mod-gguf}
-
-Added v0.56.0 (2026-11-23).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/gguf)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/gguf/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10, review 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/gif` {#mod-gif}
-
-Added v0.46.0 (2026-11-09).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/gif)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (3 cases from 1 table); a stress program checked against Go (`std/evidence/gif/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-11-16.
-- Performance: worst case 0.909 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
-
-#### `std/grapheme` {#mod-grapheme}
-
-Added v0.61.0 (2026-12-11).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/grapheme/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/grpc` {#mod-grpc}
-
-Added v0.43.0 (2026-11-06).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap (10 not planned by category, decision 0655 rule 8).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/grpc)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/grpc/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/grpchealth` {#mod-grpchealth}
-
-Added v0.54.0 (2026-11-17).
-
-- Features: feature audit: all 10 features tested, none open (decision 0691).
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/grpchealth/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/grpcreflect` {#mod-grpcreflect}
-
-Added v0.54.0 (2026-11-17).
-
-- Features: feature audit: 11 of 12 features tested, 1 done without a test (requests and responses read as protobuf-go reads them (merged repeated fields, UTF-8 checked) (no file internal/stdtest/grpcreflectfuzz_test.go)).
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/grpcreflect/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/heap` {#mod-heap}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/heap)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/heap/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-16, stress 2026-11-16, fuzz 2026-11-16.
-- Performance: worst case 1.013 of Go's wall over 4 cases of 1 twin directories (2026-12-01).
-
-#### `std/hpke` {#mod-hpke}
-
-Added v0.52.0 (2026-11-15).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/hpke)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/hpke/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/html` {#mod-html}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/std/evidence/html/gotests.md)): its own tests (`xo test --std-module`); Go's test tables run through Go and the module (11 cases from 1 table); a stress program checked against Go (`std/evidence/html/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-14, stress 2026-11-14, fuzz 2026-11-15, review 2026-11-14.
-- Performance: worst case 0.957 of Go's wall over 6 cases of 2 twin directories (2026-11-14).
-
-#### `std/htmlent` {#mod-htmlent}
-
-Added v0.44.0 (2026-11-07).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/htmlent/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-16, stress 2026-11-16, fuzz 2026-11-16.
-- Performance: the lowest of its users' marks (html, htmltok).
-
-#### `std/htmlparse` {#mod-htmlparse}
-
-Added v0.45.0 (2026-11-08).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/htmlparse)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (251 cases from 4 tables); a stress program checked against Go (`std/evidence/htmlparse/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-10, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/htmltok` {#mod-htmltok}
-
-Added v0.44.0 (2026-11-07).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/htmltok)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (248 cases from 3 tables); a stress program checked against Go (`std/evidence/htmltok/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-07, stress 2026-12-07, fuzz 2026-12-07.
-- Performance: worst case 0.593 of Go's wall over 3 cases of 1 twin directories (2026-12-01).
-
-#### `std/http` {#mod-http}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 7 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/http)): its own tests (`xo test --std-module`); Go's tests ported; a Go differential (HTTP/1 differential against Go); Go's test tables run through Go and the module (244 cases from 5 tables); a stress program checked against Go (`std/evidence/http/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-13, stress 2026-12-11, fuzz 2026-12-12, review 2026-12-13.
-- Performance: worst case 0.943 of Go's wall over 8 workload and backend figures (2026-12-13).
-
-#### `std/httpproxy` {#mod-httpproxy}
-
-Added v0.51.0 (2026-11-12).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/httpproxy)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (79 cases from 3 tables); a stress program checked against Go (`std/evidence/httpproxy/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-12, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/idna` {#mod-idna}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/idna)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (608 cases from 32 tables); a stress program checked against Go (`std/evidence/idna/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-11-15, fuzz 2026-11-16, review 2026-12-12.
-- Performance: worst case 1.047 of Go's wall over 8 cases of 1 twin directories (2026-11-15).
-
-#### `std/image` {#mod-image}
-
-Added v0.46.0 (2026-11-09).
-
-- Features: all 4 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/image)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/image/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/jpeg` {#mod-jpeg}
-
-Added v0.37.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/jpeg)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (26 cases from 3 tables); a stress program checked against Go (`std/evidence/jpeg/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10, review 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/json` {#mod-json}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/json)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (123 cases from 9 tables); a stress program checked against Go (`std/evidence/json/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-12, review 2026-12-11.
-- Performance: 0.33 to 0.49 of Go's instructions on native (2026-10-21).
-
-#### `std/jsonrpc` {#mod-jsonrpc}
-
-Added v0.49.1 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/jsonrpc)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/jsonrpc/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/jwt` {#mod-jwt}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/jwt)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (18 cases from 5 tables); a stress program checked against Go (`std/evidence/jwt/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-12, fuzz 2026-12-12.
-- Performance: worst case 1.028 of Go's wall over 6 cases of 1 twin directories (2026-12-12).
-
-#### `std/log` {#mod-log}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/log/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-12, fuzz 2026-12-12.
-- Performance: worst case 0.962 of Go's wall over 4 cases of 1 twin directories (2026-12-12).
-
-#### `std/mail` {#mod-mail}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/mail)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (131 cases from 6 tables); a stress program checked against Go (`std/evidence/mail/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: display 1.15, address 0.62, header block 0.45 of Go's wall (2026-11-03).
-
-#### `std/metrics` {#mod-metrics}
-
-Added v0.25.0 (2026-10-21).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/metrics)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/metrics/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: worst case 0.805 of Go's wall over 6 cases of 1 twin directories (2026-12-12).
-
-#### `std/migrate` {#mod-migrate}
-
-Added v0.52.0 (2026-11-15).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap (8 not planned by category, decision 0655 rule 8).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/migrate)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/migrate/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/mime` {#mod-mime}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/mime)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (54 cases from 3 tables); a stress program checked against Go (`std/evidence/mime/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-06, stress 2026-12-01, fuzz 2026-12-12.
-- Performance: worst case 0.925 of Go's wall over 7 cases of 1 twin directories (2026-12-01).
-
-#### `std/mmap` {#mod-mmap}
-
-Added v0.60.0 (2026-12-07).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/mmap)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/mmap/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-10, fuzz 2026-12-09.
-- Performance: worst case 0.983 of Go's wall over 4 cases of 1 twin directories (2026-12-12).
-
-#### `std/multipart` {#mod-multipart}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/multipart)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (17 cases from 2 tables); a stress program checked against Go (`std/evidence/multipart/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-19, stress 2026-11-17, fuzz 2026-11-17.
-- Performance: parse 1.15 of Go's instructions (2026-10-21).
-
-#### `std/ndarray` {#mod-ndarray}
-
-Added v0.60.0 (2026-12-07).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/ndarray)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/ndarray/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-09.
-- Performance: no committed row against Go.
-
-#### `std/netip` {#mod-netip}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/netip)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (135 cases from 11 tables); a stress program checked against Go (`std/evidence/netip/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-09, fuzz 2026-12-12.
-- Performance: worst case 0.996 of Go's wall over 7 cases of 1 twin directories (2026-12-12).
-
-#### `std/norm` {#mod-norm}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/norm)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (308 cases from 28 tables); a stress program checked against Go (`std/evidence/norm/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-15, stress 2026-11-15, fuzz 2026-11-15, review 2026-11-14.
-- Performance: worst case 0.942 of Go's wall over 5 cases of 1 twin directories (2026-11-15).
-
-#### `std/otlp` {#mod-otlp}
-
-Added v0.44.0 (2026-11-06).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/otlp)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/otlp/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/otp` {#mod-otp}
-
-Added v0.38.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/otp)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (56 cases from 4 tables); a stress program checked against Go (`std/evidence/otp/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-08.
-- Performance: sha1 1.105, sha256 1.272, sha512 0.928 of Go's wall (2026-11-03).
-
-#### `std/path` {#mod-path}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/path)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (170 cases from 8 tables); a stress program checked against Go (`std/evidence/path/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-08, stress 2026-12-08, fuzz 2026-12-08.
-- Performance: clean 1.08, join 1.13, parts 1.40 of Go's wall (2026-11-03).
-
-#### `std/png` {#mod-png}
-
-Added v0.37.0 (2026-11-03).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/png)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (44 cases from 3 tables); a stress program checked against Go (`std/evidence/png/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11, review 2026-12-08.
-- Performance: decode 1.04, encode 0.94 of Go's wall (2026-11-03).
-
-#### `std/proctree` {#mod-proctree}
-
-Added v0.58.0 (2026-12-03).
-
-- Features: feature audit: 5 of 11 features tested, 6 done without a test (kill: the child and the background grandchild it started both end (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), kill after the root's wait is no error (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), pids: the root and its grandchild (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), list: this program, sorted by pid; descendants: the child and grandchild, not the pid itself (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), 2 more).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/proctree)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/proctree/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-05, fuzz 2026-12-11.
-- Performance: worst case 0.618 of Go's wall over 4 cases of 1 twin directories (2026-12-12).
-
-#### `std/protobuf` {#mod-protobuf}
-
-Added v0.42.0 (2026-11-06).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/protobuf)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (13 cases from 1 table); a stress program checked against Go (`std/evidence/protobuf/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-11-17.
-- Performance: worst case 0.490 of Go's wall over 3 cases of 1 twin directories (2026-12-01).
-
-#### `std/protodesc` {#mod-protodesc}
-
-Added v0.44.0 (2026-11-07).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/protodesc)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/protodesc/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-09, fuzz 2026-12-09.
-- Performance: no committed row against Go.
-
-#### `std/protojson` {#mod-protojson}
-
-Added v0.44.0 (2026-11-07).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/protojson)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/protojson/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/protoparse` {#mod-protoparse}
-
-Added v0.42.0 (2026-11-06).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap (2 not planned by category, decision 0655 rule 8).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/protoparse)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/protoparse/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/prototext` {#mod-prototext}
-
-Added v0.53.0 (2026-11-16).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/prototext)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/prototext/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-08.
-- Performance: no committed row against Go.
-
-#### `std/protowire` {#mod-protowire}
-
-Added v0.49.0 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/protowire)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/protowire/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-08, stress 2026-12-08, fuzz 2026-12-08.
-- Performance: the lowest of its users' marks (protodesc, protojson, protowkt).
-
-#### `std/protowkt` {#mod-protowkt}
-
-Added v0.44.0 (2026-11-07).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/protowkt)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/protowkt/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-10, fuzz 2026-12-08.
-- Performance: no committed row against Go.
-
-#### `std/pty` {#mod-pty}
-
-Added v0.56.0 (2026-11-22).
-
-- Features: feature audit: 18 of 21 features tested, 3 done without a test (close from another task ends a waiting read (creack TestReadClose) (no file std/rt/pty_late_test.go), output written before the first read survives the child's exit (FreeBSD revoke) (no file std/rt/pty_late_test.go), Windows: a ConPTY on both backends (empty slave path, size as set, set_raw a no-op) (no file std/rt/pty_windows_test.go)).
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/pty/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-10, fuzz 2026-12-10.
-- Performance: no committed row against Go.
-
-#### `std/publicsuffix` {#mod-publicsuffix}
-
-Added v0.51.0 (2026-11-12).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/publicsuffix)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (139 cases from 2 tables); a stress program checked against Go (`std/evidence/publicsuffix/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-11-16.
-- Performance: worst case 0.770 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
-
-#### `std/quant` {#mod-quant}
-
-Added v0.60.0 (2026-12-07).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/quant)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/quant/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-09, fuzz 2026-12-12.
-- Performance: worst case 1.049 of Go's wall over 5 cases of 1 twin directories (2026-12-12).
-
-#### `std/random` {#mod-random}
-
-Added v0.49.1 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/random)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (372 cases from 1 table); a stress program checked against Go (`std/evidence/random/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-01, stress 2026-12-01, fuzz 2026-12-01.
-- Performance: worst case 0.787 of Go's wall over 6 cases of 1 twin directories (2026-12-02).
-
-#### `std/rate` {#mod-rate}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/rate)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (12 cases from 1 table); a stress program checked against Go (`std/evidence/rate/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-19, stress 2026-12-06, fuzz 2026-12-06.
-- Performance: worst case 0.909 of Go's wall over 2 cases of 1 twin directories (2026-12-01).
-
-#### `std/regexp` {#mod-regexp}
-
-Added v0.11.0 (2026-10-11).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/regexp)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (203 cases from 6 tables); a stress program checked against Go (`std/evidence/regexp/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-10, fuzz 2026-12-12.
-- Performance: worst case 0.987 of Go's wall over 6 cases of 1 twin directories (2026-12-12).
-
-#### `std/region` {#mod-region}
-
-Added v0.56.0 (2026-11-23).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/region)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/region/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-10, fuzz 2026-12-12, review 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/safetensors` {#mod-safetensors}
-
-Added v0.56.0 (2026-11-23).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/safetensors)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/safetensors/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-08, stress 2026-12-08, fuzz 2026-12-08, review 2026-12-08.
-- Performance: no committed row against Go.
-
-#### `std/simd` {#mod-simd}
-
-Added v0.60.0 (2026-12-07).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/simd)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/simd/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-09, fuzz 2026-12-09.
-- Performance: worst case 1.041 of Go's wall over 32 cases of 2 twin directories (2026-12-12).
-
-#### `std/smtp` {#mod-smtp}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/smtp)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/smtp/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-11-23.
-- Performance: no committed row against Go.
-
-#### `std/sql` {#mod-sql}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 4 mapped Go rows done, no open stdaudit gap (207 not planned by category, decision 0655 rule 8).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/sql)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/sql/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-11-17, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/sqlite` {#mod-sqlite}
-
-Added v0.42.0 (2026-11-06).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap (31 not planned by category, decision 0655 rule 8).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/sqlite)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/sqlite/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-11-18, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/sse` {#mod-sse}
-
-Added v0.49.1 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/sse)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/sse/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-11-18, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/tabwriter` {#mod-tabwriter}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/tabwriter)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (45 cases from 1 table); a stress program checked against Go (`std/evidence/tabwriter/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-12-06.
-- Performance: worst case 0.873 of Go's wall over 3 cases of 1 twin directories (2026-11-17).
-
-#### `std/task` {#mod-task}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/task/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-01, stress 2026-12-01, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/template` {#mod-template}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/template)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (600 cases from 4 tables); a stress program checked against Go (`std/evidence/template/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-08, fuzz 2026-12-12.
-- Performance: parse 0.892, render 1.209 of Go's wall (2026-11-04).
-
-#### `std/term` {#mod-term}
-
-Added v0.11.0 (2026-10-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/term)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/term/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-06, fuzz 2026-12-12.
-- Performance: worst case 1.027 of Go's wall over 7 cases of 2 twin directories (2026-12-11).
-
-#### `std/testing` {#mod-testing}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/testing/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-13, stress 2026-11-19, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/textproto` {#mod-textproto}
-
-Added v0.49.0 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/textproto)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (18 cases from 2 tables); a stress program checked against Go (`std/evidence/textproto/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-11-17, stress 2026-11-17, fuzz 2026-11-17.
-- Performance: worst case 1.040 of Go's wall over 4 cases of 1 twin directories (2026-11-17).
-
-#### `std/time` {#mod-time}
-
-Added v0.7.0 (2026-10-08).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/time)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (19 cases from 1 table); a stress program checked against Go (`std/evidence/time/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-09, fuzz 2026-12-12, review 2026-12-09.
-- Performance: format 3.7 and parse 3.6 of Go's wall with string layouts (5.4 and 4.7 before the one-scan format and parse), 2.03 and 1.90 with a const Layout; civil 0.46 (2026-11-03).
-
-#### `std/timego` {#mod-timego}
-
-Added v0.43.0 (2026-11-06).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/timego)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (192 cases from 8 tables); a stress program checked against Go (`std/evidence/timego/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-08, stress 2026-12-08, fuzz 2026-12-08.
-- Performance: worst case 0.893 of Go's wall over 3 cases of 1 twin directories (2026-12-08).
-
-#### `std/tls` {#mod-tls}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/llvm/tls13_diff_test.go)): its own tests (`xo test --std-module`); a Go differential (TLS 1.3 client and server differential against Go); a stress program checked against Go (`std/evidence/tls/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-13, stress 2026-12-12, fuzz 2026-12-13, review 2026-12-13.
-- Performance: HTTP/2 14 us a request against Go's 32; handshakes mixed (2026-10-21).
-
-#### `std/toml` {#mod-toml}
-
-Added v0.11.0 (2026-10-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/toml)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (316 cases from 15 tables); a stress program checked against Go (`std/evidence/toml/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-10, fuzz 2026-12-09.
-- Performance: decode 1.135, encode 0.483 of Go's wall (2026-11-04).
-
-#### `std/trace` {#mod-trace}
-
-Added v0.25.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/trace/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-11-17, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/udp` {#mod-udp}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/udp/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-11-17, fuzz 2026-11-18.
-- Performance: no committed row against Go.
-
-#### `std/ui` {#mod-ui}
-
-Added v0.52.0 (2026-11-15).
-
-- Features: feature audit: all 85 features tested, none open (decision 0691).
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/ui)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/ui/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-11-20, fuzz 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/uniclass` {#mod-uniclass}
-
-Added v0.49.0 (2026-11-11).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/std/evidence/uniclass/gotests.md)): its own tests (`xo test --std-module`); Go's test tables run through Go and the module (74 cases from 2 tables); a stress program checked against Go (`std/evidence/uniclass/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-06, stress 2026-12-01, fuzz 2026-12-06.
-- Performance: the lowest of its users' marks (regexp).
-
-#### `std/url` {#mod-url}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/url)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (307 cases from 10 tables); a stress program checked against Go (`std/evidence/url/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-09, fuzz 2026-12-12, review 2026-12-01.
-- Performance: no committed row against Go.
-
-#### `std/uuid` {#mod-uuid}
-
-Added v0.23.0 (2026-10-20).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/uuid)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (105 cases from 3 tables); a stress program checked against Go (`std/evidence/uuid/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-08, stress 2026-12-08, fuzz 2026-12-12, review 2026-12-12.
-- Performance: no committed row against Go.
-
-#### `std/websocket` {#mod-websocket}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/websocket/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-11-19, fuzz 2026-12-12.
-- Performance: small messages 1.12, big 0.40, dial 0.77 of Go's wall (2026-11-03).
-
-#### `std/width` {#mod-width}
-
-Added v0.61.0 (2026-12-11).
-
-- Features: no Go package maps to it; no feature audit yet (decision 0691).
-- Tests: its own tests (`xo test --std-module`); a stress program checked against Go (`std/evidence/width/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-11, stress 2026-12-11, fuzz 2026-12-11.
-- Performance: no committed row against Go.
-
-#### `std/x509` {#mod-x509}
-
-Added v0.35.0 (2026-10-29).
-
-- Features: all 2 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/x509)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (37 cases from 3 tables); a stress program checked against Go (`std/evidence/x509/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-12, stress 2026-12-12, fuzz 2026-12-12, review 2026-12-12.
-- Performance: parse, verify, create and CRL at most 0.98 of Go's wall (2026-11-03).
-
-#### `std/xml` {#mod-xml}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/xml)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (150 cases from 16 tables); a stress program checked against Go (`std/evidence/xml/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-07, stress 2026-12-07, fuzz 2026-12-07.
-- Performance: worst case 0.749 of Go's wall over 5 cases of 1 twin directories (2026-12-01).
-
-#### `std/xmlcodec` {#mod-xmlcodec}
-
-Added v0.24.0 (2026-10-21).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/xmlcodec)): its own tests (`xo test --std-module`); Go's tests ported; a stress program checked against Go (`std/evidence/xmlcodec/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-08, stress 2026-12-08, fuzz 2026-12-12.
-- Performance: encode 0.57, decode 1.13 of Go's wall (2026-11-03).
-
-#### `std/yaml` {#mod-yaml}
-
-Added v0.40.0 (2026-11-05).
-
-- Features: all 1 mapped Go rows done, no open stdaudit gap.
-- Tests ([files](https://github.com/xo-lang/xo/blob/main/internal/stdtest/testdata/corpus/yaml)): its own tests (`xo test --std-module`); Go's tests ported; Go's test tables run through Go and the module (532 cases from 7 tables); a stress program checked against Go (`std/evidence/yaml/stress`), run by hand. Earlier evidence runs, kept as history: race 2026-12-09, stress 2026-12-10, fuzz 2026-12-08.
-- Performance: no committed row against Go.
+Status is the module's features against Go: **Proven** when every Go package it covers is done and the field audit has no open gap, else **Solid**. Times are multiples of Go's time (lower is faster). Added is the first release with the module. The test marks are explained [above](#how-std-is-tested).
+
+| Module | Status | Go packages | Open gaps | Tests | Time vs Go | Added |
+|---|---|---|---|---|---|---|
+| {{< anchor "mod-prelude" >}}`prelude` | Solid | strings, bytes, strconv, unicode, unicode/utf8, encoding/base64 and [17 more](#note-prelude) | [31](#gaps-prelude) | own, Go ported, race, stress, fuzz (2026-12-14) | 0.91 to 1.62x | go-compiler-final |
+| {{< anchor "mod-adler32" >}}`std/adler32` | Proven | hash/adler32 | 0 | own, Go ported, Go tables 32, race, stress, fuzz | 0.969x | 0.38.0 |
+| {{< anchor "mod-amqp" >}}`std/amqp` | Proven | github.com/Azure/go-amqp | 0 | own, Go ported, race (2026-12-12), stress, fuzz (2026-12-12) | no row | 0.41.0 |
+| {{< anchor "mod-amqptest" >}}`std/amqptest` | Proven | amqptest | 0 | own, race, stress, fuzz | no row | 0.41.0 |
+| {{< anchor "mod-archive" >}}`std/archive` | Solid | compress/gzip, compress/flate, archive/tar, archive/zip | [9](#gaps-archive) | own, Go ported, Go tables 65, race, stress, fuzz | 0.93 to 1.266x | 0.11.0 |
+| {{< anchor "mod-asn1" >}}`std/asn1` | Proven | encoding/asn1 | 0 | own, Go ported, Go tables 117, race, stress, fuzz | no row | 0.49.0 |
+| {{< anchor "mod-backoff" >}}`std/backoff` | Proven | github.com/cenkalti/backoff/v4 | 0 | own, Go ported, race, stress, fuzz | 0.776x | 0.35.0 |
+| {{< anchor "mod-base32" >}}`std/base32` | Proven | encoding/base32 | 0 | own, Go ported, Go tables 53, race, stress, fuzz | 0.702x | 0.23.0 |
+| {{< anchor "mod-base64" >}}`std/base64` | Proven | encoding/base64 | 0 | own, Go ported, Go tables 57, race, stress, fuzz | 0.849x | 0.23.0 |
+| {{< anchor "mod-bcrypt" >}}`std/bcrypt` | Proven | golang.org/x/crypto/bcrypt | 0 | own, Go ported, Go tables 5, race, stress, fuzz | 1.009x | 0.38.0 |
+| {{< anchor "mod-big" >}}`std/big` | Proven | math/big, crypto/rand | 0 | own, Go ported, Go tables 677, race, stress, fuzz | 0.49 to 1.23x | 0.24.0 |
+| {{< anchor "mod-binary" >}}`std/binary` | Proven | encoding/binary | 0 | own, Go ported, Go tables 21, race, stress, fuzz | 0.929x | 0.23.0 |
+| {{< anchor "mod-brotli" >}}`std/brotli` | Proven | github.com/andybalholm/brotli | 0 | own, Go ported, race, stress, fuzz | no row | 0.53.0 |
+| {{< anchor "mod-bufio" >}}`std/bufio` | Proven | bufio | 0 | own, Go ported, Go tables 68, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-cbor" >}}`std/cbor` | Solid | github.com/fxamacker/cbor/v2 | [8](#gaps-cbor) | own, Go ported, Go tables 289, race, stress, fuzz | 1.001 to 2.934x | 0.37.0 |
+| {{< anchor "mod-charset" >}}`std/charset` | Proven | unicode/utf16, x/text encoding/unicode, charmap | 0 | own, Go ported, Go tables 14, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-cli" >}}`std/cli` | Proven | flag | 0 | own, Go ported, Go tables 5, race, stress, fuzz | no row | 0.11.0 |
+| {{< anchor "mod-compress" >}}`std/compress` | Proven | compress/gzip, compress/flate, compress/zlib | 0 | own, Go ported, Go tables 61, race, stress, fuzz, review | 0.91 to 0.96x | 0.24.0 |
+| {{< anchor "mod-cookiejar" >}}`std/cookiejar` | Proven | net/http/cookiejar | 0 | own, Go ported, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-crc32" >}}`std/crc32` | Proven | hash/crc32 | 0 | own, Go ported, Go tables 31, race, stress, fuzz | 0.37 to 0.96x | 0.35.0 |
+| {{< anchor "mod-crc64" >}}`std/crc64` | Proven | hash/crc64 | 0 | own, Go ported, Go tables 32, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-cron" >}}`std/cron` | Proven | github.com/robfig/cron/v3 | 0 | own, Go ported, Go tables 96, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-crypto" >}}`std/crypto` | Proven | encoding/pem, hash, crypto/sha256, crypto/hmac, crypto/sha1, crypto/sha512 and [20 more](#note-crypto) | 0 | own, Go ported, Go tables 249, race, stress, fuzz, review | 1.12 to 1.2x | 0.7.0 |
+| {{< anchor "mod-csv" >}}`std/csv` | Proven | encoding/csv | 0 | own, Go ported, Go tables 65, race, stress, fuzz, review | 0.92 to 1.01x | 0.11.0 |
+| {{< anchor "mod-debug" >}}`std/debug` | Proven | net/http/pprof | 0 | own, race, stress, fuzz | no row | 0.25.0 |
+| {{< anchor "mod-deque" >}}`std/deque` | Proven | deque | 0 | own, Go ported, race, stress, fuzz | 0.13 to 0.17x | 0.36.0 |
+| {{< anchor "mod-dns" >}}`std/dns` | Proven | net | 0 | own, race, stress, fuzz | 0.928x | 0.35.0 |
+| {{< anchor "mod-embed" >}}`std/embed` | Proven | embed | 0 | own, race, stress, fuzz | no row | 0.24.0 |
+| {{< anchor "mod-float16" >}}`std/float16` | Solid | none | [11](#gaps-float16) | own, Go ported, Go tables 456, race, stress, fuzz, review | 0.927x | 0.56.0 |
+| {{< anchor "mod-fnv" >}}`std/fnv` | Proven | hash/fnv | 0 | own, Go ported, Go tables 24, race, stress, fuzz, review | 0.942x | 0.35.0 |
+| {{< anchor "mod-gguf" >}}`std/gguf` | Solid | none | 0 | own, Go ported, race, stress, fuzz, review | no row | 0.56.0 |
+| {{< anchor "mod-gif" >}}`std/gif` | Proven | image/gif | 0 | own, Go ported, Go tables 3, race, stress, fuzz | 0.909x | 0.46.0 |
+| {{< anchor "mod-grapheme" >}}`std/grapheme` | Solid | none | 0 | own, race, stress, fuzz | no row | 0.61.0 |
+| {{< anchor "mod-grpc" >}}`std/grpc` | Proven | google.golang.org/grpc, google.golang.org/grpc/codes, google.golang.org/grpc/status, google.golang.org/grpc/metadata, google.golang.org/grpc/health, google.golang.org/grpc/keepalive and [1 more](#note-grpc) | 0 | own, Go ported, race, stress, fuzz | 0.975x | 0.43.0 |
+| {{< anchor "mod-grpchealth" >}}`std/grpchealth` | Proven | none | 0 | own, race, stress, fuzz | no row | 0.54.0 |
+| {{< anchor "mod-grpcreflect" >}}`std/grpcreflect` | Solid | none | 0 | own, race, stress, fuzz | no row | 0.54.0 |
+| {{< anchor "mod-heap" >}}`std/heap` | Proven | container/heap | 0 | own, Go ported, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-hpke" >}}`std/hpke` | Proven | crypto/hpke | 0 | own, Go ported, race, stress, fuzz | no row | 0.52.0 |
+| {{< anchor "mod-html" >}}`std/html` | Proven | html | 0 | own, Go tables 11, race, stress, fuzz, review | 0.957x | 0.35.0 |
+| {{< anchor "mod-htmlent" >}}`std/htmlent` | Proven | html | 0 | own, race, stress, fuzz | see notes | 0.44.0 |
+| {{< anchor "mod-htmlparse" >}}`std/htmlparse` | Proven | x/net/*, Render) | 0 | own, Go ported, Go tables 251, race, stress, fuzz | no row | 0.45.0 |
+| {{< anchor "mod-htmltok" >}}`std/htmltok` | Proven | x/net/* | 0 | own, Go ported, Go tables 248, race, stress, fuzz | 0.593x | 0.44.0 |
+| {{< anchor "mod-http" >}}`std/http` | Solid | crypto/tls, net/url, net/http, net/http/httputil, net/http/httptrace, golang.org/x/net/http2 and [2 more](#note-http) | [2](#gaps-http) | own, Go ported, Go diff, race (2026-12-13), stress, fuzz (2026-12-15), review (2026-12-15) | see notes | 0.7.0 |
+| {{< anchor "mod-httpproxy" >}}`std/httpproxy` | Proven | golang.org/x/net/http/httpproxy | 0 | own, Go ported, race, stress, fuzz | no row | 0.51.0 |
+| {{< anchor "mod-idna" >}}`std/idna` | Proven | x/net idna | 0 | own, Go ported, Go tables 608, race, stress, fuzz, review | 0.828x | 0.38.0 |
+| {{< anchor "mod-image" >}}`std/image` | Proven | image, image/color, image/color/palette, image/draw | 0 | own, Go ported, race, stress, fuzz | no row | 0.46.0 |
+| {{< anchor "mod-jpeg" >}}`std/jpeg` | Proven | image/jpeg | 0 | own, Go ported, Go tables 26, race, stress, fuzz, review | no row | 0.37.0 |
+| {{< anchor "mod-json" >}}`std/json` | Proven | encoding/json | 0 | own, Go ported, Go tables 123, race, stress, fuzz, review | 0.33 to 0.49x instr. | 0.7.0 |
+| {{< anchor "mod-jsonrpc" >}}`std/jsonrpc` | Proven | github.com/modelcontextprotocol/go-sdk/jsonrpc | 0 | own, Go ported, race, stress, fuzz | no row | 0.49.1 |
+| {{< anchor "mod-jwt" >}}`std/jwt` | Proven | github.com/golang-jwt/jwt/v5 | 0 | own, Go ported, Go tables 18, race, stress, fuzz | no row | 0.38.0 |
+| {{< anchor "mod-log" >}}`std/log` | Proven | log, log/slog | 0 | own, race, stress, fuzz | 0.97x | 0.7.0 |
+| {{< anchor "mod-mail" >}}`std/mail` | Proven | net/mail | 0 | own, Go ported, Go tables 131, race, stress, fuzz | 0.45 to 1.15x | 0.23.0 |
+| {{< anchor "mod-metrics" >}}`std/metrics` | Solid | expvar, github.com/prometheus/client_golang/prometheus, github.com/prometheus/client_golang/prometheus/promhttp | [10](#gaps-metrics) | own, Go ported, race, stress, fuzz | 0.805x | 0.25.0 |
+| {{< anchor "mod-migrate" >}}`std/migrate` | Proven | github.com/pressly/goose/v3 | 0 | own, Go ported, race, stress, fuzz | no row | 0.52.0 |
+| {{< anchor "mod-mime" >}}`std/mime` | Proven | mime, mime/quotedprintable | 0 | own, Go ported, Go tables 54, race, stress, fuzz | 0.925x | 0.23.0 |
+| {{< anchor "mod-mmap" >}}`std/mmap` | Solid | none | 0 | own, Go ported, race, stress, fuzz | no row | 0.60.0 |
+| {{< anchor "mod-multipart" >}}`std/multipart` | Proven | mime/multipart | 0 | own, Go ported, Go tables 17, race, stress, fuzz | 1.15x instr. | 0.23.0 |
+| {{< anchor "mod-ndarray" >}}`std/ndarray` | Solid | none | 0 | own, Go ported, race, stress, fuzz | 0.977x | 0.60.0 |
+| {{< anchor "mod-netip" >}}`std/netip` | Proven | net, net/netip | 0 | own, Go ported, Go tables 135, race, stress, fuzz | 0.992x | 0.23.0 |
+| {{< anchor "mod-norm" >}}`std/norm` | Proven | x/text unicode/norm | 0 | own, Go ported, race (2026-11-15), stress, fuzz (2026-11-15), review (2026-11-14) | no row | 0.38.0 |
+| {{< anchor "mod-otlp" >}}`std/otlp` | Proven | go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp | 0 | own, Go ported, race, stress, fuzz | no row | 0.44.0 |
+| {{< anchor "mod-otp" >}}`std/otp` | Proven | github.com/pquerna/otp, github.com/pquerna/otp/totp, github.com/pquerna/otp/hotp | 0 | own, Go ported, Go tables 56, race, stress, fuzz | 0.928 to 1.272x | 0.38.0 |
+| {{< anchor "mod-path" >}}`std/path` | Proven | path, path/filepath | 0 | own, Go ported, Go tables 170, race, stress, fuzz | 1.08 to 1.4x | 0.7.0 |
+| {{< anchor "mod-png" >}}`std/png` | Proven | image/png | 0 | own, Go ported, Go tables 44, race, stress, fuzz, review | 0.94 to 1.04x | 0.37.0 |
+| {{< anchor "mod-proctree" >}}`std/proctree` | Solid | none | 0 | own, Go ported, race, stress, fuzz | 0.618x | 0.58.0 |
+| {{< anchor "mod-protobuf" >}}`std/protobuf` | Proven | google.golang.org/protobuf/proto, google.golang.org/protobuf/encoding/protowire, google.golang.org/protobuf/encoding/protojson, google.golang.org/protobuf/encoding/prototext, google.golang.org/protobuf/types/known/timestamppb, google.golang.org/protobuf/types/known/durationpb and [5 more](#note-protobuf) | 0 | own, Go ported, Go tables 13, race, stress, fuzz | 0.49x | 0.42.0 |
+| {{< anchor "mod-protodesc" >}}`std/protodesc` | Proven | protobuf descriptors | 0 | own, Go ported, race (2026-12-11), stress, fuzz (2026-12-09) | no row | 0.44.0 |
+| {{< anchor "mod-protojson" >}}`std/protojson` | Proven | protobuf JSON | 0 | own, Go ported, race, stress, fuzz | no row | 0.44.0 |
+| {{< anchor "mod-protoparse" >}}`std/protoparse` | Proven | github.com/bufbuild/protocompile | 0 | own, Go ported, race (2026-12-11), stress, fuzz (2026-12-11) | no row | 0.42.0 |
+| {{< anchor "mod-prototext" >}}`std/prototext` | Proven | protobuf text format | 0 | own, Go ported, race, stress, fuzz | no row | 0.53.0 |
+| {{< anchor "mod-protowire" >}}`std/protowire` | Proven | google.golang.org/protobuf/encoding/protowire | 0 | own, Go ported, race, stress, fuzz | see notes | 0.49.0 |
+| {{< anchor "mod-protowkt" >}}`std/protowkt` | Proven | protobuf well known types | 0 | own, Go ported, race, stress, fuzz | no row | 0.44.0 |
+| {{< anchor "mod-pty" >}}`std/pty` | Solid | none | 0 | own, race, stress, fuzz | no row | 0.56.0 |
+| {{< anchor "mod-publicsuffix" >}}`std/publicsuffix` | Proven | golang.org/x/net/publicsuffix | 0 | own, Go ported, Go tables 139, race, stress, fuzz | 0.77x | 0.51.0 |
+| {{< anchor "mod-quant" >}}`std/quant` | Solid | none | 0 | own, Go ported, race, stress, fuzz | no row | 0.60.0 |
+| {{< anchor "mod-random" >}}`std/random` | Proven | math/rand, math/rand/v2 | 0 | own, Go ported, Go tables 372, race, stress, fuzz | 0.787x | 0.49.1 |
+| {{< anchor "mod-rate" >}}`std/rate` | Proven | golang.org/x/time/rate | 0 | own, Go ported, Go tables 12, race, stress, fuzz | 0.909x | 0.35.0 |
+| {{< anchor "mod-regexp" >}}`std/regexp` | Proven | unicode, regexp, regexp/syntax | 0 | own, Go ported, Go tables 203, race, stress, fuzz | 0.933x | 0.11.0 |
+| {{< anchor "mod-region" >}}`std/region` | Solid | none | 0 | own, Go ported, race, stress, fuzz, review | no row | 0.56.0 |
+| {{< anchor "mod-safetensors" >}}`std/safetensors` | Solid | none | 0 | own, Go ported, race, stress, fuzz, review | no row | 0.56.0 |
+| {{< anchor "mod-simd" >}}`std/simd` | Solid | none | 0 | own, Go ported, race, stress, fuzz | 0.969x | 0.60.0 |
+| {{< anchor "mod-smtp" >}}`std/smtp` | Proven | net/smtp | 0 | own, Go ported, race, stress, fuzz | no row | 0.24.0 |
+| {{< anchor "mod-sql" >}}`std/sql` | Solid | database/sql, database/sql/driver, github.com/jackc/pgx/v5, github.com/jackc/pgx/v5/pgconn, github.com/jackc/pgx/v5/pgtype, github.com/jackc/pgx/v5/pgxpool and [1 more](#note-sql) | [20](#gaps-sql) | own, Go ported, race, stress, fuzz (2026-12-12) | no row | 0.7.0 |
+| {{< anchor "mod-sqlite" >}}`std/sqlite` | Solid | github.com/mattn/go-sqlite3 | [1](#gaps-sqlite) | own, Go ported, race, stress, fuzz | no row | 0.42.0 |
+| {{< anchor "mod-sse" >}}`std/sse` | Proven | sse | 0 | own, Go ported, race, stress, fuzz | no row | 0.49.1 |
+| {{< anchor "mod-tabwriter" >}}`std/tabwriter` | Proven | text/tabwriter | 0 | own, Go ported, Go tables 45, race, stress, fuzz | 0.873x | 0.35.0 |
+| {{< anchor "mod-task" >}}`std/task` | Proven | sync, sync/atomic | 0 | own, race, stress, fuzz | no row | 0.7.0 |
+| {{< anchor "mod-template" >}}`std/template` | Proven | html/template, text/template | 0 | own, Go ported, Go tables 600, race, stress, fuzz | 0.892 to 1.209x | 0.24.0 |
+| {{< anchor "mod-term" >}}`std/term` | Proven | golang.org/x/term | 0 | own, Go ported, race, stress, fuzz | no row | 0.11.0 |
+| {{< anchor "mod-testing" >}}`std/testing` | Proven | net/http/httptest, testing | 0 | own, race, stress, fuzz (2026-12-14) | no row | 0.7.0 |
+| {{< anchor "mod-textproto" >}}`std/textproto` | Proven | net/textproto | 0 | own, Go ported, Go tables 18, race, stress, fuzz | 0.738x | 0.49.0 |
+| {{< anchor "mod-time" >}}`std/time` | Proven | time | 0 | own, Go ported, Go tables 19, race, stress, fuzz, review | 1.9 to 3.7x | 0.7.0 |
+| {{< anchor "mod-timego" >}}`std/timego` | Proven | time | 0 | own, Go ported, Go tables 192, race, stress, fuzz | 0.893x | 0.43.0 |
+| {{< anchor "mod-tls" >}}`std/tls` | Proven | crypto/tls | 0 | own, Go diff, race (2026-12-15), stress, fuzz (2026-12-14), review (2026-12-15) | see notes | 0.23.0 |
+| {{< anchor "mod-toml" >}}`std/toml` | Proven | github.com/pelletier/go-toml/v2 | 0 | own, Go ported, Go tables 316, race, stress, fuzz | 0.483 to 1.135x | 0.11.0 |
+| {{< anchor "mod-trace" >}}`std/trace` | Proven | log/slog | 0 | own, race, stress, fuzz | no row | 0.25.0 |
+| {{< anchor "mod-udp" >}}`std/udp` | Proven | net | 0 | own, race, stress, fuzz | no row | 0.35.0 |
+| {{< anchor "mod-ui" >}}`std/ui` | Proven | none | 0 | own, Go ported, race, stress, fuzz | no row | 0.52.0 |
+| {{< anchor "mod-uniclass" >}}`std/uniclass` | Proven | unicode | 0 | own, Go tables 74, race, stress, fuzz | see notes | 0.49.0 |
+| {{< anchor "mod-url" >}}`std/url` | Proven | net/url | 0 | own, Go ported, Go tables 307, race, stress, fuzz, review | no row | 0.23.0 |
+| {{< anchor "mod-uuid" >}}`std/uuid` | Proven | github.com/google/uuid | 0 | own, Go ported, Go tables 105, race, stress, fuzz, review | no row | 0.23.0 |
+| {{< anchor "mod-websocket" >}}`std/websocket` | Proven | github.com/gorilla/websocket | 0 | own, race, stress, fuzz (2026-12-12) | 0.4 to 1.12x | 0.24.0 |
+| {{< anchor "mod-width" >}}`std/width` | Solid | none | 0 | own, race, stress, fuzz | no row | 0.61.0 |
+| {{< anchor "mod-x509" >}}`std/x509` | Solid | crypto/x509, crypto/x509/pkix, golang.org/x/crypto/pkcs12 | [1](#gaps-x509) | own, Go ported, race, stress, fuzz (2026-12-12), review (2026-12-15) | 0.98x | 0.35.0 |
+| {{< anchor "mod-xml" >}}`std/xml` | Solid | encoding/xml | [1](#gaps-xml) | own, Go ported, Go tables 150, race, stress, fuzz | 0.749x | 0.24.0 |
+| {{< anchor "mod-xmlcodec" >}}`std/xmlcodec` | Proven | encoding/xml | 0 | own, Go ported, race, stress, fuzz | 0.57 to 1.13x | 0.24.0 |
+| {{< anchor "mod-yaml" >}}`std/yaml` | Proven | gopkg.in/yaml.v3 | 0 | own, Go ported, Go tables 532, race, stress, fuzz | no row | 0.40.0 |
+
+### Open gaps
+
+The Go symbols each module does not have yet, from the field audit ([scripts/stdaudit/map.txt](https://github.com/xo-lang/xo/blob/main/scripts/stdaudit/map.txt), which says what each one is).
+
+- {{< anchor "gaps-prelude" >}}[`prelude`](#mod-prelude): `exec.Cmd.Stderr`, `exec.Cmd.Stdout`, `maphash.Bytes`, `maphash.Comparable`, `maphash.Hash`, `maphash.Hash.BlockSize`, `maphash.Hash.Clone`, `maphash.Hash.Reset`, `maphash.Hash.Seed`, `maphash.Hash.SetSeed`, `maphash.Hash.Size`, `maphash.Hash.Sum`, `maphash.Hash.Sum64`, `maphash.Hash.Write`, `maphash.Hash.WriteByte`, `maphash.Hash.WriteString`, `maphash.MakeSeed`, `maphash.Seed`, `maphash.String`, `maphash.WriteComparable`, `net.DNSError.IsNotFound`, `net.Dialer.KeepAlive`, `net.Dialer.KeepAliveConfig`, `net.Dialer.LocalAddr`, `net.KeepAliveConfig.Count`, `net.KeepAliveConfig.Enable`, `net.KeepAliveConfig.Idle`, `net.KeepAliveConfig.Interval`, `net.ListenConfig.KeepAlive`, `net.ListenConfig.KeepAliveConfig`, `syscall.SysProcAttr.Setsid`
+- {{< anchor "gaps-archive" >}}[`std/archive`](#mod-archive): `tar.Header.Gid`, `tar.Header.Gname`, `tar.Header.Linkname`, `tar.Header.PAXRecords`, `tar.Header.Typeflag`, `tar.Header.Uid`, `tar.Header.Uname`, `zip.FileHeader.Comment`, `zip.FileHeader.Extra`
+- {{< anchor "gaps-cbor" >}}[`std/cbor`](#mod-cbor): `cbor.DiagOptions.ByteStringEmbeddedCBOR`, `cbor.DiagOptions.ByteStringHexWhitespace`, `cbor.DiagOptions.ByteStringText`, `cbor.DiagOptions.CBORSequence`, `cbor.DiagOptions.FloatPrecisionIndicator`, `cbor.DupMapKeyError.Index`, `cbor.DupMapKeyError.Key`, `cbor.UnmarshalTypeError.StructFieldName`
+- {{< anchor "gaps-float16" >}}[`std/float16`](#mod-float16): `float16.ErrInvalidNaNValue`, `float16.Float16.IsNormal`, `float16.Float16.IsQuietNaN`, `float16.FromNaN32ps`, `float16.Precision`, `float16.PrecisionExact`, `float16.PrecisionFromfloat32`, `float16.PrecisionInexact`, `float16.PrecisionOverflow`, `float16.PrecisionUnderflow`, `float16.PrecisionUnknown`
+- {{< anchor "gaps-http" >}}[`std/http`](#mod-http): `http.Transport.MaxConnsPerHost`, `httptrace.DNSDoneInfo.Coalesced`
+- {{< anchor "gaps-metrics" >}}[`std/metrics`](#mod-metrics): `prometheus.HistogramOpts.NativeHistogramBucketFactor`, `prometheus.HistogramOpts.NativeHistogramExemplarTTL`, `prometheus.HistogramOpts.NativeHistogramMaxBucketNumber`, `prometheus.HistogramOpts.NativeHistogramMaxExemplars`, `prometheus.HistogramOpts.NativeHistogramMaxZeroThreshold`, `prometheus.HistogramOpts.NativeHistogramMinResetDuration`, `prometheus.HistogramOpts.NativeHistogramZeroThreshold`, `promhttp.HandlerOpts.EnableOpenMetricsTextCreatedSamples`, `promhttp.HandlerOpts.MaxRequestsInFlight`, `promhttp.HandlerOpts.ProcessStartTime`
+- {{< anchor "gaps-sql" >}}[`std/sql`](#mod-sql): `pgconn.Config.MaxProtocolMessageBodyLen`, `pgconn.Config.MaxProtocolVersion`, `pgconn.Config.MinProtocolVersion`, `pgconn.Config.OAuthTokenProvider`, `pgconn.Config.SSLCertMode`, `pgconn.PgError.ColumnName`, `pgconn.PgError.DataTypeName`, `pgconn.PgError.Hint`, `pgconn.PgError.InternalPosition`, `pgconn.PgError.InternalQuery`, `pgconn.PgError.Position`, `pgconn.PgError.SchemaName`, `pgconn.PgError.Severity`, `pgconn.PgError.SeverityUnlocalized`, `pgconn.PgError.TableName`, `pgconn.PgError.Where`, `pgconn.StatementDescription.Fields`, `pgconn.StatementDescription.ParamOIDs`, `pgtype.Array.Dims`, `pgtype.ArrayDimension.LowerBound`
+- {{< anchor "gaps-sqlite" >}}[`std/sqlite`](#mod-sqlite): `go-sqlite3.Error.SystemErrno`
+- {{< anchor "gaps-x509" >}}[`std/x509`](#mod-x509): `x509.VerifyOptions.MaxConstraintComparisions`
+- {{< anchor "gaps-xml" >}}[`std/xml`](#mod-xml): `xml.Decoder.DefaultSpace`
+
+### Notes
+
+Only the modules that differ from the table's pattern: more Go packages than the row shows, partial packages, symbols not planned by category (decision 0655 rule 8), a feature audit of a module no Go package maps to.
+
+- {{< anchor "note-prelude" >}}[`prelude`](#mod-prelude): Go packages: strings, bytes, strconv, unicode, unicode/utf8, encoding/base64, encoding/hex, sort, slices, maps, cmp, math, math/bits, math/rand, math/rand/v2, crypto/rand, net, os, os/exec, path/filepath, time, sync, sync/atomic.
+- {{< anchor "note-crypto" >}}[`std/crypto`](#mod-crypto): Go packages: encoding/pem, hash, crypto/sha256, crypto/hmac, crypto/sha1, crypto/sha512, crypto/sha3, crypto/md5, crypto/subtle, crypto/pbkdf2, crypto/ed25519, crypto/hkdf, crypto/aes, crypto/cipher, crypto/ecdh, crypto/ecdsa, crypto/rsa, crypto/elliptic, crypto/mlkem, crypto/x509, crypto/x509/pkix, golang.org/x/crypto/argon2, golang.org/x/crypto/blake2b, golang.org/x/crypto/chacha20poly1305, golang.org/x/crypto/hkdf, golang.org/x/crypto/sha3.
+- {{< anchor "note-float16" >}}[`std/float16`](#mod-float16): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-gguf" >}}[`std/gguf`](#mod-gguf): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-grapheme" >}}[`std/grapheme`](#mod-grapheme): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-grpc" >}}[`std/grpc`](#mod-grpc): Go packages: google.golang.org/grpc, google.golang.org/grpc/codes, google.golang.org/grpc/status, google.golang.org/grpc/metadata, google.golang.org/grpc/health, google.golang.org/grpc/keepalive, google.golang.org/grpc/credentials. 10 Go symbols not planned by category (rule 8).
+- {{< anchor "note-grpchealth" >}}[`std/grpchealth`](#mod-grpchealth): Feature audit: all 10 features tested, none open (decision 0691).
+- {{< anchor "note-grpcreflect" >}}[`std/grpcreflect`](#mod-grpcreflect): Feature audit: 11 of 12 features tested, 1 done without a test (requests and responses read as protobuf-go reads them (merged repeated fields, UTF-8 checked) (no file internal/stdtest/grpcreflectfuzz_test.go)).
+- {{< anchor "note-htmlent" >}}[`std/htmlent`](#mod-htmlent): Time against Go: the lowest of its users' marks (html, htmltok).
+- {{< anchor "note-http" >}}[`std/http`](#mod-http): Go packages: crypto/tls, net/url, net/http, net/http/httputil, net/http/httptrace, golang.org/x/net/http2, golang.org/x/net/http2/h2c, golang.org/x/net/http2/hpack. Time against Go: HTTP/2 14 us a request against Go's 32; /alloc 0.97 of v0.35.0 (2026-11-02).
+- {{< anchor "note-migrate" >}}[`std/migrate`](#mod-migrate): 8 Go symbols not planned by category (rule 8).
+- {{< anchor "note-mmap" >}}[`std/mmap`](#mod-mmap): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-ndarray" >}}[`std/ndarray`](#mod-ndarray): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-proctree" >}}[`std/proctree`](#mod-proctree): Feature audit: 5 of 11 features tested, 6 done without a test (kill: the child and the background grandchild it started both end (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), kill after the root's wait is no error (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), pids: the root and its grandchild (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), list: this program, sorted by pid; descendants: the child and grandchild, not the pid itself (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), 2 more).
+- {{< anchor "note-protobuf" >}}[`std/protobuf`](#mod-protobuf): Go packages: google.golang.org/protobuf/proto, google.golang.org/protobuf/encoding/protowire, google.golang.org/protobuf/encoding/protojson, google.golang.org/protobuf/encoding/prototext, google.golang.org/protobuf/types/known/timestamppb, google.golang.org/protobuf/types/known/durationpb, google.golang.org/protobuf/types/known/anypb, google.golang.org/protobuf/types/known/structpb, google.golang.org/protobuf/types/known/wrapperspb, google.golang.org/protobuf/types/known/emptypb, google.golang.org/protobuf/types/known/fieldmaskpb.
+- {{< anchor "note-protoparse" >}}[`std/protoparse`](#mod-protoparse): 2 Go symbols not planned by category (rule 8).
+- {{< anchor "note-protowire" >}}[`std/protowire`](#mod-protowire): Time against Go: the lowest of its users' marks (protodesc, protojson, protowkt).
+- {{< anchor "note-pty" >}}[`std/pty`](#mod-pty): Feature audit: 18 of 21 features tested, 3 done without a test (close from another task ends a waiting read (creack TestReadClose) (no file std/rt/pty_late_test.go), output written before the first read survives the child's exit (FreeBSD revoke) (no file std/rt/pty_late_test.go), Windows: a ConPTY on both backends (empty slave path, size as set, set_raw a no-op) (no file std/rt/pty_windows_test.go)).
+- {{< anchor "note-quant" >}}[`std/quant`](#mod-quant): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-region" >}}[`std/region`](#mod-region): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-safetensors" >}}[`std/safetensors`](#mod-safetensors): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-simd" >}}[`std/simd`](#mod-simd): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-sql" >}}[`std/sql`](#mod-sql): Go packages: database/sql, database/sql/driver, github.com/jackc/pgx/v5, github.com/jackc/pgx/v5/pgconn, github.com/jackc/pgx/v5/pgtype, github.com/jackc/pgx/v5/pgxpool, github.com/go-sql-driver/mysql.
+- {{< anchor "note-tls" >}}[`std/tls`](#mod-tls): Time against Go: HTTP/2 14 us a request against Go's 32; handshakes mixed (2026-10-21).
+- {{< anchor "note-ui" >}}[`std/ui`](#mod-ui): Feature audit: all 85 features tested, none open (decision 0691).
+- {{< anchor "note-uniclass" >}}[`std/uniclass`](#mod-uniclass): Time against Go: the lowest of its users' marks (regexp).
+- {{< anchor "note-width" >}}[`std/width`](#mod-width): No Go package maps to it; no feature audit yet (decision 0691).
 
 ## Go packages
 
