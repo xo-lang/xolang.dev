@@ -84,8 +84,9 @@ supported.
 These are the entry criteria the policy proposes. The owner edits them, and
 declares 1.0 when the owner decides to; nothing here is dated.
 
-1. Every open question in the spec's Appendix B is answered by a decision
-   record.
+1. Every open question about the spec
+   ([spec-open-questions.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/spec-open-questions.md))
+   is answered by a decision record.
 2. Several outside projects have been in real use for some months.
 3. A run of releases with no breaking change.
 4. One or two release candidates.
