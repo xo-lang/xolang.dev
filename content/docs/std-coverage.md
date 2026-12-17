@@ -6,7 +6,7 @@ weight: 7
 toc: true
 ---
 
-As of Xo 0.64.0 (development, main c189e63728 of 2026-12-16); Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
+As of Xo 0.64.0 (development, main a9f0ab62dd of 2026-12-17); Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
 
 ## Summary
 
@@ -30,7 +30,7 @@ The table's test codes, with how many of the 107 (the prelude and 106 modules) h
 - **own**: the module's own tests, `xo test --std-module` (107; 16 have only these).
 - **Go**: Go's tests ported, `internal/stdtest/testdata/corpus` (88).
 - **D**: a differential test against Go (2).
-- **T**N: N cases of Go's test tables run through Go and the module (51).
+- **T**N: N cases of Go's test tables run through Go and the module (50).
 - **R**, **S**, **V**: a recorded race, stress or review run under `std/evidence/` (107, 107, 20). Every module also has a stress program checked against Go, run by hand.
 - **F**: a fuzz harness in the fuzz rotation, or a recorded fuzz run (107).
 - **\***: after R, S, F or V, the recorded run is older than the module's code, kept as history.
@@ -45,7 +45,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-adler32" >}}`adler32` | Proven | 0 | own Go T32 R S F | 0.969x | 0.38.0 |
 | {{< anchor "mod-amqp" >}}`amqp` | Proven | 0 | own Go R* S F* | none | 0.41.0 |
 | {{< anchor "mod-amqptest" >}}`amqptest` | Proven | 0 | own R S F | none | 0.41.0 |
-| {{< anchor "mod-archive" >}}`archive` | Solid | [9](#gaps-archive) | own Go T65 R S F | 0.93-1.266x | 0.11.0 |
+| {{< anchor "mod-archive" >}}`archive` | Proven | 0 | own Go T65 R S F | 0.93-1.266x | 0.11.0 |
 | {{< anchor "mod-asn1" >}}`asn1` | Proven | 0 | own Go T117 R S F | none | 0.49.0 |
 | {{< anchor "mod-backoff" >}}`backoff` | Proven | 0 | own Go R S F | 0.776x | 0.35.0 |
 | {{< anchor "mod-base32" >}}`base32` | Proven | 0 | own Go T53 R S F | 0.702x | 0.23.0 |
@@ -55,7 +55,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-binary" >}}`binary` | Proven | 0 | own Go T21 R S F | 0.929x | 0.23.0 |
 | {{< anchor "mod-brotli" >}}`brotli` | Proven | 0 | own Go R S F | none | 0.53.0 |
 | {{< anchor "mod-bufio" >}}`bufio` | Proven | 0 | own Go T68 R S F | none | 0.38.0 |
-| {{< anchor "mod-cbor" >}}`cbor` | Solid | [8](#gaps-cbor) | own Go T289 R S F | 1.001-2.934x | 0.37.0 |
+| {{< anchor "mod-cbor" >}}`cbor` | Proven | 0 | own Go T289 R S F | 1.001-2.934x | 0.37.0 |
 | {{< anchor "mod-charset" >}}`charset` | Proven | 0 | own Go T14 R S F | none | 0.38.0 |
 | {{< anchor "mod-cli" >}}`cli` | Proven | 0 | own Go T5 R S F | none | 0.11.0 |
 | {{< anchor "mod-compress" >}}`compress` | Proven | 0 | own Go T61 R S F V | 0.91-0.96x | 0.24.0 |
@@ -69,7 +69,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-deque" >}}`deque` | Proven | 0 | own Go R S F | 0.13-0.17x | 0.36.0 |
 | {{< anchor "mod-dns" >}}`dns` | Proven | 0 | own R S F | 0.928x | 0.35.0 |
 | {{< anchor "mod-embed" >}}`embed` | Proven | 0 | own R S F | none | 0.24.0 |
-| {{< anchor "mod-float16" >}}`float16` | Solid | [11](#gaps-float16) | own Go T456 R S F V | 0.927x | 0.56.0 |
+| {{< anchor "mod-float16" >}}`float16` | Solid | 0 | own Go R S F* V* | none | 0.56.0 |
 | {{< anchor "mod-fnv" >}}`fnv` | Proven | 0 | own Go T24 R S F V | 0.942x | 0.35.0 |
 | {{< anchor "mod-gguf" >}}`gguf` | Solid | 0 | own Go R S F V | none | 0.56.0 |
 | {{< anchor "mod-gif" >}}`gif` | Proven | 0 | own Go T3 R S F | 0.909x | 0.46.0 |
@@ -93,7 +93,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-jwt" >}}`jwt` | Proven | 0 | own Go T18 R S F | none | 0.38.0 |
 | {{< anchor "mod-log" >}}`log` | Proven | 0 | own R S F | 0.97x | 0.7.0 |
 | {{< anchor "mod-mail" >}}`mail` | Proven | 0 | own Go T131 R S F | 0.45-1.15x | 0.23.0 |
-| {{< anchor "mod-metrics" >}}`metrics` | Solid | [10](#gaps-metrics) | own Go R S F | 0.805x | 0.25.0 |
+| {{< anchor "mod-metrics" >}}`metrics` | Proven | 0 | own Go R* S F* | none | 0.25.0 |
 | {{< anchor "mod-migrate" >}}`migrate` | Proven | 0 | own Go R S F | none | 0.52.0 |
 | {{< anchor "mod-mime" >}}`mime` | Proven | 0 | own Go T54 R S F | 0.925x | 0.23.0 |
 | {{< anchor "mod-mmap" >}}`mmap` | Solid | 0 | own Go R S F | none | 0.60.0 |
@@ -123,8 +123,8 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-safetensors" >}}`safetensors` | Solid | 0 | own Go R S F V | none | 0.56.0 |
 | {{< anchor "mod-simd" >}}`simd` | Solid | 0 | own Go R S F | 0.969x | 0.60.0 |
 | {{< anchor "mod-smtp" >}}`smtp` | Proven | 0 | own Go R S F | none | 0.24.0 |
-| {{< anchor "mod-sql" >}}`sql` | Solid | [20](#gaps-sql) | own Go R S F* | none | 0.7.0 |
-| {{< anchor "mod-sqlite" >}}`sqlite` | Solid | [1](#gaps-sqlite) | own Go R S F | none | 0.42.0 |
+| {{< anchor "mod-sql" >}}`sql` | Proven | 0 | own Go R* S F* | none | 0.7.0 |
+| {{< anchor "mod-sqlite" >}}`sqlite` | Proven | 0 | own Go R S F | none | 0.42.0 |
 | {{< anchor "mod-sse" >}}`sse` | Proven | 0 | own Go R S F | none | 0.49.1 |
 | {{< anchor "mod-tabwriter" >}}`tabwriter` | Proven | 0 | own Go T45 R S F | 0.873x | 0.35.0 |
 | {{< anchor "mod-task" >}}`task` | Proven | 0 | own R S F | none | 0.7.0 |
@@ -145,7 +145,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-websocket" >}}`websocket` | Proven | 0 | own R S F* | 0.4-1.12x | 0.24.0 |
 | {{< anchor "mod-width" >}}`width` | Solid | 0 | own R S F | none | 0.61.0 |
 | {{< anchor "mod-x509" >}}`x509` | Solid | [1](#gaps-x509) | own Go R S F* V* | 0.98x | 0.35.0 |
-| {{< anchor "mod-xml" >}}`xml` | Solid | [1](#gaps-xml) | own Go T150 R S F | 0.749x | 0.24.0 |
+| {{< anchor "mod-xml" >}}`xml` | Proven | 0 | own Go T150 R S F | 0.749x | 0.24.0 |
 | {{< anchor "mod-xmlcodec" >}}`xmlcodec` | Proven | 0 | own Go R S F | 0.57-1.13x | 0.24.0 |
 | {{< anchor "mod-yaml" >}}`yaml` | Proven | 0 | own Go T532 R S F | none | 0.40.0 |
 {.stdcov}
@@ -155,15 +155,8 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 The Go symbols each module does not have yet, from the field audit ([scripts/stdaudit/map.txt](https://github.com/xo-lang/xo/blob/main/scripts/stdaudit/map.txt), which says what each one is).
 
 - {{< anchor "gaps-prelude" >}}[`prelude`](#mod-prelude): `exec.Cmd.Stderr`, `exec.Cmd.Stdout`, `maphash.Bytes`, `maphash.Comparable`, `maphash.Hash`, `maphash.Hash.BlockSize`, `maphash.Hash.Clone`, `maphash.Hash.Reset`, `maphash.Hash.Seed`, `maphash.Hash.SetSeed`, `maphash.Hash.Size`, `maphash.Hash.Sum`, `maphash.Hash.Sum64`, `maphash.Hash.Write`, `maphash.Hash.WriteByte`, `maphash.Hash.WriteString`, `maphash.MakeSeed`, `maphash.Seed`, `maphash.String`, `maphash.WriteComparable`, `net.DNSError.IsNotFound`, `net.Dialer.KeepAlive`, `net.Dialer.KeepAliveConfig`, `net.Dialer.LocalAddr`, `net.KeepAliveConfig.Count`, `net.KeepAliveConfig.Enable`, `net.KeepAliveConfig.Idle`, `net.KeepAliveConfig.Interval`, `net.ListenConfig.KeepAlive`, `net.ListenConfig.KeepAliveConfig`, `syscall.SysProcAttr.Setsid`
-- {{< anchor "gaps-archive" >}}[`std/archive`](#mod-archive): `tar.Header.Gid`, `tar.Header.Gname`, `tar.Header.Linkname`, `tar.Header.PAXRecords`, `tar.Header.Typeflag`, `tar.Header.Uid`, `tar.Header.Uname`, `zip.FileHeader.Comment`, `zip.FileHeader.Extra`
-- {{< anchor "gaps-cbor" >}}[`std/cbor`](#mod-cbor): `cbor.DiagOptions.ByteStringEmbeddedCBOR`, `cbor.DiagOptions.ByteStringHexWhitespace`, `cbor.DiagOptions.ByteStringText`, `cbor.DiagOptions.CBORSequence`, `cbor.DiagOptions.FloatPrecisionIndicator`, `cbor.DupMapKeyError.Index`, `cbor.DupMapKeyError.Key`, `cbor.UnmarshalTypeError.StructFieldName`
-- {{< anchor "gaps-float16" >}}[`std/float16`](#mod-float16): `float16.ErrInvalidNaNValue`, `float16.Float16.IsNormal`, `float16.Float16.IsQuietNaN`, `float16.FromNaN32ps`, `float16.Precision`, `float16.PrecisionExact`, `float16.PrecisionFromfloat32`, `float16.PrecisionInexact`, `float16.PrecisionOverflow`, `float16.PrecisionUnderflow`, `float16.PrecisionUnknown`
 - {{< anchor "gaps-http" >}}[`std/http`](#mod-http): `http.Transport.MaxConnsPerHost`, `httptrace.DNSDoneInfo.Coalesced`
-- {{< anchor "gaps-metrics" >}}[`std/metrics`](#mod-metrics): `prometheus.HistogramOpts.NativeHistogramBucketFactor`, `prometheus.HistogramOpts.NativeHistogramExemplarTTL`, `prometheus.HistogramOpts.NativeHistogramMaxBucketNumber`, `prometheus.HistogramOpts.NativeHistogramMaxExemplars`, `prometheus.HistogramOpts.NativeHistogramMaxZeroThreshold`, `prometheus.HistogramOpts.NativeHistogramMinResetDuration`, `prometheus.HistogramOpts.NativeHistogramZeroThreshold`, `promhttp.HandlerOpts.EnableOpenMetricsTextCreatedSamples`, `promhttp.HandlerOpts.MaxRequestsInFlight`, `promhttp.HandlerOpts.ProcessStartTime`
-- {{< anchor "gaps-sql" >}}[`std/sql`](#mod-sql): `pgconn.Config.MaxProtocolMessageBodyLen`, `pgconn.Config.MaxProtocolVersion`, `pgconn.Config.MinProtocolVersion`, `pgconn.Config.OAuthTokenProvider`, `pgconn.Config.SSLCertMode`, `pgconn.PgError.ColumnName`, `pgconn.PgError.DataTypeName`, `pgconn.PgError.Hint`, `pgconn.PgError.InternalPosition`, `pgconn.PgError.InternalQuery`, `pgconn.PgError.Position`, `pgconn.PgError.SchemaName`, `pgconn.PgError.Severity`, `pgconn.PgError.SeverityUnlocalized`, `pgconn.PgError.TableName`, `pgconn.PgError.Where`, `pgconn.StatementDescription.Fields`, `pgconn.StatementDescription.ParamOIDs`, `pgtype.Array.Dims`, `pgtype.ArrayDimension.LowerBound`
-- {{< anchor "gaps-sqlite" >}}[`std/sqlite`](#mod-sqlite): `go-sqlite3.Error.SystemErrno`
 - {{< anchor "gaps-x509" >}}[`std/x509`](#mod-x509): `x509.VerifyOptions.MaxConstraintComparisions`
-- {{< anchor "gaps-xml" >}}[`std/xml`](#mod-xml): `xml.Decoder.DefaultSpace`
 
 ### Notes
 
@@ -188,6 +181,8 @@ Only the modules that differ from the table's pattern: partial packages, symbols
 - {{< anchor "note-region" >}}[`std/region`](#mod-region): No Go package maps to it; no feature audit yet (decision 0691).
 - {{< anchor "note-safetensors" >}}[`std/safetensors`](#mod-safetensors): No Go package maps to it; no feature audit yet (decision 0691).
 - {{< anchor "note-simd" >}}[`std/simd`](#mod-simd): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-sql" >}}[`std/sql`](#mod-sql): 210 Go symbols not planned by category (rule 8).
+- {{< anchor "note-sqlite" >}}[`std/sqlite`](#mod-sqlite): 33 Go symbols not planned by category (rule 8).
 - {{< anchor "note-tls" >}}[`std/tls`](#mod-tls): Time against Go: HTTP/2 14 us a request against Go's 32; handshakes mixed (2026-10-21).
 - {{< anchor "note-ui" >}}[`std/ui`](#mod-ui): Feature audit: all 85 features tested, none open (decision 0691).
 - {{< anchor "note-uniclass" >}}[`std/uniclass`](#mod-uniclass): Time against Go: the lowest of its users' marks (regexp).
