@@ -7,6 +7,9 @@
     <li><a href="{{ .RelPermalink }}"{{ if eq $cur . }} class="active"{{ end }}>Overview</a></li>
     {{- range .RegularPages }}
     <li><a href="{{ .RelPermalink }}"{{ if eq $cur . }} class="active"{{ end }}>{{ .LinkTitle }}</a></li>
+    {{- if eq .File.ContentBaseName "std-coverage" }}
+    <li><a href="https://pkg.xolang.org/std/">Standard library</a></li>
+    {{- end }}
     {{- end }}
     {{- end }}
   </ul>

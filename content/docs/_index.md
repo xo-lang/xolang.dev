@@ -22,6 +22,7 @@ programs with fast, structured feedback.
 - [Core language specification](spec/core/): the source of truth for syntax and semantics.
 - [Standard library](spec/std/): prelude methods and the `std` packages.
 - [Conventions](spec/conventions/): how to write Xo, each rule marked enforced (by the checker, `xo fmt` or `xo vet`) or advisory, with its source.
+- [Standard library reference](https://pkg.xolang.org/std/): every std module's API at the current release, with its status and a one-line summary, on pkg.xolang.org.
 - [Standard library coverage](std-coverage/): which of Go's standard library packages Xo covers, what is beyond Go, the gaps, and a maturity level for each module with its evidence.
 
 Every page is also available as Markdown for agents: add `index.md` to its URL,
