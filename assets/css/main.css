@@ -196,6 +196,9 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 .prose code { font-size: .88em; background: var(--bg-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
 .prose pre { background: var(--panel); color: #efe3d2; border: 1px solid #3a3029; border-radius: 10px; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
 .prose pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
+/* code in a table cell stays whole (a module name); a long inline symbol in a list item (std coverage's gaps, prometheus.HistogramOpts.NativeHistogramMaxZeroThreshold) breaks instead of widening a phone's page (xo task #2381) */
+.prose td code { white-space: nowrap; }
+.prose li code { overflow-wrap: anywhere; }
 .prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14.5px; margin: 20px 0; }
 .prose th, .prose td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
 .prose th { background: var(--bg-2); font-weight: 600; }
@@ -521,4 +524,9 @@ a.level:hover { text-decoration: underline; }
   .repl-bar .t b { display: block; color: #efe3d2; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .repl-bar .t code { font: 12px "JetBrains Mono", monospace; color: var(--accent-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .repl-bar .btn { flex: none; padding: 6px 10px; font-size: 13px; }
+}
+/* std coverage's per module table (class stdcov, xo task #2381) on a phone: tighter cells and no Added column, so Module stays whole and the table fits; last, after the 760px block's 7px 9px */
+@media (max-width: 480px) {
+  .prose table.stdcov th, .prose table.stdcov td { padding: 6px 6px; }
+  .prose table.stdcov th:nth-child(6), .prose table.stdcov td:nth-child(6) { display: none; }
 }
