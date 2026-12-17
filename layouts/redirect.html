@@ -1,0 +1,19 @@
+{{- /* A page that moved off the site (front matter redirect: URL), such as
+     the std reference, now on pkg.xolang.org (xo task #2382, decision 0589's
+     amendment). A standalone page, no baseof: the meta refresh moves the
+     reader at once, the canonical link moves search engines, and the link
+     is for a reader with refresh off. Pages using it set build.list: never,
+     so no list, sitemap or llms.txt names them. */ -}}
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<title>{{ .Title }}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ .Params.redirect }}">
+<meta http-equiv="refresh" content="0; url={{ .Params.redirect }}">
+</head>
+<body>
+<p>{{ .Title }} moved to <a href="{{ .Params.redirect }}">{{ .Params.redirect }}</a>.</p>
+</body>
+</html>

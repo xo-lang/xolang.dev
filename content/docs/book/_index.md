@@ -26,4 +26,4 @@ before the site is published, and the output shown is what it printed.
    builds, embedded files and stamped versions, and shipping one binary.
 
 For the API of every standard module, see the
-[std reference](/docs/stdlib/).
+[std reference](https://pkg.xolang.org/std/index.html).

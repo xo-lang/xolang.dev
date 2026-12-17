@@ -41,9 +41,7 @@
       <li><a href="{{ .RelPermalink }}"{{ if eq $cur . }} class="active"{{ end }}>{{ .LinkTitle }}</a></li>
       {{- end }}
       {{- end }}
-      {{- with site.GetPage "/docs/stdlib" }}
-      <li><a href="{{ .RelPermalink }}"{{ if or (eq $cur .) (eq $cur.Parent .) }} class="active"{{ end }}>Std reference</a></li>
-      {{- end }}
+      <li><a href="https://pkg.xolang.org/std/index.html">Std reference</a></li>
       <li><a href="https://pkg.xolang.org/">pkg.xolang.org</a></li>
       {{- with site.GetPage "/docs/diagnostics" }}
       <li><a href="{{ .RelPermalink }}"{{ if or (eq $cur .) (eq $cur.Parent .) }} class="active"{{ end }}>Diagnostic codes</a></li>

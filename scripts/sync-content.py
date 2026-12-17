@@ -111,77 +111,38 @@ def xo_binary():
     return os.path.join(REPO, "bin", "xo"), None
 
 
-def escape_prose(md):
-    """Escape `<` outside code (a doc comment's <placeholder> would be dropped as raw HTML) and Hugo shortcode openers."""
-    out, fenced = [], False
-    for line in md.split("\n"):
-        if line.startswith("```"):
-            fenced = not fenced
-            out.append(line)
-            continue
-        if fenced:
-            out.append(line.replace("{{<", "{ {<").replace("{{%", "{ {%"))
-            continue
-        parts = line.split("`")
-        for i in range(0, len(parts), 2):
-            parts[i] = parts[i].replace("<", "\\<").replace("{{<", "{ {<").replace("{{%", "{ {%")
-        out.append("`".join(parts))
-    return "\n".join(out)
+PKG_STD = "https://pkg.xolang.org/std/"
+
+
+def redirect_page(title, url):
+    """A page that moved off the site: layouts/redirect.html sends the
+    reader to url; build.list never keeps it out of lists, the sitemap and
+    llms.txt."""
+    return "\n".join(["---", f"title: {quote(title)}", "layout: redirect", f"redirect: {quote(url)}",
+                      "outputs: [html]", "sitemap:", "  disable: true", "build:", "  list: never",
+                      "generated: " + quote("scripts/sync-content.py: the std reference is on pkg.xolang.org (xo task #2382)"),
+                      "---", ""])
 
 
 def stdlib():
-    """One page per std module from `xo doc std/NAME`, and an index from `xo doc --json std`."""
+    """The std reference moved to pkg.xolang.org (xo task #2382, decision
+    0589's amendment): a redirect per std module from `xo doc --json std`,
+    /docs/stdlib/NAME/ to pkg.xolang.org/std/NAME/, so old links keep
+    working; the index goes to pkg.xolang.org/std/."""
     xo, tmp = xo_binary()
-    run = lambda *a: subprocess.run([xo, *a], check=True, capture_output=True, text=True, cwd=REPO).stdout
-    mods = json.loads(run("doc", "--json", "std"))
+    mods = json.loads(subprocess.run([xo, "doc", "--json", "std"], check=True, capture_output=True, text=True, cwd=REPO).stdout)
     out_dir = os.path.join(SITE, "content/docs/stdlib")
     shutil.rmtree(out_dir, ignore_errors=True)
-    rows = ["| Module | What it is |", "|---|---|"]
     for m in mods:
         name = m["module"]
         short = name.split("/", 1)[1]
-        summary = m["summary"].strip()
-        body = run("doc", name)
-        body = re.sub(r"\A# Module `[^`]*`\n+", "", body)
-        body = re.sub(r"^Defined at (std/[\w/]+\.xo):(\d+):\d+\.$",
-                      lambda g: f"[Source: `{g.group(1)}:{g.group(2)}`]({SOURCE}{g.group(1)}#L{g.group(2)})", body, flags=re.M)
-        body = stable_ids(body)
-        rows.append(f"| [`{name}`]({short}/) | {md_text(summary)} |")
-        write(f"content/docs/stdlib/{short}.md", front(
-            title=name, linkTitle=short, description=summary, toc=True, module=name,
-            source=SOURCE + name + ".xo",
-            generated="scripts/sync-content.py from `xo doc " + name + "`; edit the doc comments in the Xo repo, not this file",
-        ) + escape_prose(body))
-    write("content/docs/stdlib/_index.md", front(
-        title="Standard library reference", linkTitle="Std reference",
-        description="Every std module with its types, functions, methods, signatures and doc comments, generated from `xo doc`.",
-        weight=25, generated="scripts/sync-content.py from `xo doc std`; edit the Xo repo, not this file",
-    ) + "\n".join([
-        "One page per `std` module, generated from the doc comments and signatures with `xo doc std/NAME`",
-        "(run it in a terminal for the same text). Import a module with `use std/NAME`. The prelude's methods on",
-        "`Str`, `List`, `Map` and the other builtin types are in the [standard library specification](../spec/std/);",
-        "what each module follows in Go's standard library is in the [coverage table](../std-coverage/).",
-        "The same reference, searchable and with each module's source, is at [pkg.xolang.org](https://pkg.xolang.org/).",
-        "",
-    ] + rows) + "\n")
+        write(f"content/docs/stdlib/{short}.md", redirect_page(name, PKG_STD + short + "/index.html"))
+    write("content/docs/stdlib/_index.md", redirect_page("Standard library reference", PKG_STD + "index.html"))
     if tmp:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 DOC_NAME = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?"
-
-
-def stable_ids(body):
-    """Each type, fn, const and method heading of an `xo doc` page gets its
-    exact name as its id ({#CharsetErr.display}, as pkg.go.dev's
-    #Reader.Read), and the Index links to it: Hugo's ids lower case the
-    name, so type `Decoder` and fn `decoder` shared #decoder and the second
-    became #decoder-1, an id that moved when a declaration was added. xo
-    lsp's hover links to these ids."""
-    body = re.sub(r"^(#{3,4}) (" + DOC_NAME + r")$", r"\1 \2 {#\2}", body, flags=re.M)
-    body = re.sub(r"^(\s*- (?:type|fn|const|method) \[`(" + DOC_NAME + r")`\]\()#[^)]*\)",
-                  r"\1#\2)", body, flags=re.M)
-    return body
 
 
 def diagnostics():
