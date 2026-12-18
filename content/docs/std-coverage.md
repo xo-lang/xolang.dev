@@ -6,18 +6,18 @@ weight: 7
 toc: true
 ---
 
-As of Xo main 25cb39248b (2026-12-17), after release 0.64.1; Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
+As of Xo main d1aabae123 (2026-12-17), after release 0.64.1; Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
 
 ## Summary
 
-Go has **176** public standard library packages. Xo has **106** `std` modules besides the prelude (the builtin types and capabilities every program sees).
+Go has **176** public standard library packages. Xo has **108** `std` modules besides the prelude (the builtin types and capabilities every program sees).
 
 | Status | Go packages |
 |---|---|
-| Covered (done) | 104 |
+| Covered (done) | 105 |
 | Partial | 5 |
 | Not applicable by design | 48 |
-| Gap, potentially planned | 19 |
+| Gap, potentially planned | 18 |
 
 Beyond Go: modules with no Go standard library counterpart, or going past it, are listed under [Beyond Go](#beyond-go).
 
@@ -25,14 +25,14 @@ Beyond Go: modules with no Go standard library counterpart, or going past it, ar
 
 Std is tested the way Go's standard library is: every push runs the checks its change needs, main runs every backend's full suites, race and long tests on a schedule, a fuzz rotation runs on idle hosts, and every bug fix lands with a test that fails before it ([decision 0774](https://github.com/xo-lang/xo/blob/main/knowledgebase/decisions/0774-continuous-testing-replaces-proven.md)). A release ships when main is green on every target.
 
-The table's test codes, with how many of the 107 (the prelude and 106 modules) have each:
+The table's test codes, with how many of the 109 (the prelude and 108 modules) have each:
 
-- **own**: the module's own tests, `xo test --std-module` (107; 16 have only these).
+- **own**: the module's own tests, `xo test --std-module` (109; 18 have only these).
 - **Go**: Go's tests ported, `internal/stdtest/testdata/corpus` (88).
 - **D**: a differential test against Go (2).
-- **T**N: N cases of Go's test tables run through Go and the module (50).
-- **R**, **S**, **V**: a recorded race, stress or review run under `std/evidence/` (107, 107, 20). Every module also has a stress program checked against Go, run by hand.
-- **F**: a fuzz harness in the fuzz rotation, or a recorded fuzz run (107).
+- **T**N: N cases of Go's test tables run through Go and the module (55).
+- **R**, **S**, **V**: a recorded race, stress or review run under `std/evidence/` (109, 109, 20). Every module also has a stress program checked against Go, run by hand.
+- **F**: a fuzz harness in the fuzz rotation, or a recorded fuzz run (109).
 - **\***: after R, S, F or V, the recorded run is older than the module's code, kept as history.
 
 ### Per module
@@ -41,158 +41,151 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 
 | Module | Status | Gaps | Tests | vs Go | Added |
 |---|---|---|---|---|---|
-| {{< anchor "mod-prelude" >}}`prelude` | Solid | [31](#gaps-prelude) | own Go R S F* | 0.91-1.62x | first |
-| {{< anchor "mod-adler32" >}}`adler32` | Proven | 0 | own Go T32 R S F | 0.969x | 0.38.0 |
-| {{< anchor "mod-amqp" >}}`amqp` | Proven | 0 | own Go R* S F* | none | 0.41.0 |
-| {{< anchor "mod-amqptest" >}}`amqptest` | Proven | 0 | own R S F | none | 0.41.0 |
-| {{< anchor "mod-archive" >}}`archive` | Proven | 0 | own Go T65 R S F | 0.93-1.266x | 0.11.0 |
-| {{< anchor "mod-asn1" >}}`asn1` | Proven | 0 | own Go T117 R S F | none | 0.49.0 |
+| {{< anchor "mod-prelude" >}}`prelude` | Proven | 0 | own Go R S F | 1.003x | first |
+| {{< anchor "mod-adler32" >}}`adler32` | Proven | 0 | own Go T32 R S F | 0.855x | 0.38.0 |
+| {{< anchor "mod-amqp" >}}`amqp` | Proven | 0 | own Go R S F | 0.737x | 0.41.0 |
+| {{< anchor "mod-amqptest" >}}`amqptest` | Proven | 0 | own R S F | 0.664x | 0.41.0 |
+| {{< anchor "mod-archive" >}}`archive` | Proven | 0 | own Go T65 R S F | 1x | 0.11.0 |
+| {{< anchor "mod-asn1" >}}`asn1` | Proven | 0 | own Go T117 R S F | 0.342x | 0.49.0 |
 | {{< anchor "mod-backoff" >}}`backoff` | Proven | 0 | own Go R S F | 0.776x | 0.35.0 |
 | {{< anchor "mod-base32" >}}`base32` | Proven | 0 | own Go T53 R S F | 0.702x | 0.23.0 |
 | {{< anchor "mod-base64" >}}`base64` | Proven | 0 | own Go T57 R S F | 0.849x | 0.23.0 |
 | {{< anchor "mod-bcrypt" >}}`bcrypt` | Proven | 0 | own Go T5 R S F | 1.009x | 0.38.0 |
-| {{< anchor "mod-big" >}}`big` | Proven | 0 | own Go T677 R S F | 0.49-1.23x | 0.24.0 |
+| {{< anchor "mod-big" >}}`big` | Proven | 0 | own Go T677 R S F | 0.971x | 0.24.0 |
 | {{< anchor "mod-binary" >}}`binary` | Proven | 0 | own Go T21 R S F | 0.929x | 0.23.0 |
-| {{< anchor "mod-brotli" >}}`brotli` | Proven | 0 | own Go R S F | none | 0.53.0 |
-| {{< anchor "mod-bufio" >}}`bufio` | Proven | 0 | own Go T68 R S F | none | 0.38.0 |
-| {{< anchor "mod-cbor" >}}`cbor` | Proven | 0 | own Go T289 R S F | 1.001-2.934x | 0.37.0 |
-| {{< anchor "mod-charset" >}}`charset` | Proven | 0 | own Go T14 R S F | none | 0.38.0 |
-| {{< anchor "mod-cli" >}}`cli` | Proven | 0 | own Go T5 R S F | none | 0.11.0 |
-| {{< anchor "mod-compress" >}}`compress` | Proven | 0 | own Go T61 R S F V | 0.91-0.96x | 0.24.0 |
-| {{< anchor "mod-cookiejar" >}}`cookiejar` | Proven | 0 | own Go R S F | none | 0.38.0 |
-| {{< anchor "mod-crc32" >}}`crc32` | Proven | 0 | own Go T31 R S F | 0.37-0.96x | 0.35.0 |
-| {{< anchor "mod-crc64" >}}`crc64` | Proven | 0 | own Go T32 R S F | none | 0.38.0 |
-| {{< anchor "mod-cron" >}}`cron` | Proven | 0 | own Go T96 R S F | none | 0.38.0 |
-| {{< anchor "mod-crypto" >}}`crypto` | Proven | 0 | own Go T249 R S F V | 1.12-1.2x | 0.7.0 |
-| {{< anchor "mod-csv" >}}`csv` | Proven | 0 | own Go T65 R S F V | 0.92-1.01x | 0.11.0 |
-| {{< anchor "mod-debug" >}}`debug` | Proven | 0 | own R S F | none | 0.25.0 |
+| {{< anchor "mod-brotli" >}}`brotli` | Proven | 0 | own Go R S F | 0.948x | 0.53.0 |
+| {{< anchor "mod-bufio" >}}`bufio` | Proven | 0 | own Go T68 R S F | 0.698x | 0.38.0 |
+| {{< anchor "mod-cbor" >}}`cbor` | Proven | 0 | own Go T289 R S F | 0.8x | 0.37.0 |
+| {{< anchor "mod-charset" >}}`charset` | Proven | 0 | own Go T14 R S F | 0.728x | 0.38.0 |
+| {{< anchor "mod-cli" >}}`cli` | Proven | 0 | own Go T5 R S F | 0.788x | 0.11.0 |
+| {{< anchor "mod-compress" >}}`compress` | Proven | 0 | own Go T61 R S F V | 0.821x | 0.24.0 |
+| {{< anchor "mod-cookiejar" >}}`cookiejar` | Proven | 0 | own Go T73 R S F | 0.901x | 0.38.0 |
+| {{< anchor "mod-crc32" >}}`crc32` | Proven | 0 | own Go T31 R S F | 1.01x | 0.35.0 |
+| {{< anchor "mod-crc64" >}}`crc64` | Proven | 0 | own Go T32 R S F | 0.952x | 0.38.0 |
+| {{< anchor "mod-cron" >}}`cron` | Proven | 0 | own Go T96 R S F | 0.8x | 0.38.0 |
+| {{< anchor "mod-crypto" >}}`crypto` | Proven | 0 | own Go T249 R S F V | 1.021x | 0.7.0 |
+| {{< anchor "mod-csv" >}}`csv` | Proven | 0 | own Go T65 R S F V | 0.842x | 0.11.0 |
+| {{< anchor "mod-debug" >}}`debug` | Proven | 0 | own R S F | 0.885x | 0.25.0 |
 | {{< anchor "mod-deque" >}}`deque` | Proven | 0 | own Go R S F | 0.13-0.17x | 0.36.0 |
-| {{< anchor "mod-dns" >}}`dns` | Proven | 0 | own R S F | 0.928x | 0.35.0 |
-| {{< anchor "mod-embed" >}}`embed` | Proven | 0 | own R S F | none | 0.24.0 |
-| {{< anchor "mod-float16" >}}`float16` | Solid | 0 | own Go R S F* V* | none | 0.56.0 |
+| {{< anchor "mod-dns" >}}`dns` | Proven | 0 | own R S F | 0.804x | 0.35.0 |
+| {{< anchor "mod-embed" >}}`embed` | Proven | 0 | own R S F | 0.477x | 0.24.0 |
+| {{< anchor "mod-float16" >}}`float16` | Proven | 0 | own Go T456 R S F V | 0.893x | 0.56.0 |
 | {{< anchor "mod-fnv" >}}`fnv` | Proven | 0 | own Go T24 R S F V | 0.942x | 0.35.0 |
-| {{< anchor "mod-gguf" >}}`gguf` | Solid | 0 | own Go R S F V | none | 0.56.0 |
+| {{< anchor "mod-gguf" >}}`gguf` | Proven | 0 | own Go R S F V | 0.565x | 0.56.0 |
 | {{< anchor "mod-gif" >}}`gif` | Proven | 0 | own Go T3 R S F | 0.909x | 0.46.0 |
-| {{< anchor "mod-grapheme" >}}`grapheme` | Solid | 0 | own R S F | none | 0.61.0 |
+| {{< anchor "mod-grapheme" >}}`grapheme` | Proven | 0 | own R S F | 0.84x | 0.61.0 |
 | {{< anchor "mod-grpc" >}}`grpc` | Proven | 0 | own Go R S F | 0.975x | 0.43.0 |
-| {{< anchor "mod-grpchealth" >}}`grpchealth` | Proven | 0 | own R S F | none | 0.54.0 |
-| {{< anchor "mod-grpcreflect" >}}`grpcreflect` | Solid | 0 | own R S F | none | 0.54.0 |
-| {{< anchor "mod-heap" >}}`heap` | Proven | 0 | own Go R S F | none | 0.38.0 |
-| {{< anchor "mod-hpke" >}}`hpke` | Proven | 0 | own Go R S F | none | 0.52.0 |
+| {{< anchor "mod-grpchealth" >}}`grpchealth` | Proven | 0 | own R S F | 0.981x | 0.54.0 |
+| {{< anchor "mod-grpcreflect" >}}`grpcreflect` | Proven | 0 | own R S F | 0.923x | 0.54.0 |
+| {{< anchor "mod-heap" >}}`heap` | Proven | 0 | own Go R S F | 1.014x | 0.38.0 |
+| {{< anchor "mod-hpke" >}}`hpke` | Proven | 0 | own Go R S F | 0.909x | 0.52.0 |
 | {{< anchor "mod-html" >}}`html` | Proven | 0 | own T11 R S F V | 0.957x | 0.35.0 |
 | {{< anchor "mod-htmlent" >}}`htmlent` | Proven | 0 | own R S F | see notes | 0.44.0 |
-| {{< anchor "mod-htmlparse" >}}`htmlparse` | Proven | 0 | own Go T251 R S F | none | 0.45.0 |
+| {{< anchor "mod-htmlparse" >}}`htmlparse` | Proven | 0 | own Go T251 R S F | 0.895x | 0.45.0 |
 | {{< anchor "mod-htmltok" >}}`htmltok` | Proven | 0 | own Go T248 R S F | 0.593x | 0.44.0 |
-| {{< anchor "mod-http" >}}`http` | Solid | [2](#gaps-http) | own Go D R* S F* V* | see notes | 0.7.0 |
-| {{< anchor "mod-httpproxy" >}}`httpproxy` | Proven | 0 | own Go R S F | none | 0.51.0 |
+| {{< anchor "mod-http" >}}`http` | Proven | 0 | own Go D R S F V | 0.943x | 0.7.0 |
+| {{< anchor "mod-httpproxy" >}}`httpproxy` | Proven | 0 | own Go T79 R S F | 0.686x | 0.51.0 |
 | {{< anchor "mod-idna" >}}`idna` | Proven | 0 | own Go T608 R S F V | 0.828x | 0.38.0 |
-| {{< anchor "mod-image" >}}`image` | Proven | 0 | own Go R S F | none | 0.46.0 |
-| {{< anchor "mod-jpeg" >}}`jpeg` | Proven | 0 | own Go T26 R S F V | none | 0.37.0 |
-| {{< anchor "mod-json" >}}`json` | Proven | 0 | own Go T123 R S F V | 0.33-0.49x instr. | 0.7.0 |
-| {{< anchor "mod-jsonrpc" >}}`jsonrpc` | Proven | 0 | own Go R S F | none | 0.49.1 |
-| {{< anchor "mod-jwt" >}}`jwt` | Proven | 0 | own Go T18 R S F | none | 0.38.0 |
+| {{< anchor "mod-image" >}}`image` | Proven | 0 | own Go R S F | 0.976x | 0.46.0 |
+| {{< anchor "mod-jpeg" >}}`jpeg` | Proven | 0 | own Go T26 R S F V | 0.979x | 0.37.0 |
+| {{< anchor "mod-json" >}}`json` | Proven | 0 | own Go T123 R S F V | 0.958x | 0.7.0 |
+| {{< anchor "mod-jsonrpc" >}}`jsonrpc` | Proven | 0 | own Go R S F | 0.34x | 0.49.1 |
+| {{< anchor "mod-jwt" >}}`jwt` | Proven | 0 | own Go T18 R S F | 0.988x | 0.38.0 |
 | {{< anchor "mod-log" >}}`log` | Proven | 0 | own R S F | 0.97x | 0.7.0 |
-| {{< anchor "mod-mail" >}}`mail` | Proven | 0 | own Go T131 R S F | 0.45-1.15x | 0.23.0 |
-| {{< anchor "mod-metrics" >}}`metrics` | Proven | 0 | own Go R* S F* | none | 0.25.0 |
-| {{< anchor "mod-migrate" >}}`migrate` | Proven | 0 | own Go R S F | none | 0.52.0 |
+| {{< anchor "mod-mail" >}}`mail` | Proven | 0 | own Go T131 R S F | 0.94x | 0.23.0 |
+| {{< anchor "mod-maphash" >}}`maphash` | Proven | 0 | own R S F | 0.739x | unreleased |
+| {{< anchor "mod-metrics" >}}`metrics` | Proven | 0 | own Go R S F | 0.949x | 0.25.0 |
+| {{< anchor "mod-migrate" >}}`migrate` | Proven | 0 | own Go R S F | 0.592x | 0.52.0 |
 | {{< anchor "mod-mime" >}}`mime` | Proven | 0 | own Go T54 R S F | 0.925x | 0.23.0 |
-| {{< anchor "mod-mmap" >}}`mmap` | Solid | 0 | own Go R S F | none | 0.60.0 |
-| {{< anchor "mod-multipart" >}}`multipart` | Proven | 0 | own Go T17 R S F | 1.15x instr. | 0.23.0 |
-| {{< anchor "mod-ndarray" >}}`ndarray` | Solid | 0 | own Go R S F | 0.977x | 0.60.0 |
+| {{< anchor "mod-mmap" >}}`mmap` | Proven | 0 | own Go R S F | 0.955x | 0.60.0 |
+| {{< anchor "mod-multipart" >}}`multipart` | Proven | 0 | own Go T17 R S F | 0.409x | 0.23.0 |
+| {{< anchor "mod-ndarray" >}}`ndarray` | Proven | 0 | own Go R S F | 0.977x | 0.60.0 |
 | {{< anchor "mod-netip" >}}`netip` | Proven | 0 | own Go T135 R S F | 0.992x | 0.23.0 |
-| {{< anchor "mod-norm" >}}`norm` | Proven | 0 | own Go R* S F* V* | none | 0.38.0 |
-| {{< anchor "mod-otlp" >}}`otlp` | Proven | 0 | own Go R S F | none | 0.44.0 |
-| {{< anchor "mod-otp" >}}`otp` | Proven | 0 | own Go T56 R S F | 0.928-1.272x | 0.38.0 |
-| {{< anchor "mod-path" >}}`path` | Proven | 0 | own Go T170 R S F | 1.08-1.4x | 0.7.0 |
-| {{< anchor "mod-png" >}}`png` | Proven | 0 | own Go T44 R S F V | 0.94-1.04x | 0.37.0 |
-| {{< anchor "mod-proctree" >}}`proctree` | Solid | 0 | own Go R S F | 0.618x | 0.58.0 |
+| {{< anchor "mod-norm" >}}`norm` | Proven | 0 | own Go T308 R S F V | 0.772x | 0.38.0 |
+| {{< anchor "mod-otlp" >}}`otlp` | Proven | 0 | own Go R S F | 0.382x | 0.44.0 |
+| {{< anchor "mod-otp" >}}`otp` | Proven | 0 | own Go T56 R S F | 0.759x | 0.38.0 |
+| {{< anchor "mod-path" >}}`path` | Proven | 0 | own Go T170 R S F | 0.979x | 0.7.0 |
+| {{< anchor "mod-png" >}}`png` | Proven | 0 | own Go T44 R S F V | 0.955x | 0.37.0 |
+| {{< anchor "mod-proctree" >}}`proctree` | Proven | 0 | own Go R S F | 0.618x | 0.58.0 |
 | {{< anchor "mod-protobuf" >}}`protobuf` | Proven | 0 | own Go T13 R S F | 0.49x | 0.42.0 |
-| {{< anchor "mod-protodesc" >}}`protodesc` | Proven | 0 | own Go R* S F* | none | 0.44.0 |
-| {{< anchor "mod-protojson" >}}`protojson` | Proven | 0 | own Go R S F | none | 0.44.0 |
-| {{< anchor "mod-protoparse" >}}`protoparse` | Proven | 0 | own Go R* S F* | none | 0.42.0 |
-| {{< anchor "mod-prototext" >}}`prototext` | Proven | 0 | own Go R S F | none | 0.53.0 |
+| {{< anchor "mod-protodesc" >}}`protodesc` | Proven | 0 | own Go R S F | 0.775x | 0.44.0 |
+| {{< anchor "mod-protojson" >}}`protojson` | Proven | 0 | own Go R S F | 0.817x | 0.44.0 |
+| {{< anchor "mod-protoparse" >}}`protoparse` | Proven | 0 | own Go R S F | 0.324x | 0.42.0 |
+| {{< anchor "mod-prototext" >}}`prototext` | Proven | 0 | own Go R S F | 0.979x | 0.53.0 |
 | {{< anchor "mod-protowire" >}}`protowire` | Proven | 0 | own Go R S F | see notes | 0.49.0 |
-| {{< anchor "mod-protowkt" >}}`protowkt` | Proven | 0 | own Go R S F | none | 0.44.0 |
-| {{< anchor "mod-pty" >}}`pty` | Solid | 0 | own R S F | none | 0.56.0 |
+| {{< anchor "mod-protowkt" >}}`protowkt` | Proven | 0 | own Go R S F | 0.432x | 0.44.0 |
+| {{< anchor "mod-pty" >}}`pty` | Proven | 0 | own R S F | 0.939x | 0.56.0 |
 | {{< anchor "mod-publicsuffix" >}}`publicsuffix` | Proven | 0 | own Go T139 R S F | 0.77x | 0.51.0 |
-| {{< anchor "mod-quant" >}}`quant` | Solid | 0 | own Go R S F | none | 0.60.0 |
+| {{< anchor "mod-quant" >}}`quant` | Solid | 0 | own Go R S F | 1.017x | 0.60.0 |
 | {{< anchor "mod-random" >}}`random` | Proven | 0 | own Go T372 R S F | 0.787x | 0.49.1 |
 | {{< anchor "mod-rate" >}}`rate` | Proven | 0 | own Go T12 R S F | 0.909x | 0.35.0 |
 | {{< anchor "mod-regexp" >}}`regexp` | Proven | 0 | own Go T203 R S F | 0.933x | 0.11.0 |
-| {{< anchor "mod-region" >}}`region` | Solid | 0 | own Go R S F V | none | 0.56.0 |
-| {{< anchor "mod-safetensors" >}}`safetensors` | Solid | 0 | own Go R S F V | none | 0.56.0 |
-| {{< anchor "mod-simd" >}}`simd` | Solid | 0 | own Go R S F | 0.969x | 0.60.0 |
-| {{< anchor "mod-smtp" >}}`smtp` | Proven | 0 | own Go R S F | none | 0.24.0 |
-| {{< anchor "mod-sql" >}}`sql` | Proven | 0 | own Go R* S F* | none | 0.7.0 |
-| {{< anchor "mod-sqlite" >}}`sqlite` | Proven | 0 | own Go R S F | none | 0.42.0 |
-| {{< anchor "mod-sse" >}}`sse` | Proven | 0 | own Go R S F | none | 0.49.1 |
+| {{< anchor "mod-region" >}}`region` | Proven | 0 | own Go R S F V | 0.977x | 0.56.0 |
+| {{< anchor "mod-safetensors" >}}`safetensors` | Proven | 0 | own Go R S F V | 0.932x | 0.56.0 |
+| {{< anchor "mod-simd" >}}`simd` | Proven | 0 | own Go R S F | 0.969x | 0.60.0 |
+| {{< anchor "mod-smtp" >}}`smtp` | Proven | 0 | own Go R S F | 0.995x | 0.24.0 |
+| {{< anchor "mod-sql" >}}`sql` | Proven | 0 | own Go R S F | 0.886x | 0.7.0 |
+| {{< anchor "mod-sqlite" >}}`sqlite` | Proven | 0 | own Go R S F | 0.773x | 0.42.0 |
+| {{< anchor "mod-sse" >}}`sse` | Proven | 0 | own Go R S F | 0.913x | 0.49.1 |
 | {{< anchor "mod-tabwriter" >}}`tabwriter` | Proven | 0 | own Go T45 R S F | 0.873x | 0.35.0 |
-| {{< anchor "mod-task" >}}`task` | Proven | 0 | own R S F | none | 0.7.0 |
-| {{< anchor "mod-template" >}}`template` | Proven | 0 | own Go T600 R S F | 0.892-1.209x | 0.24.0 |
-| {{< anchor "mod-term" >}}`term` | Proven | 0 | own Go R S F | none | 0.11.0 |
-| {{< anchor "mod-testing" >}}`testing` | Proven | 0 | own R S F* | none | 0.7.0 |
+| {{< anchor "mod-task" >}}`task` | Proven | 0 | own R S F | 0.556x | 0.7.0 |
+| {{< anchor "mod-template" >}}`template` | Proven | 0 | own Go T600 R S F | 0.558x | 0.24.0 |
+| {{< anchor "mod-term" >}}`term` | Proven | 0 | own Go R S F | 1.028x | 0.11.0 |
+| {{< anchor "mod-term/vt" >}}`term/vt` | Proven | 0 | own R S F | 0.93x | 0.63.2 |
+| {{< anchor "mod-testing" >}}`testing` | Proven | 0 | own R S F* | 0.307x | 0.7.0 |
 | {{< anchor "mod-textproto" >}}`textproto` | Proven | 0 | own Go T18 R S F | 0.738x | 0.49.0 |
-| {{< anchor "mod-time" >}}`time` | Proven | 0 | own Go T19 R S F V | 1.9-3.7x | 0.7.0 |
+| {{< anchor "mod-time" >}}`time` | Proven | 0 | own Go T19 R S F V | 0.843x | 0.7.0 |
 | {{< anchor "mod-timego" >}}`timego` | Proven | 0 | own Go T192 R S F | 0.893x | 0.43.0 |
-| {{< anchor "mod-tls" >}}`tls` | Proven | 0 | own D R* S F* V* | see notes | 0.23.0 |
-| {{< anchor "mod-toml" >}}`toml` | Proven | 0 | own Go T316 R S F | 0.483-1.135x | 0.11.0 |
-| {{< anchor "mod-trace" >}}`trace` | Proven | 0 | own R S F | none | 0.25.0 |
-| {{< anchor "mod-udp" >}}`udp` | Proven | 0 | own R S F | none | 0.35.0 |
-| {{< anchor "mod-ui" >}}`ui` | Proven | 0 | own Go R S F | none | 0.52.0 |
+| {{< anchor "mod-tls" >}}`tls` | Proven | 0 | own D R* S F V* | 0.86x | 0.23.0 |
+| {{< anchor "mod-toml" >}}`toml` | Proven | 0 | own Go T316 R S F | 0.778x | 0.11.0 |
+| {{< anchor "mod-trace" >}}`trace` | Proven | 0 | own R S F | 0.921x | 0.25.0 |
+| {{< anchor "mod-udp" >}}`udp` | Proven | 0 | own R S F | 0.923x | 0.35.0 |
+| {{< anchor "mod-ui" >}}`ui` | Proven | 0 | own Go R S F | 0.603x | 0.52.0 |
 | {{< anchor "mod-uniclass" >}}`uniclass` | Proven | 0 | own T74 R S F | see notes | 0.49.0 |
-| {{< anchor "mod-url" >}}`url` | Proven | 0 | own Go T307 R S F V | none | 0.23.0 |
-| {{< anchor "mod-uuid" >}}`uuid` | Proven | 0 | own Go T105 R S F V | none | 0.23.0 |
-| {{< anchor "mod-websocket" >}}`websocket` | Proven | 0 | own R S F* | 0.4-1.12x | 0.24.0 |
-| {{< anchor "mod-width" >}}`width` | Solid | 0 | own R S F | none | 0.61.0 |
-| {{< anchor "mod-x509" >}}`x509` | Solid | [1](#gaps-x509) | own Go R S F* V* | 0.98x | 0.35.0 |
+| {{< anchor "mod-url" >}}`url` | Proven | 0 | own Go T307 R S F V | 0.912x | 0.23.0 |
+| {{< anchor "mod-uuid" >}}`uuid` | Proven | 0 | own Go T105 R S F V | 0.935x | 0.23.0 |
+| {{< anchor "mod-websocket" >}}`websocket` | Proven | 0 | own R S F* | 0.952x | 0.24.0 |
+| {{< anchor "mod-width" >}}`width` | Proven | 0 | own R S F | 0.852x | 0.61.0 |
+| {{< anchor "mod-x509" >}}`x509` | Proven | 0 | own Go T37 R S F V | 0.927x | 0.35.0 |
 | {{< anchor "mod-xml" >}}`xml` | Proven | 0 | own Go T150 R S F | 0.749x | 0.24.0 |
-| {{< anchor "mod-xmlcodec" >}}`xmlcodec` | Proven | 0 | own Go R S F | 0.57-1.13x | 0.24.0 |
-| {{< anchor "mod-yaml" >}}`yaml` | Proven | 0 | own Go T532 R S F | none | 0.40.0 |
+| {{< anchor "mod-xmlcodec" >}}`xmlcodec` | Proven | 0 | own Go R S F | 0.536x | 0.24.0 |
+| {{< anchor "mod-yaml" >}}`yaml` | Proven | 0 | own Go T532 R S F | 0.998x | 0.40.0 |
 {.stdcov}
-
-### Open gaps
-
-The Go symbols each module does not have yet, from the field audit ([scripts/stdaudit/map.txt](https://github.com/xo-lang/xo/blob/main/scripts/stdaudit/map.txt), which says what each one is).
-
-- {{< anchor "gaps-prelude" >}}[`prelude`](#mod-prelude): `exec.Cmd.Stderr`, `exec.Cmd.Stdout`, `maphash.Bytes`, `maphash.Comparable`, `maphash.Hash`, `maphash.Hash.BlockSize`, `maphash.Hash.Clone`, `maphash.Hash.Reset`, `maphash.Hash.Seed`, `maphash.Hash.SetSeed`, `maphash.Hash.Size`, `maphash.Hash.Sum`, `maphash.Hash.Sum64`, `maphash.Hash.Write`, `maphash.Hash.WriteByte`, `maphash.Hash.WriteString`, `maphash.MakeSeed`, `maphash.Seed`, `maphash.String`, `maphash.WriteComparable`, `net.DNSError.IsNotFound`, `net.Dialer.KeepAlive`, `net.Dialer.KeepAliveConfig`, `net.Dialer.LocalAddr`, `net.KeepAliveConfig.Count`, `net.KeepAliveConfig.Enable`, `net.KeepAliveConfig.Idle`, `net.KeepAliveConfig.Interval`, `net.ListenConfig.KeepAlive`, `net.ListenConfig.KeepAliveConfig`, `syscall.SysProcAttr.Setsid`
-- {{< anchor "gaps-http" >}}[`std/http`](#mod-http): `http.Transport.MaxConnsPerHost`, `httptrace.DNSDoneInfo.Coalesced`
-- {{< anchor "gaps-x509" >}}[`std/x509`](#mod-x509): `x509.VerifyOptions.MaxConstraintComparisions`
 
 ### Notes
 
 Only the modules that differ from the table's pattern: partial packages, symbols not planned by category (decision 0655 rule 8), a feature audit of a module no Go package maps to.
 
-- {{< anchor "note-float16" >}}[`std/float16`](#mod-float16): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-gguf" >}}[`std/gguf`](#mod-gguf): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-grapheme" >}}[`std/grapheme`](#mod-grapheme): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-float16" >}}[`std/float16`](#mod-float16): Feature audit: all 16 features tested, none open (decision 0691).
+- {{< anchor "note-gguf" >}}[`std/gguf`](#mod-gguf): Feature audit: all 15 features tested, none open (decision 0691).
+- {{< anchor "note-grapheme" >}}[`std/grapheme`](#mod-grapheme): Feature audit: all 12 features tested, none open (decision 0691).
 - {{< anchor "note-grpc" >}}[`std/grpc`](#mod-grpc): 10 Go symbols not planned by category (rule 8).
 - {{< anchor "note-grpchealth" >}}[`std/grpchealth`](#mod-grpchealth): Feature audit: all 10 features tested, none open (decision 0691).
-- {{< anchor "note-grpcreflect" >}}[`std/grpcreflect`](#mod-grpcreflect): Feature audit: 11 of 12 features tested, 1 done without a test (requests and responses read as protobuf-go reads them (merged repeated fields, UTF-8 checked) (no file internal/stdtest/grpcreflectfuzz_test.go)).
+- {{< anchor "note-grpcreflect" >}}[`std/grpcreflect`](#mod-grpcreflect): Feature audit: all 12 features tested, none open (decision 0691).
 - {{< anchor "note-htmlent" >}}[`std/htmlent`](#mod-htmlent): Time against Go: the lowest of its users' marks (html, htmltok).
-- {{< anchor "note-http" >}}[`std/http`](#mod-http): Time against Go: HTTP/2 14 us a request against Go's 32; /alloc 0.97 of v0.35.0 (2026-11-02).
 - {{< anchor "note-migrate" >}}[`std/migrate`](#mod-migrate): 8 Go symbols not planned by category (rule 8).
-- {{< anchor "note-mmap" >}}[`std/mmap`](#mod-mmap): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-ndarray" >}}[`std/ndarray`](#mod-ndarray): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-proctree" >}}[`std/proctree`](#mod-proctree): Feature audit: 5 of 11 features tested, 6 done without a test (kill: the child and the background grandchild it started both end (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), kill after the root's wait is no error (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), pids: the root and its grandchild (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), list: this program, sorted by pid; descendants: the child and grandchild, not the pid itself (no file std/proctree_test.xo, internal/llvm/testdata/golden/proctree), 2 more).
+- {{< anchor "note-mmap" >}}[`std/mmap`](#mod-mmap): Feature audit: all 10 features tested, none open (decision 0691).
+- {{< anchor "note-ndarray" >}}[`std/ndarray`](#mod-ndarray): Feature audit: all 14 features tested, none open (decision 0691).
+- {{< anchor "note-proctree" >}}[`std/proctree`](#mod-proctree): Feature audit: all 11 features tested, none open (decision 0691).
 - {{< anchor "note-protoparse" >}}[`std/protoparse`](#mod-protoparse): 2 Go symbols not planned by category (rule 8).
 - {{< anchor "note-protowire" >}}[`std/protowire`](#mod-protowire): Time against Go: the lowest of its users' marks (protodesc, protojson, protowkt).
-- {{< anchor "note-pty" >}}[`std/pty`](#mod-pty): Feature audit: 18 of 21 features tested, 3 done without a test (close from another task ends a waiting read (creack TestReadClose) (no file std/rt/pty_late_test.go), output written before the first read survives the child's exit (FreeBSD revoke) (no file std/rt/pty_late_test.go), Windows: a ConPTY on both backends (empty slave path, size as set, set_raw a no-op) (no file std/rt/pty_windows_test.go)).
-- {{< anchor "note-quant" >}}[`std/quant`](#mod-quant): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-region" >}}[`std/region`](#mod-region): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-safetensors" >}}[`std/safetensors`](#mod-safetensors): No Go package maps to it; no feature audit yet (decision 0691).
-- {{< anchor "note-simd" >}}[`std/simd`](#mod-simd): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-pty" >}}[`std/pty`](#mod-pty): Feature audit: all 21 features tested, none open (decision 0691).
+- {{< anchor "note-quant" >}}[`std/quant`](#mod-quant): Feature audit: 8 of 9 features tested, 1 open (dot-product helpers for affine group-quantized blocks (0797 item 2 promises them; none is built and spec/std.md 100 lists none). New public API or an ADR change: the owner's decision (lead, xw msg #2471, 2026-12-17)).
+- {{< anchor "note-region" >}}[`std/region`](#mod-region): Feature audit: all 14 features tested, none open (decision 0691).
+- {{< anchor "note-safetensors" >}}[`std/safetensors`](#mod-safetensors): Feature audit: all 16 features tested, none open (decision 0691).
+- {{< anchor "note-simd" >}}[`std/simd`](#mod-simd): Feature audit: all 13 features tested, none open (decision 0691).
 - {{< anchor "note-sql" >}}[`std/sql`](#mod-sql): 210 Go symbols not planned by category (rule 8).
 - {{< anchor "note-sqlite" >}}[`std/sqlite`](#mod-sqlite): 33 Go symbols not planned by category (rule 8).
-- {{< anchor "note-tls" >}}[`std/tls`](#mod-tls): Time against Go: HTTP/2 14 us a request against Go's 32; handshakes mixed (2026-10-21).
+- {{< anchor "note-term/vt" >}}[`std/term/vt`](#mod-term/vt): Feature audit: all 36 features tested, none open (decision 0691).
 - {{< anchor "note-ui" >}}[`std/ui`](#mod-ui): Feature audit: all 85 features tested, none open (decision 0691).
 - {{< anchor "note-uniclass" >}}[`std/uniclass`](#mod-uniclass): Time against Go: the lowest of its users' marks (regexp).
-- {{< anchor "note-width" >}}[`std/width`](#mod-width): No Go package maps to it; no feature audit yet (decision 0691).
+- {{< anchor "note-width" >}}[`std/width`](#mod-width): Feature audit: all 13 features tested, none open (decision 0691).
 
 ## Go packages
 
 All 176 packages of `go list std`, by status. A package that maps to a module names it; the repository's coverage table has the notes per row.
 
-### Covered (104)
+### Covered (105)
 
 The module covers what a backend uses of the package, on every backend.
 
@@ -248,6 +241,7 @@ The module covers what a backend uses of the package, on every backend.
 | `hash` | std/crypto Hasher |
 | `hash/crc32` | std/crc32 |
 | `hash/fnv` | std/fnv |
+| `hash/maphash` | std/maphash |
 | `html` | std/html, std/htmlent (the entity tables, internal) |
 | `html/template` | std/template |
 | `image` | std/image |
@@ -268,7 +262,7 @@ The module covers what a backend uses of the package, on every backend.
 | `mime` | std/mime |
 | `mime/multipart` | std/multipart |
 | `mime/quotedprintable` | std/mime |
-| `net` | prelude Net (TCP, Unix sockets, lookup_host, dial_timeout, interfaces, Conn deadlines), std/udp, std/dns (MX, TXT, SRV, PTR, CNAME, NS), std/netip (join_host_port, split_host_port), DNS client in std/native/llrt/dns.xo (Windows resolver config too) |
+| `net` | prelude Net (TCP, Unix sockets, lookup_host, dial_timeout, dial_opts, listen_opts, interfaces, Conn deadlines), std/udp, std/dns (MX, TXT, SRV, PTR, CNAME, NS), std/netip (join_host_port, split_host_port), DNS client in std/native/llrt/dns.xo (Windows resolver config too) |
 | `net/http` | std/http Client |
 | `net/http/cookiejar` | std/cookiejar |
 | `net/http/httptest` | std/testing FakeNet, Router.call |
@@ -321,7 +315,7 @@ Reflection, Go source tooling, cgo and the runtime's internals are replaced by l
 
 `container/list`, `crypto`, `crypto/fips140`, `crypto/mlkem/mlkemtest`, `debug/buildinfo`, `debug/dwarf`, `debug/elf`, `debug/gosym`, `debug/macho`, `debug/pe`, `debug/plan9obj`, `encoding`, `encoding/ascii85`, `go/ast`, `go/build`, `go/build/constraint`, `go/constant`, `go/doc`, `go/doc/comment`, `go/format`, `go/importer`, `go/parser`, `go/printer`, `go/scanner`, `go/token`, `go/types`, `go/version`, `iter`, `math/cmplx`, `net/http/cgi`, `net/http/fcgi`, `plugin`, `reflect`, `runtime`, `runtime/cgo`, `runtime/coverage`, `runtime/debug`, `runtime/metrics`, `runtime/pprof`, `runtime/race`, `runtime/trace`, `structs`, `syscall`, `testing/cryptotest`, `testing/iotest`, `testing/slogtest`, `text/template/parse`, `unsafe`
 
-### Gaps, potentially planned (19)
+### Gaps, potentially planned (18)
 
 Nothing yet, wanted. See [Roadmap of gaps](#roadmap-of-gaps).
 
@@ -336,7 +330,6 @@ Nothing yet, wanted. See [Roadmap of gaps](#roadmap-of-gaps).
 | `encoding/gob` | none |
 | `hash/adler32` | std/adler32 |
 | `hash/crc64` | std/crc64 |
-| `hash/maphash` | none |
 | `index/suffixarray` | none |
 | `log/syslog` | none |
 | `net/rpc` | none |
