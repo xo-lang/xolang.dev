@@ -55,10 +55,12 @@ fi
 # (STDCOV_MAX_DAYS changes the 7)
 cov=content/docs/std-coverage.md
 if [ -f "$cov" ]; then
-  lbl=$(grep -o 'development, main [0-9a-f]* of [0-9-]*' "$cov" | head -1)
-  chash=$(echo "$lbl" | awk '{print $3}'); cdate=$(echo "$lbl" | awk '{print $5}')
+  # two label forms: "development, main HASH of DATE" (before 2026-12-17)
+  # and "Xo main HASH (DATE)" (stdcov's source line since then)
+  lbl=$(grep -o -E 'development, main [0-9a-f]+ of [0-9-]+|Xo main [0-9a-f]+ \([0-9-]+\)' "$cov" | head -1)
+  chash=$(echo "$lbl" | sed -E 's/.*main ([0-9a-f]+).*/\1/'); cdate=$(echo "$lbl" | grep -o -E '[0-9]{4}-[0-9]{2}-[0-9]{2}')
   if [ -z "$chash" ] || [ -z "$cdate" ]; then
-    echo "check-facts: $cov has no \"development, main HASH of DATE\" label (regenerate with scripts/gen-stdcov.py XO_REPO .)"; fail=1
+    echo "check-facts: $cov has no \"Xo main HASH (DATE)\" label (regenerate with scripts/gen-stdcov.py XO_REPO .)"; fail=1
   else
     sdate=$(git log -1 --format=%cs HEAD)
     age=$(python3 -c 'import sys, datetime as d; print((d.date.fromisoformat(sys.argv[1]) - d.date.fromisoformat(sys.argv[2])).days)' "$sdate" "$cdate")

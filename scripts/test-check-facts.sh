@@ -21,7 +21,7 @@ today=$(date +%Y-%m-%d)
 run() { # HASH: check-facts' output on a copy of this site whose std-coverage cites HASH
   local s=$t/site-$1
   mkdir -p "$s"; git archive HEAD | tar -x -C "$s"
-  sed -i.bak -E "s/development, main [0-9a-f]+ of [0-9-]+/development, main $1 of $today/" "$s/content/docs/std-coverage.md"
+  sed -i.bak -E "s/development, main [0-9a-f]+ of [0-9-]+/development, main $1 of $today/; s/Xo main [0-9a-f]+ \\([0-9-]+\\)/Xo main $1 ($today)/" "$s/content/docs/std-coverage.md"
   rm "$s/content/docs/std-coverage.md.bak"
   cp "$cf" "$s/scripts/check-facts.sh"  # it runs from its own parent directory
   git -C "$s" init -q; g "$s" add -A; g "$s" commit -q -m site
