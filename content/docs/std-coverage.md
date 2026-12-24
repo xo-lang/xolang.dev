@@ -6,7 +6,7 @@ weight: 7
 toc: true
 ---
 
-As of Xo main d1aabae123 (2026-12-17), after release 0.64.1; Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
+As of Xo main d9cd79288 (2026-12-24), after release 0.66.1; Go 1.26.11. Every count below comes from a command run on that commit: `go list std` without internal and vendor packages, and the table in the repository's [std-coverage.md](https://github.com/xo-lang/xo/blob/main/knowledgebase/infrastructure/std-coverage.md) (decision 0276: Go's standard library is std's reference scope).
 
 ## Summary
 
@@ -30,7 +30,7 @@ The table's test codes, with how many of the 109 (the prelude and 108 modules) h
 - **own**: the module's own tests, `xo test --std-module` (109; 18 have only these).
 - **Go**: Go's tests ported, `internal/stdtest/testdata/corpus` (88).
 - **D**: a differential test against Go (2).
-- **T**N: N cases of Go's test tables run through Go and the module (55).
+- **T**N: N cases of Go's test tables run through Go and the module (54).
 - **R**, **S**, **V**: a recorded race, stress or review run under `std/evidence/` (109, 109, 20). Every module also has a stress program checked against Go, run by hand.
 - **F**: a fuzz harness in the fuzz rotation, or a recorded fuzz run (109).
 - **\***: after R, S, F or V, the recorded run is older than the module's code, kept as history.
@@ -41,7 +41,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 
 | Module | Status | Gaps | Tests | vs Go | Added |
 |---|---|---|---|---|---|
-| {{< anchor "mod-prelude" >}}`prelude` | Proven | 0 | own Go R S F | 1.003x | first |
+| {{< anchor "mod-prelude" >}}`prelude` | Proven | 0 | own Go R S F* | 1.003x | first |
 | {{< anchor "mod-adler32" >}}`adler32` | Proven | 0 | own Go T32 R S F | 0.855x | 0.38.0 |
 | {{< anchor "mod-amqp" >}}`amqp` | Proven | 0 | own Go R S F | 0.737x | 0.41.0 |
 | {{< anchor "mod-amqptest" >}}`amqptest` | Proven | 0 | own R S F | 0.664x | 0.41.0 |
@@ -83,7 +83,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-htmlent" >}}`htmlent` | Proven | 0 | own R S F | see notes | 0.44.0 |
 | {{< anchor "mod-htmlparse" >}}`htmlparse` | Proven | 0 | own Go T251 R S F | 0.895x | 0.45.0 |
 | {{< anchor "mod-htmltok" >}}`htmltok` | Proven | 0 | own Go T248 R S F | 0.593x | 0.44.0 |
-| {{< anchor "mod-http" >}}`http` | Proven | 0 | own Go D R S F V | 0.943x | 0.7.0 |
+| {{< anchor "mod-http" >}}`http` | Proven | 0 | own Go D R* S F* V* | 0.944x | 0.7.0 |
 | {{< anchor "mod-httpproxy" >}}`httpproxy` | Proven | 0 | own Go T79 R S F | 0.686x | 0.51.0 |
 | {{< anchor "mod-idna" >}}`idna` | Proven | 0 | own Go T608 R S F V | 0.828x | 0.38.0 |
 | {{< anchor "mod-image" >}}`image` | Proven | 0 | own Go R S F | 0.976x | 0.46.0 |
@@ -93,10 +93,10 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-jwt" >}}`jwt` | Proven | 0 | own Go T18 R S F | 0.988x | 0.38.0 |
 | {{< anchor "mod-log" >}}`log` | Proven | 0 | own R S F | 0.97x | 0.7.0 |
 | {{< anchor "mod-mail" >}}`mail` | Proven | 0 | own Go T131 R S F | 0.94x | 0.23.0 |
-| {{< anchor "mod-maphash" >}}`maphash` | Proven | 0 | own R S F | 0.739x | unreleased |
+| {{< anchor "mod-maphash" >}}`maphash` | Proven | 0 | own R S F | 0.739x | 0.65.0 |
 | {{< anchor "mod-metrics" >}}`metrics` | Proven | 0 | own Go R S F | 0.949x | 0.25.0 |
 | {{< anchor "mod-migrate" >}}`migrate` | Proven | 0 | own Go R S F | 0.592x | 0.52.0 |
-| {{< anchor "mod-mime" >}}`mime` | Proven | 0 | own Go T54 R S F | 0.925x | 0.23.0 |
+| {{< anchor "mod-mime" >}}`mime` | Proven | 0 | own Go R S F* | 0.925x | 0.23.0 |
 | {{< anchor "mod-mmap" >}}`mmap` | Proven | 0 | own Go R S F | 0.955x | 0.60.0 |
 | {{< anchor "mod-multipart" >}}`multipart` | Proven | 0 | own Go T17 R S F | 0.409x | 0.23.0 |
 | {{< anchor "mod-ndarray" >}}`ndarray` | Proven | 0 | own Go R S F | 0.977x | 0.60.0 |
@@ -116,7 +116,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-protowkt" >}}`protowkt` | Proven | 0 | own Go R S F | 0.432x | 0.44.0 |
 | {{< anchor "mod-pty" >}}`pty` | Proven | 0 | own R S F | 0.939x | 0.56.0 |
 | {{< anchor "mod-publicsuffix" >}}`publicsuffix` | Proven | 0 | own Go T139 R S F | 0.77x | 0.51.0 |
-| {{< anchor "mod-quant" >}}`quant` | Solid | 0 | own Go R S F | 1.017x | 0.60.0 |
+| {{< anchor "mod-quant" >}}`quant` | Proven | 0 | own Go R S F | 1.028x | 0.60.0 |
 | {{< anchor "mod-random" >}}`random` | Proven | 0 | own Go T372 R S F | 0.787x | 0.49.1 |
 | {{< anchor "mod-rate" >}}`rate` | Proven | 0 | own Go T12 R S F | 0.909x | 0.35.0 |
 | {{< anchor "mod-regexp" >}}`regexp` | Proven | 0 | own Go T203 R S F | 0.933x | 0.11.0 |
@@ -136,7 +136,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-textproto" >}}`textproto` | Proven | 0 | own Go T18 R S F | 0.738x | 0.49.0 |
 | {{< anchor "mod-time" >}}`time` | Proven | 0 | own Go T19 R S F V | 0.843x | 0.7.0 |
 | {{< anchor "mod-timego" >}}`timego` | Proven | 0 | own Go T192 R S F | 0.893x | 0.43.0 |
-| {{< anchor "mod-tls" >}}`tls` | Proven | 0 | own D R* S F V* | 0.86x | 0.23.0 |
+| {{< anchor "mod-tls" >}}`tls` | Proven | 0 | own D R S F V | 0.849x | 0.23.0 |
 | {{< anchor "mod-toml" >}}`toml` | Proven | 0 | own Go T316 R S F | 0.778x | 0.11.0 |
 | {{< anchor "mod-trace" >}}`trace` | Proven | 0 | own R S F | 0.921x | 0.25.0 |
 | {{< anchor "mod-udp" >}}`udp` | Proven | 0 | own R S F | 0.923x | 0.35.0 |
@@ -144,7 +144,7 @@ One row per `std/NAME` module and the prelude. Status is the module's features a
 | {{< anchor "mod-uniclass" >}}`uniclass` | Proven | 0 | own T74 R S F | see notes | 0.49.0 |
 | {{< anchor "mod-url" >}}`url` | Proven | 0 | own Go T307 R S F V | 0.912x | 0.23.0 |
 | {{< anchor "mod-uuid" >}}`uuid` | Proven | 0 | own Go T105 R S F V | 0.935x | 0.23.0 |
-| {{< anchor "mod-websocket" >}}`websocket` | Proven | 0 | own R S F* | 0.952x | 0.24.0 |
+| {{< anchor "mod-websocket" >}}`websocket` | Proven | 0 | own R S F | 0.952x | 0.24.0 |
 | {{< anchor "mod-width" >}}`width` | Proven | 0 | own R S F | 0.852x | 0.61.0 |
 | {{< anchor "mod-x509" >}}`x509` | Proven | 0 | own Go T37 R S F V | 0.927x | 0.35.0 |
 | {{< anchor "mod-xml" >}}`xml` | Proven | 0 | own Go T150 R S F | 0.749x | 0.24.0 |
@@ -170,7 +170,7 @@ Only the modules that differ from the table's pattern: partial packages, symbols
 - {{< anchor "note-protoparse" >}}[`std/protoparse`](#mod-protoparse): 2 Go symbols not planned by category (rule 8).
 - {{< anchor "note-protowire" >}}[`std/protowire`](#mod-protowire): Time against Go: the lowest of its users' marks (protodesc, protojson, protowkt).
 - {{< anchor "note-pty" >}}[`std/pty`](#mod-pty): Feature audit: all 21 features tested, none open (decision 0691).
-- {{< anchor "note-quant" >}}[`std/quant`](#mod-quant): Feature audit: 8 of 9 features tested, 1 open (dot-product helpers for affine group-quantized blocks (0797 item 2 promises them; none is built and spec/std.md 100 lists none). New public API or an ADR change: the owner's decision (lead, xw msg #2471, 2026-12-17)).
+- {{< anchor "note-quant" >}}[`std/quant`](#mod-quant): Feature audit: all 9 features tested, none open (decision 0691).
 - {{< anchor "note-region" >}}[`std/region`](#mod-region): Feature audit: all 14 features tested, none open (decision 0691).
 - {{< anchor "note-safetensors" >}}[`std/safetensors`](#mod-safetensors): Feature audit: all 16 features tested, none open (decision 0691).
 - {{< anchor "note-simd" >}}[`std/simd`](#mod-simd): Feature audit: all 13 features tested, none open (decision 0691).
