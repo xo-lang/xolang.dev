@@ -101,5 +101,9 @@ upstream.json, its ported tests, and a clean run of `scripts/check.sh`:
 ./scripts/check.sh /path/to/xo
 ```
 
-For a library that belongs in the standard library instead, see
+For official first-party extended packages maintained by the Xo team outside
+`std/` (typed OS bindings, gRPC, Protobuf, OTLP, MCP, OAuth2, WebRTC,
+WebAuthn, AI/LLM, UI/TUI/VT, YAML, AMQP), see
+[Extended packages (xo-lang/x)](/docs/extended-packages/). For a library
+that belongs in the standard library instead, see
 [Standard library coverage](/docs/std-coverage/).
