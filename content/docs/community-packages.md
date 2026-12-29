@@ -1,14 +1,14 @@
 ---
 title: "Community packages"
 linkTitle: "Community packages"
-description: "xo-lang/x: Xo ports of 30 widely used Go libraries (routing, configuration, serialization, text, CLI flags, data structures, hashing, concurrency), each its own module with its upstream license and ported tests."
+description: "xo-lang/ports: Xo ports of 30 widely used Go libraries (routing, configuration, serialization, text, CLI flags, data structures, hashing, concurrency), each its own module with its upstream license and ported tests."
 weight: 16
 toc: true
 ---
 
-[xo-lang/x](https://github.com/xo-lang/x) holds Xo ports of 30 widely
+[xo-lang/ports](https://github.com/xo-lang/ports) holds Xo ports of 30 widely
 used Go libraries, each an independent module under
-`github.com/xo-lang/x/<package>`. Where Xo's standard library covers what
+`github.com/xo-lang/ports/<package>`. Where Xo's standard library covers what
 Go's does, these packages cover the libraries Go programs most often add
 on top of it: an HTTP router, CORS, TOML and INI, JSON queries, Markdown,
 a SQL builder, command line flags, B-trees and Bloom filters, xxhash and
@@ -16,7 +16,7 @@ LZ4, UUIDs and ULIDs, a circuit breaker and retries, decimals.
 
 The ports are experimental, at v0.1: each is an independent port, not
 affiliated with or endorsed by the upstream authors. In the repository's
-[README](https://github.com/xo-lang/x#readme), the packages are verified
+[README](https://github.com/xo-lang/ports#readme), the packages are verified
 by their ported unit tests ("893 tests total across 304 .xo
 files") and "have not yet been security-audited".
 
@@ -30,20 +30,20 @@ a module in a subdirectory). Require only the ones a program needs, in
 module example.com/myapp
 edition preview
 
-require github.com/xo-lang/x/chi v0.1.0
+require github.com/xo-lang/ports/chi v0.1.0
 ```
 
 or with `xo get`:
 
 ```sh
-xo get github.com/xo-lang/x/chi@v0.1.0
+xo get github.com/xo-lang/ports/chi@v0.1.0
 ```
 
 then use it in the source:
 
 ```xo
-use github.com/xo-lang/x/chi
-use github.com/xo-lang/x/chi/middleware
+use github.com/xo-lang/ports/chi
+use github.com/xo-lang/ports/chi/middleware
 ```
 
 `doublestar` and `pflag` are also tagged `v0.1.1`, which keeps them
@@ -59,15 +59,15 @@ ports:
 
 | Area | Packages (upstream) |
 |---|---|
-| HTTP, routing and middleware | [chi](https://github.com/xo-lang/x/tree/main/chi) ([go-chi/chi](https://github.com/go-chi/chi)), [httprouter](https://github.com/xo-lang/x/tree/main/httprouter) ([julienschmidt/httprouter](https://github.com/julienschmidt/httprouter)), [cors](https://github.com/xo-lang/x/tree/main/cors) ([rs/cors](https://github.com/rs/cors)) |
-| Configuration and serialization | [toml](https://github.com/xo-lang/x/tree/main/toml) ([BurntSushi/toml](https://github.com/BurntSushi/toml)), [ini](https://github.com/xo-lang/x/tree/main/ini) ([go-ini/ini](https://github.com/go-ini/ini)), [godotenv](https://github.com/xo-lang/x/tree/main/godotenv) ([joho/godotenv](https://github.com/joho/godotenv)), [gjson](https://github.com/xo-lang/x/tree/main/gjson) ([tidwall/gjson](https://github.com/tidwall/gjson)), [sjson](https://github.com/xo-lang/x/tree/main/sjson) ([tidwall/sjson](https://github.com/tidwall/sjson)), [msgpack](https://github.com/xo-lang/x/tree/main/msgpack) ([vmihailenco/msgpack](https://github.com/vmihailenco/msgpack)) |
-| Text, markup, query and matching | [goldmark](https://github.com/xo-lang/x/tree/main/goldmark) ([yuin/goldmark](https://github.com/yuin/goldmark)), [squirrel](https://github.com/xo-lang/x/tree/main/squirrel) ([Masterminds/squirrel](https://github.com/Masterminds/squirrel)), [expr](https://github.com/xo-lang/x/tree/main/expr) ([expr-lang/expr](https://github.com/expr-lang/expr)), [go-diff](https://github.com/xo-lang/x/tree/main/go-diff) ([sergi/go-diff](https://github.com/sergi/go-diff)), [doublestar](https://github.com/xo-lang/x/tree/main/doublestar) ([bmatcuk/doublestar](https://github.com/bmatcuk/doublestar)), [fuzzysearch](https://github.com/xo-lang/x/tree/main/fuzzysearch) ([lithammer/fuzzysearch](https://github.com/lithammer/fuzzysearch)), [go-humanize](https://github.com/xo-lang/x/tree/main/go-humanize) ([dustin/go-humanize](https://github.com/dustin/go-humanize)) |
-| Command line and flags | [pflag](https://github.com/xo-lang/x/tree/main/pflag) ([spf13/pflag](https://github.com/spf13/pflag)), [ff](https://github.com/xo-lang/x/tree/main/ff) ([peterbourgon/ff](https://github.com/peterbourgon/ff)) |
-| Data structures and utilities | [gods](https://github.com/xo-lang/x/tree/main/gods) ([emirpasic/gods](https://github.com/emirpasic/gods)), [btree](https://github.com/xo-lang/x/tree/main/btree) ([tidwall/btree](https://github.com/tidwall/btree)), [bloom](https://github.com/xo-lang/x/tree/main/bloom) ([bits-and-blooms/bloom](https://github.com/bits-and-blooms/bloom)), [lo](https://github.com/xo-lang/x/tree/main/lo) ([samber/lo](https://github.com/samber/lo)) |
-| Hashing, compression and identifiers | [xxhash](https://github.com/xo-lang/x/tree/main/xxhash) ([cespare/xxhash](https://github.com/cespare/xxhash)), [lz4](https://github.com/xo-lang/x/tree/main/lz4) ([pierrec/lz4](https://github.com/pierrec/lz4)), [uuid](https://github.com/xo-lang/x/tree/main/uuid) ([google/uuid](https://github.com/google/uuid)), [ulid](https://github.com/xo-lang/x/tree/main/ulid) ([oklog/ulid](https://github.com/oklog/ulid)) |
-| Concurrency, resilience and math | [xsync](https://github.com/xo-lang/x/tree/main/xsync) ([golang/sync](https://github.com/golang/sync)), [gobreaker](https://github.com/xo-lang/x/tree/main/gobreaker) ([sony/gobreaker](https://github.com/sony/gobreaker)), [backoff](https://github.com/xo-lang/x/tree/main/backoff) ([cenkalti/backoff](https://github.com/cenkalti/backoff)), [decimal](https://github.com/xo-lang/x/tree/main/decimal) ([shopspring/decimal](https://github.com/shopspring/decimal)) |
+| HTTP, routing and middleware | [chi](https://github.com/xo-lang/ports/tree/main/chi) ([go-chi/chi](https://github.com/go-chi/chi)), [httprouter](https://github.com/xo-lang/ports/tree/main/httprouter) ([julienschmidt/httprouter](https://github.com/julienschmidt/httprouter)), [cors](https://github.com/xo-lang/ports/tree/main/cors) ([rs/cors](https://github.com/rs/cors)) |
+| Configuration and serialization | [toml](https://github.com/xo-lang/ports/tree/main/toml) ([BurntSushi/toml](https://github.com/BurntSushi/toml)), [ini](https://github.com/xo-lang/ports/tree/main/ini) ([go-ini/ini](https://github.com/go-ini/ini)), [godotenv](https://github.com/xo-lang/ports/tree/main/godotenv) ([joho/godotenv](https://github.com/joho/godotenv)), [gjson](https://github.com/xo-lang/ports/tree/main/gjson) ([tidwall/gjson](https://github.com/tidwall/gjson)), [sjson](https://github.com/xo-lang/ports/tree/main/sjson) ([tidwall/sjson](https://github.com/tidwall/sjson)), [msgpack](https://github.com/xo-lang/ports/tree/main/msgpack) ([vmihailenco/msgpack](https://github.com/vmihailenco/msgpack)) |
+| Text, markup, query and matching | [goldmark](https://github.com/xo-lang/ports/tree/main/goldmark) ([yuin/goldmark](https://github.com/yuin/goldmark)), [squirrel](https://github.com/xo-lang/ports/tree/main/squirrel) ([Masterminds/squirrel](https://github.com/Masterminds/squirrel)), [expr](https://github.com/xo-lang/ports/tree/main/expr) ([expr-lang/expr](https://github.com/expr-lang/expr)), [go-diff](https://github.com/xo-lang/ports/tree/main/go-diff) ([sergi/go-diff](https://github.com/sergi/go-diff)), [doublestar](https://github.com/xo-lang/ports/tree/main/doublestar) ([bmatcuk/doublestar](https://github.com/bmatcuk/doublestar)), [fuzzysearch](https://github.com/xo-lang/ports/tree/main/fuzzysearch) ([lithammer/fuzzysearch](https://github.com/lithammer/fuzzysearch)), [go-humanize](https://github.com/xo-lang/ports/tree/main/go-humanize) ([dustin/go-humanize](https://github.com/dustin/go-humanize)) |
+| Command line and flags | [pflag](https://github.com/xo-lang/ports/tree/main/pflag) ([spf13/pflag](https://github.com/spf13/pflag)), [ff](https://github.com/xo-lang/ports/tree/main/ff) ([peterbourgon/ff](https://github.com/peterbourgon/ff)) |
+| Data structures and utilities | [gods](https://github.com/xo-lang/ports/tree/main/gods) ([emirpasic/gods](https://github.com/emirpasic/gods)), [btree](https://github.com/xo-lang/ports/tree/main/btree) ([tidwall/btree](https://github.com/tidwall/btree)), [bloom](https://github.com/xo-lang/ports/tree/main/bloom) ([bits-and-blooms/bloom](https://github.com/bits-and-blooms/bloom)), [lo](https://github.com/xo-lang/ports/tree/main/lo) ([samber/lo](https://github.com/samber/lo)) |
+| Hashing, compression and identifiers | [xxhash](https://github.com/xo-lang/ports/tree/main/xxhash) ([cespare/xxhash](https://github.com/cespare/xxhash)), [lz4](https://github.com/xo-lang/ports/tree/main/lz4) ([pierrec/lz4](https://github.com/pierrec/lz4)), [uuid](https://github.com/xo-lang/ports/tree/main/uuid) ([google/uuid](https://github.com/google/uuid)), [ulid](https://github.com/xo-lang/ports/tree/main/ulid) ([oklog/ulid](https://github.com/oklog/ulid)) |
+| Concurrency, resilience and math | [xsync](https://github.com/xo-lang/ports/tree/main/xsync) ([golang/sync](https://github.com/golang/sync)), [gobreaker](https://github.com/xo-lang/ports/tree/main/gobreaker) ([sony/gobreaker](https://github.com/sony/gobreaker)), [backoff](https://github.com/xo-lang/ports/tree/main/backoff) ([cenkalti/backoff](https://github.com/cenkalti/backoff)), [decimal](https://github.com/xo-lang/ports/tree/main/decimal) ([shopspring/decimal](https://github.com/shopspring/decimal)) |
 
-The README's [package tables](https://github.com/xo-lang/x#packages-30)
+The README's [package tables](https://github.com/xo-lang/ports#packages-30)
 give each package's license and the number of its ported tests.
 
 ## How the ports are made and licensed
@@ -83,16 +83,16 @@ MIT license. Each package directory keeps its upstream library's license
 text unchanged, with any extra license or patent files the upstream
 ships, so a package is under its upstream's license (MIT, BSD, Apache 2.0
 or a combination).
-[THIRD_PARTY_LICENSES.md](https://github.com/xo-lang/x/blob/main/THIRD_PARTY_LICENSES.md)
+[THIRD_PARTY_LICENSES.md](https://github.com/xo-lang/ports/blob/main/THIRD_PARTY_LICENSES.md)
 lists each package's upstream repository, tag, commit and date, license
 and license files, and
-[upstream.json](https://github.com/xo-lang/x/blob/main/upstream.json)
+[upstream.json](https://github.com/xo-lang/ports/blob/main/upstream.json)
 holds the same record in machine readable form.
 
 ## Contribute
 
 Problems with a port and proposals go to the
-[repository](https://github.com/xo-lang/x) on GitHub. A new or updated
+[repository](https://github.com/xo-lang/ports) on GitHub. A new or updated
 port follows the layout above: its own directory and module, the
 upstream's license files, its rows in THIRD_PARTY_LICENSES.md and
 upstream.json, its ported tests, and a clean run of `scripts/check.sh`:
