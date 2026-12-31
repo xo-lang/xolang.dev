@@ -15,7 +15,7 @@ programs with fast, structured feedback.
 - [A tour of Xo](tour/): twelve short steps through the language.
 - [Dependencies and capabilities](dependencies/): limit what a dependency can do, with ceilings, the effect lock, vouches, and `xo audit`.
 - [Cloud SDKs](sdks/): community SDKs for AWS, Azure and Google Cloud, checked against their Go SDKs.
-- [Extended packages (xo-lang/x)](extended-packages/): 19 official first-party extended packages maintained by the Xo team outside `std/` (typed OS bindings, AI/LLM, gRPC, Protobuf, OTLP, MCP, OAuth2, WebRTC, WebAuthn, UI/TUI/VT, YAML, AMQP).
+- [Extended packages (xo-lang/x)](extended-packages/): 45 official first-party extended modules maintained by the Xo team outside the lean ~40-package core `std/` (typed OS bindings, AI/LLM, gRPC, Protobuf, OTLP, MCP, OAuth2, WebSocket, WebRTC, WebAuthn, UI/TUI/VT, XML/TOML/YAML/CSV/CBOR, HTML/Template, Image, Mail, Crypto, Hash, Collections, Profiling).
 - [Community packages](community-packages/): xo-lang/ports, Xo ports of 30 widely used Go libraries, each its own module with its upstream license and ported tests.
 - [LLM inference](llm/): xo-lang/llm, model inference on macOS (Metal) and Windows and Linux (Vulkan), LoRA and GRPO training on Metal, an OpenAI and Anthropic compatible server that Claude Code connects to, and the Ambient plugin framework and Hxo coding agent built on it, written in Xo.
 - [Diagnostic codes](diagnostics/): every error code, with an example and a fix.
