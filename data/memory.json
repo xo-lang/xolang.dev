@@ -13,7 +13,7 @@
     "baseline_from": "xo 0.50.0, 2026-11-12: the highest of 3 runs (482, 472, 480 MB; 339 to 343 MB after the 30th run), headless Chrome on the development Mac (darwin/arm64)"
   },
   "session": [
-    "use std/crc32",
+    "use std/binary",
     "1 + 2",
     "let xs = [3, 1, 2]",
     "xs.sort()",
@@ -34,7 +34,7 @@
     "n",
     "let s = \"a,b,c\".split(\",\")",
     "s.len()",
-    "crc32.checksum(b\"abc\")",
+    "binary.get_u16_be(b\"AB\", 0)",
     "let f = fn(x: Int) -> Int { x + 1 }",
     "f(41)",
     "enum Color { Red, Green }",
@@ -44,5 +44,5 @@
     "let m: Map[Str, Int] = {\"a\": 1}",
     "m.get(\"a\")"
   ],
-  "session_values": ["", "3", "", "[1, 2, 3]", "", "49", "", "64", "", "", "1", "xo repl: dropped `p`: its type P changed and its entry does not check with the new one", "", "3", "", "3", "", "", "5", "", "3", "891568578", "", "42", "", "", "Green", "\"5!\"", "", "Some(1)"]
+  "session_values": ["", "3", "", "[1, 2, 3]", "", "49", "", "64", "", "", "1", "xo repl: dropped `p`: its type P changed and its entry does not check with the new one", "", "3", "", "3", "", "", "5", "", "3", "16706", "", "42", "", "", "Green", "\"5!\"", "", "Some(1)"]
 }
